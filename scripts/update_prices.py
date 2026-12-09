@@ -100,7 +100,30 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats):
         stats['same'] += 1
 
 
-def call_gemini_flyer(api_key, img_bytes, catalog_text):
+def discover_gemini_model(api_key):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+    try:
+        with urlopen(Request(url), timeout=15) as resp:
+            data = json.loads(getattr(resp, 'read')().decode('utf-8', errors='ignore'))
+        models = [
+            m['name'].replace('models/', '')
+            for m in data.get('models', [])
+            if 'generateContent' in m.get('supportedGenerationMethods', [])
+        ]
+        print("GEMINI_MODELS:", models[:8])
+        for m in models:
+            if 'flash' in m.lower() and 'lite' not in m.lower():
+                return m
+        for m in models:
+            if 'flash' in m.lower():
+                return m
+        return models[0] if models else 'gemini-2.5-flash'
+    except Exception as e:
+        print("GEMINI_LIST_ERR:", e)
+        return 'gemini-2.5-flash'
+
+
+def call_gemini_flyer(api_key, model_name, img_bytes, catalog_text):
     b64 = base64.b64encode(img_bytes).decode('ascii')
     prompt = (
         "Extract grocery item prices in Bahraini Dinar (BHD) from this supermarket flyer image. "
@@ -117,19 +140,10 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text):
             ]
         }]
     }
-    raw = ''
-    last_err = None
-    for model in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-        req = Request(url, data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'})
-        try:
-            with urlopen(req, timeout=45) as resp:
-                raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
-            break
-        except Exception as e:
-            last_err = f"{model}: {e}"
-    if not raw:
-        raise RuntimeError(last_err or "Gemini failed")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+    req = Request(url, data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'})
+    with urlopen(req, timeout=45) as resp:
+        raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
     data = json.loads(raw)
     txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
     m = rx_search(r'\[.*\]', txt, DOTALL)
@@ -194,6 +208,8 @@ def main():
                     print(f"PW_ERR {url}: {exc}")
 
             if api_key:
+                model_name = discover_gemini_model(api_key)
+                print("USING_GEMINI_MODEL:", model_name)
                 for store, url in FLYER_SOURCES:
                     try:
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
@@ -213,7 +229,7 @@ def main():
                                 print(f"IMG_ERR {store}: {iexc}")
                                 continue
                             try:
-                                matches = call_gemini_flyer(api_key, img_bytes, catalog_text)
+                                matches = call_gemini_flyer(api_key, model_name, img_bytes, catalog_text)
                                 print(f"GEMINI_MATCH {store}: count={len(matches)}")
                                 for item in matches:
                                     apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats)
