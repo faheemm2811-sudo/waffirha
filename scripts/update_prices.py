@@ -117,10 +117,19 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text):
             ]
         }]
     }
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-    req = Request(url, data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'})
-    with urlopen(req, timeout=45) as resp:
-        raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
+    raw = ''
+    last_err = None
+    for model in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        req = Request(url, data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'})
+        try:
+            with urlopen(req, timeout=45) as resp:
+                raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
+            break
+        except Exception as e:
+            last_err = f"{model}: {e}"
+    if not raw:
+        raise RuntimeError(last_err or "Gemini failed")
     data = json.loads(raw)
     txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
     m = rx_search(r'\[.*\]', txt, DOTALL)
@@ -200,6 +209,10 @@ def main():
                         for img_url in unique_imgs:
                             try:
                                 img_bytes = fetch_bytes(img_url)
+                            except Exception as iexc:
+                                print(f"IMG_ERR {store}: {iexc}")
+                                continue
+                            try:
                                 matches = call_gemini_flyer(api_key, img_bytes, catalog_text)
                                 print(f"GEMINI_MATCH {store}: count={len(matches)}")
                                 for item in matches:
