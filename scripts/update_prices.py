@@ -109,18 +109,19 @@ def discover_gemini_model(api_key):
             m['name'].replace('models/', '')
             for m in data.get('models', [])
             if 'generateContent' in m.get('supportedGenerationMethods', [])
+            and 'tts' not in m['name'].lower()
+            and 'audio' not in m['name'].lower()
+            and 'image' not in m['name'].lower()
         ]
-        print("GEMINI_MODELS:", models[:8])
+        if 'gemini-flash-latest' in models:
+            return 'gemini-flash-latest'
         for m in models:
             if 'flash' in m.lower() and 'lite' not in m.lower():
                 return m
-        for m in models:
-            if 'flash' in m.lower():
-                return m
-        return models[0] if models else 'gemini-2.5-flash'
+        return models[0] if models else 'gemini-flash-latest'
     except Exception as e:
         print("GEMINI_LIST_ERR:", e)
-        return 'gemini-2.5-flash'
+        return 'gemini-flash-latest'
 
 
 def call_gemini_flyer(api_key, model_name, img_bytes, catalog_text):
@@ -195,8 +196,8 @@ def main():
 
             for store, url, items in PW_SOURCES:
                 try:
-                    page.goto(url, wait_until='networkidle', timeout=25000)
-                    page.wait_for_timeout(random.randint(2000, 3200))
+                    page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                    page.wait_for_timeout(random.randint(3000, 4200))
                     body_text = page.inner_text('body')
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
@@ -233,7 +234,7 @@ def main():
                                 print(f"GEMINI_MATCH {store}: count={len(matches)}")
                                 for item in matches:
                                     apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats)
-                                time.sleep(4)
+                                time.sleep(6)
                             except Exception as gexc:
                                 print(f"GEMINI_ERR {store}: {gexc}")
                     except Exception as exc:
