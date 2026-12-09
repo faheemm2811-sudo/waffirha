@@ -117,9 +117,12 @@ def is_sane_price(old_val, new_val):
     return True
 
 
-def apply_price(by_id, pid, store, new_val, source_tag, stats):
+def apply_price(by_id, pid, store, new_val, source_tag, stats, seen):
     if pid not in by_id or store not in by_id[pid]:
         return
+    if (store, pid) in seen:
+        return
+    seen.add((store, pid))
     try:
         old_val = float(by_id[pid][store] or 0)
     except Exception:
@@ -187,6 +190,7 @@ def main():
     catalog_text = "\n".join(f"{r['id']}: {r['name_en']} ({r['name_ar']})" for r in rows)
     cache = {}
     stats = {'updated': 0, 'same': 0, 'miss': 0}
+    seen = set()
 
     for pid, store, url, pattern in HTML_SOURCES:
         if url not in cache:
@@ -203,7 +207,7 @@ def main():
         m = rx_search(pattern, txt, IGNORECASE | DOTALL)
         if m:
             try:
-                apply_price(by_id, pid, store, float(m[1]), 'HTML', stats)
+                apply_price(by_id, pid, store, float(m[1]), 'HTML', stats, seen)
             except Exception:
                 stats['miss'] += 1
         else:
@@ -229,7 +233,7 @@ def main():
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
                         if m:
-                            apply_price(by_id, pid, store, float(m[1]), 'PW', stats)
+                            apply_price(by_id, pid, store, float(m[1]), 'PW', stats, seen)
                         else:
                             stats['miss'] += 1
                 except Exception as exc:
@@ -240,6 +244,15 @@ def main():
                     try:
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
                         page.wait_for_timeout(4500)
+                        if 'clicflyer.com' in url:
+                            flyer_links = page.eval_on_selector_all(
+                                'a[href]',
+                                "els => els.map(e => e.href).filter(h => h.includes('/flyer') || h.includes('/flyers/'))"
+                            )
+                            if flyer_links:
+                                print(f"CLIC_OPEN {store}: {flyer_links[0]}")
+                                page.goto(flyer_links[0], wait_until='domcontentloaded', timeout=25000)
+                                page.wait_for_timeout(4500)
                         page.evaluate("window.scrollBy(0, 1200)")
                         page.wait_for_timeout(2000)
                         imgs = page.eval_on_selector_all(
@@ -257,7 +270,7 @@ def main():
                             matches = call_gemini_flyer(api_key, img_bytes, catalog_text, store)
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
-                                apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats)
+                                apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats, seen)
                             time.sleep(5)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
