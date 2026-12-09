@@ -30,22 +30,53 @@ HTML_SOURCES = [
     ("p124", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Watermelon.{0,220}?(\d+\.\d{2,3})"),
     ("p125", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Melon.{0,220}?(\d+\.\d{2,3})"),
     ("p127", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Strawberry.{0,220}?(\d+\.\d{2,3})"),
+    ("p4", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Afia.{0,220}?(\d+\.\d{2,3})"),
+    ("p5", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Noor.{0,220}?(\d+\.\d{2,3})"),
+    ("p13", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Barilla.{0,220}?(\d+\.\d{2,3})"),
+    ("p21", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Quaker.{0,220}?(\d+\.\d{2,3})"),
+    ("p22", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Kellogg.{0,220}?(\d+\.\d{2,3})"),
+    ("p23", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Goody.{0,120}?Tuna.{0,180}?(\d+\.\d{2,3})"),
+    ("p30", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Hellmann.{0,220}?(\d+\.\d{2,3})"),
+    ("p31", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Heinz.{0,220}?(\d+\.\d{2,3})"),
+    ("p35", "أسواق الأسرة", "https://www.alosraonline.com/food-cupboard.html", r"Maggi.{0,220}?(\d+\.\d{2,3})"),
+    ("p40", "أسواق الأسرة", "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html", r"Almarai.{0,120}?Yogurt.{0,180}?(\d+\.\d{2,3})"),
+    ("p43", "أسواق الأسرة", "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html", r"Puck.{0,120}?Cream.{0,180}?(\d+\.\d{2,3})"),
+    ("p46", "أسواق الأسرة", "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html", r"La\s*Vache.{0,220}?(\d+\.\d{2,3})"),
+    ("p49", "أسواق الأسرة", "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html", r"Lurpak.{0,220}?(\d+\.\d{2,3})"),
+    ("p74", "أسواق الأسرة", "https://www.alosraonline.com/beverages.html", r"Lipton.{0,220}?(\d+\.\d{2,3})"),
+    ("p76", "أسواق الأسرة", "https://www.alosraonline.com/beverages.html", r"Nescafe.{0,220}?(\d+\.\d{2,3})"),
+    ("p82", "أسواق الأسرة", "https://www.alosraonline.com/beverages.html", r"Pepsi.{0,220}?(\d+\.\d{2,3})"),
+    ("p85", "أسواق الأسرة", "https://www.alosraonline.com/beverages.html", r"Perrier.{0,220}?(\d+\.\d{2,3})"),
+    ("p86", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Tide.{0,220}?(\d+\.\d{2,3})"),
+    ("p87", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Ariel.{0,220}?(\d+\.\d{2,3})"),
+    ("p88", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Downy.{0,220}?(\d+\.\d{2,3})"),
+    ("p89", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Fairy.{0,220}?(\d+\.\d{2,3})"),
+    ("p90", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Clorox.{0,220}?(\d+\.\d{2,3})"),
+    ("p91", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Dettol.{0,220}?(\d+\.\d{2,3})"),
 ]
 
 PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TILDA/", [("p1", r"Tilda.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [("p4", r"Afia.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/NOOR/", [("p5", r"Noor.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/BARILLA/", [("p13", r"Barilla.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/QUAKER/", [("p21", r"Quaker.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/KELLOGGS/", [("p22", r"Corn\s*Flakes.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/GOODY/", [("p23", r"Tuna.{0,180}?(\d+\.\d{2,3})"), ("p26", r"Peanut\s*Butter.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HELLMANNS/", [("p30", r"Hellmann.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HEINZ/", [("p31", r"Heinz.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/MAGGI/", [("p35", r"Maggi.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/ALMARAI/", [("p40", r"Yogurt.{0,180}?(\d+\.\d{2,3})"), ("p45", r"Mozzarella.{0,180}?(\d+\.\d{2,3})"), ("p51", r"Cooking\s*Cream.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PINAR/", [("p42", r"Labneh.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PUCK/", [("p43", r"Cream\s*Cheese.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/KRAFT/", [("p44", r"Cheddar.{0,180}?(\d+\.\d{2,3})"), ("p47", r"Cream\s*Cheese.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/LURPAK/", [("p49", r"Lurpak.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/BAHRAIN/", [("p104", r"Cucumber.{0,180}?(\d+\.\d{2,3})"), ("p108", r"Egg\s*Plant.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SADIA/", [("p56", r"Sadia.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/LIPTON/", [("p74", r"Lipton.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/NESCAFE/", [("p76", r"Nescafe.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PEPSI/", [("p82", r"Pepsi.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PERRIER/", [("p85", r"Perrier.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TIDE/", [("p86", r"Tide.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/ARIEL/", [("p87", r"Ariel.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/DOWNY/", [("p88", r"Downy.{0,180}?(\d+\.\d{2,3})")]),
@@ -58,7 +89,8 @@ PW_SOURCES = [
 FLYER_SOURCES = [
     ("نستو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/nesto-441"),
     ("لولو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/lulu-hypermarket-4"),
-    ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-224"),
+    ("رامز هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/ramez-1081"),
+    ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
 ]
 
 GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
@@ -127,7 +159,7 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
             req = Request(url, data=payload, headers={'Content-Type': 'application/json'})
             try:
-                with urlopen(req, timeout=75) as resp:
+                with urlopen(req, timeout=60) as resp:
                     raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
                 data = json.loads(raw)
                 txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
@@ -141,7 +173,7 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
                 break
             except Exception as exc:
                 last_err = f"{model_name}: {exc}"
-                time.sleep(6)
+                time.sleep(5)
     print(f"GEMINI_ERR {store}: {last_err}")
     return []
 
@@ -161,7 +193,7 @@ def main():
             try:
                 raw = fetch_bytes(url).decode('utf-8', errors='ignore')
                 cache[url] = clean_html_text(raw)
-                time.sleep(random.uniform(1.5, 2.5))
+                time.sleep(random.uniform(1.0, 2.0))
             except Exception as exc:
                 print(f"HTML_ERR {url}: {exc}")
                 cache[url] = ''
@@ -214,7 +246,7 @@ def main():
                             'img',
                             "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
                         )
-                        unique_imgs = list(dict.fromkeys(imgs))[:6]
+                        unique_imgs = list(dict.fromkeys(imgs))[:4]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)}")
                         for img_url in unique_imgs:
                             try:
@@ -226,7 +258,7 @@ def main():
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
                                 apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats)
-                            time.sleep(6)
+                            time.sleep(5)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
 
