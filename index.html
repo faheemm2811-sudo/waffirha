@@ -28,7 +28,7 @@
   <!-- Top Cheapest Supermarket Alert Banner -->
   <div id="top-cheapest-alert" class="bg-slate-900 text-white text-xs sm:text-sm font-bold py-2 px-4 text-center flex items-center justify-center gap-2">
     <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-    <span id="top-alert-text">جاري حساب أرخص سوبرماركت اليوم...</span>
+    <span id="top-alert-text">جاري حساب التقدير الحالي للسلة الأوفر...</span>
   </div>
 
   <!-- Toast Notification -->
@@ -471,7 +471,7 @@
         mobileBarLabel: 'أرخص سوبرماركت اليوم:',
         scrollCart: 'عرض السلة',
         footerNote: 'وَفّرها — مبادرة مجانية مستقلة لمقارنة أسعار المقاضي في البحرين دون أي ربح أو عمولة من المتاجر.',
-        topAlert: (storeName, pct) => `تنبيه اليوم: ${storeName} هو الأرخص اليوم في البحرين! (توفير حتى ${pct}% مقارنة بالأغلى)`,
+        topAlert: (storeName, pct) => `تقديرياً: السلة الأوفر حالياً في ${storeName} (توفير تقريبي حتى ${pct}% حسب الأسعار المرصودة)`,
         toastPreset: 'تم تجهيز سلة العائلة وحساب أرخص سوبرماركت!',
         toastCleared: 'تم تفريغ السلة',
         toastCopied: 'تم نسخ قائمة المقاضي!',
@@ -521,7 +521,7 @@
         mobileBarLabel: 'Cheapest store today:',
         scrollCart: 'View Cart',
         footerNote: 'Waffirha — A free, independent public initiative to compare grocery prices in Bahrain with zero profit or store commissions.',
-        topAlert: (storeName, pct) => `Today\'s Alert: ${storeName} is the cheapest supermarket in Bahrain today! (Save up to ${pct}% vs. highest)`,
+        topAlert: (storeName, pct) => `Estimate: Most affordable basket currently at ${storeName} (approx. up to ${pct}% savings based on tracked prices)`,
         toastPreset: 'Family basket loaded & cheapest store calculated!',
         toastCleared: 'Cart cleared',
         toastCopied: 'Shopping list copied!',
