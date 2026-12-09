@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), '..', 'prices.csv')
+VERIFIED_PATH = os.path.join(os.path.dirname(__file__), '..', 'verified.json')
 
 HTML_SOURCES = [
     ("p1", "أسواق الأسرة", "https://www.alosraonline.com/", r"Tilda.{0,220}?(\d+\.\d{2,3})"),
@@ -53,6 +54,11 @@ HTML_SOURCES = [
     ("p89", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Fairy.{0,220}?(\d+\.\d{2,3})"),
     ("p90", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Clorox.{0,220}?(\d+\.\d{2,3})"),
     ("p91", "أسواق الأسرة", "https://www.alosraonline.com/household.html", r"Dettol.{0,220}?(\d+\.\d{2,3})"),
+    ("p56", "أسواق الأسرة", "https://www.alosraonline.com/frozen-food.html", r"Sadia.{0,220}?(\d+\.\d{2,3})"),
+    ("p62", "أسواق الأسرة", "https://www.alosraonline.com/frozen-food.html", r"Americana.{0,120}?Nuggets.{0,180}?(\d+\.\d{2,3})"),
+    ("p63", "أسواق الأسرة", "https://www.alosraonline.com/frozen-food.html", r"Chicken\s*Burger.{0,220}?(\d+\.\d{2,3})"),
+    ("p64", "أسواق الأسرة", "https://www.alosraonline.com/frozen-food.html", r"Beef\s*Burger.{0,220}?(\d+\.\d{2,3})"),
+    ("p67", "أسواق الأسرة", "https://www.alosraonline.com/meat-seafood.html", r"Lamb.{0,220}?(\d+\.\d{2,3})"),
 ]
 
 PW_SOURCES = [
@@ -84,6 +90,11 @@ PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/CLOROX/", [("p90", r"Clorox.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/DETTOL/", [("p91", r"Dettol.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/KLEENEX/", [("p93", r"Kleenex.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SUNWHITE/", [("p3", r"Sunwhite.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AMERICANA%20QUALITY/", [("p62", r"Nuggets.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PAMPERS/", [("p191", r"Pampers.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/COLGATE/", [("p195", r"Colgate\s*Total.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/DOVE/", [("p196", r"Dove.{0,180}?(\d+\.\d{2,3})")]),
 ]
 
 FLYER_SOURCES = [
@@ -123,7 +134,7 @@ def is_sane_price(old_val, new_val):
     return True
 
 
-def apply_price(by_id, pid, store, new_val, source_tag, stats, seen):
+def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_map):
     if pid not in by_id or store not in by_id[pid]:
         return
     if (store, pid) in seen:
@@ -136,6 +147,7 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen):
     if not is_sane_price(old_val, new_val):
         print(f"SKIP_SANITY {pid} {store}: old={old_val:.3f} new={new_val:.3f}")
         return
+    verified_map.setdefault(store, set()).add(pid)
     if abs(old_val - new_val) > 0.0005:
         by_id[pid][store] = f"{new_val:.3f}"
         stats['updated'] += 1
@@ -197,6 +209,7 @@ def main():
     cache = {}
     stats = {'updated': 0, 'same': 0, 'miss': 0}
     seen = set()
+    verified_map = {}
 
     for pid, store, url, pattern in HTML_SOURCES:
         if url not in cache:
@@ -213,7 +226,7 @@ def main():
         m = rx_search(pattern, txt, IGNORECASE | DOTALL)
         if m:
             try:
-                apply_price(by_id, pid, store, float(m[1]), 'HTML', stats, seen)
+                apply_price(by_id, pid, store, float(m[1]), 'HTML', stats, seen, verified_map)
             except Exception:
                 stats['miss'] += 1
         else:
@@ -239,7 +252,7 @@ def main():
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
                         if m:
-                            apply_price(by_id, pid, store, float(m[1]), 'PW', stats, seen)
+                            apply_price(by_id, pid, store, float(m[1]), 'PW', stats, seen, verified_map)
                         else:
                             stats['miss'] += 1
                 except Exception as exc:
@@ -259,13 +272,13 @@ def main():
                                 print(f"CLIC_OPEN {store}: {flyer_links[0]}")
                                 page.goto(flyer_links[0], wait_until='domcontentloaded', timeout=25000)
                                 page.wait_for_timeout(4500)
-                        page.evaluate("window.scrollBy(0, 1200)")
+                        page.evaluate("window.scrollBy(0, 2400)")
                         page.wait_for_timeout(2000)
                         imgs = page.eval_on_selector_all(
                             'img',
                             "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
                         )
-                        unique_imgs = list(dict.fromkeys(imgs))[:4]
+                        unique_imgs = list(dict.fromkeys(imgs))[:8]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)}")
                         for img_url in unique_imgs:
                             try:
@@ -276,8 +289,8 @@ def main():
                             matches = call_gemini_flyer(api_key, img_bytes, catalog_text, store)
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
-                                apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats, seen)
-                            time.sleep(5)
+                                apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map)
+                            time.sleep(4)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
 
@@ -290,6 +303,10 @@ def main():
             writer = csv.DictWriter(f, fieldnames=fields)
             writer.writeheader()
             writer.writerows(rows)
+    if verified_map:
+        v_out = {"updated_at": time.strftime("%Y-%m-%d"), "verified": {k: sorted(v) for k, v in verified_map.items()}}
+        with open(VERIFIED_PATH, 'w', encoding='utf-8') as vf:
+            json.dump(v_out, vf, ensure_ascii=False, indent=2)
     print(f"SUMMARY updated={stats['updated']} same={stats['same']} miss={stats['miss']}")
 
 
