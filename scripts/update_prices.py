@@ -2,68 +2,37 @@ import csv
 import os
 import random
 import time
-from re import DOTALL, IGNORECASE, search as rx_search
+from re import DOTALL, IGNORECASE, search as rx_search, sub as rx_sub
 from urllib.request import Request, urlopen
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), '..', 'prices.csv')
 
 HTML_SOURCES = [
-    ("p1", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Tilda\s+Original\s+Basmati\s+Rice\s+5kg.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p27", "الأسرة أونلاين", "https://www.alosraonline.com/", r"White\s+Sandwich\s+Bread\s+600g.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p101", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Local\s+Tomato.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p102", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Red\s+Indian\s+Onion.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p103", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Potato\s+M\.E.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p104", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Small\s+Cucumber.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p105", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Carrots.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p106", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Green\s+Capsicum.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p108", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Eggplant.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p111", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Cabbage\s+White.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p112", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Cauliflower.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p114", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Garlic\s+China.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p115", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Ginger.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p107", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Fresh\s+Lemon.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p117", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Banana.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p124", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Watermelon.{0,180}?BD\s*(\d+\.\d{2,3})"),
-    ("p4", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", r"BHD\s*(\d+\.\d{2,3})"),
-    ("p31", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HEINZ/", r"BHD\s*(\d+\.\d{2,3})"),
-    ("p36", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/ALMARAI/", r"BHD\s*(\d+\.\d{2,3})"),
-    ("p56", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SADIA/", r"BHD\s*(\d+\.\d{2,3})"),
-    ("p86", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TIDE/", r"BHD\s*(\d+\.\d{2,3})"),
-    ("p89", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/FAIRY/", r"BHD\s*(\d+\.\d{2,3})"),
+    ("p1", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Tilda\s+Original\s+Basmati\s+Rice\s+5kg.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p27", "الأسرة أونلاين", "https://www.alosraonline.com/", r"White\s+Sandwich\s+Bread\s+600g.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p101", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Local\s+Tomato.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p102", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Red\s+Indian\s+Onion.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p103", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Potato\s+M\.?E\.?.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p104", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Small\s+Cucumber.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p105", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Carrots.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p106", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Green\s+Capsicum.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p108", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Eggplant.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p111", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Cabbage\s+White.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p112", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Cauliflower.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p114", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Garlic\s+China.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p115", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Fresh\s+Ginger.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p107", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Fresh\s+Lemon.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p117", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Banana.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p124", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Watermelon.{0,120}?(?:BD|BHD)\s*(\d+\.\d{2,3})"),
+    ("p4", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", r"Afia.{0,140}?(?:BHD|BD)\s*(\d+\.\d{2,3})"),
+    ("p31", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HEINZ/", r"Heinz.{0,140}?(?:BHD|BD)\s*(\d+\.\d{2,3})"),
+    ("p36", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/ALMARAI/", r"Almarai.{0,140}?(?:BHD|BD)\s*(\d+\.\d{2,3})"),
+    ("p56", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SADIA/", r"Sadia.{0,140}?(?:BHD|BD)\s*(\d+\.\d{2,3})"),
+    ("p86", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TIDE/", r"Tide.{0,140}?(?:BHD|BD)\s*(\d+\.\d{2,3})"),
+    ("p89", "سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/FAIRY/", r"Fairy.{0,140}?(?:BHD|BD)\s*(\d+\.\d{2,3})"),
 ]
 
 PW_SOURCES = [
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-rice-pasta-noodles-rice/", [
-        ("p1", r"Tilda.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-        ("p2", r"Abu\s*Kass.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-        ("p3", r"Sunwhite.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/Online-Exclusive/c/CPBHN037/", [
-        ("p131", r"Al\s*Walimah.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-        ("p52", r"White\s*Egg.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-        ("p56", r"Sadia\s*Chicken.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Afia", [
-        ("p4", r"Afia.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Noor", [
-        ("p5", r"Noor.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Al%20Osra", [
-        ("p10", r"Fine\s*Sugar.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Saudia", [
-        ("p16", r"Tomato\s*Paste.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Almarai", [
-        ("p36", r"UHT.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Nido", [
-        ("p38", r"Nido.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
-    ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Tide", [
-        ("p86", r"Tide.{0,140}?(\d+\.\d{2,3})\s*BHD"),
-    ]),
     ("نستو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/nesto-441/products/38/rice", [
         ("p1", r"Tilda"),
         ("p2", r"Abu\s*Kass"),
@@ -77,7 +46,24 @@ PW_SOURCES = [
         ("p5", r"Noor"),
         ("p6", r"Rahma"),
     ]),
+    ("لولو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/lulu-hypermarket-4/products/38/rice", [
+        ("p1", r"Tilda"),
+        ("p2", r"Abu\s*Kass"),
+        ("p3", r"Sunwhite"),
+    ]),
+    ("لولو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/lulu-hypermarket-4/products/39/oil-ghee", [
+        ("p4", r"Afia"),
+        ("p5", r"Noor"),
+        ("p6", r"Rahma"),
+    ]),
 ]
+
+
+def clean_html_text(html):
+    txt = rx_sub(r'<script[^>]*>.*?</script>', ' ', html, flags=IGNORECASE | DOTALL)
+    txt = rx_sub(r'<style[^>]*>.*?</style>', ' ', txt, flags=IGNORECASE | DOTALL)
+    txt = rx_sub(r'<[^>]+>', ' ', txt)
+    return rx_sub(r'\s+', ' ', txt)
 
 
 def fetch_html(url):
@@ -125,16 +111,17 @@ def main():
     for pid, store, url, pattern in HTML_SOURCES:
         if url not in cache:
             try:
-                cache[url] = fetch_html(url)
-                print(f"HTML_OK {url} len={len(cache[url])}")
+                raw = fetch_html(url)
+                cache[url] = clean_html_text(raw)
+                print(f"HTML_OK {url} text_len={len(cache[url])}")
                 time.sleep(random.uniform(2.0, 4.0))
             except Exception as exc:
                 print(f"HTML_ERR {url}: {exc}")
                 cache[url] = ''
-        html = cache[url]
-        if not html:
+        txt = cache[url]
+        if not txt:
             continue
-        m = rx_search(pattern, html, IGNORECASE | DOTALL)
+        m = rx_search(pattern, txt, IGNORECASE | DOTALL)
         if m:
             try:
                 apply_price(by_id, pid, store, float(m[1]), 'HTML', stats)
@@ -155,24 +142,21 @@ def main():
             for store, url, items in PW_SOURCES:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(random.randint(4000, 6500))
-                    title = page.title()
+                    page.wait_for_timeout(random.randint(3500, 5500))
                     body_text = page.inner_text('body')
-                    print(f"PW_PAGE {store} title={title!r} len={len(body_text)}")
-                    if 'd4donline.com' in url:
-                        for pid, kw in items:
-                            m = rx_search(kw + r'.{0,140}?(?:BHD|BD)\s*(\d+\.\d{2,3})', body_text, IGNORECASE | DOTALL)
-                            if m:
-                                apply_price(by_id, pid, store, float(m[1]), 'PW-D4D', stats)
-                            else:
-                                stats['miss'] += 1
-                    else:
-                        for pid, pat in items:
-                            m = rx_search(pat, body_text, IGNORECASE | DOTALL)
-                            if m:
-                                apply_price(by_id, pid, store, float(m[1]), 'PW', stats)
-                            else:
-                                stats['miss'] += 1
+                    print(f"PW_PAGE {store} len={len(body_text)}")
+                    matched_here = 0
+                    for pid, kw in items:
+                        m = rx_search(kw + r'.{0,140}?(?:(?:BHD|BD)\s*(\d+\.\d{2,3})|(\d+\.\d{2,3})\s*(?:BHD|BD))', body_text, IGNORECASE | DOTALL)
+                        if m:
+                            val_str = m[1] or m[2]
+                            apply_price(by_id, pid, store, float(val_str), 'PW-D4D', stats)
+                            matched_here += 1
+                        else:
+                            stats['miss'] += 1
+                    if matched_here == 0:
+                        sample = rx_sub(r'\s+', ' ', body_text)[:220]
+                        print(f"D4D_SAMPLE {store}: {sample}")
                 except Exception as exc:
                     print(f"PW_ERR {url}: {exc}")
             browser.close()
