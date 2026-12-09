@@ -1082,14 +1082,34 @@
     const LIVE_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1vx42YRUp-zVOxqbXv2mgtW_XhTTua1srf92PQGGoa4U/gviz/tq?tqx=out:csv&sheet=Prices';
     const LIVE_DRIVERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/1vx42YRUp-zVOxqbXv2mgtW_XhTTua1srf92PQGGoa4U/gviz/tq?tqx=out:csv&sheet=Drivers';
 
+    function parseCsvLine(line) {
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let j = 0; j < line.length; j++) {
+        const ch = line[j];
+        if (ch === '"') {
+          if (inQuotes && line[j + 1] === '"') { cur += '"'; j++; }
+          else { inQuotes = !inQuotes; }
+        } else if (ch === ',' && !inQuotes) {
+          cols.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
     function parseProductsFromCsvText(csvText) {
       const emojiMap = Object.fromEntries(state.products.map(p => [p.id, p.emoji]));
-      const lines = csvText.replace(/^﻿/, '').split(/\r?\n/).filter(Boolean);
+      const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
       const newProds = [];
       for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+        const cols = parseCsvLine(lines[i]);
         if (!cols || cols.length < 5) continue;
-        const clean = c => c.replace(/^"|"$/g, '').replace(/""/g, '"').trim();
+        const clean = c => (c || '').replace(/^"|"$/g, '').replace(/""/g, '"').trim();
         const id = clean(cols[0]) || ('p_' + Date.now() + '_' + i);
         const prices = {};
         state.stores.forEach((s, idx) => {
@@ -1154,7 +1174,7 @@
       const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
       const list = [];
       for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
+        const cols = parseCsvLine(lines[i]);
         if (!cols || cols.length < 4) continue;
         const clean = c => (c || '').replace(/^"|"$/g, '').replace(/""/g, '"').trim();
         const name = clean(cols[0]);
