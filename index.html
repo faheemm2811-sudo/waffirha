@@ -1080,6 +1080,7 @@
     });
 
     const LIVE_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1vx42YRUp-zVOxqbXv2mgtW_XhTTua1srf92PQGGoa4U/gviz/tq?tqx=out:csv&sheet=Prices';
+    const LIVE_DRIVERS_CSV_URL = 'https://docs.google.com/spreadsheets/d/1vx42YRUp-zVOxqbXv2mgtW_XhTTua1srf92PQGGoa4U/gviz/tq?tqx=out:csv&sheet=Drivers';
 
     function parseProductsFromCsvText(csvText) {
       const emojiMap = Object.fromEntries(state.products.map(p => [p.id, p.emoji]));
@@ -1130,6 +1131,71 @@
       } catch (err) {
         if (showNotification) showToast(state.lang === 'ar' ? 'تعذر الاتصال بـ Google Sheets حالياً' : 'Could not sync Google Sheets right now');
       }
+    }
+
+    function normalizeGovId(raw) {
+      const s = (raw || '').trim().toLowerCase();
+      if (!s) return 'capital';
+      if (s.includes('capital') || s.includes('عاصم') || s.includes('منام')) return 'capital';
+      if (s.includes('muharraq') || s.includes('محرق')) return 'muharraq';
+      if (s.includes('northern') || s.includes('شمال')) return 'northern';
+      if (s.includes('southern') || s.includes('جنوب') || s.includes('رفاع')) return 'southern';
+      return 'capital';
+    }
+
+    function normalizeBahrainPhone(raw) {
+      const digits = (raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.length === 8) return '973' + digits;
+      return digits;
+    }
+
+    function parseDriversFromCsvText(csvText) {
+      const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+      const list = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
+        if (!cols || cols.length < 4) continue;
+        const clean = c => (c || '').replace(/^"|"$/g, '').replace(/""/g, '"').trim();
+        const name = clean(cols[0]);
+        const nameEn = clean(cols[1]) || name;
+        const gov = normalizeGovId(clean(cols[2]));
+        const phone = normalizeBahrainPhone(clean(cols[3]));
+        const status = (cols[4] ? clean(cols[4]) : 'active').toLowerCase();
+        if (!name || !phone) continue;
+        if (status === 'off' || status === 'busy' || status === 'مشغول' || status === 'غير متاح') continue;
+        list.push({ id: 'sheet_d_' + i, name, nameEn, gov, phone, fromSheet: true });
+      }
+      return list;
+    }
+
+    async function syncLiveDrivers() {
+      try {
+        const res = await fetch(LIVE_DRIVERS_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const text = await res.text();
+        if (!text || text.trim().startsWith('<')) return;
+        const sheetDrivers = parseDriversFromCsvText(text);
+        if (sheetDrivers.length > 0) {
+          const localOnly = (state.drivers || []).filter(d => !d.fromSheet);
+          state.drivers = [...sheetDrivers, ...localOnly];
+          saveState();
+          renderPublicDrivers();
+          renderAdminDrivers();
+        }
+      } catch (e) {}
+    }
+
+    function buildDriverOrderText() {
+      const base = buildShoppingListText();
+      if (!base) return '';
+      const comp = calculateComparison();
+      const fee = 2.000;
+      const grandTotal = comp ? (comp.best.total + fee) : fee;
+      if (state.lang === 'en') {
+        return base + `\n🚚 Delivery Fee: ${formatPrice(fee)}\n💰 Estimated Total w/ Delivery: ${formatPrice(grandTotal)}\n📍 Location: [Please share your location pin here]`;
+      }
+      return base + `\n🚚 رسوم التوصيل: ${formatPrice(fee)}\n💰 الإجمالي التقديري مع التوصيل: ${formatPrice(grandTotal)}\n📍 الموقع: [أرسل موقعك على الخريطة هنا]`;
     }
 
     document.getElementById('btn-sync-sheet').addEventListener('click', () => syncLiveSheet(true));
@@ -1240,6 +1306,7 @@
     document.getElementById('btn-open-drivers').addEventListener('click', () => {
       renderPublicDrivers();
       driversModal.classList.remove('hidden'); driversModal.classList.add('flex');
+      syncLiveDrivers();
     });
     document.getElementById('btn-close-drivers').addEventListener('click', () => {
       driversModal.classList.add('hidden'); driversModal.classList.remove('flex');
@@ -1249,9 +1316,9 @@
     document.getElementById('public-drivers-list').addEventListener('click', (e) => {
       const btn = e.target.closest('.drv-wa-btn');
       if (!btn) return;
-      const msg = buildShoppingListText();
+      const msg = buildDriverOrderText();
       if (!msg) return;
-      const phone = (btn.dataset.driverWa || '').replace(/\D/g, '');
+      const phone = normalizeBahrainPhone(btn.dataset.driverWa || '');
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     });
 
@@ -1663,6 +1730,7 @@
       }
       if (window.lucide) lucide.createIcons();
       syncLiveSheet(false);
+      syncLiveDrivers();
     });
   </script>
 </body>
