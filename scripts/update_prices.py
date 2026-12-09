@@ -5,6 +5,7 @@ import os
 import random
 import time
 from re import DOTALL, IGNORECASE, search as rx_search, sub as rx_sub
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), '..', 'prices.csv')
@@ -60,6 +61,8 @@ FLYER_SOURCES = [
     ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-224"),
 ]
 
+GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
+
 
 def clean_html_text(html):
     txt = rx_sub(r'<script[^>]*>.*?</script>', ' ', html, flags=IGNORECASE | DOTALL)
@@ -70,7 +73,7 @@ def clean_html_text(html):
 
 def fetch_bytes(url):
     req = Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
-    with urlopen(req, timeout=20) as resp:
+    with urlopen(req, timeout=25) as resp:
         return getattr(resp, 'read')()
 
 
@@ -100,7 +103,7 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats):
         stats['same'] += 1
 
 
-def call_gemini_flyer(api_key, img_bytes, catalog_text):
+def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
     b64 = base64.b64encode(img_bytes).decode('ascii')
     prompt = (
         "Extract grocery item prices in Bahraini Dinar (BHD) from this supermarket flyer image. "
@@ -109,32 +112,38 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text):
         + "\nReturn ONLY a valid JSON array of objects like [{\"id\":\"p1\",\"price\":4.990}]. "
         "If nothing matches with high confidence, return []."
     )
-    payload = {
+    payload = json.dumps({
         "contents": [{
             "parts": [
                 {"text": prompt},
                 {"inline_data": {"mime_type": "image/jpeg", "data": b64}}
             ]
         }]
-    }
-    raw = ''
+    }).encode('utf-8')
+
     last_err = None
-    for model_name in ("gemini-flash-latest", "gemini-flash-lite-latest"):
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
-        req = Request(url, data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'})
-        try:
-            with urlopen(req, timeout=75) as resp:
-                raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
-            break
-        except Exception as e:
-            last_err = f"{model_name}: {e}"
-            time.sleep(5)
-    if not raw:
-        raise RuntimeError(last_err or "Gemini failed")
-    data = json.loads(raw)
-    txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
-    m = rx_search(r'\[.*\]', txt, DOTALL)
-    return json.loads(m[0]) if m else []
+    for model_name in GEMINI_MODELS:
+        for attempt in range(2):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+            req = Request(url, data=payload, headers={'Content-Type': 'application/json'})
+            try:
+                with urlopen(req, timeout=75) as resp:
+                    raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
+                data = json.loads(raw)
+                txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
+                m = rx_search(r'\[.*\]', txt, DOTALL)
+                return json.loads(m[0]) if m else []
+            except HTTPError as he:
+                last_err = f"{model_name}: HTTP Error {he.code}: {he.reason}"
+                if he.code in (429, 500, 502, 503, 504):
+                    time.sleep(8 if attempt == 0 else 4)
+                    continue
+                break
+            except Exception as exc:
+                last_err = f"{model_name}: {exc}"
+                time.sleep(6)
+    print(f"GEMINI_ERR {store}: {last_err}")
+    return []
 
 
 def main():
@@ -143,7 +152,7 @@ def main():
         fields = list(rows[0].keys()) if rows else []
 
     by_id = {r['id']: r for r in rows}
-    catalog_text = "\n".join(f"{r['id']}: {r['name_en']} ({r['name_ar']})" for r in rows[:140])
+    catalog_text = "\n".join(f"{r['id']}: {r['name_en']} ({r['name_ar']})" for r in rows)
     cache = {}
     stats = {'updated': 0, 'same': 0, 'miss': 0}
 
@@ -183,7 +192,7 @@ def main():
             for store, url, items in PW_SOURCES:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(random.randint(3000, 4200))
+                    page.wait_for_timeout(random.randint(2500, 3500))
                     body_text = page.inner_text('body')
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
@@ -199,13 +208,13 @@ def main():
                     try:
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
                         page.wait_for_timeout(4500)
-                        page.evaluate("window.scrollBy(0, 600)")
-                        page.wait_for_timeout(1500)
+                        page.evaluate("window.scrollBy(0, 1200)")
+                        page.wait_for_timeout(2000)
                         imgs = page.eval_on_selector_all(
                             'img',
-                            "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 250 && x.src.startsWith('http')).map(x => x.src)"
+                            "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
                         )
-                        unique_imgs = list(dict.fromkeys(imgs))[:3]
+                        unique_imgs = list(dict.fromkeys(imgs))[:6]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)}")
                         for img_url in unique_imgs:
                             try:
@@ -213,14 +222,11 @@ def main():
                             except Exception as iexc:
                                 print(f"IMG_ERR {store}: {iexc}")
                                 continue
-                            try:
-                                matches = call_gemini_flyer(api_key, img_bytes, catalog_text)
-                                print(f"GEMINI_MATCH {store}: count={len(matches)}")
-                                for item in matches:
-                                    apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats)
-                                time.sleep(6)
-                            except Exception as gexc:
-                                print(f"GEMINI_ERR {store}: {gexc}")
+                            matches = call_gemini_flyer(api_key, img_bytes, catalog_text, store)
+                            print(f"GEMINI_MATCH {store}: count={len(matches)}")
+                            for item in matches:
+                                apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats)
+                            time.sleep(6)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
 
