@@ -2,7 +2,7 @@ import csv
 import os
 import random
 import time
-from re import IGNORECASE, findall, search as rx_search
+from re import DOTALL, IGNORECASE, search as rx_search
 from urllib.request import Request, urlopen
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), '..', 'prices.csv')
@@ -34,35 +34,35 @@ HTML_SOURCES = [
 
 PW_SOURCES = [
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-rice-pasta-noodles-rice/", [
-        ("p1", r"Tilda[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
-        ("p2", r"Abu\s*Kass[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
-        ("p3", r"Sunwhite[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p1", r"Tilda.{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p2", r"Abu\s*Kass.{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p3", r"Sunwhite.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/Online-Exclusive/c/CPBHN037/", [
-        ("p131", r"Al\s*Walimah[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
-        ("p52", r"White\s*Egg[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
-        ("p56", r"Sadia\s*Chicken[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p131", r"Al\s*Walimah.{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p52", r"White\s*Egg.{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p56", r"Sadia\s*Chicken.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Afia", [
-        ("p4", r"Afia[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p4", r"Afia.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Noor", [
-        ("p5", r"Noor[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p5", r"Noor.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Al%20Osra", [
-        ("p10", r"Fine\s*Sugar[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p10", r"Fine\s*Sugar.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Saudia", [
-        ("p16", r"Tomato\s*Paste[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p16", r"Tomato\s*Paste.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Almarai", [
-        ("p36", r"UHT[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p36", r"UHT.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Nido", [
-        ("p38", r"Nido[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p38", r"Nido.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("لولو هايبرماركت", "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Tide", [
-        ("p86", r"Tide[^0-9]{0,140}?(\d+\.\d{2,3})\s*BHD"),
+        ("p86", r"Tide.{0,140}?(\d+\.\d{2,3})\s*BHD"),
     ]),
     ("نستو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/nesto-441/products/38/rice", [
         ("p1", r"Tilda"),
@@ -94,21 +94,23 @@ def is_sane_price(old_val, new_val):
     return True
 
 
-def apply_price(by_id, pid, store, new_val, source_tag):
+def apply_price(by_id, pid, store, new_val, source_tag, stats):
     if pid not in by_id or store not in by_id[pid]:
-        return 0
+        return
     try:
         old_val = float(by_id[pid][store] or 0)
     except Exception:
         old_val = 0.0
     if not is_sane_price(old_val, new_val):
         print(f"SKIP_SANITY {pid} {store}: old={old_val:.3f} new={new_val:.3f}")
-        return 0
+        return
     if abs(old_val - new_val) > 0.0005:
         by_id[pid][store] = f"{new_val:.3f}"
+        stats['updated'] += 1
         print(f"UPDATED [{source_tag}] {pid} {store}: {old_val:.3f} -> {new_val:.3f}")
-        return 1
-    return 0
+    else:
+        stats['same'] += 1
+        print(f"SAME [{source_tag}] {pid} {store}: {new_val:.3f}")
 
 
 def main():
@@ -118,25 +120,28 @@ def main():
 
     by_id = {r['id']: r for r in rows}
     cache = {}
-    updated = 0
+    stats = {'updated': 0, 'same': 0, 'miss': 0}
 
     for pid, store, url, pattern in HTML_SOURCES:
         if url not in cache:
             try:
                 cache[url] = fetch_html(url)
-                time.sleep(random.uniform(2.0, 4.5))
+                print(f"HTML_OK {url} len={len(cache[url])}")
+                time.sleep(random.uniform(2.0, 4.0))
             except Exception as exc:
                 print(f"HTML_ERR {url}: {exc}")
                 cache[url] = ''
         html = cache[url]
         if not html:
             continue
-        m = rx_search(pattern, html, IGNORECASE)
+        m = rx_search(pattern, html, IGNORECASE | DOTALL)
         if m:
             try:
-                updated += apply_price(by_id, pid, store, float(m[1]), 'HTML')
+                apply_price(by_id, pid, store, float(m[1]), 'HTML', stats)
             except Exception:
-                pass
+                stats['miss'] += 1
+        else:
+            stats['miss'] += 1
 
     try:
         from playwright.sync_api import sync_playwright
@@ -150,32 +155,36 @@ def main():
             for store, url, items in PW_SOURCES:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(random.randint(4000, 7500))
+                    page.wait_for_timeout(random.randint(4000, 6500))
+                    title = page.title()
                     body_text = page.inner_text('body')
-                    html_text = page.content()
-                    combined = body_text + "\n" + html_text
+                    print(f"PW_PAGE {store} title={title!r} len={len(body_text)}")
                     if 'd4donline.com' in url:
                         for pid, kw in items:
-                            m = rx_search(kw + r'.{0,140}?BHD\s*(\d+\.\d{2,3})', combined, IGNORECASE)
+                            m = rx_search(kw + r'.{0,140}?(?:BHD|BD)\s*(\d+\.\d{2,3})', body_text, IGNORECASE | DOTALL)
                             if m:
-                                updated += apply_price(by_id, pid, store, float(m[1]), 'PW-D4D')
+                                apply_price(by_id, pid, store, float(m[1]), 'PW-D4D', stats)
+                            else:
+                                stats['miss'] += 1
                     else:
                         for pid, pat in items:
-                            m = rx_search(pat, combined, IGNORECASE)
+                            m = rx_search(pat, body_text, IGNORECASE | DOTALL)
                             if m:
-                                updated += apply_price(by_id, pid, store, float(m[1]), 'PW')
+                                apply_price(by_id, pid, store, float(m[1]), 'PW', stats)
+                            else:
+                                stats['miss'] += 1
                 except Exception as exc:
                     print(f"PW_ERR {url}: {exc}")
             browser.close()
     except Exception as exc:
         print(f"PLAYWRIGHT_UNAVAILABLE: {exc}")
 
-    if updated > 0 and fields:
+    if stats['updated'] > 0 and fields:
         with open(CSV_PATH, 'w', encoding='utf-8-sig', newline='') as f:
             writer = csv.DictWriter(f, fieldnames=fields)
             writer.writeheader()
             writer.writerows(rows)
-    print(f"Total updated prices: {updated}")
+    print(f"SUMMARY updated={stats['updated']} same={stats['same']} miss={stats['miss']}")
 
 
 if __name__ == '__main__':
