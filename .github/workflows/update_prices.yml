@@ -9,22 +9,32 @@ permissions:
   contents: write
 
 jobs:
-  update:
+  update-prices:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Fetch latest Bahrain store prices
-        run: python3 scripts/update_prices.py
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Run price scraper
+        run: python scripts/update_prices.py
+
       - name: Commit updated prices
         env:
-          GIT_AUTHOR_NAME: "Waffirha Bot"
-          GIT_COMMITTER_NAME: "Waffirha Bot"
-          GIT_AUTHOR_EMAIL: "bot@waffirha.local"
-          GIT_COMMITTER_EMAIL: "bot@waffirha.local"
+          GIT_AUTHOR_NAME: waffirha-bot
+          GIT_AUTHOR_EMAIL: bot@users.noreply.github.com
+          GIT_COMMITTER_NAME: waffirha-bot
+          GIT_COMMITTER_EMAIL: bot@users.noreply.github.com
         run: |
           git add prices.csv
-          git diff --staged --quiet || git commit -m "Auto-update Bahrain grocery prices"
+          git diff --cached --quiet || git commit -m "chore: daily price sync"
           git push
