@@ -86,21 +86,21 @@
         </div>
 
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm">
+          <button type="button" id="btn-step-1" class="bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200 hover:border-emerald-300 rounded-2xl p-2.5 shadow-sm transition cursor-pointer select-none">
             <div class="text-base">1️⃣</div>
             <div id="step1-title" class="text-xs font-extrabold text-slate-900 mt-0.5">اختر مقاضيك</div>
             <div id="step1-sub" class="text-[10px] text-slate-500">أضف السلع للسلة</div>
-          </div>
-          <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm">
+          </button>
+          <button type="button" id="btn-step-2" class="bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200 hover:border-emerald-300 rounded-2xl p-2.5 shadow-sm transition cursor-pointer select-none">
             <div class="text-base">2️⃣</div>
             <div id="step2-title" class="text-xs font-extrabold text-slate-900 mt-0.5">شوف الأرخص</div>
             <div id="step2-sub" class="text-[10px] text-slate-500">مقارنة 12 متجر</div>
-          </div>
-          <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm">
+          </button>
+          <button type="button" id="btn-step-3" class="bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200 hover:border-emerald-300 rounded-2xl p-2.5 shadow-sm transition cursor-pointer select-none">
             <div class="text-base">3️⃣</div>
             <div id="step3-title" class="text-xs font-extrabold text-slate-900 mt-0.5">اطلب وتابع</div>
             <div id="step3-sub" class="text-[10px] text-slate-500">توصيل 1.000 د.ب</div>
-          </div>
+          </button>
         </div>
 
         <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-3">
@@ -1458,6 +1458,27 @@
     });
     document.getElementById('btn-nav-shop').addEventListener('click', () => setActiveView('shop'));
     document.getElementById('btn-nav-tracking').addEventListener('click', () => setActiveView('tracking'));
+    document.getElementById('btn-step-1').addEventListener('click', () => {
+      const el = document.getElementById('search-input');
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+    });
+    document.getElementById('btn-step-2').addEventListener('click', () => {
+      if (Object.keys(cart).length === 0) {
+        document.getElementById('btn-preset-family').click();
+      }
+      const target = document.getElementById('comparison-box').classList.contains('hidden')
+        ? document.getElementById('cart-heading')
+        : document.getElementById('comparison-box');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('btn-step-3').addEventListener('click', () => {
+      const orders = loadOrders();
+      if (orders.length > 0 || Object.keys(cart).length === 0) {
+        setActiveView('tracking');
+      } else {
+        document.getElementById('btn-open-checkout').click();
+      }
+    });
     document.getElementById('btn-nav-driver').addEventListener('click', () => setActiveView('driver'));
     document.getElementById('btn-tracking-go-shop').addEventListener('click', () => setActiveView('shop'));
 
