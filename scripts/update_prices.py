@@ -187,8 +187,10 @@ def main():
             if api_key:
                 for store, url in FLYER_SOURCES:
                     try:
-                        page.goto(url, wait_until='networkidle', timeout=25000)
-                        page.wait_for_timeout(3000)
+                        page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                        page.wait_for_timeout(4500)
+                        page.evaluate("window.scrollBy(0, 600)")
+                        page.wait_for_timeout(1500)
                         imgs = page.eval_on_selector_all(
                             'img',
                             "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 250 && x.src.startsWith('http')).map(x => x.src)"
