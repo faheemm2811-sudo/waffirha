@@ -1,4 +1,6 @@
+import base64
 import csv
+import json
 import os
 import random
 import time
@@ -17,27 +19,16 @@ HTML_SOURCES = [
     ("p105", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Carrots.{0,220}?(\d+\.\d{2,3})"),
     ("p106", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Green\s*Capsicum.{0,220}?(\d+\.\d{2,3})"),
     ("p108", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Eggplant.{0,220}?(\d+\.\d{2,3})"),
-    ("p109", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"(?:Zucchini|Marrow).{0,220}?(\d+\.\d{2,3})"),
-    ("p110", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Iceberg\s*Lettuce.{0,220}?(\d+\.\d{2,3})"),
     ("p111", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Cabbage\s*White.{0,220}?(\d+\.\d{2,3})"),
     ("p112", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Cauliflower.{0,220}?(\d+\.\d{2,3})"),
-    ("p113", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Okra.{0,220}?(\d+\.\d{2,3})"),
     ("p114", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Garlic.{0,220}?(\d+\.\d{2,3})"),
     ("p115", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Ginger.{0,220}?(\d+\.\d{2,3})"),
     ("p116", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Coriander.{0,220}?(\d+\.\d{2,3})"),
     ("p107", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Lemon.{0,220}?(\d+\.\d{2,3})"),
     ("p117", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Banana.{0,220}?(\d+\.\d{2,3})"),
-    ("p118", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Royal\s*Gala.{0,220}?(\d+\.\d{2,3})"),
-    ("p119", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Granny\s*Smith.{0,220}?(\d+\.\d{2,3})"),
-    ("p120", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Valencia\s*Orange.{0,220}?(\d+\.\d{2,3})"),
-    ("p121", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Mandarin.{0,220}?(\d+\.\d{2,3})"),
-    ("p122", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Grapes.{0,220}?(\d+\.\d{2,3})"),
-    ("p123", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Pomegranate.{0,220}?(\d+\.\d{2,3})"),
     ("p124", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Watermelon.{0,220}?(\d+\.\d{2,3})"),
     ("p125", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Melon.{0,220}?(\d+\.\d{2,3})"),
     ("p127", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Strawberry.{0,220}?(\d+\.\d{2,3})"),
-    ("p128", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Avocado.{0,220}?(\d+\.\d{2,3})"),
-    ("p129", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Kiwi.{0,220}?(\d+\.\d{2,3})"),
 ]
 
 PW_SOURCES = [
@@ -48,11 +39,9 @@ PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/GOODY/", [("p23", r"Tuna.{0,180}?(\d+\.\d{2,3})"), ("p26", r"Peanut\s*Butter.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HEINZ/", [("p31", r"Heinz.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/MAGGI/", [("p35", r"Maggi.{0,180}?(\d+\.\d{2,3})")]),
-    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PUCK/", [("p43", r"Cream\s*Cheese.{0,180}?(\d+\.\d{2,3})"), ("p50", r"Thick\s*Cream.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PUCK/", [("p43", r"Cream\s*Cheese.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/KRAFT/", [("p44", r"Cheddar.{0,180}?(\d+\.\d{2,3})"), ("p47", r"Cream\s*Cheese.{0,180}?(\d+\.\d{2,3})")]),
-    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/LURPAK/", [("p49", r"Lurpak.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SADIA/", [("p56", r"Sadia.{0,180}?(\d+\.\d{2,3})")]),
-    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AMERICANA/", [("p62", r"Nuggets.{0,180}?(\d+\.\d{2,3})"), ("p63", r"Chicken\s*Burger.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/LIPTON/", [("p74", r"Lipton.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/NESCAFE/", [("p76", r"Nescafe.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PEPSI/", [("p82", r"Pepsi.{0,180}?(\d+\.\d{2,3})")]),
@@ -65,6 +54,12 @@ PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/KLEENEX/", [("p93", r"Kleenex.{0,180}?(\d+\.\d{2,3})")]),
 ]
 
+FLYER_SOURCES = [
+    ("نستو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/nesto-441"),
+    ("لولو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/lulu-hypermarket-4"),
+    ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-224"),
+]
+
 
 def clean_html_text(html):
     txt = rx_sub(r'<script[^>]*>.*?</script>', ' ', html, flags=IGNORECASE | DOTALL)
@@ -73,10 +68,10 @@ def clean_html_text(html):
     return rx_sub(r'\s+', ' ', txt)
 
 
-def fetch_html(url):
+def fetch_bytes(url):
     req = Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
-    with urlopen(req, timeout=15) as resp:
-        return getattr(resp, 'read')().decode('utf-8', errors='ignore')
+    with urlopen(req, timeout=20) as resp:
+        return getattr(resp, 'read')()
 
 
 def is_sane_price(old_val, new_val):
@@ -105,22 +100,49 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats):
         stats['same'] += 1
 
 
+def call_gemini_flyer(api_key, img_bytes, catalog_text):
+    b64 = base64.b64encode(img_bytes).decode('ascii')
+    prompt = (
+        "Extract grocery item prices in Bahraini Dinar (BHD) from this supermarket flyer image. "
+        "Match ONLY when BOTH the brand/product AND pack size/weight clearly match an item in this list:\n"
+        + catalog_text
+        + "\nReturn ONLY a valid JSON array of objects like [{\"id\":\"p1\",\"price\":4.990}]. "
+        "If nothing matches with high confidence, return []."
+    )
+    payload = {
+        "contents": [{
+            "parts": [
+                {"text": prompt},
+                {"inline_data": {"mime_type": "image/jpeg", "data": b64}}
+            ]
+        }]
+    }
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    req = Request(url, data=json.dumps(payload).encode('utf-8'), headers={'Content-Type': 'application/json'})
+    with urlopen(req, timeout=45) as resp:
+        raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
+    data = json.loads(raw)
+    txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
+    m = rx_search(r'\[.*\]', txt, DOTALL)
+    return json.loads(m[0]) if m else []
+
+
 def main():
     with open(CSV_PATH, 'r', encoding='utf-8-sig', newline='') as f:
         rows = list(csv.DictReader(f))
         fields = list(rows[0].keys()) if rows else []
 
     by_id = {r['id']: r for r in rows}
+    catalog_text = "\n".join(f"{r['id']}: {r['name_en']} ({r['name_ar']})" for r in rows[:140])
     cache = {}
     stats = {'updated': 0, 'same': 0, 'miss': 0}
 
     for pid, store, url, pattern in HTML_SOURCES:
         if url not in cache:
             try:
-                raw = fetch_html(url)
+                raw = fetch_bytes(url).decode('utf-8', errors='ignore')
                 cache[url] = clean_html_text(raw)
-                print(f"HTML_OK {url} text_len={len(cache[url])}")
-                time.sleep(random.uniform(1.5, 3.0))
+                time.sleep(random.uniform(1.5, 2.5))
             except Exception as exc:
                 print(f"HTML_ERR {url}: {exc}")
                 cache[url] = ''
@@ -136,6 +158,8 @@ def main():
         else:
             stats['miss'] += 1
 
+    api_key = os.environ.get('GEMINI_API_KEY', '').strip()
+
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
@@ -145,10 +169,11 @@ def main():
                 locale='en-BH'
             )
             page = context.new_page()
+
             for store, url, items in PW_SOURCES:
                 try:
                     page.goto(url, wait_until='networkidle', timeout=25000)
-                    page.wait_for_timeout(random.randint(2500, 3800))
+                    page.wait_for_timeout(random.randint(2000, 3200))
                     body_text = page.inner_text('body')
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
@@ -158,6 +183,31 @@ def main():
                             stats['miss'] += 1
                 except Exception as exc:
                     print(f"PW_ERR {url}: {exc}")
+
+            if api_key:
+                for store, url in FLYER_SOURCES:
+                    try:
+                        page.goto(url, wait_until='networkidle', timeout=25000)
+                        page.wait_for_timeout(3000)
+                        imgs = page.eval_on_selector_all(
+                            'img',
+                            "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 250 && x.src.startsWith('http')).map(x => x.src)"
+                        )
+                        unique_imgs = list(dict.fromkeys(imgs))[:3]
+                        print(f"FLYER_IMGS {store}: found={len(unique_imgs)}")
+                        for img_url in unique_imgs:
+                            try:
+                                img_bytes = fetch_bytes(img_url)
+                                matches = call_gemini_flyer(api_key, img_bytes, catalog_text)
+                                print(f"GEMINI_MATCH {store}: count={len(matches)}")
+                                for item in matches:
+                                    apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats)
+                                time.sleep(4)
+                            except Exception as gexc:
+                                print(f"GEMINI_ERR {store}: {gexc}")
+                    except Exception as exc:
+                        print(f"FLYER_ERR {url}: {exc}")
+
             browser.close()
     except Exception as exc:
         print(f"PLAYWRIGHT_UNAVAILABLE: {exc}")
