@@ -8,41 +8,38 @@ from urllib.request import Request, urlopen
 CSV_PATH = os.path.join(os.path.dirname(__file__), '..', 'prices.csv')
 
 HTML_SOURCES = [
-    ("p1", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Tilda.{0,220}?(\d+\.\d{2,3})"),
-    ("p27", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Sandwich\s*Bread.{0,220}?(\d+\.\d{2,3})"),
-    ("p101", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Local\s*Tomato.{0,220}?(\d+\.\d{2,3})"),
-    ("p102", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Red\s*Indian\s*Onion.{0,220}?(\d+\.\d{2,3})"),
-    ("p103", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Potato.{0,220}?(\d+\.\d{2,3})"),
-    ("p104", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Small\s*Cucumber.{0,220}?(\d+\.\d{2,3})"),
-    ("p105", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Carrots.{0,220}?(\d+\.\d{2,3})"),
-    ("p106", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Green\s*Capsicum.{0,220}?(\d+\.\d{2,3})"),
-    ("p108", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Eggplant.{0,220}?(\d+\.\d{2,3})"),
-    ("p111", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Cabbage\s*White.{0,220}?(\d+\.\d{2,3})"),
-    ("p112", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Cauliflower.{0,220}?(\d+\.\d{2,3})"),
-    ("p114", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Garlic.{0,220}?(\d+\.\d{2,3})"),
-    ("p115", "الأسرة أونلاين", "https://www.alosraonline.com/vegetables.html", r"Ginger.{0,220}?(\d+\.\d{2,3})"),
-    ("p107", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Lemon.{0,220}?(\d+\.\d{2,3})"),
-    ("p117", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Banana.{0,220}?(\d+\.\d{2,3})"),
-    ("p124", "الأسرة أونلاين", "https://www.alosraonline.com/", r"Watermelon.{0,220}?(\d+\.\d{2,3})"),
+    ("p1", "أسواق الأسرة", "https://www.alosraonline.com/", r"Tilda.{0,220}?(\d+\.\d{2,3})"),
+    ("p27", "أسواق الأسرة", "https://www.alosraonline.com/", r"Sandwich\s*Bread.{0,220}?(\d+\.\d{2,3})"),
+    ("p101", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Local\s*Tomato.{0,220}?(\d+\.\d{2,3})"),
+    ("p102", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Red\s*Indian\s*Onion.{0,220}?(\d+\.\d{2,3})"),
+    ("p103", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Potato.{0,220}?(\d+\.\d{2,3})"),
+    ("p104", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Small\s*Cucumber.{0,220}?(\d+\.\d{2,3})"),
+    ("p105", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Carrots.{0,220}?(\d+\.\d{2,3})"),
+    ("p106", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Green\s*Capsicum.{0,220}?(\d+\.\d{2,3})"),
+    ("p108", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Eggplant.{0,220}?(\d+\.\d{2,3})"),
+    ("p111", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Cabbage\s*White.{0,220}?(\d+\.\d{2,3})"),
+    ("p112", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Cauliflower.{0,220}?(\d+\.\d{2,3})"),
+    ("p114", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Garlic.{0,220}?(\d+\.\d{2,3})"),
+    ("p115", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Ginger.{0,220}?(\d+\.\d{2,3})"),
+    ("p107", "أسواق الأسرة", "https://www.alosraonline.com/", r"Lemon.{0,220}?(\d+\.\d{2,3})"),
+    ("p117", "أسواق الأسرة", "https://www.alosraonline.com/", r"Banana.{0,220}?(\d+\.\d{2,3})"),
+    ("p124", "أسواق الأسرة", "https://www.alosraonline.com/", r"Watermelon.{0,220}?(\d+\.\d{2,3})"),
 ]
 
 PW_SOURCES = [
-    ("سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [
         ("p4", r"Afia.{0,180}?(\d+\.\d{2,3})"),
     ]),
-    ("سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HEINZ/", [
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HEINZ/", [
         ("p31", r"Heinz.{0,180}?(\d+\.\d{2,3})"),
     ]),
-    ("سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/ALMARAI/", [
-        ("p36", r"Almarai.{0,180}?(\d+\.\d{2,3})"),
-    ]),
-    ("سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SADIA/", [
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SADIA/", [
         ("p56", r"Sadia.{0,180}?(\d+\.\d{2,3})"),
     ]),
-    ("سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TIDE/", [
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TIDE/", [
         ("p86", r"Tide.{0,180}?(\d+\.\d{2,3})"),
     ]),
-    ("سوبر ماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/FAIRY/", [
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/FAIRY/", [
         ("p89", r"Fairy.{0,180}?(\d+\.\d{2,3})"),
     ]),
 ]
