@@ -1463,7 +1463,7 @@
       if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
     });
     document.getElementById('btn-step-2').addEventListener('click', () => {
-      if (Object.keys(cart).length === 0) {
+      if (Object.keys(state.cart).length === 0) {
         document.getElementById('btn-preset-family').click();
       }
       const target = document.getElementById('comparison-box').classList.contains('hidden')
@@ -1472,8 +1472,8 @@
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.getElementById('btn-step-3').addEventListener('click', () => {
-      const orders = loadOrders();
-      if (orders.length > 0 || Object.keys(cart).length === 0) {
+      const orders = state.orders || [];
+      if (orders.length > 0 || Object.keys(state.cart).length === 0) {
         setActiveView('tracking');
       } else {
         document.getElementById('btn-open-checkout').click();
