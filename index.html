@@ -19,7 +19,7 @@
   <style>
     body {
       font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
+      background-color: #f3f5f7;
     }
     html[lang="en"] body {
       font-family: 'Inter', 'Tajawal', system-ui, -apple-system, sans-serif;
@@ -28,7 +28,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-900 antialiased min-h-screen flex flex-col bg-[#f3f5f7]">
 
   <!-- Top Cheapest Supermarket Alert Banner -->
   <div id="top-cheapest-alert" class="bg-slate-900 text-white text-xs sm:text-sm font-bold py-2 px-4 text-center flex items-center justify-center gap-2">
@@ -42,7 +42,7 @@
   </div>
 
   <!-- Top Navigation -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/70 sticky top-0 z-30 shadow-[0_1px_8px_rgba(15,23,42,0.04)]">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
         <img src="data:image/jpeg;base64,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" alt="وَفّرها" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-emerald-100 shrink-0" />
@@ -76,53 +76,54 @@
     <!-- VIEW 1: PUBLIC SHOP & CART COMPARISON -->
     <section id="view-shop" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <div class="lg:col-span-7 space-y-4">
-        <div class="bg-gradient-to-l from-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div id="banner-tag" class="text-xs font-bold text-emerald-100 mb-0.5">خدمة مجانية للجميع في البحرين</div>
-            <h2 id="banner-title" class="text-base sm:text-lg font-extrabold">أضف مقاضيك وشوف أرخص سوبرماركت اليوم</h2>
+      <div class="lg:col-span-7 space-y-3.5">
+        <div class="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 rounded-3xl p-4 sm:p-5 text-white shadow-lg shadow-emerald-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative z-10">
+            <div id="banner-tag" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-100 bg-white/15 backdrop-blur-sm px-2.5 py-0.5 rounded-full mb-1.5">خدمة مجانية للجميع في البحرين</div>
+            <h2 id="banner-title" class="text-base sm:text-xl font-extrabold tracking-tight">أضف مقاضيك وشوف أرخص سوبرماركت اليوم</h2>
           </div>
-          <button id="btn-preset-family" class="shrink-0 bg-white text-emerald-700 hover:bg-emerald-50 px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <button id="btn-preset-family" class="relative z-10 shrink-0 bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md transition flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
             <span id="btn-preset-text">سلة عائلة جاهزة</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <button type="button" id="btn-step-1" class="bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200 hover:border-emerald-300 rounded-2xl p-2.5 shadow-sm transition cursor-pointer select-none">
-            <div class="text-base">1️⃣</div>
-            <div id="step1-title" class="text-xs font-extrabold text-slate-900 mt-0.5">اختر مقاضيك</div>
-            <div id="step1-sub" class="text-[10px] text-slate-500">أضف السلع للسلة</div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" id="btn-step-1" class="shrink-0 bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200/80 rounded-full px-3.5 py-1.5 shadow-sm transition cursor-pointer flex items-center gap-2">
+            <i data-lucide="shopping-basket" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span id="step1-title" class="text-xs font-extrabold text-slate-800">اختر مقاضيك</span>
+            <span id="step1-sub" class="text-[10px] text-slate-400 hidden sm:inline">أضف السلع</span>
           </button>
-          <button type="button" id="btn-step-2" class="bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200 hover:border-emerald-300 rounded-2xl p-2.5 shadow-sm transition cursor-pointer select-none">
-            <div class="text-base">2️⃣</div>
-            <div id="step2-title" class="text-xs font-extrabold text-slate-900 mt-0.5">شوف الأرخص</div>
-            <div id="step2-sub" class="text-[10px] text-slate-500">مقارنة 12 متجر</div>
+          <button type="button" id="btn-step-2" class="shrink-0 bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200/80 rounded-full px-3.5 py-1.5 shadow-sm transition cursor-pointer flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span id="step2-title" class="text-xs font-extrabold text-slate-800">شوف الأرخص</span>
+            <span id="step2-sub" class="text-[10px] text-slate-400 hidden sm:inline">12 متجر</span>
           </button>
-          <button type="button" id="btn-step-3" class="bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200 hover:border-emerald-300 rounded-2xl p-2.5 shadow-sm transition cursor-pointer select-none">
-            <div class="text-base">3️⃣</div>
-            <div id="step3-title" class="text-xs font-extrabold text-slate-900 mt-0.5">اطلب وتابع</div>
-            <div id="step3-sub" class="text-[10px] text-slate-500">توصيل 2.000 د.ب</div>
+          <button type="button" id="btn-step-3" class="shrink-0 bg-white hover:bg-emerald-50 active:scale-95 border border-slate-200/80 rounded-full px-3.5 py-1.5 shadow-sm transition cursor-pointer flex items-center gap-2">
+            <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span id="step3-title" class="text-xs font-extrabold text-slate-800">اطلب وتابع</span>
+            <span id="step3-sub" class="text-[10px] text-slate-400 hidden sm:inline">توصيل سريع</span>
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-3">
+        <div class="bg-white rounded-3xl p-3 border border-slate-200/70 shadow-[0_2px_12px_rgba(15,23,42,0.04)] space-y-2.5">
           <div class="relative">
             <i data-lucide="search" id="search-icon" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
             <input id="search-input" type="text" placeholder="ابحث عن سلعة أو ماركة (مثلاً: أبو كاس، عافية، المراعي)..."
-              class="w-full bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+              class="w-full bg-slate-50 border border-slate-200/80 rounded-2xl pr-10 pl-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
           </div>
-          <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+          <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         </div>
 
-        <div id="honesty-note" class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">
-          ملاحظة أمانة: تتضمن القائمة أسعاراً موثقة من المتاجر الإلكترونية (مثل لولو والجزيرة) وأسعاراً استرشادية للمتاجر الأخرى لحين تحديثها من عروض الأسبوع، وقد تختلف قليلاً داخل الفروع.
+        <div id="honesty-note" class="bg-white/80 border border-slate-200/80 text-slate-600 rounded-2xl px-3.5 py-2 text-[11px] leading-relaxed flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span>الأسعار المعلّمة بـ <strong class="text-emerald-700">مؤكّد</strong> محدثة يومياً من المتاجر، والباقي <strong class="text-slate-700">تقريبي</strong> لحين تفعيل العروض.</span>
         </div>
-        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </div>
 
       <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-3xl border border-slate-200/70 shadow-[0_4px_20px_rgba(15,23,42,0.06)] overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
             <div class="flex items-center gap-2">
               <i data-lucide="calculator" class="w-5 h-5 text-emerald-600"></i>
@@ -234,7 +235,7 @@
         <div id="admin-drivers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-3xl border border-slate-200/70 shadow-[0_4px_20px_rgba(15,23,42,0.06)] overflow-hidden">
         <div class="overflow-x-auto max-h-[520px]">
           <table class="w-full text-xs sm:text-sm" id="price-table">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold sticky top-0">
@@ -620,7 +621,10 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.lang) state.lang = parsed.lang;
-        if (parsed.products && parsed.products.length) state.products = parsed.products;
+        if (parsed.products && parsed.products.length) {
+          const defImgMap = Object.fromEntries(DEFAULT_PRODUCTS.map(p => [p.id, p.img || '']));
+          state.products = parsed.products.map(p => ({ ...p, img: p.img || defImgMap[p.id] || '' }));
+        }
         if (parsed.cart) state.cart = parsed.cart;
         if (parsed.drivers && parsed.drivers.length) state.drivers = parsed.drivers;
         if (parsed.orders) state.orders = parsed.orders;
@@ -813,42 +817,50 @@
         const maxPrice = Math.max(...priceVals);
         const minStore = state.stores.find(s => Number(p.prices[s.id]) === minPrice);
         const minVerified = minStore ? isVerifiedPrice(minStore.name, p.id) : false;
+        const savePct = maxPrice > minPrice ? Math.round(((maxPrice - minPrice) / maxPrice) * 100) : 0;
+        const badgePill = minVerified
+          ? `<span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-50/95 border border-emerald-200 px-1.5 py-0.5 rounded-full backdrop-blur-sm">✓ ${state.lang === 'ar' ? 'مؤكّد' : 'Verified'}</span>`
+          : `<span class="text-[9px] font-bold text-slate-500 bg-white/90 border border-slate-200/80 px-1.5 py-0.5 rounded-full backdrop-blur-sm">~ ${state.lang === 'ar' ? 'تقريبي' : 'Est.'}</span>`;
+        const savePill = savePct >= 10
+          ? `<span class="text-[9px] font-extrabold text-rose-600 bg-rose-50/95 border border-rose-200 px-1.5 py-0.5 rounded-full">-${savePct}%</span>`
+          : '';
+        const storeLabel = minStore ? getStoreName(minStore) : '';
 
         return `
-          <div class="bg-white rounded-2xl p-3.5 border ${qty > 0 ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-200'} shadow-sm flex flex-col justify-between gap-3 transition">
-            <div class="flex items-start gap-2.5">
-              ${productThumbHtml(p, 'w-14 h-14')}
-              <div>
-                <div class="flex flex-wrap items-center gap-1">
-                  <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${getCategoryLabel(p.category)}</span>
-                  ${p.stockStatus === 'out' ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">${state.lang === 'ar' ? 'غير متوفر' : 'Out of stock'}</span>` : p.stockStatus === 'low' ? `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">${state.lang === 'ar' ? 'كمية محدودة' : 'Low stock'}</span>` : `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50/60 px-1.5 py-0.5 rounded-full">${state.lang === 'ar' ? 'متوفر' : 'In stock'}</span>`}
-                </div>
-                <h4 class="font-bold text-sm text-slate-900 mt-1 leading-snug">${getProductName(p)}</h4>
+          <div class="group bg-white rounded-3xl p-2.5 sm:p-3 border ${qty > 0 ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-md' : 'border-slate-200/70 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md'} flex flex-col justify-between gap-2 transition-all duration-200">
+            <div>
+              <div class="relative h-28 sm:h-32 w-full bg-[#F8FAFC] rounded-2xl flex items-center justify-center overflow-hidden p-2 mb-2">
+                ${p.img
+                  ? `<img src="${p.img}" alt="${getProductName(p).replace(/"/g, '&quot;')}" loading="lazy" referrerpolicy="no-referrer" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><span style="display:none" class="text-4xl items-center justify-center">${p.emoji || '🛒'}</span>`
+                  : `<span class="text-4xl">${p.emoji || '🛒'}</span>`}
+                <div class="absolute top-1.5 right-1.5 flex items-center gap-1">${badgePill}</div>
+                ${savePill ? `<div class="absolute top-1.5 left-1.5">${savePill}</div>` : ''}
               </div>
+              <h4 class="font-bold text-xs sm:text-[13px] text-slate-900 line-clamp-2 min-h-[2.2rem] leading-snug">${getProductName(p)}</h4>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5">${storeLabel}</div>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-              <div>
-                <div class="text-[11px] text-slate-400">${t('startsFrom')}</div>
-                <div class="text-sm font-extrabold text-emerald-700 flex flex-wrap items-center gap-1">${formatPrice(minPrice)}
-                  ${maxPrice > minPrice ? `<span class="text-[11px] text-slate-400 line-through font-normal">${formatPrice(maxPrice)}</span>` : ''}
-                  ${priceBadgeHtml(minVerified)}
-                </div>
+
+            <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-emerald-700 leading-tight">${formatPrice(minPrice)}</div>
+                ${maxPrice > minPrice ? `<div class="text-[10px] text-slate-400 line-through">${formatPrice(maxPrice)}</div>` : `<div class="text-[10px] text-transparent">.</div>`}
               </div>
               ${p.stockStatus === 'out' ? `
-                <button disabled class="bg-slate-200 text-slate-500 px-3 py-1.5 rounded-xl text-xs font-bold cursor-not-allowed">${state.lang === 'ar' ? 'غير متوفر' : 'Unavailable'}</button>
+                <button disabled class="bg-slate-100 text-slate-400 px-2.5 py-1.5 rounded-full text-[11px] font-bold cursor-not-allowed">${state.lang === 'ar' ? 'نفد' : 'Out'}</button>
               ` : qty === 0 ? `
-                <button data-add="${p.id}" class="add-btn bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition">${t('addToCart')}</button>
+                <button data-add="${p.id}" class="add-btn bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-3 py-1.5 rounded-full text-xs font-extrabold shadow-sm shadow-emerald-600/20 transition">+ ${state.lang === 'ar' ? 'أضف' : 'Add'}</button>
               ` : `
-                <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-2 py-1">
-                  <button data-inc="${p.id}" class="inc-btn w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">+</button>
-                  <span class="text-sm font-extrabold text-emerald-900 min-w-[18px] text-center">${qty}</span>
-                  <button data-dec="${p.id}" class="dec-btn w-6 h-6 rounded-lg bg-white text-emerald-700 border border-emerald-200 font-bold text-sm flex items-center justify-center">-</button>
+                <div class="flex items-center gap-1.5 bg-emerald-600 text-white rounded-full px-1.5 py-1 shadow-sm">
+                  <button data-inc="${p.id}" class="inc-btn w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs flex items-center justify-center">+</button>
+                  <span class="text-xs font-extrabold min-w-[14px] text-center">${qty}</span>
+                  <button data-dec="${p.id}" class="dec-btn w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs flex items-center justify-center">-</button>
                 </div>
               `}
             </div>
           </div>
         `;
       }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderCart() {
@@ -1152,7 +1164,7 @@
 
     function parseProductsFromCsvText(csvText) {
       const emojiMap = Object.fromEntries(state.products.map(p => [p.id, p.emoji]));
-      const imgMap = Object.fromEntries(state.products.map(p => [p.id, p.img]));
+      const imgMap = Object.fromEntries([...DEFAULT_PRODUCTS, ...state.products].map(p => [p.id, p.img]).filter(([,v]) => Boolean(v)));
       const lines = csvText.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
       const newProds = [];
       for (let i = 1; i < lines.length; i++) {
