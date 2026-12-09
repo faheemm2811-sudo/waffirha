@@ -17,31 +17,52 @@ HTML_SOURCES = [
     ("p105", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Carrots.{0,220}?(\d+\.\d{2,3})"),
     ("p106", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Green\s*Capsicum.{0,220}?(\d+\.\d{2,3})"),
     ("p108", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Eggplant.{0,220}?(\d+\.\d{2,3})"),
+    ("p109", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"(?:Zucchini|Marrow).{0,220}?(\d+\.\d{2,3})"),
+    ("p110", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Iceberg\s*Lettuce.{0,220}?(\d+\.\d{2,3})"),
     ("p111", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Cabbage\s*White.{0,220}?(\d+\.\d{2,3})"),
     ("p112", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Cauliflower.{0,220}?(\d+\.\d{2,3})"),
+    ("p113", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Okra.{0,220}?(\d+\.\d{2,3})"),
     ("p114", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Garlic.{0,220}?(\d+\.\d{2,3})"),
     ("p115", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Ginger.{0,220}?(\d+\.\d{2,3})"),
-    ("p107", "أسواق الأسرة", "https://www.alosraonline.com/", r"Lemon.{0,220}?(\d+\.\d{2,3})"),
-    ("p117", "أسواق الأسرة", "https://www.alosraonline.com/", r"Banana.{0,220}?(\d+\.\d{2,3})"),
-    ("p124", "أسواق الأسرة", "https://www.alosraonline.com/", r"Watermelon.{0,220}?(\d+\.\d{2,3})"),
+    ("p116", "أسواق الأسرة", "https://www.alosraonline.com/vegetables.html", r"Coriander.{0,220}?(\d+\.\d{2,3})"),
+    ("p107", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Lemon.{0,220}?(\d+\.\d{2,3})"),
+    ("p117", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Banana.{0,220}?(\d+\.\d{2,3})"),
+    ("p118", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Royal\s*Gala.{0,220}?(\d+\.\d{2,3})"),
+    ("p119", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Granny\s*Smith.{0,220}?(\d+\.\d{2,3})"),
+    ("p120", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Valencia\s*Orange.{0,220}?(\d+\.\d{2,3})"),
+    ("p121", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Mandarin.{0,220}?(\d+\.\d{2,3})"),
+    ("p122", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Grapes.{0,220}?(\d+\.\d{2,3})"),
+    ("p123", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Pomegranate.{0,220}?(\d+\.\d{2,3})"),
+    ("p124", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Watermelon.{0,220}?(\d+\.\d{2,3})"),
+    ("p125", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Melon.{0,220}?(\d+\.\d{2,3})"),
+    ("p127", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Strawberry.{0,220}?(\d+\.\d{2,3})"),
+    ("p128", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Avocado.{0,220}?(\d+\.\d{2,3})"),
+    ("p129", "أسواق الأسرة", "https://www.alosraonline.com/fruits.html", r"Kiwi.{0,220}?(\d+\.\d{2,3})"),
 ]
 
 PW_SOURCES = [
-    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [
-        ("p4", r"Afia.{0,180}?(\d+\.\d{2,3})"),
-    ]),
-    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HEINZ/", [
-        ("p31", r"Heinz.{0,180}?(\d+\.\d{2,3})"),
-    ]),
-    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SADIA/", [
-        ("p56", r"Sadia.{0,180}?(\d+\.\d{2,3})"),
-    ]),
-    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TIDE/", [
-        ("p86", r"Tide.{0,180}?(\d+\.\d{2,3})"),
-    ]),
-    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/FAIRY/", [
-        ("p89", r"Fairy.{0,180}?(\d+\.\d{2,3})"),
-    ]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TILDA/", [("p1", r"Tilda.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [("p4", r"Afia.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/NOOR/", [("p5", r"Noor.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/QUAKER/", [("p21", r"Quaker.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/GOODY/", [("p23", r"Tuna.{0,180}?(\d+\.\d{2,3})"), ("p26", r"Peanut\s*Butter.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/HEINZ/", [("p31", r"Heinz.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/MAGGI/", [("p35", r"Maggi.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PUCK/", [("p43", r"Cream\s*Cheese.{0,180}?(\d+\.\d{2,3})"), ("p50", r"Thick\s*Cream.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/KRAFT/", [("p44", r"Cheddar.{0,180}?(\d+\.\d{2,3})"), ("p47", r"Cream\s*Cheese.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/LURPAK/", [("p49", r"Lurpak.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/SADIA/", [("p56", r"Sadia.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AMERICANA/", [("p62", r"Nuggets.{0,180}?(\d+\.\d{2,3})"), ("p63", r"Chicken\s*Burger.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/LIPTON/", [("p74", r"Lipton.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/NESCAFE/", [("p76", r"Nescafe.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PEPSI/", [("p82", r"Pepsi.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TIDE/", [("p86", r"Tide.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/ARIEL/", [("p87", r"Ariel.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/DOWNY/", [("p88", r"Downy.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/FAIRY/", [("p89", r"Fairy.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/CLOROX/", [("p90", r"Clorox.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/DETTOL/", [("p91", r"Dettol.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/KLEENEX/", [("p93", r"Kleenex.{0,180}?(\d+\.\d{2,3})")]),
 ]
 
 
@@ -82,7 +103,6 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats):
         print(f"UPDATED [{source_tag}] {pid} {store}: {old_val:.3f} -> {new_val:.3f}")
     else:
         stats['same'] += 1
-        print(f"SAME [{source_tag}] {pid} {store}: {new_val:.3f}")
 
 
 def main():
@@ -100,7 +120,7 @@ def main():
                 raw = fetch_html(url)
                 cache[url] = clean_html_text(raw)
                 print(f"HTML_OK {url} text_len={len(cache[url])}")
-                time.sleep(random.uniform(2.0, 3.5))
+                time.sleep(random.uniform(1.5, 3.0))
             except Exception as exc:
                 print(f"HTML_ERR {url}: {exc}")
                 cache[url] = ''
@@ -127,21 +147,15 @@ def main():
             page = context.new_page()
             for store, url, items in PW_SOURCES:
                 try:
-                    page.goto(url, wait_until='networkidle', timeout=30000)
-                    page.wait_for_timeout(random.randint(3500, 5500))
+                    page.goto(url, wait_until='networkidle', timeout=25000)
+                    page.wait_for_timeout(random.randint(2500, 3800))
                     body_text = page.inner_text('body')
-                    print(f"PW_PAGE {store} len={len(body_text)}")
-                    matched_here = 0
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
                         if m:
                             apply_price(by_id, pid, store, float(m[1]), 'PW', stats)
-                            matched_here += 1
                         else:
                             stats['miss'] += 1
-                    if matched_here == 0:
-                        sample = rx_sub(r'\s+', ' ', body_text)[:200]
-                        print(f"PW_SAMPLE {store}: {sample}")
                 except Exception as exc:
                     print(f"PW_ERR {url}: {exc}")
             browser.close()
