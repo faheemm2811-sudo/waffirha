@@ -20,7 +20,7 @@
   <style>
     body {
       font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #F5F6F8;
+      background-color: #0F2A1F;
     }
     html[lang="en"] body {
       font-family: 'Inter', 'Tajawal', system-ui, -apple-system, sans-serif;
@@ -29,64 +29,62 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-900 antialiased min-h-screen flex flex-col bg-[#F5F6F8] pb-24 sm:pb-0">
+<body class="text-white antialiased min-h-screen flex flex-col bg-[#0F2A1F] pb-24 sm:pb-0">
 
-  <!-- Top Navigation (Clean Minimal Native Style) -->
-  <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 border-b border-slate-100">
+  <!-- Top Navigation (Royal Forest Green + Gold + Original Basket Logo) -->
+  <header class="bg-[#0B2017]/95 backdrop-blur-md sticky top-0 z-30 border-b border-amber-400/20">
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
-          <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i>
-        </span>
+      <div class="flex items-center gap-2.5">
+        <img src="./logo.jpg" alt="وَفّرها" class="w-9 h-9 rounded-xl object-cover shadow-sm border border-amber-400/40 shrink-0" />
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 id="brand-title" class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">وَفّرها · البحرين</h1>
+            <h1 id="brand-title" class="text-sm sm:text-base font-extrabold text-amber-300 leading-tight">وَفّرها · البحرين</h1>
           </div>
-          <p id="brand-subtitle" class="text-[10px] text-slate-400">مقارنة أرخص سلة مقاضي</p>
+          <p id="brand-subtitle" class="text-[10px] text-emerald-200/70">مقارنة أرخص سلة مقاضي</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-full">
-          <button id="btn-nav-shop" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold transition">المتجر</button>
-          <button id="btn-nav-tracking" class="px-3.5 py-1.5 rounded-full text-slate-600 hover:text-slate-900 text-xs font-bold flex items-center gap-1 transition">
+        <div class="hidden sm:flex items-center gap-1 bg-[#163A2B] p-1 rounded-full border border-amber-400/20">
+          <button id="btn-nav-shop" class="px-3.5 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold transition">المتجر</button>
+          <button id="btn-nav-tracking" class="px-3.5 py-1.5 rounded-full text-emerald-100 hover:text-white text-xs font-bold flex items-center gap-1 transition">
             <span id="nav-tracking-text">تتبع الطلب</span>
-            <span id="nav-order-badge" class="hidden bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">1</span>
+            <span id="nav-order-badge" class="hidden bg-amber-500 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-full">1</span>
           </button>
-          <button id="btn-nav-driver" class="px-3.5 py-1.5 rounded-full text-slate-600 hover:text-slate-900 text-xs font-bold transition">بوابة المندوب</button>
+          <button id="btn-nav-driver" class="px-3.5 py-1.5 rounded-full text-emerald-100 hover:text-white text-xs font-bold transition">بوابة المندوب</button>
         </div>
-        <button id="btn-back-shop" class="hidden px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition">
+        <button id="btn-back-shop" class="hidden px-3 py-1.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold hover:bg-amber-400/30 transition">
           العودة للمقارنة
         </button>
-        <button type="button" onclick="document.getElementById('top-cheapest-alert').classList.toggle('hidden')" class="relative w-9 h-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-700 transition" aria-label="Alert">
+        <button type="button" onclick="document.getElementById('top-cheapest-alert').classList.toggle('hidden')" class="relative w-9 h-9 rounded-full bg-[#163A2B] hover:bg-[#1D4B38] border border-amber-400/25 flex items-center justify-center text-amber-300 transition" aria-label="Alert">
           <i data-lucide="bell" class="w-4 h-4"></i>
-          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500"></span>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-400"></span>
         </button>
-        <button id="btn-lang-toggle" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 flex items-center gap-1 transition shrink-0">
+        <button id="btn-lang-toggle" class="px-2.5 py-1.5 rounded-full border border-amber-400/30 bg-[#163A2B] hover:bg-[#1D4B38] text-xs font-extrabold text-amber-200 flex items-center gap-1 transition shrink-0">
           <span id="lang-label">EN</span>
         </button>
       </div>
     </div>
-    <div id="top-cheapest-alert" class="hidden bg-emerald-50 border-t border-emerald-100 text-emerald-900 text-[11px] font-bold py-1.5 px-4 text-center">
+    <div id="top-cheapest-alert" class="hidden bg-[#163A2B] border-t border-amber-400/20 text-amber-200 text-[11px] font-bold py-1.5 px-4 text-center">
       <span id="top-alert-text">جاري حساب التقدير الحالي للسلة الأوفر...</span>
     </div>
   </header>
 
   <!-- Mobile 4-Tab Bottom Navigation -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-100 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
-    <button type="button" onclick="document.getElementById('btn-nav-shop').click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-3 text-emerald-600 font-extrabold text-[11px]">
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B2017]/95 backdrop-blur-md border-t border-amber-400/20 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.35)]">
+    <button type="button" onclick="document.getElementById('btn-nav-shop').click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-3 text-amber-400 font-extrabold text-[11px]">
       <i data-lucide="home" class="w-5 h-5"></i>
       <span id="tab-home">الرئيسية</span>
     </button>
-    <button type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('categories-section').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-3 text-slate-500 hover:text-emerald-600 font-bold text-[11px]">
+    <button type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('categories-section').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-3 text-emerald-200/70 hover:text-amber-300 font-bold text-[11px]">
       <i data-lucide="layout-grid" class="w-5 h-5"></i>
       <span id="tab-cats">الأقسام</span>
     </button>
-    <button type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'})" class="relative flex flex-col items-center gap-0.5 py-1 px-3 text-slate-500 hover:text-emerald-600 font-bold text-[11px]">
+    <button type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'})" class="relative flex flex-col items-center gap-0.5 py-1 px-3 text-emerald-200/70 hover:text-amber-300 font-bold text-[11px]">
       <i data-lucide="shopping-bag" class="w-5 h-5"></i>
       <span id="tab-cart">السلة</span>
     </button>
-    <button type="button" onclick="document.getElementById('btn-nav-driver').click()" class="flex flex-col items-center gap-0.5 py-1 px-3 text-slate-500 hover:text-emerald-600 font-bold text-[11px]">
+    <button type="button" onclick="document.getElementById('btn-nav-driver').click()" class="flex flex-col items-center gap-0.5 py-1 px-3 text-emerald-200/70 hover:text-amber-300 font-bold text-[11px]">
       <i data-lucide="receipt-text" class="w-5 h-5"></i>
       <span id="tab-driver">المندوب</span>
     </button>
@@ -99,122 +97,121 @@
     <section id="view-shop" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <div class="lg:col-span-7 space-y-4">
-        <!-- Clean Luminous Hero (Pure White + Subtle Emerald Glow, Zero Pink) -->
-        <div class="relative rounded-3xl p-1 sm:p-2 space-y-3.5 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.11),_transparent_72%)]">
-          <div class="text-center space-y-1.5 pt-1">
-            <div id="banner-tag" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-white/90 border border-emerald-200/80 px-3 py-0.5 rounded-full shadow-xs">مقارنة 12 سوبرماركت ⚡</div>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug flex items-center justify-center gap-2">
-              <i data-lucide="shopping-basket" class="w-6 h-6 text-emerald-600 shrink-0"></i>
+        <!-- Royal Forest Green & Gold Hero -->
+        <div class="space-y-3.5 pt-1">
+          <div class="text-center space-y-1.5">
+            <div id="banner-tag" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-[#163A2B] border border-amber-400/30 px-3 py-0.5 rounded-full">مقارنة 12 سوبرماركت ⚡</div>
+            <h2 class="text-lg sm:text-2xl font-black text-white leading-snug flex items-center justify-center gap-2">
+              <i data-lucide="shopping-basket" class="w-6 h-6 text-amber-400 shrink-0"></i>
               <span id="banner-title">الحكم للسلة.. اعرف أرخص متجر لمقاضيك</span>
             </h2>
           </div>
 
           <!-- 3 Pure Arabic Segmented Tabs -->
-          <div class="bg-slate-200/65 p-1 rounded-2xl grid grid-cols-3 gap-1 backdrop-blur-xs">
-            <button id="hero-tab-search" type="button" onclick="document.getElementById('search-input')?.focus();" class="bg-gradient-to-l from-emerald-500 to-emerald-600 text-white py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold shadow-[0_4px_14px_rgba(16,185,129,0.35)] border-t border-white/30 transition truncate">البحث والسلع</button>
-            <button id="btn-budget-basket" type="button" class="text-slate-700 hover:bg-white/80 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
-              <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+          <div class="bg-[#163A2B] p-1 rounded-2xl grid grid-cols-3 gap-1 border border-amber-400/20">
+            <button id="hero-tab-search" type="button" onclick="openCatalogCurtain(); document.getElementById('search-input')?.focus();" class="bg-gradient-to-l from-amber-400 to-amber-500 text-slate-950 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold shadow-[0_4px_14px_rgba(245,158,11,0.3)] transition truncate">البحث والسلع</button>
+            <button id="btn-budget-basket" type="button" class="text-emerald-100 hover:bg-white/10 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
+              <i data-lucide="wallet" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
               <span id="btn-budget-text">سلة الميزانية</span>
             </button>
-            <button id="btn-open-assistant" type="button" class="text-slate-700 hover:bg-white/80 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
-              <i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+            <button id="btn-open-assistant" type="button" class="text-emerald-100 hover:bg-white/10 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
+              <i data-lucide="mic" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
               <span id="btn-assistant-text">المساعد الصوتي</span>
             </button>
           </div>
 
-          <!-- Clean White Elevated Card with Prominent Voice Pill -->
-          <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-[0_10px_32px_rgba(16,185,129,0.09)] border border-emerald-100/70 space-y-3">
+          <!-- Search + Prominent Gold Voice Pill + Compare CTA -->
+          <div class="bg-[#163A2B]/90 rounded-3xl p-3.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)] border border-amber-400/25 space-y-2.5">
             <div class="relative flex-1">
-              <i data-lucide="search" id="search-icon" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+              <i data-lucide="search" id="search-icon" class="w-4 h-4 text-amber-300/70 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
               <input id="search-input" type="text" placeholder="ابحث عن أي سلعة..."
-                class="w-full bg-slate-50/90 border border-slate-200/80 rounded-2xl pr-10 pl-32 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+                class="w-full bg-[#0F2A1F] border border-amber-400/30 rounded-2xl pr-10 pl-32 py-3 text-sm text-white placeholder-emerald-200/50 focus:outline-none focus:ring-2 focus:ring-amber-400 transition" />
               <button id="btn-search-mic" type="button" title="اطلب بصوتك" aria-label="Voice Assistant"
-                class="px-3 py-1.5 rounded-xl bg-gradient-to-l from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 active:scale-95 text-white flex items-center gap-1.5 absolute left-1.5 top-1/2 -translate-y-1/2 shadow-[0_3px_12px_rgba(16,185,129,0.35)] border-t border-white/25 transition">
+                class="px-3 py-1.5 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-95 text-slate-950 flex items-center gap-1.5 absolute left-1.5 top-1/2 -translate-y-1/2 shadow-[0_3px_12px_rgba(245,158,11,0.3)] transition">
                 <i data-lucide="mic" class="w-4 h-4 shrink-0"></i>
                 <span id="btn-mic-pill-text" class="text-[11px] font-extrabold whitespace-nowrap">اطلب بصوتك</span>
               </button>
             </div>
-            <button id="btn-hero-compare" type="button" onclick="if(getCartItemCount()>0){document.getElementById('cart-items-container')?.scrollIntoView({behavior:'smooth'});}else{document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth'});showToast(state.lang==='en'?'Pick items from the list or voice to compare':'اختر أغراضك من القائمة أو اطلب بصوتك للمقارنة');}"
-              class="w-full bg-gradient-to-l from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 active:scale-[0.99] text-white font-extrabold py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(16,185,129,0.35)] border-t border-white/30 transition">
+            <button id="btn-hero-compare" type="button" onclick="if(getCartItemCount()>0){document.getElementById('cart-items-container')?.scrollIntoView({behavior:'smooth'});}else{openCatalogCurtain();showToast(state.lang==='en'?'Pick items from the list or voice to compare':'اختر أغراضك من القائمة أو اطلب بصوتك للمقارنة');}"
+              class="w-full bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] text-slate-950 font-extrabold py-3 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(245,158,11,0.28)] transition">
               <span id="btn-hero-compare-text">قارن أسعار السلة مجاناً</span>
             </button>
           </div>
 
-          <!-- 3 Minimalist Crisp White Tiles (No Pink, Refined Line Icons) -->
+          <!-- 3 Quick-Access Dark-Glass Tiles (No Duplication Below) -->
           <div class="grid grid-cols-3 gap-2.5">
-            <button type="button" onclick="state.selectedCategory='أساسيات';renderCategories();renderProducts();document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth'});"
-              class="bg-white hover:border-emerald-200 active:scale-95 rounded-2xl p-3 shadow-[0_4px_14px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col items-center gap-1.5 transition">
-              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <button type="button" onclick="state.selectedCategory='أساسيات';state.curtainOpen=true;renderCategories();renderProducts();document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});"
+              class="bg-[#163A2B] hover:border-amber-400/50 active:scale-95 rounded-2xl p-3 border border-amber-400/20 flex flex-col items-center gap-1.5 transition">
+              <div class="w-8 h-8 rounded-xl bg-amber-400/15 text-amber-300 flex items-center justify-center">
                 <i data-lucide="shopping-basket" class="w-4 h-4"></i>
               </div>
-              <span id="tile-staples-text" class="text-[11px] font-extrabold text-slate-800">السلع الأساسية</span>
+              <span id="tile-staples-text" class="text-[11px] font-extrabold text-white">السلع الأساسية</span>
             </button>
             <button id="btn-daily-bulletin" type="button"
-              class="relative bg-white hover:border-emerald-200 active:scale-95 rounded-2xl p-3 shadow-[0_4px_14px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col items-center gap-1.5 transition">
-              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              class="relative bg-[#163A2B] hover:border-amber-400/50 active:scale-95 rounded-2xl p-3 border border-amber-400/20 flex flex-col items-center gap-1.5 transition">
+              <div class="w-8 h-8 rounded-xl bg-emerald-400/15 text-emerald-300 flex items-center justify-center">
                 <i data-lucide="badge-check" class="w-4 h-4"></i>
               </div>
-              <span id="btn-bulletin-text" class="text-[11px] font-extrabold text-slate-800">أسعار مؤكدة</span>
-              <span id="btn-bulletin-count" class="absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full hidden">0</span>
+              <span id="btn-bulletin-text" class="text-[11px] font-extrabold text-white">أسعار مؤكدة</span>
+              <span id="btn-bulletin-count" class="absolute top-1.5 left-1.5 bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded-full hidden">0</span>
             </button>
-            <button type="button" onclick="state.selectedCategory='FAVORITES';renderCategories();renderProducts();document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth'});"
-              class="relative bg-white hover:border-amber-200 active:scale-95 rounded-2xl p-3 shadow-[0_4px_14px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col items-center gap-1.5 transition">
-              <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center">
+            <button type="button" onclick="state.selectedCategory='FAVORITES';state.curtainOpen=true;renderCategories();renderProducts();document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});"
+              class="relative bg-[#163A2B] hover:border-amber-400/50 active:scale-95 rounded-2xl p-3 border border-amber-400/20 flex flex-col items-center gap-1.5 transition">
+              <div class="w-8 h-8 rounded-xl bg-amber-400/15 text-amber-400 flex items-center justify-center">
                 <i data-lucide="star" class="w-4 h-4"></i>
               </div>
-              <span id="tile-fav-text" class="text-[11px] font-extrabold text-slate-800">المفضلة</span>
-              <span id="hero-fav-count" class="absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full hidden">0</span>
+              <span id="tile-fav-text" class="text-[11px] font-extrabold text-white">المفضلة</span>
+              <span id="hero-fav-count" class="absolute top-1.5 left-1.5 bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded-full hidden">0</span>
             </button>
           </div>
         </div>
 
-        <!-- Categories Section (Square Pastel Cards) -->
+        <!-- Categories Section -->
         <div id="categories-section" class="space-y-2.5 pt-1">
           <div class="flex items-center justify-between gap-2">
-            <h3 id="cat-section-title" class="text-sm sm:text-base font-extrabold text-slate-900">الأقسام</h3>
+            <h3 id="cat-section-title" class="text-sm sm:text-base font-extrabold text-amber-300">الأقسام</h3>
             <div class="flex items-center gap-3">
-              <button id="btn-preset-family" class="text-xs font-extrabold text-amber-600 hover:text-amber-700 inline-flex items-center gap-1">
+              <button id="btn-preset-family" class="text-xs font-extrabold text-amber-400 hover:text-amber-300 inline-flex items-center gap-1">
                 <span>⚡</span>
                 <span id="btn-preset-text">سلة عائلة جاهزة</span>
               </button>
-              <button type="button" onclick="state.selectedCategory='ALL'; state.showAllCatalog=true; renderCategories(); renderProducts();" class="text-xs font-bold text-emerald-600 hover:text-emerald-700" id="cat-view-all">عرض الكل</button>
+              <button type="button" onclick="state.selectedCategory='ALL'; state.curtainOpen=true; state.showAllCatalog=true; renderCategories(); renderProducts();" class="text-xs font-bold text-emerald-300 hover:text-emerald-200" id="cat-view-all">عرض الكل</button>
             </div>
           </div>
-          <div id="category-pills" class="flex items-start gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="category-pills" class="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
 
-        <!-- Hidden step hooks preserved for JS compatibility -->
+        <!-- Hidden hooks preserved for JS compatibility -->
         <div class="hidden">
           <button id="btn-step-1"><span id="step1-title"></span><span id="step1-sub"></span></button>
           <button id="btn-step-2"><span id="step2-title"></span><span id="step2-sub"></span></button>
           <button id="btn-step-3"><span id="step3-title"></span><span id="step3-sub"></span></button>
+          <div id="verified-carousel-wrap"><div id="verified-carousel"></div></div>
+          <span id="verified-strip-title"></span><span id="btn-strip-see-all"></span>
         </div>
 
-        <!-- Horizontal Carousel: Live Verified Prices Today -->
-        <div id="verified-carousel-wrap" class="hidden space-y-2 pt-1">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              <h3 id="verified-strip-title" class="text-sm font-extrabold text-slate-900">أسعار مؤكدة اليوم</h3>
-              <button id="btn-honesty-info" type="button" class="text-slate-400 hover:text-emerald-600 p-0.5" aria-label="Info"><i data-lucide="info" class="w-3.5 h-3.5"></i></button>
+        <!-- Collapsible Curtain ("ستارة منسدلة") for Slim Horizontal Product Rows -->
+        <div class="bg-[#163A2B]/80 border border-amber-400/25 rounded-3xl overflow-hidden shadow-lg">
+          <button id="catalog-curtain-toggle" type="button" onclick="toggleCatalogCurtain()"
+            class="w-full px-4 py-3.5 flex items-center justify-between gap-2 hover:bg-white/5 transition text-right">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="layers" class="w-4 h-4 text-amber-400 shrink-0"></i>
+              <h3 id="offers-section-title" class="text-xs sm:text-sm font-extrabold text-white truncate">تصفح المقاضي والأسعار اليوم (1,164 صنف)</h3>
+              <span onclick="event.stopPropagation(); openHonestyModal()" class="text-emerald-200/60 hover:text-amber-300 p-0.5 cursor-pointer" aria-label="Price info"><i data-lucide="info" class="w-3.5 h-3.5"></i></span>
             </div>
-            <button type="button" onclick="document.getElementById('btn-daily-bulletin')?.click()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700" id="btn-strip-see-all">عرض النشرة</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="curtain-status-pill" class="text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full">اضغط للفتح ⌄</span>
+            </div>
+          </button>
+          <div id="catalog-curtain-body" class="hidden px-3 pb-3.5 pt-1 border-t border-amber-400/15 space-y-2.5">
+            <span id="honesty-note" class="block text-[11px] font-bold text-emerald-200/60"></span>
+            <div id="products-grid" class="flex flex-col gap-2"></div>
           </div>
-          <div id="verified-carousel" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
-
-        <!-- Section Title + Compact Count & Info Icon -->
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-1.5">
-            <h3 id="offers-section-title" class="text-sm sm:text-base font-extrabold text-slate-900">كل المقاضي (الحكم للسلة)</h3>
-            <button type="button" onclick="openHonestyModal()" class="text-slate-400 hover:text-emerald-600 p-0.5" aria-label="Price info"><i data-lucide="info" class="w-3.5 h-3.5"></i></button>
-          </div>
-          <span id="honesty-note" class="text-[11px] font-bold text-slate-400"></span>
-        </div>
-        <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </div>
 
       <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
-        <div class="bg-white rounded-3xl border border-slate-200/70 shadow-[0_4px_20px_rgba(15,23,42,0.06)] overflow-hidden">
+        <div class="bg-white text-slate-900 rounded-3xl border border-amber-400/30 shadow-xl overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
             <div class="flex items-center gap-2">
               <i data-lucide="calculator" class="w-5 h-5 text-emerald-600"></i>
@@ -326,7 +323,7 @@
         <div id="admin-drivers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
-      <div class="bg-white rounded-3xl border border-slate-200/70 shadow-[0_4px_20px_rgba(15,23,42,0.06)] overflow-hidden">
+      <div class="bg-white text-slate-900 rounded-3xl border border-amber-400/30 shadow-xl overflow-hidden">
         <div class="overflow-x-auto max-h-[520px]">
           <table class="w-full text-xs sm:text-sm" id="price-table">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold sticky top-0">
@@ -866,7 +863,8 @@
       bulletinStore: 'ALL',
       selectedVariants: {},
       favorites: [],
-      showAllCatalog: false
+      showAllCatalog: false,
+      curtainOpen: false
     };
 
     try {
@@ -1041,6 +1039,9 @@
       if (tFav) tFav.textContent = isEn ? 'Favorites' : 'المفضلة';
       const micPillTxt = document.getElementById('btn-mic-pill-text');
       if (micPillTxt) micPillTxt.textContent = isEn ? 'Voice Order' : 'اطلب بصوتك';
+      const offersTitle = document.getElementById('offers-section-title');
+      if (offersTitle) offersTitle.textContent = isEn ? `Browse Groceries & Prices (${state.products.length} items)` : `تصفح المقاضي والأسعار اليوم (${state.products.length} صنف)`;
+      syncCurtainUI();
       const bTitle = document.getElementById('bulletin-modal-title');
       if (bTitle) bTitle.textContent = isEn ? 'Daily Verified Offers Bulletin' : 'النشرة اليومية للعروض المؤكدة';
       const bNote = document.getElementById('bulletin-honesty-note');
@@ -1146,6 +1147,28 @@
       'مخبوزات وحلويات': 'bg-[#F9EBD9]',
       'عناية شخصية': 'bg-[#E6F3FC]'
     };
+    function syncCurtainUI() {
+      const body = document.getElementById('catalog-curtain-body');
+      const pill = document.getElementById('curtain-status-pill');
+      const isEn = state.lang === 'en';
+      if (body) body.classList.toggle('hidden', !state.curtainOpen);
+      if (pill) {
+        pill.textContent = state.curtainOpen
+          ? (isEn ? 'Hide ▲' : 'إخفاء ▲')
+          : (isEn ? 'Tap to Open ⌄' : 'اضغط للفتح ⌄');
+      }
+    }
+
+    function openCatalogCurtain() {
+      state.curtainOpen = true;
+      syncCurtainUI();
+    }
+
+    function toggleCatalogCurtain() {
+      state.curtainOpen = !state.curtainOpen;
+      syncCurtainUI();
+    }
+
     function toggleFavorite(pid) {
       if (!pid) return;
       const idx = state.favorites.indexOf(pid);
@@ -1184,24 +1207,23 @@
       const favActive = state.selectedCategory === 'FAVORITES';
       const favCount = state.favorites.length;
       const favLabel = state.lang === 'ar' ? 'المفضلة' : 'Favorites';
-      const favCard = `<button data-cat="FAVORITES" class="cat-btn shrink-0 w-20 flex flex-col items-center gap-1.5 group focus:outline-none">
-          <div class="relative w-20 h-20 rounded-2xl bg-rose-50 ${favActive ? 'ring-2 ring-rose-500 ring-offset-2' : 'group-hover:scale-105'} flex items-center justify-center overflow-hidden transition-all shadow-sm">
-            <span class="text-3xl ${favCount ? 'text-rose-500' : 'text-rose-400'}">♥</span>
-            ${favCount ? `<span class="absolute top-1.5 left-1.5 bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">${favCount}</span>` : ''}
-          </div>
-          <span class="text-[11px] font-bold ${favActive ? 'text-rose-600' : 'text-slate-700'} text-center leading-tight line-clamp-1">${favLabel}</span>
-        </button>`;
       const hfc = document.getElementById('hero-fav-count');
       if (hfc) { hfc.textContent = String(favCount); hfc.classList.toggle('hidden', favCount === 0); }
+      const favCard = `<button data-cat="FAVORITES" class="cat-btn shrink-0 w-20 flex flex-col items-center gap-1.5 group focus:outline-none">
+          <div class="relative w-20 h-20 rounded-2xl bg-[#163A2B] border ${favActive ? 'border-amber-400 ring-2 ring-amber-400/60' : 'border-amber-400/25 group-hover:border-amber-400/60'} flex items-center justify-center overflow-hidden transition-all shadow-sm">
+            <span class="text-3xl text-amber-400">★</span>
+            ${favCount ? `<span class="absolute top-1.5 left-1.5 bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none">${favCount}</span>` : ''}
+          </div>
+          <span class="text-[11px] font-bold ${favActive ? 'text-amber-300' : 'text-emerald-100'} text-center leading-tight line-clamp-1">${favLabel}</span>
+        </button>`;
       document.getElementById('category-pills').innerHTML = favCard + cats.map(cat => {
         const active = state.selectedCategory === cat;
         const img = CAT_IMAGES[cat];
-        const bg = CAT_BG[cat] || 'bg-slate-100';
         return `<button data-cat="${cat}" class="cat-btn shrink-0 w-20 flex flex-col items-center gap-1.5 group focus:outline-none">
-          <div class="w-20 h-20 rounded-2xl ${bg} ${active ? 'ring-2 ring-emerald-600 ring-offset-2' : 'group-hover:scale-105'} flex items-center justify-center overflow-hidden transition-all shadow-sm">
+          <div class="w-20 h-20 rounded-2xl bg-[#163A2B] border ${active ? 'border-amber-400 ring-2 ring-amber-400/60' : 'border-amber-400/25 group-hover:border-amber-400/60'} flex items-center justify-center overflow-hidden transition-all shadow-sm">
             ${img ? `<img src="${img}" alt="${getCategoryLabel(cat)}" class="w-full h-full object-cover" />` : `<span class="text-3xl">${CATEGORY_EMOJI[cat] || '🛒'}</span>`}
           </div>
-          <span class="text-[11px] font-bold ${active ? 'text-emerald-700' : 'text-slate-700'} text-center leading-tight line-clamp-1">${getCategoryLabel(cat)}</span>
+          <span class="text-[11px] font-bold ${active ? 'text-amber-300' : 'text-emerald-100'} text-center leading-tight line-clamp-1">${getCategoryLabel(cat)}</span>
         </button>`;
       }).join('');
     }
@@ -1223,6 +1245,8 @@
       const container = document.getElementById('products-grid');
       const q = state.searchQuery.trim().toLowerCase();
       const isFavView = state.selectedCategory === 'FAVORITES';
+      if (q || state.selectedCategory !== 'ALL') { state.curtainOpen = true; }
+      syncCurtainUI();
       const filtered = state.products.filter(p => {
         const matchCat = isFavView ? state.favorites.includes(p.id) : (state.selectedCategory === 'ALL' || p.category === state.selectedCategory);
         const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.nameEn && p.nameEn.toLowerCase().includes(q));
@@ -1257,9 +1281,9 @@
       });
 
       const favBarHtml = isFavView && filtered.length
-        ? `<div class="col-span-full bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-             <span class="text-xs font-extrabold text-rose-900">♥ ${state.lang === 'ar' ? `مفضلتك (${filtered.length})` : `Your Favorites (${filtered.length})`}</span>
-             <button type="button" onclick="addAllFavoritesToCart()" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition">${state.lang === 'ar' ? 'أضف الكل للسلة' : 'Add All to Basket'}</button>
+        ? `<div class="col-span-full bg-[#0F2A1F] border border-amber-400/30 rounded-2xl p-3 flex items-center justify-between gap-2">
+             <span class="text-xs font-extrabold text-amber-300">♥ ${state.lang === 'ar' ? `مفضلتك (${filtered.length})` : `Your Favorites (${filtered.length})`}</span>
+             <button type="button" onclick="addAllFavoritesToCart()" class="bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition">${state.lang === 'ar' ? 'أضف الكل للسلة' : 'Add All to Basket'}</button>
            </div>`
         : '';
       const allGroups = Array.from(groupsMap.values());
@@ -1268,7 +1292,7 @@
       const showMoreHtml = (isCompactHome && allGroups.length > 6)
         ? `<div class="col-span-full pt-1">
              <button id="btn-show-all-catalog" type="button" onclick="state.showAllCatalog=true;renderProducts();"
-               class="w-full bg-white hover:bg-emerald-50 active:scale-[0.99] text-emerald-700 border-2 border-emerald-200 font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+               class="w-full bg-[#0F2A1F] hover:bg-[#1A4332] active:scale-[0.99] text-amber-300 border border-amber-400/35 font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
                <span>${state.lang === 'ar' ? `عرض كل المقاضي (${filtered.length} صنف)` : `Show All Groceries (${filtered.length} items)`}</span>
                <span>⌄</span>
              </button>
@@ -1320,30 +1344,46 @@
                 <button data-dec="${p.id}" class="dec-btn w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs flex items-center justify-center">-</button>
               </div>`;
 
+        const rowActionBtn = p.stockStatus === 'out'
+          ? `<span class="bg-white/10 text-emerald-200/60 px-2 py-1 rounded-full text-[10px] font-bold">${state.lang === 'ar' ? 'نفد' : 'Out'}</span>`
+          : qty === 0
+            ? `<button data-add="${p.id}" aria-label="Add" class="add-btn w-8 h-8 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-90 text-slate-950 shadow-sm flex items-center justify-center text-lg font-black transition">+</button>`
+            : `<div class="flex items-center gap-1 bg-amber-400 text-slate-950 rounded-full px-1.5 py-1 shadow-sm">
+                <button data-inc="${p.id}" class="inc-btn w-5 h-5 rounded-full bg-slate-950/15 hover:bg-slate-950/25 text-slate-950 font-black text-xs flex items-center justify-center">+</button>
+                <span class="text-xs font-black min-w-[14px] text-center">${qty}</span>
+                <button data-dec="${p.id}" class="dec-btn w-5 h-5 rounded-full bg-slate-950/15 hover:bg-slate-950/25 text-slate-950 font-black text-xs flex items-center justify-center">-</button>
+              </div>`;
+
+        const cheapestPill = `<span class="text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-1.5 py-0.5 rounded-md">${state.lang === 'ar' ? 'الأرخص' : 'Cheapest'}</span>`;
+        const verifiedTiny = minVerified ? `<span class="text-[9px] font-extrabold bg-emerald-600 text-white px-1.5 py-0.5 rounded-md">✓</span>` : '';
+
         return `
-          <div class="bg-white rounded-3xl p-3 ${qty > 0 ? 'ring-2 ring-emerald-500/70' : ''} shadow-[0_2px_12px_rgba(15,23,42,0.05)] flex flex-col justify-between gap-2 transition">
-            <div class="relative h-24 w-full rounded-xl overflow-hidden flex items-center justify-center bg-slate-50/40">
-              ${catImg
-                ? `<img src="${catImg}" alt="${getProductName(p).replace(/"/g, '&quot;')}" class="w-20 h-20 rounded-xl object-cover" />`
-                : `<span class="text-4xl">${p.emoji || '🛒'}</span>`}
-              ${sizeLabel ? `<span class="absolute top-1 right-1 text-[9px] font-bold text-slate-500 bg-white/90 px-1.5 py-0.5 rounded-full border border-slate-100">${sizeLabel}</span>` : ''}
-              ${countBadge ? `<div class="absolute top-1 left-1">${countBadge}</div>` : ''}
-              <button type="button" onclick="event.stopPropagation(); toggleFavorite('${p.id}')" aria-label="${state.lang === 'ar' ? 'المفضلة' : 'Favorite'}"
-                class="absolute bottom-1 left-1 w-7 h-7 rounded-full bg-white/95 hover:bg-rose-50 active:scale-90 shadow-sm border border-slate-100 flex items-center justify-center text-sm leading-none transition ${state.favorites.includes(p.id) ? 'text-rose-500' : 'text-slate-300 hover:text-rose-400'}">
-                ${state.favorites.includes(p.id) ? '♥' : '♡'}
-              </button>
-            </div>
-            <div>
-              ${variants.length > 1 ? `<div class="text-[11px] font-extrabold text-emerald-800 truncate">${groupTitle}</div>` : ''}
-              ${dropdownHtml}
-              <div class="text-[10px] text-slate-400 truncate mt-1">${minStore ? getStoreName(minStore) : ''}</div>
-            </div>
-            <div class="flex items-end justify-between gap-1 pt-1">
-              <div class="space-y-1">
-                <div class="text-sm font-extrabold text-slate-900 leading-none">${formatPrice(minPrice)}</div>
-                ${badgeHtml}
+          <div class="bg-[#0F2A1F]/90 ${qty > 0 ? 'ring-1 ring-amber-400' : 'border border-amber-400/20'} rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5 transition">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+                ${catImg
+                  ? `<img src="${catImg}" alt="${getProductName(p).replace(/"/g, '&quot;')}" class="w-full h-full object-cover" />`
+                  : `<span class="text-2xl">${p.emoji || '🛒'}</span>`}
               </div>
-              ${actionBtn}
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-bold text-xs sm:text-sm text-white truncate">${getProductName(p)}</h4>
+                  ${variants.length > 1 ? `<button type="button" onclick="openVariantsModal('${grp.key}')" class="shrink-0 text-[10px] font-extrabold text-amber-300 bg-amber-400/15 border border-amber-400/25 px-1.5 py-0.5 rounded-md hover:bg-amber-400/25">${variants.length} ⌄</button>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="text-emerald-200/80 truncate">${minStore ? getStoreName(minStore) : ''}</span>
+                  <span class="font-black text-amber-300">${formatPrice(minPrice)}</span>
+                  ${cheapestPill}
+                  ${verifiedTiny}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); toggleFavorite('${p.id}')" aria-label="${state.lang === 'ar' ? 'المفضلة' : 'Favorite'}"
+                class="w-7 h-7 rounded-full bg-white/5 hover:bg-amber-400/15 flex items-center justify-center text-sm leading-none transition ${state.favorites.includes(p.id) ? 'text-amber-400' : 'text-emerald-200/40 hover:text-amber-300'}">
+                ${state.favorites.includes(p.id) ? '★' : '☆'}
+              </button>
+              ${rowActionBtn}
             </div>
           </div>
         `;
@@ -2131,6 +2171,7 @@
       const btn = e.target.closest('.cat-btn');
       if (!btn) return;
       state.selectedCategory = btn.dataset.cat;
+          state.curtainOpen = true;
       renderCategories();
       renderProducts();
     });
