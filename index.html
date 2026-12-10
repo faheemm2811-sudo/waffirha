@@ -122,9 +122,16 @@
               <div id="banner-tag" class="text-[11px] font-bold text-emerald-100">مقارنة 12 سوبرماركت ⚡</div>
               <h2 id="banner-title" class="text-sm sm:text-base font-extrabold leading-snug">اجمع مقاضيك وشوف أرخص سلة اليوم</h2>
             </div>
-            <button id="btn-preset-family" class="bg-[#F59E0B] hover:bg-[#D97706] active:scale-95 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1.5">
-              <span id="btn-preset-text">سلة عائلة جاهزة</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-preset-family" class="bg-[#F59E0B] hover:bg-[#D97706] active:scale-95 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1.5">
+                <span id="btn-preset-text">سلة عائلة جاهزة</span>
+              </button>
+              <button id="btn-daily-bulletin" type="button" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white border border-white/30 px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1.5 backdrop-blur-sm">
+                <i data-lucide="newspaper" class="w-3.5 h-3.5"></i>
+                <span id="btn-bulletin-text">النشرة اليومية</span>
+                <span id="btn-bulletin-count" class="bg-white text-emerald-700 text-[10px] font-black px-1.5 py-0.5 rounded-md hidden">0</span>
+              </button>
+            </div>
           </div>
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/15 flex items-center justify-center shrink-0">
             <i data-lucide="shopping-cart" class="w-8 h-8 sm:w-10 sm:h-10 text-white"></i>
@@ -460,6 +467,32 @@
     </div>
   </div>
 
+  <!-- Modal: Daily Verified Offers Bulletin -->
+  <div id="modal-bulletin" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-xl space-y-3 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="newspaper" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="bulletin-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base">النشرة اليومية للعروض المؤكدة</h3>
+            <div id="bulletin-date-badge" class="text-[11px] text-emerald-700 font-bold"></div>
+          </div>
+        </div>
+        <button id="btn-close-bulletin" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div id="bulletin-honesty-note" class="bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2 text-[11px] text-emerald-800 leading-relaxed shrink-0">
+        تعرض هذه النشرة فقط الأسعار الحقيقية المرصودة اليوم من المتاجر الإلكترونية وتتحدث تلقائياً يومياً.
+      </div>
+
+      <div id="bulletin-store-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0"></div>
+
+      <div id="bulletin-list" class="space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
+    </div>
+  </div>
+
   <!-- Mobile Bottom Summary Bar -->
   <div id="mobile-cart-bar" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 px-4 py-2.5 z-30 hidden items-center justify-between shadow-lg">
     <div>
@@ -638,6 +671,8 @@
       activeOrderId: null,
       isAdminView: false,
       verifiedMap: {},
+      verifiedUpdatedAt: '',
+      bulletinStore: 'ALL',
       selectedVariants: {}
     };
 
@@ -741,15 +776,27 @@
     }
 
     function renderTopAlert() {
-      if (!state.products.length || !state.stores.length) return;
-      const totals = state.stores.map(st => {
-        const sum = state.products.reduce((acc, p) => acc + Number(p.prices[st.id] || 0), 0);
-        return { store: st, sum };
-      }).sort((a, b) => a.sum - b.sum);
-      const best = totals[0];
-      const worst = totals[totals.length - 1];
-      const pct = worst.sum > 0 ? Math.round(((worst.sum - best.sum) / worst.sum) * 100) : 0;
-      document.getElementById('top-alert-text').textContent = t('topAlert')(getStoreName(best.store), pct);
+      let vCount = 0;
+      let vStores = 0;
+      if (state.verifiedMap) {
+        Object.values(state.verifiedMap).forEach(s => {
+          if (s && s.size > 0) {
+            vStores += 1;
+            vCount += s.size;
+          }
+        });
+      }
+      const el = document.getElementById('top-alert-text');
+      if (!el) return;
+      if (vCount > 0) {
+        el.textContent = state.lang === 'en'
+          ? `Live today: ${vCount} verified store prices across ${vStores} supermarkets — add your basket to compare`
+          : `مباشر اليوم: تم رصد ${vCount} سعراً مؤكداً عبر ${vStores} متاجر — أضف سلتك وقارن بنفسك`;
+      } else {
+        el.textContent = state.lang === 'en'
+          ? `Compare ${state.products.length} items across 12 Bahrain supermarkets — add your basket to compare`
+          : `مقارنة ${state.products.length} سلعة عبر 12 سوبرماركت في البحرين — أضف سلتك وقارن بنفسك`;
+      }
     }
 
     function applyLanguageChrome() {
@@ -784,6 +831,14 @@
       document.getElementById('btn-scroll-cart').textContent = t('scrollCart');
       document.getElementById('footer-note').textContent = t('footerNote');
       const fl = document.getElementById('footer-legal'); if (fl) fl.innerHTML = t('footerLegal');
+      const bBtnTxt = document.getElementById('btn-bulletin-text');
+      if (bBtnTxt) bBtnTxt.textContent = isEn ? 'Daily Bulletin' : 'النشرة اليومية';
+      const bTitle = document.getElementById('bulletin-modal-title');
+      if (bTitle) bTitle.textContent = isEn ? 'Daily Verified Offers Bulletin' : 'النشرة اليومية للعروض المؤكدة';
+      const bNote = document.getElementById('bulletin-honesty-note');
+      if (bNote) bNote.textContent = isEn
+        ? 'Shows only real prices verified today from online supermarkets — updated automatically every day.'
+        : 'تعرض هذه النشرة فقط الأسعار الحقيقية المرصودة اليوم من المتاجر الإلكترونية وتتحدث تلقائياً يومياً.';
       document.getElementById('honesty-note').textContent = t('honestyNote');
 
       document.getElementById('scan-target-store').innerHTML = state.stores.map(st => `<option value="${st.id}">${getStoreName(st)}</option>`).join('');
@@ -1120,9 +1175,128 @@
       ].join('\n');
     }
 
+    function getBulletinItems() {
+      const prodById = new Map(state.products.map(p => [p.id, p]));
+      const items = [];
+      if (!state.verifiedMap) return items;
+      Object.entries(state.verifiedMap).forEach(([storeName, idSet]) => {
+        if (!idSet || idSet.size === 0) return;
+        idSet.forEach(pid => {
+          const p = prodById.get(pid);
+          if (!p || !p.prices) return;
+          const storePrice = Number(p.prices[storeName] || 0);
+          if (storePrice <= 0) return;
+          const others = Object.entries(p.prices)
+            .filter(([s, v]) => s !== storeName && Number(v) > 0)
+            .map(([, v]) => Number(v));
+          const avgOther = others.length ? others.reduce((a, b) => a + b, 0) / others.length : storePrice;
+          const savePct = avgOther > storePrice ? Math.round(((avgOther - storePrice) / avgOther) * 100) : 0;
+          items.push({ product: p, storeName, storePrice, savePct });
+        });
+      });
+      items.sort((a, b) => (b.savePct - a.savePct) || (a.storePrice - b.storePrice));
+      return items;
+    }
+
+    function updateBulletinBadge() {
+      const badge = document.getElementById('btn-bulletin-count');
+      if (!badge) return;
+      const count = getBulletinItems().length;
+      if (count > 0) {
+        badge.textContent = String(count);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function addFromBulletin(pid) {
+      state.cart[pid] = (state.cart[pid] || 0) + 1;
+      saveState();
+      renderAll();
+      renderBulletin();
+      const p = state.products.find(x => x.id === pid);
+      if (p) showToast((state.lang === 'en' ? 'Added: ' : 'تمت الإضافة: ') + getProductName(p));
+    }
+
+    function setBulletinStore(storeName) {
+      state.bulletinStore = storeName;
+      renderBulletin();
+    }
+
+    function renderBulletin() {
+      const isEn = state.lang === 'en';
+      const dateEl = document.getElementById('bulletin-date-badge');
+      const filtersEl = document.getElementById('bulletin-store-filters');
+      const listEl = document.getElementById('bulletin-list');
+      if (!filtersEl || !listEl) return;
+
+      const allItems = getBulletinItems();
+      const storeCounts = {};
+      allItems.forEach(it => {
+        storeCounts[it.storeName] = (storeCounts[it.storeName] || 0) + 1;
+      });
+      const activeStores = Object.keys(storeCounts).sort((a, b) => storeCounts[b] - storeCounts[a]);
+
+      if (dateEl) {
+        const dt = state.verifiedUpdatedAt || new Date().toISOString().slice(0, 10);
+        dateEl.textContent = isEn
+          ? `Updated: ${dt} · ${allItems.length} verified prices across ${activeStores.length} stores`
+          : `تحديث: ${dt} · ${allItems.length} سعر مؤكد في ${activeStores.length} متاجر`;
+      }
+
+      if (state.bulletinStore !== 'ALL' && !storeCounts[state.bulletinStore]) {
+        state.bulletinStore = 'ALL';
+      }
+
+      const storeObjByAr = Object.fromEntries(state.stores.map(s => [s.name, s]));
+      const allLabel = isEn ? `All (${allItems.length})` : `الكل (${allItems.length})`;
+      let pillsHtml = `<button type="button" onclick="setBulletinStore('ALL')" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition ${state.bulletinStore === 'ALL' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${allLabel}</button>`;
+      activeStores.forEach(st => {
+        const label = storeObjByAr[st] ? getStoreName(storeObjByAr[st]) : st;
+        const active = state.bulletinStore === st;
+        pillsHtml += `<button type="button" onclick="setBulletinStore('${st.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition ${active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${label} (${storeCounts[st]})</button>`;
+      });
+      filtersEl.innerHTML = pillsHtml;
+
+      const filtered = state.bulletinStore === 'ALL'
+        ? allItems
+        : allItems.filter(it => it.storeName === state.bulletinStore);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">${isEn ? 'No verified prices loaded yet today.' : 'لا توجد أسعار مؤكدة محمّلة حالياً — أعد التحديث بعد قليل.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(it => {
+        const p = it.product;
+        const stObj = storeObjByAr[it.storeName];
+        const stLabel = stObj ? getStoreName(stObj) : it.storeName;
+        const qty = state.cart[p.id] || 0;
+        const badgeHtml = it.savePct >= 3
+          ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${isEn ? `Save ${it.savePct}%` : `أرخص بـ ${it.savePct}%`}</span>`
+          : `<span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">${isEn ? '✓ Verified today' : '✓ مؤكّد اليوم'}</span>`;
+        const btnText = qty > 0 ? (isEn ? `In cart (${qty})` : `في السلة (${qty})`) : (isEn ? '+ Add' : '+ أضف');
+        return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 hover:border-emerald-200 bg-white">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="text-xs font-extrabold text-slate-900 truncate">${getProductName(p)}</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md">${stLabel}</span>
+              ${badgeHtml}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-xs font-black text-emerald-700">${formatPrice(it.storePrice)}</div>
+            <button type="button" onclick="addFromBulletin('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition ${qty > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${btnText}</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
     function renderAll() {
       applyLanguageChrome();
       renderTopAlert();
+      updateBulletinBadge();
       renderCategories();
       renderProducts();
       renderCart();
@@ -1155,7 +1329,7 @@
       const decBtn = e.target.closest('.dec-btn');
       if (addBtn) {
         state.cart[addBtn.dataset.add] = 1;
-        saveState(); renderProducts(); renderCart();
+        saveState(); renderTopAlert(); renderProducts(); renderCart();
       } else if (incBtn) {
         const id = incBtn.dataset.inc;
         state.cart[id] = (state.cart[id] || 0) + 1;
@@ -1348,6 +1522,7 @@
               });
             }
             state.verifiedMap = map;
+            state.verifiedUpdatedAt = (vData && vData.updated_at) ? String(vData.updated_at) : '';
           }
         } catch (ve) {}
         if (newProds.length >= 10) {
@@ -1990,6 +2165,29 @@
         state.selectedVariants[sel.dataset.groupSelect] = sel.value;
         renderProducts();
       });
+      const btnBulletin = document.getElementById('btn-daily-bulletin');
+      const modalBulletin = document.getElementById('modal-bulletin');
+      const btnCloseBulletin = document.getElementById('btn-close-bulletin');
+      if (btnBulletin && modalBulletin) {
+        btnBulletin.addEventListener('click', () => {
+          renderBulletin();
+          modalBulletin.classList.remove('hidden');
+          modalBulletin.classList.add('flex');
+          if (window.lucide) lucide.createIcons();
+        });
+      }
+      if (btnCloseBulletin && modalBulletin) {
+        btnCloseBulletin.addEventListener('click', () => {
+          modalBulletin.classList.add('hidden');
+          modalBulletin.classList.remove('flex');
+        });
+        modalBulletin.addEventListener('click', (e) => {
+          if (e.target === modalBulletin) {
+            modalBulletin.classList.add('hidden');
+            modalBulletin.classList.remove('flex');
+          }
+        });
+      }
       syncLiveSheet(false);
       syncLiveDrivers();
     });
