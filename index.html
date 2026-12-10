@@ -833,7 +833,8 @@
       verifiedUpdatedAt: '',
       activeBudget: 0,
       bulletinStore: 'ALL',
-      selectedVariants: {}
+      selectedVariants: {},
+      favorites: []
     };
 
     try {
@@ -847,6 +848,7 @@
         const missingNew = DEFAULT_PRODUCTS.filter(p => !savedIds.has(p.id));
         state.products = [...parsed.products.map(p => ({ ...p, img: defImgMap[p.id] !== undefined ? defImgMap[p.id] : (p.img || '') })), ...missingNew];
         }
+        if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites;
         if (parsed.cart) state.cart = parsed.cart;
         if (parsed.drivers && parsed.drivers.length) state.drivers = parsed.drivers;
         if (parsed.orders) state.orders = parsed.orders;
@@ -862,7 +864,8 @@
           drivers: state.drivers,
           cart: state.cart,
           orders: state.orders,
-          activeOrderId: state.activeOrderId
+          activeOrderId: state.activeOrderId,
+          favorites: state.favorites
         }));
       } catch (e) {}
     }
@@ -1101,9 +1104,52 @@
       'مخبوزات وحلويات': 'bg-[#F9EBD9]',
       'عناية شخصية': 'bg-[#E6F3FC]'
     };
+    function toggleFavorite(pid) {
+      if (!pid) return;
+      const idx = state.favorites.indexOf(pid);
+      const isAr = state.lang === 'ar';
+      if (idx === -1) {
+        state.favorites.push(pid);
+        showToast(isAr ? 'تمت الإضافة للمفضلة ♥' : 'Added to Favorites ♥');
+      } else {
+        state.favorites.splice(idx, 1);
+        showToast(isAr ? 'تمت الإزالة من المفضلة' : 'Removed from Favorites');
+      }
+      saveState();
+      renderCategories();
+      renderProducts();
+    }
+
+    function addAllFavoritesToCart() {
+      const isAr = state.lang === 'ar';
+      if (!state.favorites.length) return;
+      let addedCount = 0;
+      state.favorites.forEach(pid => {
+        if (state.products.some(p => p.id === pid)) {
+          state.cart[pid] = (state.cart[pid] || 0) + 1;
+          addedCount++;
+        }
+      });
+      if (addedCount > 0) {
+        saveState();
+        renderAll();
+        showToast(isAr ? `تمت إضافة ${addedCount} صنف من المفضلة للسلة` : `Added ${addedCount} favorite items to basket`);
+      }
+    }
+
     function renderCategories() {
       const cats = [...new Set(state.products.map(p => p.category))];
-      document.getElementById('category-pills').innerHTML = cats.map(cat => {
+      const favActive = state.selectedCategory === 'FAVORITES';
+      const favCount = state.favorites.length;
+      const favLabel = state.lang === 'ar' ? 'المفضلة' : 'Favorites';
+      const favCard = `<button data-cat="FAVORITES" class="cat-btn shrink-0 w-20 flex flex-col items-center gap-1.5 group focus:outline-none">
+          <div class="relative w-20 h-20 rounded-2xl bg-rose-50 ${favActive ? 'ring-2 ring-rose-500 ring-offset-2' : 'group-hover:scale-105'} flex items-center justify-center overflow-hidden transition-all shadow-sm">
+            <span class="text-3xl ${favCount ? 'text-rose-500' : 'text-rose-400'}">♥</span>
+            ${favCount ? `<span class="absolute top-1.5 left-1.5 bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">${favCount}</span>` : ''}
+          </div>
+          <span class="text-[11px] font-bold ${favActive ? 'text-rose-600' : 'text-slate-700'} text-center leading-tight line-clamp-1">${favLabel}</span>
+        </button>`;
+      document.getElementById('category-pills').innerHTML = favCard + cats.map(cat => {
         const active = state.selectedCategory === cat;
         const img = CAT_IMAGES[cat];
         const bg = CAT_BG[cat] || 'bg-slate-100';
@@ -1132,14 +1178,18 @@
     function renderProducts() {
       const container = document.getElementById('products-grid');
       const q = state.searchQuery.trim().toLowerCase();
+      const isFavView = state.selectedCategory === 'FAVORITES';
       const filtered = state.products.filter(p => {
-        const matchCat = state.selectedCategory === 'ALL' || p.category === state.selectedCategory;
+        const matchCat = isFavView ? state.favorites.includes(p.id) : (state.selectedCategory === 'ALL' || p.category === state.selectedCategory);
         const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.nameEn && p.nameEn.toLowerCase().includes(q));
         return matchCat && matchSearch;
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200">${t('noResults')}</div>`;
+        const emptyMsg = isFavView
+          ? (state.lang === 'ar' ? 'قائمة المفضلة فارغة — اضغط على ♥ في أي منتج لحفظه لمقاضي البيت المعتادة.' : 'Favorites is empty — tap ♥ on any item to save your weekly staples.')
+          : t('noResults');
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200">${emptyMsg}</div>`;
         return;
       }
 
@@ -1162,7 +1212,13 @@
         groupsMap.get(g.key).items.push(p);
       });
 
-      container.innerHTML = Array.from(groupsMap.values()).map(grp => {
+      const favBarHtml = isFavView && filtered.length
+        ? `<div class="col-span-full bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+             <span class="text-xs font-extrabold text-rose-900">♥ ${state.lang === 'ar' ? `مفضلتك (${filtered.length})` : `Your Favorites (${filtered.length})`}</span>
+             <button type="button" onclick="addAllFavoritesToCart()" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition">${state.lang === 'ar' ? 'أضف الكل للسلة' : 'Add All to Basket'}</button>
+           </div>`
+        : '';
+      container.innerHTML = favBarHtml + Array.from(groupsMap.values()).map(grp => {
         const variants = grp.items;
         let selectedId = state.selectedVariants[grp.key];
         let p = variants.find(v => v.id === selectedId);
@@ -1216,6 +1272,10 @@
                 : `<span class="text-4xl">${p.emoji || '🛒'}</span>`}
               ${sizeLabel ? `<span class="absolute top-1 right-1 text-[9px] font-bold text-slate-500 bg-white/90 px-1.5 py-0.5 rounded-full border border-slate-100">${sizeLabel}</span>` : ''}
               ${countBadge ? `<div class="absolute top-1 left-1">${countBadge}</div>` : ''}
+              <button type="button" onclick="event.stopPropagation(); toggleFavorite('${p.id}')" aria-label="${state.lang === 'ar' ? 'المفضلة' : 'Favorite'}"
+                class="absolute bottom-1 left-1 w-7 h-7 rounded-full bg-white/95 hover:bg-rose-50 active:scale-90 shadow-sm border border-slate-100 flex items-center justify-center text-sm leading-none transition ${state.favorites.includes(p.id) ? 'text-rose-500' : 'text-slate-300 hover:text-rose-400'}">
+                ${state.favorites.includes(p.id) ? '♥' : '♡'}
+              </button>
             </div>
             <div>
               ${variants.length > 1 ? `<div class="text-[11px] font-extrabold text-emerald-800 truncate">${groupTitle}</div>` : ''}
