@@ -417,6 +417,8 @@
     <div class="flex items-center justify-center gap-3 pt-1">
       <button id="btn-footer-register-driver" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 underline">سجّل كمندوب في وَفّرها</button>
       <span class="text-slate-300">•</span>
+      <button id="btn-open-legal" type="button" class="text-[11px] font-bold text-slate-500 hover:text-slate-700 underline">الشروط والخصوصية</button>
+      <span class="text-slate-300">•</span>
       <button id="btn-open-admin-pin" class="text-[11px] text-slate-400 hover:text-slate-600 underline">تحديث الأسعار (للمشرف)</button>
     </div>
   </footer>
@@ -569,11 +571,27 @@
     </div>
   </div>
 
+  <!-- Modal: Terms, Privacy & Legal Protection -->
+  <div id="modal-legal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+          <h3 id="legal-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base">الشروط والخصوصية وإخلاء المسؤولية</h3>
+        </div>
+        <button id="btn-close-legal" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="legal-modal-body" class="space-y-3 overflow-y-auto text-xs text-slate-600 leading-relaxed pr-1"></div>
+    </div>
+  </div>
+
   <!-- Mobile Bottom Summary Bar -->
   <div id="mobile-cart-bar" class="lg:hidden fixed bottom-[62px] inset-x-3 rounded-2xl bg-slate-900 text-white px-4 py-2.5 z-30 hidden items-center justify-between shadow-[0_10px_28px_rgba(15,23,42,0.28)]">
-    <div>
-      <div id="mobile-bar-label" class="text-xs text-slate-500">أرخص سوبرماركت اليوم:</div>
-      <div id="mobile-bar-summary" class="text-sm font-extrabold text-emerald-700">---</div>
+    <div class="min-w-0 pr-1">
+      <div id="mobile-bar-label" class="text-[10px] text-slate-300 font-medium">أرخص سوبرماركت اليوم:</div>
+      <div id="mobile-bar-summary" class="text-xs font-extrabold text-white truncate">---</div>
+      <div id="mobile-bar-savings" class="text-[11px] font-extrabold text-emerald-400 mt-0.5 hidden"></div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
       <button id="btn-scroll-cart" class="bg-slate-100 text-slate-800 px-3 py-2 rounded-xl text-xs font-bold">عرض السلة</button>
@@ -934,6 +952,8 @@
         : 'اختر ميزانيتك اليوم وسيقوم التطبيق بتجهيز أفضل سلة أساسيات من أرخص سوبرماركت بدون ما يتعدى المبلغ.';
       const bdgBuild = document.getElementById('btn-build-budget');
       if (bdgBuild) bdgBuild.textContent = isEn ? 'Build Basket' : 'جهّز السلة';
+      const btnLeg = document.getElementById('btn-open-legal');
+      if (btnLeg) btnLeg.textContent = isEn ? 'Terms & Privacy' : 'الشروط والخصوصية';
       document.getElementById('honesty-note').textContent = isEn ? `${state.products.length} items` : `${state.products.length} سلعة`;
 
       document.getElementById('scan-target-store').innerHTML = state.stores.map(st => `<option value="${st.id}">${getStoreName(st)}</option>`).join('');
@@ -1216,6 +1236,15 @@
       `;
 
       document.getElementById('mobile-bar-summary').textContent = `${comp.best.name} (${formatPrice(comp.best.total)})`;
+      const mobSav = document.getElementById('mobile-bar-savings');
+      if (mobSav) {
+        if (comp.savingsVsWorst > 0.005) {
+          mobSav.textContent = (state.lang === 'en' ? 'You saved ' : 'وفّرت ') + formatPrice(comp.savingsVsWorst);
+          mobSav.classList.remove('hidden');
+        } else {
+          mobSav.classList.add('hidden');
+        }
+      }
 
       document.getElementById('other-stores-list').innerHTML = comp.all.slice(1).map(s => `
         <div class="flex items-center justify-between text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-200/80">
@@ -1399,6 +1428,53 @@
              <div>الإجمالي: <strong>${formatPrice(bestPlan.sum)}</strong> · المتبقي من ميزانيتك: <strong>${formatPrice(remaining)}</strong></div>`;
       }
       showToast(isEn ? `Budget basket ready (${bestPlan.picked.length} items)` : `تم تجهيز سلة الميزانية (${bestPlan.picked.length} سلعة)`);
+    }
+
+    function openLegalModal() {
+      const m = document.getElementById('modal-legal');
+      const titleEl = document.getElementById('legal-modal-title');
+      const bodyEl = document.getElementById('legal-modal-body');
+      if (!m || !bodyEl) return;
+      const isEn = state.lang === 'en';
+      if (titleEl) titleEl.textContent = isEn ? 'Terms, Privacy & Disclaimer' : 'الشروط والخصوصية وإخلاء المسؤولية';
+      bodyEl.innerHTML = isEn ? `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="font-extrabold text-slate-900">1. Independent Comparison & Price Disclaimer</div>
+          <p>Waffirha is a free, independent grocery price-comparison initiative in the Kingdom of Bahrain. It is not affiliated with, endorsed by, or acting as an agent for any supermarket. Displayed prices come from public online sources or baseline estimates and may change in-store at any time; the store checkout receipt is the final binding price.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="font-extrabold text-slate-900">2. Store Notice & Removal Requests</div>
+          <p>Supermarket names are used purely for descriptive consumer price comparison without official logos. Any store wishing to update its prices or request immediate removal may email <a href="mailto:wwaffirha@gmail.com" class="text-emerald-700 font-bold underline">wwaffirha@gmail.com</a> and we will act within 24 hours.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="font-extrabold text-slate-900">3. Independent Delivery Drivers</div>
+          <p>The Drivers tab is a free directory only with zero commission or fee handling. Delivery agreements, fees, and payments occur directly between the user and the independent driver.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="font-extrabold text-slate-900">4. Privacy Policy (Local-Only Storage)</div>
+          <p>Your basket and language preferences are stored locally in your browser (localStorage). Waffirha does not collect payment cards, bank details, or personal shopper accounts on any server.</p>
+        </div>
+      ` : `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="font-extrabold text-slate-900">1. استقلالية المنصة وإخلاء مسؤولية الأسعار</div>
+          <p>وَفّرها مبادرة مجانية ومستقلة لمقارنة أسعار المقاضي في مملكة البحرين، وليست تابعة أو وكيلة لأي سوبرماركت. الأسعار المعروضة مرصودة من مصادر عامة أو استرشادية وقد تتغير داخل الفروع في أي وقت؛ والسعر الملزم هو فاتورة الصندوق في المتجر.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="font-extrabold text-slate-900">2. حقوق المتاجر وطلب التحديث أو الإزالة</div>
+          <p>تُذكر أسماء المتاجر نصياً لغرض المقارنة الاسترشادية للمستهلك دون استخدام شعاراتها الرسمية. لأي متجر يرغب في تحديث أسعاره أو إزالة اسمه فوراً، يرجى مراسلتنا على <a href="mailto:wwaffirha@gmail.com" class="text-emerald-700 font-bold underline">wwaffirha@gmail.com</a> وسيتم التنفيذ خلال 24 ساعة.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="font-extrabold text-slate-900">3. إخلاء مسؤولية التوصيل والمندوبين</div>
+          <p>تبويب المندوب دليل ربط مجاني فقط بدون أي عمولة أو وساطة مالية؛ الاتفاق على التوصيل والأجرة والدفع يتم مباشرة بين المستخدم والسائق المستقل.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="font-extrabold text-slate-900">4. سياسة الخصوصية وحماية البيانات</div>
+          <p>تُحفظ سلتك وإعداداتك محلياً على متصفح جهازك فقط (localStorage). لا يجمع التطبيق أي بيانات بطاقات بنكية أو حسابات شخصية للمتسوقين على خوادم خارجية.</p>
+        </div>
+      `;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
     }
 
     function openHonestyModal() {
@@ -2478,6 +2554,14 @@
         modalBudget.addEventListener('click', (e) => { if (e.target === modalBudget) { modalBudget.classList.add('hidden'); modalBudget.classList.remove('flex'); } });
       }
       if (btnBuildBudget) btnBuildBudget.addEventListener('click', buildBudgetBasket);
+      const btnOpenLegal = document.getElementById('btn-open-legal');
+      const modalLegal = document.getElementById('modal-legal');
+      const btnCloseLegal = document.getElementById('btn-close-legal');
+      if (btnOpenLegal) btnOpenLegal.addEventListener('click', openLegalModal);
+      if (btnCloseLegal && modalLegal) {
+        btnCloseLegal.addEventListener('click', () => { modalLegal.classList.add('hidden'); modalLegal.classList.remove('flex'); });
+        modalLegal.addEventListener('click', (e) => { if (e.target === modalLegal) { modalLegal.classList.add('hidden'); modalLegal.classList.remove('flex'); } });
+      }
       syncLiveSheet(false);
       syncLiveDrivers();
     });
