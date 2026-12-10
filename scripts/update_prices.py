@@ -4,7 +4,7 @@ import json
 import os
 import random
 import time
-from re import DOTALL, IGNORECASE, search as rx_search, sub as rx_sub
+from re import DOTALL, IGNORECASE, findall as rx_findall, search as rx_search, sub as rx_sub
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -61,6 +61,26 @@ HTML_SOURCES = [
     ("p67", "أسواق الأسرة", "https://www.alosraonline.com/meat-seafood.html", r"Lamb.{0,220}?(\d+\.\d{2,3})"),
 ]
 
+ALOSRA_CATEGORY_URLS = [
+    "https://www.alosraonline.com/food-cupboard.html",
+    "https://www.alosraonline.com/food-cupboard.html?p=2",
+    "https://www.alosraonline.com/food-cupboard.html?p=3",
+    "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html",
+    "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html?p=2",
+    "https://www.alosraonline.com/beverages.html",
+    "https://www.alosraonline.com/beverages.html?p=2",
+    "https://www.alosraonline.com/household.html",
+    "https://www.alosraonline.com/household.html?p=2",
+    "https://www.alosraonline.com/frozen-food.html",
+    "https://www.alosraonline.com/frozen-food.html?p=2",
+    "https://www.alosraonline.com/vegetables.html",
+    "https://www.alosraonline.com/fruits.html",
+    "https://www.alosraonline.com/meat-seafood.html",
+    "https://www.alosraonline.com/bakery.html",
+    "https://www.alosraonline.com/health-beauty.html",
+    "https://www.alosraonline.com/baby-care.html",
+]
+
 PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TILDA/", [("p1", r"Tilda.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [("p4", r"Afia.{0,180}?(\d+\.\d{2,3})")]),
@@ -95,6 +115,24 @@ PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/PAMPERS/", [("p191", r"Pampers.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/COLGATE/", [("p195", r"Colgate\s*Total.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/DOVE/", [("p196", r"Dove.{0,180}?(\d+\.\d{2,3})")]),
+]
+
+JAZIRA_EXTRA_URLS = [
+    "https://www.aljazirasupermarkets.com/brand/GALAXY/",
+    "https://www.aljazirasupermarkets.com/brand/KIT%20KAT/",
+    "https://www.aljazirasupermarkets.com/brand/LAYS/",
+    "https://www.aljazirasupermarkets.com/brand/PRINGLES/",
+    "https://www.aljazirasupermarkets.com/brand/SANITA/",
+    "https://www.aljazirasupermarkets.com/brand/FINE/",
+    "https://www.aljazirasupermarkets.com/brand/AL%20ALALI/",
+    "https://www.aljazirasupermarkets.com/brand/NADA/",
+    "https://www.aljazirasupermarkets.com/brand/OREO/",
+    "https://www.aljazirasupermarkets.com/brand/NESTLE/",
+    "https://www.aljazirasupermarkets.com/brand/AL%20SUNBULAH/",
+    "https://www.aljazirasupermarkets.com/brand/HUGGIES/",
+    "https://www.aljazirasupermarkets.com/brand/JOHNSONS/",
+    "https://www.aljazirasupermarkets.com/brand/VIMTO/",
+    "https://www.aljazirasupermarkets.com/brand/TANG/",
 ]
 
 FLYER_SOURCES = [
@@ -156,6 +194,43 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_ma
         stats['same'] += 1
 
 
+STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and"}
+
+
+def build_catalog_matchers(rows):
+    matchers = []
+    for r in rows:
+        en = (r.get('name_en') or '').lower()
+        tokens = [t for t in rx_findall(r'[a-z0-9]+', en) if len(t) >= 3 and t not in STOP_WORDS]
+        size_m = rx_search(r'(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pcs|s|pack|bags|rolls|m)\b', en)
+        size_tok = (size_m.group(1), size_m.group(2)) if size_m else None
+        if len(tokens) >= 2:
+            matchers.append((r['id'], tokens[:4], size_tok))
+    return matchers
+
+
+def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map):
+    if not page_text:
+        return
+    for m in rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(?:BHD|BD)?\s*(\d+\.\d{3})\b', page_text, flags=IGNORECASE):
+        title_chunk, price_str = m[0].lower(), m[1]
+        try:
+            price_val = float(price_str)
+        except Exception:
+            continue
+        for pid, req_tokens, size_tok in matchers:
+            if (store, pid) in seen:
+                continue
+            if size_tok:
+                num, _ = size_tok
+                if num not in title_chunk:
+                    continue
+            hits = sum(1 for tok in req_tokens if tok in title_chunk)
+            if hits >= min(3, len(req_tokens)) or (len(req_tokens) == 2 and hits == 2):
+                apply_price(by_id, pid, store, price_val, 'AUTO', stats, seen, verified_map)
+                break
+
+
 def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
     b64 = base64.b64encode(img_bytes).decode('ascii')
     prompt = (
@@ -205,7 +280,8 @@ def main():
         fields = list(rows[0].keys()) if rows else []
 
     by_id = {r['id']: r for r in rows}
-    catalog_text = "\n".join(f"{r['id']}: {r['name_en']} ({r['name_ar']})" for r in rows)
+    matchers = build_catalog_matchers(rows)
+    catalog_text = "\n".join(f"{r['id']}: {r['name_en']}" for r in rows)
     cache = {}
     stats = {'updated': 0, 'same': 0, 'miss': 0}
     seen = set()
@@ -216,7 +292,7 @@ def main():
             try:
                 raw = fetch_bytes(url).decode('utf-8', errors='ignore')
                 cache[url] = clean_html_text(raw)
-                time.sleep(random.uniform(1.0, 2.0))
+                time.sleep(random.uniform(0.8, 1.5))
             except Exception as exc:
                 print(f"HTML_ERR {url}: {exc}")
                 cache[url] = ''
@@ -231,6 +307,17 @@ def main():
                 stats['miss'] += 1
         else:
             stats['miss'] += 1
+
+    for url in ALOSRA_CATEGORY_URLS:
+        if url not in cache:
+            try:
+                raw = fetch_bytes(url).decode('utf-8', errors='ignore')
+                cache[url] = clean_html_text(raw)
+                time.sleep(random.uniform(0.6, 1.2))
+            except Exception as exc:
+                print(f"ALOSRA_CAT_ERR {url}: {exc}")
+                cache[url] = ''
+        auto_match_text(cache[url], "أسواق الأسرة", matchers, by_id, stats, seen, verified_map)
 
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
 
@@ -247,7 +334,7 @@ def main():
             for store, url, items in PW_SOURCES:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(random.randint(2500, 3500))
+                    page.wait_for_timeout(random.randint(2000, 3000))
                     body_text = page.inner_text('body')
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
@@ -255,8 +342,18 @@ def main():
                             apply_price(by_id, pid, store, float(m[1]), 'PW', stats, seen, verified_map)
                         else:
                             stats['miss'] += 1
+                    auto_match_text(body_text, store, matchers, by_id, stats, seen, verified_map)
                 except Exception as exc:
                     print(f"PW_ERR {url}: {exc}")
+
+            for url in JAZIRA_EXTRA_URLS:
+                try:
+                    page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                    page.wait_for_timeout(random.randint(1800, 2600))
+                    body_text = page.inner_text('body')
+                    auto_match_text(body_text, "سوبرماركت الجزيرة", matchers, by_id, stats, seen, verified_map)
+                except Exception as exc:
+                    print(f"JAZIRA_EXTRA_ERR {url}: {exc}")
 
             if api_key:
                 for store, url in FLYER_SOURCES:
@@ -272,13 +369,14 @@ def main():
                                 print(f"CLIC_OPEN {store}: {flyer_links[0]}")
                                 page.goto(flyer_links[0], wait_until='domcontentloaded', timeout=25000)
                                 page.wait_for_timeout(4500)
-                        page.evaluate("window.scrollBy(0, 2400)")
-                        page.wait_for_timeout(2000)
+                        for _ in range(3):
+                            page.evaluate("window.scrollBy(0, 1800)")
+                            page.wait_for_timeout(1200)
                         imgs = page.eval_on_selector_all(
                             'img',
                             "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
                         )
-                        unique_imgs = list(dict.fromkeys(imgs))[:8]
+                        unique_imgs = list(dict.fromkeys(imgs))[:14]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)}")
                         for img_url in unique_imgs:
                             try:
@@ -290,7 +388,7 @@ def main():
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
                                 apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map)
-                            time.sleep(4)
+                            time.sleep(3)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
 
