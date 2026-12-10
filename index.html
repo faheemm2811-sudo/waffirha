@@ -171,7 +171,7 @@
                 <span>⚡</span>
                 <span id="btn-preset-text">سلة عائلة جاهزة</span>
               </button>
-              <button type="button" onclick="state.selectedCategory='ALL'; renderCategories(); renderProducts();" class="text-xs font-bold text-emerald-600 hover:text-emerald-700" id="cat-view-all">عرض الكل</button>
+              <button type="button" onclick="state.selectedCategory='ALL'; state.showAllCatalog=true; renderCategories(); renderProducts();" class="text-xs font-bold text-emerald-600 hover:text-emerald-700" id="cat-view-all">عرض الكل</button>
             </div>
           </div>
           <div id="category-pills" class="flex items-start gap-3 overflow-x-auto no-scrollbar pb-1"></div>
@@ -859,7 +859,8 @@
       activeBudget: 0,
       bulletinStore: 'ALL',
       selectedVariants: {},
-      favorites: []
+      favorites: [],
+      showAllCatalog: false
     };
 
     try {
@@ -1253,7 +1254,19 @@
              <button type="button" onclick="addAllFavoritesToCart()" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition">${state.lang === 'ar' ? 'أضف الكل للسلة' : 'Add All to Basket'}</button>
            </div>`
         : '';
-      container.innerHTML = favBarHtml + Array.from(groupsMap.values()).map(grp => {
+      const allGroups = Array.from(groupsMap.values());
+      const isCompactHome = (state.selectedCategory === 'ALL' && !q && !state.showAllCatalog);
+      const visibleGroups = isCompactHome ? allGroups.slice(0, 6) : allGroups;
+      const showMoreHtml = (isCompactHome && allGroups.length > 6)
+        ? `<div class="col-span-full pt-1">
+             <button id="btn-show-all-catalog" type="button" onclick="state.showAllCatalog=true;renderProducts();"
+               class="w-full bg-white hover:bg-emerald-50 active:scale-[0.99] text-emerald-700 border-2 border-emerald-200 font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+               <span>${state.lang === 'ar' ? `عرض كل المقاضي (${filtered.length} صنف)` : `Show All Groceries (${filtered.length} items)`}</span>
+               <span>⌄</span>
+             </button>
+           </div>`
+        : '';
+      container.innerHTML = favBarHtml + visibleGroups.map(grp => {
         const variants = grp.items;
         let selectedId = state.selectedVariants[grp.key];
         let p = variants.find(v => v.id === selectedId);
@@ -1326,7 +1339,7 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') + showMoreHtml;
       if (window.lucide) lucide.createIcons();
     }
 
