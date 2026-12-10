@@ -99,11 +99,17 @@
     <section id="view-shop" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <div class="lg:col-span-7 space-y-4">
-        <!-- Search Bar -->
-        <div class="relative">
-          <i data-lucide="search" id="search-icon" class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="text" placeholder="ابحث عن خضروات، بقالة، أو مستلزمات..."
-            class="w-full bg-slate-100/90 border border-transparent rounded-2xl pr-11 pl-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+        <!-- Search Bar + Voice Assistant Trigger -->
+        <div class="relative flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" id="search-icon" class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="ابحث عن خضروات، بقالة، أو مستلزمات..."
+              class="w-full bg-slate-100/90 border border-transparent rounded-2xl pr-11 pl-11 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+            <button id="btn-search-mic" type="button" title="طلب بالصوت" aria-label="Voice Assistant"
+              class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center absolute left-2 top-1/2 -translate-y-1/2 shadow-sm transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Categories Section (Square Pastel Cards) -->
@@ -134,6 +140,10 @@
               <button id="btn-budget-basket" type="button" class="bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1.5">
                 <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
                 <span id="btn-budget-text">سلة حسب ميزانيتك</span>
+              </button>
+              <button id="btn-open-assistant" type="button" class="bg-slate-900/90 hover:bg-slate-900 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1.5">
+                <i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span id="btn-assistant-text">المساعد الصوتي</span>
               </button>
             </div>
           </div>
@@ -586,6 +596,61 @@
     </div>
   </div>
 
+  <!-- Modal: Smart Multilingual Voice & Chat Assistant -->
+  <div id="modal-assistant" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[90vh] flex flex-col">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="assistant-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base">المساعد الذكي للمقاضي</h3>
+            <p id="assistant-modal-sub" class="text-[10px] text-slate-400">اطلب بصوتك أو اكتب · أضف، بدّل، احذف، أو حدد ميزانية</p>
+          </div>
+        </div>
+        <button id="btn-close-assistant" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Language Selector for Bahrain Communities -->
+      <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100 shrink-0">
+        <span id="assistant-lang-lbl" class="text-[11px] font-bold text-slate-600">لغة الصوت:</span>
+        <select id="voice-lang-select" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="ar-BH">العربية (البحرين / عامية وفصحى)</option>
+          <option value="en-US">English</option>
+          <option value="hi-IN">हिन्दी (Hindi)</option>
+          <option value="ur-PK">اردو (Urdu)</option>
+          <option value="fil-PH">Filipino (Tagalog)</option>
+          <option value="ml-IN">മലയാളം (Malayalam)</option>
+          <option value="bn-BD">বাংলা (Bengali)</option>
+        </select>
+      </div>
+
+      <!-- Quick Example Chips -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" onclick="runAssistantExample('أبي عيش أبو كاس ودهن عافية وحليب المراعي')" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold whitespace-nowrap border border-emerald-200">عيش أبو كاس ودهن عافية</button>
+        <button type="button" onclick="runAssistantExample('بدل عافية بنور')" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold whitespace-nowrap border border-amber-200">بدّل عافية بنور</button>
+        <button type="button" onclick="runAssistantExample('جهز سلة ب 15 دينار')" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold whitespace-nowrap border border-slate-200">سلة بـ 15 د.ب</button>
+      </div>
+
+      <!-- Conversation Log -->
+      <div id="assistant-chat-log" class="space-y-2 overflow-y-auto flex-1 min-h-[120px] max-h-48 bg-slate-50/70 rounded-2xl p-3 border border-slate-100 text-xs"></div>
+
+      <!-- Live Written Order Summary + Flexible Budget Alert -->
+      <div id="assistant-summary-box" class="rounded-2xl bg-emerald-50/90 border border-emerald-200 p-3 text-xs space-y-1.5 shrink-0"></div>
+
+      <!-- Input Row: Mic + Text + Send -->
+      <form id="form-assistant" class="flex items-center gap-2 shrink-0 pt-1">
+        <button id="btn-voice-record" type="button" class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm transition" title="تحدث الآن">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+        </button>
+        <input id="input-assistant-cmd" type="text" placeholder="اكتب أو اضغط الميكروفون (مثلاً: أبي دياي ساديا...)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold shrink-0">إرسال</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Mobile Bottom Summary Bar -->
   <div id="mobile-cart-bar" class="lg:hidden fixed bottom-[62px] inset-x-3 rounded-2xl bg-slate-900 text-white px-4 py-2.5 z-30 hidden items-center justify-between shadow-[0_10px_28px_rgba(15,23,42,0.28)]">
     <div class="min-w-0 pr-1">
@@ -766,6 +831,7 @@
       isAdminView: false,
       verifiedMap: {},
       verifiedUpdatedAt: '',
+      activeBudget: 0,
       bulletinStore: 'ALL',
       selectedVariants: {}
     };
@@ -954,6 +1020,12 @@
       if (bdgBuild) bdgBuild.textContent = isEn ? 'Build Basket' : 'جهّز السلة';
       const btnLeg = document.getElementById('btn-open-legal');
       if (btnLeg) btnLeg.textContent = isEn ? 'Terms & Privacy' : 'الشروط والخصوصية';
+      const btnAst = document.getElementById('btn-assistant-text');
+      if (btnAst) btnAst.textContent = isEn ? 'Voice Assistant' : 'المساعد الصوتي';
+      const astTitle = document.getElementById('assistant-modal-title');
+      if (astTitle) astTitle.textContent = isEn ? 'Smart Voice & Chat Assistant' : 'المساعد الذكي للمقاضي';
+      const astSub = document.getElementById('assistant-modal-sub');
+      if (astSub) astSub.textContent = isEn ? 'Speak or type · add, replace, remove, or set budget' : 'اطلب بصوتك أو اكتب · أضف، بدّل، احذف، أو حدد ميزانية';
       document.getElementById('honesty-note').textContent = isEn ? `${state.products.length} items` : `${state.products.length} سلعة`;
 
       document.getElementById('scan-target-store').innerHTML = state.stores.map(st => `<option value="${st.id}">${getStoreName(st)}</option>`).join('');
@@ -1236,6 +1308,18 @@
       `;
 
       document.getElementById('mobile-bar-summary').textContent = `${comp.best.name} (${formatPrice(comp.best.total)})`;
+      const existingBudgetWarn = document.getElementById('cart-budget-alert');
+      if (existingBudgetWarn) existingBudgetWarn.remove();
+      if (state.activeBudget > 0 && comp.best.total > state.activeBudget + 0.001) {
+        const over = comp.best.total - state.activeBudget;
+        const warnEl = document.createElement('div');
+        warnEl.id = 'cart-budget-alert';
+        warnEl.className = 'mb-2 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-[11px] font-bold text-amber-900';
+        warnEl.textContent = state.lang === 'en'
+          ? `Budget alert: Your basket (${formatPrice(comp.best.total)}) exceeds your ${formatPrice(state.activeBudget)} budget by ${formatPrice(over)}.`
+          : `تنبيه ميزانية: سلتك (${formatPrice(comp.best.total)}) تجاوزت حدك (${formatPrice(state.activeBudget)}) بـ ${formatPrice(over)}.`;
+        compBox.prepend(warnEl);
+      }
       const mobSav = document.getElementById('mobile-bar-savings');
       if (mobSav) {
         if (comp.savingsVsWorst > 0.005) {
@@ -1366,6 +1450,7 @@
       const inp = document.getElementById('input-budget-bhd');
       const box = document.getElementById('budget-result-box');
       const budget = Math.max(1, parseFloat(inp ? inp.value : 15) || 15);
+      state.activeBudget = budget;
       const isEn = state.lang === 'en';
 
       // Priority essential IDs across Bahraini households (rice, oil, chicken, milk, eggs, sugar, tea, tomato paste, bread, detergent, soap, veggies)
@@ -1438,6 +1523,270 @@
           + `<button type="button" onclick="document.getElementById('modal-budget').classList.add('hidden');document.getElementById('modal-budget').classList.remove('flex');document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'});" class="w-full mt-2 bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded-xl text-xs font-extrabold transition">${isEn ? 'View Full Basket' : 'اعتماد وعرض السلة'}</button>`;
       }
       showToast(isEn ? `Budget basket ready (${bestPlan.picked.length} items)` : `تم تجهيز سلة الميزانية (${bestPlan.picked.length} سلعة)`);
+    }
+
+    const VOICE_SYNONYMS = {
+      'عيش': 'ارز', 'تمن': 'ارز', 'دهن': 'زيت', 'دياي': 'دجاج', 'دياية': 'دجاج', 'دجاجه': 'دجاج',
+      'طماط': 'طماطم', 'الو': 'بطاطس', 'بطاط': 'بطاطس', 'روتي': 'خبز', 'صمون': 'خبز',
+      'شكر': 'سكر', 'ماي': 'مياه', 'مويه': 'مياه', 'كلينكس': 'مناديل', 'كلينيكس': 'مناديل',
+      'قصدير': 'المنيوم', 'نايلون': 'تغليف', 'تايد': 'تايد', 'فيري': 'فيري', 'عافيه': 'عافية',
+      'ابوكاس': 'ابو كاس', 'بوكاس': 'ابو كاس', 'المراعي': 'المراعي', 'ندى': 'ندى', 'لولو': 'لولو',
+      'chawal': 'rice', 'basmati': 'basmati', 'tel': 'oil', 'doodh': 'milk', 'murgi': 'chicken',
+      'anda': 'eggs', 'cheeni': 'sugar', 'chini': 'sugar', 'namak': 'salt', 'pani': 'water',
+      'bigas': 'rice', 'manok': 'chicken', 'gatas': 'milk', 'itlog': 'eggs', 'mantika': 'oil', 'asukal': 'sugar'
+    };
+
+    function normalizeAstText(s) {
+      let t = (s || '').toLowerCase()
+        .replace(/[ً-ٰٟـ]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[^\w\u0600-\u06FF\s\.]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+      Object.entries(VOICE_SYNONYMS).forEach(([k, v]) => {
+        const nk = k.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+        const nv = v.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+        t = t.replace(new RegExp('(^|\\s)(?:ال)?' + nk + '(?=\\s|$)', 'g'), '$1' + nv);
+      });
+      return t.replace(/\s+/g, ' ').trim();
+    }
+
+    const AST_FILLERS = new Set(['ابي','ابغى','ابغي','ودي','بليز','اريد','عطني','ضيف','اضف','حط','جيب','هات','بغيت','لو','سمحت','من','فضلك','سله','كيلو','حبه','علبه','كرتون','want','need','add','please','give','me','get','buy','with','and']);
+
+    function findBestProductMatch(phrase) {
+      const norm = normalizeAstText(phrase);
+      const rawTokens = norm.split(' ').filter(w => w.length >= 2 && !AST_FILLERS.has(w));
+      if (!rawTokens.length) return null;
+      let best = null, bestScore = 0;
+      for (const p of state.products) {
+        const hay = normalizeAstText((p.name || '') + ' ' + (p.nameEn || ''));
+        let score = 0;
+        for (const tok of rawTokens) {
+          const tokAlt = (tok.startsWith('ال') && tok.length > 3) ? tok.slice(2) : tok;
+          if (hay.includes(tok) || hay.includes(tokAlt)) {
+            score += tok.length >= 4 ? 3 : 2;
+          }
+        }
+        // Bonus if exact brand/all tokens matched
+        if (rawTokens.every(tok => hay.includes(tok) || (tok.startsWith('ال') && tok.length > 3 && hay.includes(tok.slice(2))))) score += 5;
+        if (score > bestScore) {
+          bestScore = score;
+          best = p;
+        }
+      }
+      return bestScore >= 2 ? best : null;
+    }
+
+    function appendAstMsg(sender, text) {
+      const log = document.getElementById('assistant-chat-log');
+      if (!log) return;
+      const isUser = sender === 'user';
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'bg-slate-900 text-white rounded-2xl rounded-tl-sm px-3 py-2 mr-auto max-w-[85%] font-medium'
+        : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tr-sm px-3 py-2 ml-auto max-w-[92%] leading-relaxed';
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function renderAssistantSummary() {
+      const box = document.getElementById('assistant-summary-box');
+      if (!box) return;
+      const isEn = state.lang === 'en';
+      const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
+      if (!entries.length) {
+        box.innerHTML = `<div class="text-slate-500 text-center py-1">${isEn ? 'Your basket is empty — speak or type items to start.' : 'السلة فارغة — اطلب بصوتك أو اكتب أي صنف لتبدأ.'}</div>`;
+        return;
+      }
+      const comp = calculateComparison();
+      if (!comp || !comp.best) return;
+      const byId = new Map(state.products.map(p => [p.id, p]));
+      const itemsLine = entries.map(([pid, q]) => {
+        const p = byId.get(pid);
+        return p ? `${getProductName(p)} (${q}×)` : pid;
+      }).join(' · ');
+
+      const overBudgetHtml = (state.activeBudget > 0 && comp.best.total > state.activeBudget + 0.001)
+        ? `<div class="bg-amber-100 border border-amber-300 text-amber-900 rounded-xl px-2.5 py-1.5 text-[11px] font-bold">${
+            isEn
+              ? `Budget alert: Exceeded ${formatPrice(state.activeBudget)} by ${formatPrice(comp.best.total - state.activeBudget)}`
+              : `تنبيه ميزانية: تجاوزت ${formatPrice(state.activeBudget)} بـ ${formatPrice(comp.best.total - state.activeBudget)}`
+          }</div>`
+        : (state.activeBudget > 0
+            ? `<div class="text-[11px] font-bold text-emerald-700">${isEn ? `Within budget (${formatPrice(state.activeBudget)})` : `ضمن الميزانية (${formatPrice(state.activeBudget)})`}</div>`
+            : '');
+
+      box.innerHTML = `
+        <div class="font-extrabold text-emerald-900 flex items-center justify-between gap-2">
+          <span>${isEn ? `Best Store: ${comp.best.name}` : `أرخص سوبرماركت: ${comp.best.name}`}</span>
+          <span class="text-sm text-emerald-700">${formatPrice(comp.best.total)}</span>
+        </div>
+        <div class="text-[11px] font-extrabold text-emerald-700">${
+          comp.savingsVsWorst > 0.005
+            ? (isEn ? `You saved ${formatPrice(comp.savingsVsWorst)}` : `وفّرت ${formatPrice(comp.savingsVsWorst)}`)
+            : ''
+        }</div>
+        ${overBudgetHtml}
+        <div class="text-[11px] text-slate-600 line-clamp-2 leading-snug">${itemsLine}</div>
+        <button type="button" onclick="document.getElementById('modal-assistant').classList.add('hidden');document.getElementById('modal-assistant').classList.remove('flex');document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'});" class="w-full mt-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-extrabold transition">${isEn ? 'Confirm & View Basket' : 'اعتماد وعرض السلة'}</button>
+      `;
+    }
+
+    function processAssistantCommand(rawText) {
+      const txt = (rawText || '').trim();
+      if (!txt) return;
+      appendAstMsg('user', txt);
+      const isEn = state.lang === 'en';
+      const norm = normalizeAstText(txt);
+
+      // 1. Check budget command
+      const bdgM = norm.match(/(?:ميزاني[ته]|سله(?:\s*ب)?|budget|حدي)\s*(\d+(?:\.\d+)?)/i) || norm.match(/^(\d+(?:\.\d+)?)\s*(?:دينار|د\.?ب|bhd|bd)$/i);
+      if (bdgM) {
+        const bVal = parseFloat(bdgM[1]);
+        const inp = document.getElementById('input-budget-bhd');
+        if (inp) inp.value = String(bVal);
+        buildBudgetBasket();
+        const comp = calculateComparison();
+        if (comp && comp.best) {
+          appendAstMsg('bot', isEn
+            ? `Prepared a smart basket within ${formatPrice(bVal)} at ${comp.best.name} (${formatPrice(comp.best.total)}).`
+            : `جهّزت لك سلة ذكية ضمن ميزانية ${formatPrice(bVal)} من ${comp.best.name} بإجمالي ${formatPrice(comp.best.total)}.`);
+        }
+        renderAssistantSummary();
+        return;
+      }
+
+      // 2. Check replace command: "بدل X بـ Y" / "بدل X بY" / "replace X with Y"
+      const repM = txt.match(/(?:بد[ّ]?ل|غي[ّ]?ر|استبدل)\s+(.+?)\s+(?:بـ\s*|ب\s+|ب(?=\S)|(?:الى|إلى)\s+)(.+)/i)
+        || txt.match(/(?:replace|change|swap)\s+(.+?)\s+(?:with|to|for)\s+(.+)/i);
+      if (repM) {
+        const oldPhrase = repM[1].trim();
+        const newPhrase = repM[2].trim();
+        const newProd = findBestProductMatch(newPhrase);
+        const byId = new Map(state.products.map(p => [p.id, p]));
+        let removedProd = null;
+        const oldNorm = normalizeAstText(oldPhrase);
+        const oldTokens = oldNorm.split(' ').filter(w => w.length >= 2 && !AST_FILLERS.has(w));
+        for (const pid of Object.keys(state.cart)) {
+          if (state.cart[pid] <= 0) continue;
+          const cp = byId.get(pid);
+          if (!cp) continue;
+          const hay = normalizeAstText((cp.name || '') + ' ' + (cp.nameEn || ''));
+          if (oldTokens.some(t => hay.includes(t) || (t.startsWith('ال') && t.length > 3 && hay.includes(t.slice(2))))) {
+            removedProd = cp;
+            delete state.cart[pid];
+            break;
+          }
+        }
+        if (newProd) {
+          state.cart[newProd.id] = 1;
+          saveState(); renderAll();
+          appendAstMsg('bot', isEn
+            ? `Replaced ${removedProd ? getProductName(removedProd) : oldPhrase} with ${getProductName(newProd)}.`
+            : `تم استبدال ${removedProd ? getProductName(removedProd) : oldPhrase} بـ ${getProductName(newProd)}.`);
+        } else {
+          appendAstMsg('bot', isEn ? `Could not find "${newPhrase}" in catalog.` : `ما لقيت "${newPhrase}" في الكتالوج، جرّب اسم أوضح.`);
+        }
+        renderAssistantSummary();
+        return;
+      }
+
+      // 3. Check remove command: "احذف X" / "شيل X" / "remove X"
+      const remM = txt.match(/^(?:احذف|حذف|شيل|ازل|الغ|remove|delete)\s+(.+)/i);
+      if (remM) {
+        const targetNorm = normalizeAstText(remM[1]);
+        const toks = targetNorm.split(' ').filter(w => w.length >= 2 && !AST_FILLERS.has(w));
+        const byId = new Map(state.products.map(p => [p.id, p]));
+        const removed = [];
+        for (const pid of Object.keys(state.cart)) {
+          if (state.cart[pid] <= 0) continue;
+          const cp = byId.get(pid);
+          if (!cp) continue;
+          const hay = normalizeAstText((cp.name || '') + ' ' + (cp.nameEn || ''));
+          if (toks.some(t => hay.includes(t) || (t.startsWith('ال') && t.length > 3 && hay.includes(t.slice(2))))) {
+            removed.push(getProductName(cp));
+            delete state.cart[pid];
+          }
+        }
+        saveState(); renderAll();
+        appendAstMsg('bot', removed.length
+          ? (isEn ? `Removed: ${removed.join(', ')}` : `تم حذف: ${removed.join('، ')}`)
+          : (isEn ? 'Item not found in your basket.' : 'الصنف غير موجود في سلتك حالياً.'));
+        renderAssistantSummary();
+        return;
+      }
+
+      // 4. Add items (split by comma, "و", "and", "مع")
+      const parts = txt.split(/\s*(?:,|،|\+|مع|\band\b|\bplus\b|\s+و\s+|\s+و(?=\S))\s*/i).map(s => s.trim()).filter(Boolean);
+      const added = [], missed = [];
+      for (const part of parts) {
+        const match = findBestProductMatch(part);
+        if (match) {
+          state.cart[match.id] = (state.cart[match.id] || 0) + 1;
+          added.push(getProductName(match));
+        } else {
+          missed.push(part);
+        }
+      }
+      if (added.length) {
+        saveState(); renderAll();
+        appendAstMsg('bot', (isEn ? 'Added to basket: ' : 'تمت الإضافة للسلة: ') + added.join(isEn ? ', ' : '، ')
+          + (missed.length ? (isEn ? ` (Not matched: ${missed.join(', ')})` : ` (لم أجد: ${missed.join('، ')})`) : ''));
+      } else {
+        appendAstMsg('bot', isEn
+          ? 'Could not match that item. Try saying the product or brand name (e.g. "Abu Kass rice, Afia oil").'
+          : 'ما قدرت أطابق الصنف، جرّب تذكر اسم المنتج أو الماركة (مثل: "عيش أبو كاس، زيت عافية").');
+      }
+      renderAssistantSummary();
+    }
+
+    function runAssistantExample(cmd) {
+      const inp = document.getElementById('input-assistant-cmd');
+      if (inp) inp.value = '';
+      processAssistantCommand(cmd);
+    }
+
+    function openAssistantModal() {
+      const m = document.getElementById('modal-assistant');
+      if (!m) return;
+      const log = document.getElementById('assistant-chat-log');
+      if (log && !log.children.length) {
+        appendAstMsg('bot', state.lang === 'en'
+          ? 'Hello! Speak or type your grocery list, replace items, or say "Budget 15".'
+          : 'أهلاً بك في وَفّرها! اطلب بصوتك أو اكتب أغراضك، أو قل "بدّل عافية بنور" أو "سلة بـ 15 دينار".');
+      }
+      renderAssistantSummary();
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function startVoiceRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast(state.lang === 'en' ? 'Voice input not supported in this browser — type below.' : 'المتصفح لا يدعم الميكروفون هنا — يمكنك الكتابة مباشرة.');
+        return;
+      }
+      const btn = document.getElementById('btn-voice-record');
+      const langSel = document.getElementById('voice-lang-select');
+      const rec = new SpeechRec();
+      rec.lang = langSel ? langSel.value : 'ar-BH';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      if (btn) btn.classList.add('bg-rose-600', 'animate-pulse');
+      rec.onresult = (e) => {
+        const transcript = (e.results && e.results[0] && e.results[0][0]) ? e.results[0][0].transcript : '';
+        if (transcript) processAssistantCommand(transcript);
+      };
+      rec.onerror = () => {
+        showToast(state.lang === 'en' ? 'Could not hear clearly — try again.' : 'تعذر سماع الصوت بوضوح — جرّب مرة ثانية.');
+      };
+      rec.onend = () => {
+        if (btn) btn.classList.remove('bg-rose-600', 'animate-pulse');
+      };
+      rec.start();
     }
 
     function openLegalModal() {
@@ -2572,6 +2921,27 @@
         btnCloseLegal.addEventListener('click', () => { modalLegal.classList.add('hidden'); modalLegal.classList.remove('flex'); });
         modalLegal.addEventListener('click', (e) => { if (e.target === modalLegal) { modalLegal.classList.add('hidden'); modalLegal.classList.remove('flex'); } });
       }
+      const btnSearchMic = document.getElementById('btn-search-mic');
+      const btnOpenAst = document.getElementById('btn-open-assistant');
+      const modalAst = document.getElementById('modal-assistant');
+      const btnCloseAst = document.getElementById('btn-close-assistant');
+      const formAst = document.getElementById('form-assistant');
+      const btnVoiceRec = document.getElementById('btn-voice-record');
+      if (btnSearchMic) btnSearchMic.addEventListener('click', openAssistantModal);
+      if (btnOpenAst) btnOpenAst.addEventListener('click', openAssistantModal);
+      if (btnCloseAst && modalAst) {
+        btnCloseAst.addEventListener('click', () => { modalAst.classList.add('hidden'); modalAst.classList.remove('flex'); });
+        modalAst.addEventListener('click', (e) => { if (e.target === modalAst) { modalAst.classList.add('hidden'); modalAst.classList.remove('flex'); } });
+      }
+      if (formAst) {
+        formAst.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('input-assistant-cmd');
+          const v = inp ? inp.value.trim() : '';
+          if (v) { if (inp) inp.value = ''; processAssistantCommand(v); }
+        });
+      }
+      if (btnVoiceRec) btnVoiceRec.addEventListener('click', startVoiceRecognition);
       syncLiveSheet(false);
       syncLiveDrivers();
     });
