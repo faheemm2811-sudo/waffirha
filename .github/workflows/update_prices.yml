@@ -37,6 +37,6 @@ jobs:
           GIT_COMMITTER_NAME: waffirha-bot
           GIT_COMMITTER_EMAIL: bot@users.noreply.github.com
         run: |
-          git add prices.csv
+          git add prices.csv verified.json
           git diff --cached --quiet || git commit -m "chore: daily price sync"
           git push
