@@ -99,19 +99,19 @@
     <section id="view-shop" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <div class="lg:col-span-7 space-y-4">
-        <!-- Condensed Smart Hero (Light Mode Waffirha) -->
-        <div class="space-y-3.5 pt-1">
-          <div class="text-center space-y-1.5">
-            <div id="banner-tag" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">مقارنة 12 سوبرماركت ⚡</div>
+        <!-- Clean Luminous Hero (Pure White + Subtle Emerald Glow, Zero Pink) -->
+        <div class="relative rounded-3xl p-1 sm:p-2 space-y-3.5 bg-[radial-gradient(ellipse_at_top,_rgba(16,185,129,0.11),_transparent_72%)]">
+          <div class="text-center space-y-1.5 pt-1">
+            <div id="banner-tag" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-white/90 border border-emerald-200/80 px-3 py-0.5 rounded-full shadow-xs">مقارنة 12 سوبرماركت ⚡</div>
             <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug flex items-center justify-center gap-2">
               <i data-lucide="shopping-basket" class="w-6 h-6 text-emerald-600 shrink-0"></i>
               <span id="banner-title">الحكم للسلة.. اعرف أرخص متجر لمقاضيك</span>
             </h2>
           </div>
 
-          <!-- 3 Segmented Tabs -->
-          <div class="bg-slate-200/70 p-1 rounded-2xl grid grid-cols-3 gap-1">
-            <button id="hero-tab-search" type="button" onclick="document.getElementById('search-input')?.focus();" class="bg-emerald-600 text-white py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold shadow-sm transition truncate">بحث / كتالوج</button>
+          <!-- 3 Pure Arabic Segmented Tabs -->
+          <div class="bg-slate-200/65 p-1 rounded-2xl grid grid-cols-3 gap-1 backdrop-blur-xs">
+            <button id="hero-tab-search" type="button" onclick="document.getElementById('search-input')?.focus();" class="bg-gradient-to-l from-emerald-500 to-emerald-600 text-white py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold shadow-[0_4px_14px_rgba(16,185,129,0.35)] border-t border-white/30 transition truncate">البحث والسلع</button>
             <button id="btn-budget-basket" type="button" class="text-slate-700 hover:bg-white/80 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
               <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
               <span id="btn-budget-text">سلة الميزانية</span>
@@ -122,42 +122,48 @@
             </button>
           </div>
 
-          <!-- White Search & Compare Card -->
-          <div class="bg-white rounded-3xl p-3.5 shadow-[0_4px_20px_rgba(15,23,42,0.06)] border border-slate-100 space-y-2.5">
+          <!-- Clean White Elevated Card with Prominent Voice Pill -->
+          <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-[0_10px_32px_rgba(16,185,129,0.09)] border border-emerald-100/70 space-y-3">
             <div class="relative flex-1">
-              <i data-lucide="search" id="search-icon" class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2"></i>
-              <input id="search-input" type="text" placeholder="ابحث أو اطلب بصوتك..."
-                class="w-full bg-slate-50 border border-slate-200/70 rounded-2xl pr-11 pl-11 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
-              <button id="btn-search-mic" type="button" title="طلب بالصوت" aria-label="Voice Assistant"
-                class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center absolute left-2 top-1/2 -translate-y-1/2 shadow-sm transition">
-                <i data-lucide="mic" class="w-4 h-4"></i>
+              <i data-lucide="search" id="search-icon" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="search-input" type="text" placeholder="ابحث عن أي سلعة..."
+                class="w-full bg-slate-50/90 border border-slate-200/80 rounded-2xl pr-10 pl-32 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition" />
+              <button id="btn-search-mic" type="button" title="اطلب بصوتك" aria-label="Voice Assistant"
+                class="px-3 py-1.5 rounded-xl bg-gradient-to-l from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 active:scale-95 text-white flex items-center gap-1.5 absolute left-1.5 top-1/2 -translate-y-1/2 shadow-[0_3px_12px_rgba(16,185,129,0.35)] border-t border-white/25 transition">
+                <i data-lucide="mic" class="w-4 h-4 shrink-0"></i>
+                <span id="btn-mic-pill-text" class="text-[11px] font-extrabold whitespace-nowrap">اطلب بصوتك</span>
               </button>
             </div>
-            <button id="btn-hero-compare" type="button" onclick="if(getCartItemCount()>0){document.getElementById('cart-items-container')?.scrollIntoView({behavior:'smooth'});}else{document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth'});showToast(state.lang==='en'?'Pick items from catalog or mic to compare':'اختر أغراضك من الكتالوج أو المايك للمقارنة');}"
-              class="w-full bg-[#059669] hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold py-3 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition">
-              <i data-lucide="tag" class="w-4 h-4"></i>
-              <span id="btn-hero-compare-text">قارن السلة مجاناً</span>
+            <button id="btn-hero-compare" type="button" onclick="if(getCartItemCount()>0){document.getElementById('cart-items-container')?.scrollIntoView({behavior:'smooth'});}else{document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth'});showToast(state.lang==='en'?'Pick items from the list or voice to compare':'اختر أغراضك من القائمة أو اطلب بصوتك للمقارنة');}"
+              class="w-full bg-gradient-to-l from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 active:scale-[0.99] text-white font-extrabold py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(16,185,129,0.35)] border-t border-white/30 transition">
+              <span id="btn-hero-compare-text">قارن أسعار السلة مجاناً</span>
             </button>
           </div>
 
-          <!-- 3 Quick-Access Tiles -->
+          <!-- 3 Minimalist Crisp White Tiles (No Pink, Refined Line Icons) -->
           <div class="grid grid-cols-3 gap-2.5">
             <button type="button" onclick="state.selectedCategory='أساسيات';renderCategories();renderProducts();document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth'});"
-              class="bg-white hover:bg-emerald-50/40 active:scale-95 rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col items-center gap-1 transition">
-              <span class="text-2xl leading-none">🍚</span>
-              <span id="tile-staples-text" class="text-[11px] font-extrabold text-slate-800">أساسيات</span>
+              class="bg-white hover:border-emerald-200 active:scale-95 rounded-2xl p-3 shadow-[0_4px_14px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col items-center gap-1.5 transition">
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="shopping-basket" class="w-4 h-4"></i>
+              </div>
+              <span id="tile-staples-text" class="text-[11px] font-extrabold text-slate-800">السلع الأساسية</span>
             </button>
             <button id="btn-daily-bulletin" type="button"
-              class="relative bg-white hover:bg-emerald-50/40 active:scale-95 rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col items-center gap-1 transition">
-              <span class="text-2xl leading-none">🥛</span>
+              class="relative bg-white hover:border-emerald-200 active:scale-95 rounded-2xl p-3 shadow-[0_4px_14px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col items-center gap-1.5 transition">
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="badge-check" class="w-4 h-4"></i>
+              </div>
               <span id="btn-bulletin-text" class="text-[11px] font-extrabold text-slate-800">أسعار مؤكدة</span>
               <span id="btn-bulletin-count" class="absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full hidden">0</span>
             </button>
             <button type="button" onclick="state.selectedCategory='FAVORITES';renderCategories();renderProducts();document.getElementById('products-grid')?.scrollIntoView({behavior:'smooth'});"
-              class="relative bg-white hover:bg-rose-50/40 active:scale-95 rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col items-center gap-1 transition">
-              <span class="text-2xl leading-none text-rose-500">♥</span>
-              <span id="tile-fav-text" class="text-[11px] font-extrabold text-slate-800">مفضلتي</span>
-              <span id="hero-fav-count" class="absolute top-1.5 left-1.5 bg-rose-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full hidden">0</span>
+              class="relative bg-white hover:border-amber-200 active:scale-95 rounded-2xl p-3 shadow-[0_4px_14px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col items-center gap-1.5 transition">
+              <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center">
+                <i data-lucide="star" class="w-4 h-4"></i>
+              </div>
+              <span id="tile-fav-text" class="text-[11px] font-extrabold text-slate-800">المفضلة</span>
+              <span id="hero-fav-count" class="absolute top-1.5 left-1.5 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full hidden">0</span>
             </button>
           </div>
         </div>
@@ -1008,9 +1014,9 @@
       const searchIcon = document.getElementById('search-icon');
       searchInp.placeholder = t('searchPlaceholder');
       searchInp.classList.toggle('pl-10', isEn);
-      searchInp.classList.toggle('pr-3', isEn);
+      searchInp.classList.toggle('pr-32', isEn);
       searchInp.classList.toggle('pr-10', !isEn);
-      searchInp.classList.toggle('pl-3', !isEn);
+      searchInp.classList.toggle('pl-32', !isEn);
       searchIcon.classList.toggle('left-3.5', isEn);
       searchIcon.classList.toggle('right-3.5', !isEn);
 
@@ -1026,13 +1032,15 @@
       const bBtnTxt = document.getElementById('btn-bulletin-text');
       if (bBtnTxt) bBtnTxt.textContent = isEn ? 'Verified Today' : 'أسعار مؤكدة';
       const hTabSearch = document.getElementById('hero-tab-search');
-      if (hTabSearch) hTabSearch.textContent = isEn ? 'Search / Catalog' : 'بحث / كتالوج';
+      if (hTabSearch) hTabSearch.textContent = isEn ? 'Search & Items' : 'البحث والسلع';
       const hCompareTxt = document.getElementById('btn-hero-compare-text');
-      if (hCompareTxt) hCompareTxt.textContent = isEn ? 'Compare Basket Free' : 'قارن السلة مجاناً';
+      if (hCompareTxt) hCompareTxt.textContent = isEn ? 'Compare Basket Free' : 'قارن أسعار السلة مجاناً';
       const tStaples = document.getElementById('tile-staples-text');
-      if (tStaples) tStaples.textContent = isEn ? 'Staples' : 'أساسيات';
+      if (tStaples) tStaples.textContent = isEn ? 'Staples' : 'السلع الأساسية';
       const tFav = document.getElementById('tile-fav-text');
-      if (tFav) tFav.textContent = isEn ? 'Favorites' : 'مفضلتي';
+      if (tFav) tFav.textContent = isEn ? 'Favorites' : 'المفضلة';
+      const micPillTxt = document.getElementById('btn-mic-pill-text');
+      if (micPillTxt) micPillTxt.textContent = isEn ? 'Voice Order' : 'اطلب بصوتك';
       const bTitle = document.getElementById('bulletin-modal-title');
       if (bTitle) bTitle.textContent = isEn ? 'Daily Verified Offers Bulletin' : 'النشرة اليومية للعروض المؤكدة';
       const bNote = document.getElementById('bulletin-honesty-note');
