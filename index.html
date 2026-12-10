@@ -16,10 +16,10 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #F6F4FF;
     }
     html[lang="en"] body {
@@ -101,48 +101,44 @@
     <section id="view-shop" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <div class="lg:col-span-7 space-y-4">
-        <!-- Vibrant Purple & Warm Gold Hero (Bahrain Aesthetic) -->
+        <!-- Clean Lavender-White Hero (أبيض مائل للبنفسجي - Zero Harsh Yellow) -->
         <div class="space-y-3.5">
-          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#7C3AED] p-4 sm:p-5 text-white shadow-[0_12px_32px_rgba(109,40,217,0.28)] space-y-3.5">
-            <!-- Subtle Bahrain Skyline & Gold Glow Accent -->
-            <div class="pointer-events-none absolute -top-12 -left-12 w-44 h-44 rounded-full bg-amber-400/20 blur-2xl"></div>
-            <div class="pointer-events-none absolute -bottom-10 -right-10 w-40 h-40 rounded-full bg-fuchsia-400/20 blur-2xl"></div>
-
-            <div class="relative text-center space-y-1.5">
-              <div id="banner-tag" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-200 bg-white/15 border border-white/25 px-3 py-0.5 rounded-full backdrop-blur-xs">مقارنة 12 سوبرماركت ⚡</div>
-              <h2 class="text-lg sm:text-2xl font-black text-white leading-snug flex items-center justify-center gap-2">
-                <i data-lucide="shopping-basket" class="w-6 h-6 text-[#F5B82E] shrink-0"></i>
+          <div class="rounded-3xl bg-gradient-to-b from-[#EDE9FE] via-[#F5F3FF] to-white border border-purple-200/70 p-4 sm:p-5 shadow-[0_8px_28px_rgba(109,40,217,0.08)] space-y-3.5">
+            <div class="text-center space-y-1.5">
+              <div id="banner-tag" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#6D28D9] bg-white border border-purple-200 px-3 py-0.5 rounded-full shadow-sm">مقارنة 12 سوبرماركت ⚡</div>
+              <h2 class="text-lg sm:text-2xl font-black text-slate-900 leading-snug flex items-center justify-center gap-2">
+                <i data-lucide="shopping-basket" class="w-6 h-6 text-[#6D28D9] shrink-0"></i>
                 <span id="banner-title">الحكم للسلة.. اعرف أرخص متجر لمقاضيك</span>
               </h2>
             </div>
 
-            <!-- 3 Pure Arabic Segmented Tabs -->
-            <div class="relative bg-white/15 p-1 rounded-2xl grid grid-cols-3 gap-1 border border-white/20 backdrop-blur-xs">
-              <button id="hero-tab-search" type="button" onclick="openCatalogCurtain(); document.getElementById('search-input')?.focus();" class="bg-[#F5B82E] text-[#1E1B4B] py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold shadow-sm transition truncate">البحث عن السلع</button>
-              <button id="btn-budget-basket" type="button" class="text-white hover:bg-white/15 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
-                <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#F5B82E] shrink-0"></i>
+            <!-- 3 Clean Segmented Tabs (Purple Active Pill, Zero Yellow) -->
+            <div class="bg-white/90 p-1 rounded-2xl grid grid-cols-3 gap-1 border border-purple-100 shadow-sm">
+              <button id="hero-tab-search" type="button" onclick="openCatalogCurtain(); document.getElementById('search-input')?.focus();" class="bg-[#6D28D9] text-white py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold shadow-sm transition truncate">البحث عن السلع</button>
+              <button id="btn-budget-basket" type="button" class="text-slate-700 hover:bg-purple-50 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
+                <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#6D28D9] shrink-0"></i>
                 <span id="btn-budget-text">سلة الميزانية</span>
               </button>
-              <button id="btn-open-assistant" type="button" class="text-white hover:bg-white/15 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
-                <i data-lucide="mic" class="w-3.5 h-3.5 text-[#F5B82E] shrink-0"></i>
+              <button id="btn-open-assistant" type="button" class="text-slate-700 hover:bg-purple-50 py-2 px-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition inline-flex items-center justify-center gap-1 truncate">
+                <i data-lucide="mic" class="w-3.5 h-3.5 text-[#6D28D9] shrink-0"></i>
                 <span id="btn-assistant-text">المساعد الصوتي</span>
               </button>
             </div>
 
-            <!-- Crisp White Search & Compare Card -->
-            <div class="relative bg-white rounded-2xl p-3 shadow-lg space-y-2.5">
+            <!-- Crisp White Search Bar + Soft Lavender Voice Pill + Clean Purple Compare CTA -->
+            <div class="bg-white rounded-2xl p-3 border border-purple-100 shadow-sm space-y-2.5">
               <div class="relative flex-1">
-                <i data-lucide="search" id="search-icon" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="search-input" type="text" placeholder="ابحث عن منتج أو ماركة (مثل: أبو كاس، عافية، المراعي)..."
-                  class="w-full bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-32 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9] focus:bg-white transition" />
+                <i data-lucide="search" id="search-icon" class="w-4 h-4 text-purple-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="search-input" type="text" placeholder="ابحث عن منتج أو ماركة..."
+                  class="w-full bg-[#FAF8FF] border border-purple-200/80 rounded-xl pr-10 pl-28 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9] focus:bg-white transition" />
                 <button id="btn-search-mic" type="button" title="ابحث بصوتك" aria-label="Voice Assistant"
-                  class="px-3 py-1.5 rounded-lg bg-[#F5B82E] hover:bg-[#e8ac25] active:scale-95 text-[#1E1B4B] flex items-center gap-1.5 absolute left-1.5 top-1/2 -translate-y-1/2 shadow-sm transition">
-                  <i data-lucide="mic" class="w-4 h-4 shrink-0"></i>
+                  class="px-2.5 py-1.5 rounded-lg bg-[#F3EFFE] hover:bg-[#EDE9FE] border border-purple-200 active:scale-95 text-[#5B21B6] flex items-center gap-1 absolute left-1.5 top-1/2 -translate-y-1/2 transition">
+                  <i data-lucide="mic" class="w-4 h-4 text-[#6D28D9] shrink-0"></i>
                   <span id="btn-mic-pill-text" class="text-[11px] font-extrabold whitespace-nowrap">ابحث بصوتك</span>
                 </button>
               </div>
               <button id="btn-hero-compare" type="button" onclick="if(getCartItemCount()>0){document.getElementById('cart-items-container')?.scrollIntoView({behavior:'smooth'});}else{openCatalogCurtain();showToast(state.lang==='en'?'Pick items from the list or voice to compare':'اختر أغراضك من القائمة أو اطلب بصوتك للمقارنة');}"
-                class="w-full bg-[#F5B82E] hover:bg-[#e8ac25] active:scale-[0.99] text-[#1E1B4B] font-extrabold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition">
+                class="w-full bg-gradient-to-l from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] active:scale-[0.99] text-white font-extrabold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(109,40,217,0.25)] transition">
                 <span id="btn-hero-compare-text">قارن أسعار السلة مجاناً</span>
               </button>
             </div>
@@ -697,7 +693,7 @@
   </div>
 
   <!-- Mobile Bottom Summary Bar -->
-  <div id="mobile-cart-bar" class="lg:hidden fixed bottom-[62px] inset-x-3 rounded-2xl bg-slate-900 text-white px-4 py-2.5 z-30 hidden items-center justify-between shadow-[0_10px_28px_rgba(15,23,42,0.28)]">
+  <div id="mobile-cart-bar" class="lg:hidden fixed bottom-[62px] inset-x-3 rounded-2xl bg-[#4C1D95] text-white border border-purple-300/30 px-4 py-2.5 z-30 hidden items-center justify-between shadow-[0_10px_28px_rgba(15,23,42,0.28)]">
     <div class="min-w-0 pr-1">
       <div id="mobile-bar-label" class="text-[10px] text-slate-300 font-medium">أرخص سوبرماركت اليوم:</div>
       <div id="mobile-bar-summary" class="text-xs font-extrabold text-white truncate">---</div>
@@ -719,7 +715,7 @@
         bannerTag: 'خدمة مجانية للجميع في البحرين',
         bannerTitle: 'الحكم للسلة.. اعرف أرخص متجر لمقاضيك',
         presetBtn: 'سلة عائلية جاهزة',
-        searchPlaceholder: 'ابحث عن منتج أو ماركة (مثل: أبو كاس، عافية، المراعي)...',
+        searchPlaceholder: 'ابحث عن منتج أو ماركة...',
         allCats: 'الكل',
         noResults: 'ما لقينا منتجات مطابقة لبحثك.',
         startsFrom: 'يبدأ من',
@@ -770,7 +766,7 @@
         bannerTag: 'Free Public Service for Everyone in Bahrain',
         bannerTitle: 'The Basket Decides.. Find the Cheapest Store',
         presetBtn: '+ Family Bundle',
-        searchPlaceholder: 'Search item or brand (e.g. Abu Kass, Almarai)...',
+        searchPlaceholder: 'Search item or brand...',
         allCats: 'All',
         noResults: 'No matching products found.',
         startsFrom: 'From',
@@ -1029,9 +1025,9 @@
       const searchIcon = document.getElementById('search-icon');
       searchInp.placeholder = t('searchPlaceholder');
       searchInp.classList.toggle('pl-10', isEn);
-      searchInp.classList.toggle('pr-32', isEn);
+      searchInp.classList.toggle('pr-28', isEn);
       searchInp.classList.toggle('pr-10', !isEn);
-      searchInp.classList.toggle('pl-32', !isEn);
+      searchInp.classList.toggle('pl-28', !isEn);
       searchIcon.classList.toggle('left-3.5', isEn);
       searchIcon.classList.toggle('right-3.5', !isEn);
       const micBtn = document.getElementById('btn-search-mic');
