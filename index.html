@@ -75,19 +75,19 @@
   <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-100 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
     <button type="button" onclick="document.getElementById('btn-nav-shop').click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-3 text-emerald-600 font-extrabold text-[11px]">
       <i data-lucide="home" class="w-5 h-5"></i>
-      <span>الرئيسية</span>
+      <span id="tab-home">الرئيسية</span>
     </button>
     <button type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('categories-section').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-3 text-slate-500 hover:text-emerald-600 font-bold text-[11px]">
       <i data-lucide="layout-grid" class="w-5 h-5"></i>
-      <span>الأقسام</span>
+      <span id="tab-cats">الأقسام</span>
     </button>
     <button type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'})" class="relative flex flex-col items-center gap-0.5 py-1 px-3 text-slate-500 hover:text-emerald-600 font-bold text-[11px]">
       <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-      <span>السلة</span>
+      <span id="tab-cart">السلة</span>
     </button>
     <button type="button" onclick="document.getElementById('btn-nav-driver').click()" class="flex flex-col items-center gap-0.5 py-1 px-3 text-slate-500 hover:text-emerald-600 font-bold text-[11px]">
       <i data-lucide="receipt-text" class="w-5 h-5"></i>
-      <span>المندوب</span>
+      <span id="tab-driver">المندوب</span>
     </button>
   </nav>
 
@@ -108,8 +108,8 @@
         <!-- Categories Section (Square Pastel Cards) -->
         <div id="categories-section" class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">الأقسام</h3>
-            <button type="button" onclick="state.selectedCategory='ALL'; renderCategories(); renderProducts();" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">عرض الكل</button>
+            <h3 id="cat-section-title" class="text-sm sm:text-base font-extrabold text-slate-900">الأقسام</h3>
+            <button type="button" onclick="state.selectedCategory='ALL'; renderCategories(); renderProducts();" class="text-xs font-bold text-emerald-600 hover:text-emerald-700" id="cat-view-all">عرض الكل</button>
           </div>
           <div id="category-pills" class="flex items-start gap-3 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
@@ -138,8 +138,8 @@
         </div>
 
         <!-- Section Title + Compact Honesty Note -->
-        <div class="flex items-center justify-between pt-1">
-          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">عروض وتخفيضات المقاضي</h3>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-1">
+          <h3 id="offers-section-title" class="text-sm sm:text-base font-extrabold text-slate-900">عروض وتخفيضات المقاضي</h3>
           <span id="honesty-note" class="text-[10px] text-slate-400">200 سلعة محدثة يومياً</span>
         </div>
         <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -759,6 +759,14 @@
       document.getElementById('btn-nav-shop').textContent = isEn ? 'Shop' : 'المتجر';
       document.getElementById('nav-tracking-text').textContent = isEn ? 'Track Order' : 'تتبع الطلب';
       document.getElementById('btn-nav-driver').textContent = isEn ? 'Driver Portal' : 'بوابة المندوب';
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('cat-section-title', isEn ? 'Categories' : 'الأقسام');
+      setTxt('cat-view-all', isEn ? 'View All' : 'عرض الكل');
+      setTxt('offers-section-title', isEn ? 'Grocery Deals & Prices' : 'عروض وتخفيضات المقاضي');
+      setTxt('tab-home', isEn ? 'Home' : 'الرئيسية');
+      setTxt('tab-cats', isEn ? 'Categories' : 'الأقسام');
+      setTxt('tab-cart', isEn ? 'Basket' : 'السلة');
+      setTxt('tab-driver', isEn ? 'Driver' : 'المندوب');
       document.getElementById('btn-sticky-checkout').textContent = isEn ? 'Order Now' : 'اطلب الآن';
       document.getElementById('btn-checkout-text').textContent = isEn ? 'Order Delivery Now (Pay on Delivery)' : 'اطلب التوصيل الآن (دفع عند الاستلام)';
       document.getElementById('step1-title').textContent = isEn ? 'Pick Items' : 'اختر مقاضيك';
