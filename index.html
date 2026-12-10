@@ -1421,11 +1421,21 @@
       const remaining = Math.max(0, budget - bestPlan.sum);
       if (box) {
         box.classList.remove('hidden');
-        box.innerHTML = isEn
+        const itemsHtml = bestPlan.picked.map((it, idx) => {
+          const prod = byId.get(it.id);
+          const nm = prod ? getProductName(prod) : it.id;
+          return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-emerald-200/60 last:border-0 text-[11px]">
+            <span class="truncate font-bold text-slate-800">${idx + 1}. ${nm}</span>
+            <span class="font-extrabold text-emerald-700 shrink-0">${formatPrice(it.price)}</span>
+          </div>`;
+        }).join('');
+        box.innerHTML = (isEn
           ? `<div class="font-extrabold">Packed ${bestPlan.picked.length} essentials at ${getStoreName(bestPlan.store)}</div>
-             <div>Total: <strong>${formatPrice(bestPlan.sum)}</strong> · Remaining: <strong>${formatPrice(remaining)}</strong></div>`
+             <div class="pb-1.5">Total: <strong>${formatPrice(bestPlan.sum)}</strong> · Remaining: <strong>${formatPrice(remaining)}</strong></div>`
           : `<div class="font-extrabold">تم تجهيز ${bestPlan.picked.length} سلعة أساسية من ${getStoreName(bestPlan.store)}</div>
-             <div>الإجمالي: <strong>${formatPrice(bestPlan.sum)}</strong> · المتبقي من ميزانيتك: <strong>${formatPrice(remaining)}</strong></div>`;
+             <div class="pb-1.5">الإجمالي: <strong>${formatPrice(bestPlan.sum)}</strong> · المتبقي من ميزانيتك: <strong>${formatPrice(remaining)}</strong></div>`)
+          + `<div class="max-h-48 overflow-y-auto bg-white/90 rounded-xl px-2.5 py-1 border border-emerald-200/70">${itemsHtml}</div>`
+          + `<button type="button" onclick="document.getElementById('modal-budget').classList.add('hidden');document.getElementById('modal-budget').classList.remove('flex');document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'});" class="w-full mt-2 bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded-xl text-xs font-extrabold transition">${isEn ? 'View Full Basket' : 'اعتماد وعرض السلة'}</button>`;
       }
       showToast(isEn ? `Budget basket ready (${bestPlan.picked.length} items)` : `تم تجهيز سلة الميزانية (${bestPlan.picked.length} سلعة)`);
     }
