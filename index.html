@@ -79,7 +79,7 @@
           <div id="header-greeting-sub" class="text-xs text-purple-200">كيف نقدر نوفر لك اليوم؟</div>
         </div>
         <button type="button" onclick="openAccountModal()" id="btn-header-profile-pill" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 border border-white/20 text-purple-100 px-3 py-1 rounded-full transition shrink-0">
-          حسابي ⌄
+          حسابي ▾
         </button>
       </div>
     </div>
@@ -192,11 +192,22 @@
                   <span id="btn-mic-pill-text" class="text-[11px] font-extrabold whitespace-nowrap">ابحث بصوتك</span>
                 </button>
               </div>
-              <button id="btn-hero-compare" type="button" onclick="if(getCartItemCount()>0){document.getElementById('cart-items-container')?.scrollIntoView({behavior:'smooth'});}else{openCatalogCurtain();showToast(state.lang==='en'?'Pick items from the list or voice to compare':'اختر أغراضك من القائمة أو اطلب بصوتك للمقارنة');}"
+              <button id="btn-hero-compare" type="button" onclick="if(getCartItemCount()>0){document.getElementById('cart-section-card')?.scrollIntoView({behavior:'smooth'});}else{openCatalogCurtain();document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});showToast(state.lang==='en'?'Tap + on any item below to compare basket prices':'اضغط + على أي منتج بالأسفل لإضافته للسلة والمقارنة');}"
                 class="w-full bg-gradient-to-l from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] active:scale-[0.99] text-white font-extrabold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(109,40,217,0.25)] transition">
                 <span id="btn-hero-compare-text">قارن أسعار السلة مجاناً</span>
               </button>
             </div>
+          </div>
+
+          <!-- Top Price Update & Official Receipt Notice -->
+          <div id="top-price-notice-bar" class="bg-white/95 border border-purple-200/80 rounded-2xl px-3.5 py-2.5 shadow-sm text-[11px] leading-relaxed text-slate-700 space-y-0.5">
+            <div class="font-extrabold text-[#5B21B6] flex items-center gap-1.5">
+              <span>🕒</span>
+              <span id="top-price-updated-text">آخر تحديث للأسعار: جاري التحديث...</span>
+            </div>
+            <p id="top-price-disclaimer-text" class="text-slate-600">
+              ملاحظة: الأسعار المعروضة استرشادية وقد تختلف اختلافاً بسيطاً عند المحاسبة في الفرع؛ يُعتمد المبلغ النهائي وفق فاتورة المتجر الرسمية.
+            </p>
           </div>
 
           <!-- 3 Crisp White Quick-Access Tiles -->
@@ -239,7 +250,12 @@
               <button type="button" onclick="state.selectedCategory='ALL'; state.curtainOpen=true; state.showAllCatalog=true; renderCategories(); renderProducts();" class="text-xs font-bold text-[#6D28D9] hover:text-[#5B21B6]" id="cat-view-all">عرض الكل</button>
             </div>
           </div>
-          <div id="category-pills" class="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+          <div class="relative">
+            <div id="category-pills" class="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-1.5 px-0.5"></div>
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-[#F5F3FF] to-transparent flex items-center justify-start">
+              <span class="text-[11px] font-black text-[#6D28D9]/80 pl-0.5">‹</span>
+            </div>
+          </div>
         </div>
 
         <!-- Hidden hooks preserved for JS compatibility -->
@@ -261,7 +277,7 @@
               <span onclick="event.stopPropagation(); openHonestyModal()" class="text-slate-400 hover:text-[#6D28D9] p-0.5 cursor-pointer" aria-label="Price info"><i data-lucide="info" class="w-3.5 h-3.5"></i></span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span id="curtain-status-pill" class="text-[10px] font-extrabold bg-purple-50 text-[#6D28D9] border border-purple-200 px-2.5 py-1 rounded-full">اضغط للفتح ⌄</span>
+              <span id="curtain-status-pill" class="text-[10px] font-extrabold bg-purple-50 text-[#6D28D9] border border-purple-200 px-2.5 py-1 rounded-full">اضغط للفتح ▾</span>
             </div>
           </button>
           <div id="catalog-curtain-body" class="hidden px-3 pb-3.5 pt-1 border-t border-purple-100 space-y-2.5">
@@ -321,7 +337,7 @@
             </div>
 
             <p id="cart-estimate-disclaimer" class="text-[11px] text-slate-500 text-center leading-relaxed pt-1">
-              الأسعار المعروضة تقديرية ومحدثة دورياً، وقد تختلف بشكل طفيف داخل الفروع.
+              ملاحظة: الأسعار المعروضة استرشادية وقد تختلف اختلافاً بسيطاً عند المحاسبة في الفرع؛ يُعتمد المبلغ النهائي وفق فاتورة المتجر الرسمية.
             </p>
           </div>
         </div>
@@ -454,21 +470,21 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-base font-extrabold text-slate-900">بوابة المندوبين المستقلين (إسناد وتنفيذ الطلبات)</h2>
-            <p class="text-xs text-slate-500">استلم الطلبات المسندة في محافظتك، أكّد توفر كل منتج، وحدّث حالة التوصيل للعميل</p>
+            <h2 id="driver-portal-title" class="text-base font-extrabold text-slate-900">بوابة المندوبين المستقلين (إسناد وتنفيذ الطلبات)</h2>
+            <p id="driver-portal-sub" class="text-xs text-slate-500">استلم الطلبات المسندة في محافظتك، أكّد توفر كل منتج، وحدّث حالة التوصيل للعميل</p>
           </div>
         </div>
 
-        <form id="form-driver-online" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-emerald-50/60 p-3 rounded-xl border border-emerald-200">
-          <input id="drv-online-name" type="text" required placeholder="اسم المندوب" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-500" />
-          <input id="drv-online-phone" type="tel" required placeholder="رقم الواتساب (9733...)" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-500" />
-          <select id="drv-online-gov" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
+        <form id="form-driver-online" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-purple-50/70 p-3 rounded-xl border border-purple-200">
+          <input id="drv-online-name" type="text" required placeholder="اسم المندوب" class="border border-purple-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+          <input id="drv-online-phone" type="tel" required placeholder="رقم الواتساب (9733...)" class="border border-purple-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+          <select id="drv-online-gov" class="border border-purple-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
             <option value="الجنوبية">المحافظة الجنوبية</option>
             <option value="العاصمة">محافظة العاصمة</option>
             <option value="المحرق">محافظة المحرق</option>
             <option value="الشمالية">المحافظة الشمالية</option>
           </select>
-          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-3 py-2 text-xs font-extrabold transition">تسجيل كمندوب متاح</button>
+          <button id="drv-online-submit" type="submit" class="bg-[#6D28D9] hover:bg-[#5B21B6] text-white rounded-xl px-3 py-2 text-xs font-extrabold transition">تسجيل كمندوب متاح</button>
         </form>
 
         <div id="driver-orders-list" class="space-y-3"></div>
@@ -1162,8 +1178,9 @@
       if (waTxt) waTxt.textContent = isEn ? 'Send List to Driver (WhatsApp)' : 'أرسل القائمة للسائق (واتساب)';
       const discEl = document.getElementById('cart-estimate-disclaimer');
       if (discEl) discEl.textContent = isEn
-        ? 'Prices are estimated and updated periodically; slight variations may occur in-store.'
-        : 'الأسعار المعروضة تقديرية ومحدثة دورياً، وقد تختلف بشكل طفيف داخل الفروع.';
+        ? 'Note: Displayed prices are indicative and may vary slightly at checkout; the final total follows the store\'s official receipt.'
+        : 'ملاحظة: الأسعار المعروضة استرشادية وقد تختلف اختلافاً بسيطاً عند المحاسبة في الفرع؛ يُعتمد المبلغ النهائي وفق فاتورة المتجر الرسمية.';
+      updateTopPriceNotice();
       document.getElementById('mobile-bar-label').textContent = t('mobileBarLabel');
       document.getElementById('btn-scroll-cart').textContent = t('scrollCart');
       document.getElementById('footer-note').textContent = t('footerNote');
@@ -1238,10 +1255,10 @@
       document.getElementById('btn-nav-shop').textContent = isEn ? 'Shop' : 'المتجر';
       document.getElementById('nav-tracking-text').textContent = isEn ? 'Track Order' : 'تتبع الطلب';
       document.getElementById('btn-nav-driver').textContent = isEn ? 'Driver Portal' : 'بوابة المندوب';
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      /* setTxt defined globally */
       setTxt('cat-section-title', isEn ? 'Categories' : 'الأقسام');
       setTxt('cat-view-all', isEn ? 'View All' : 'عرض الكل');
-      setTxt('offers-section-title', isEn ? 'Grocery Deals & Prices' : 'عروض وتخفيضات المقاضي');
+      updateOffersSectionTitle(state._lastFilteredCount);
       setTxt('tab-home', isEn ? 'Home' : 'الرئيسية');
       setTxt('tab-cats', isEn ? 'Categories' : 'الأقسام');
       setTxt('tab-cart', isEn ? 'Basket' : 'السلة');
@@ -1261,6 +1278,19 @@
       document.getElementById('tracking-empty-text').textContent = isEn ? 'No active delivery order yet. Add items to your cart and tap "Order Delivery Now".' : 'لم تقم بأي طلب توصيل بعد. أضف منتجاتك للسلة واضغط «اطلب التوصيل الآن».';
       document.getElementById('btn-tracking-go-shop').textContent = isEn ? 'Browse Products' : 'تصفح المنتجات';
       if (state.activeView === 'tracking') renderTrackingView();
+            setTxt('driver-portal-title', isEn ? 'Independent Driver Portal (Order Dispatch)' : 'بوابة المندوبين المستقلين (إسناد وتنفيذ الطلبات)');
+      setTxt('driver-portal-sub', isEn ? 'Claim orders in your governorate, confirm item availability & update delivery status' : 'استلم الطلبات المسندة في محافظتك، أكّد توفر كل منتج، وحدّث حالة التوصيل للعميل');
+      setTxt('drv-online-submit', isEn ? 'Register as Available Driver' : 'تسجيل كمندوب متاح');
+      const drvNameEl = document.getElementById('drv-online-name');
+      const drvPhoneEl = document.getElementById('drv-online-phone');
+      const drvGovEl = document.getElementById('drv-online-gov');
+      if (drvNameEl) drvNameEl.placeholder = isEn ? 'Driver Name' : 'اسم المندوب';
+      if (drvPhoneEl) drvPhoneEl.placeholder = isEn ? 'WhatsApp Number (9733...)' : 'رقم الواتساب (9733...)';
+      if (drvGovEl && drvGovEl.options.length >= 4) {
+        const govEn = ['Southern Governorate', 'Capital Governorate', 'Muharraq Governorate', 'Northern Governorate'];
+        const govAr = ['المحافظة الجنوبية', 'محافظة العاصمة', 'محافظة المحرق', 'المحافظة الشمالية'];
+        for (let i = 0; i < 4; i++) drvGovEl.options[i].textContent = isEn ? govEn[i] : govAr[i];
+      }
       if (state.activeView === 'driver') renderDriverPortal();
     }
 
@@ -1296,6 +1326,24 @@
       'مخبوزات وحلويات': 'bg-[#F9EBD9]',
       'عناية شخصية': 'bg-[#E6F3FC]'
     };
+        function updateOffersSectionTitle(filteredCount) {
+      const titleEl = document.getElementById('offers-section-title');
+      if (!titleEl) return;
+      const isEn = state.lang === 'en';
+      const total = state.products.length;
+      const count = typeof filteredCount === 'number' ? filteredCount : total;
+      const hasFilter = Boolean(state.searchQuery.trim()) || state.selectedCategory !== 'ALL';
+      if (hasFilter) {
+        titleEl.textContent = isEn
+          ? `Matching Items (${count} ${count === 1 ? 'item' : 'items'})`
+          : `نتائج التصفية والبحث (${count} صنف)`;
+      } else {
+        titleEl.textContent = isEn
+          ? `Browse Today's Groceries (${total.toLocaleString()} items)`
+          : `تصفح المقاضي والأسعار اليوم (${total.toLocaleString()} صنف)`;
+      }
+    }
+
     function syncCurtainUI() {
       const body = document.getElementById('catalog-curtain-body');
       const pill = document.getElementById('curtain-status-pill');
@@ -1304,7 +1352,7 @@
       if (pill) {
         pill.textContent = state.curtainOpen
           ? (isEn ? 'Hide ▲' : 'إخفاء ▲')
-          : (isEn ? 'Tap to Open ⌄' : 'اضغط للفتح ⌄');
+          : (isEn ? 'Tap to Open ▾' : 'اضغط للفتح ▾');
       }
     }
 
@@ -1353,6 +1401,32 @@
 
     
     const PROFILE_STORAGE_KEY = 'waffirha_profile_v1';
+            function updateTopPriceNotice() {
+      const isEn = state.lang === 'en';
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString(isEn ? 'en-US' : 'ar-BH', { hour: '2-digit', minute: '2-digit' });
+      const todayIso = now.toISOString().slice(0, 10);
+      const updDate = state.lastPriceUpdate || todayIso;
+      const dateLabel = updDate === todayIso ? (isEn ? 'Today' : 'اليوم') : updDate;
+      setTxt(
+        'top-price-updated-text',
+        isEn ? `Last price update: ${dateLabel} • ${timeStr}` : `آخر تحديث للأسعار: ${dateLabel} / ${timeStr}`
+      );
+      setTxt(
+        'top-price-disclaimer-text',
+        isEn
+          ? 'Note: Displayed prices are indicative and may vary slightly at checkout; the final total follows the store\'s official receipt.'
+          : 'ملاحظة: الأسعار المعروضة استرشادية وقد تختلف اختلافاً بسيطاً عند المحاسبة في الفرع؛ يُعتمد المبلغ النهائي وفق فاتورة المتجر الرسمية.'
+      );
+    }
+
+    function setTxt(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+    window.openAccountModal = openAccountModal;
+    window.closeAccountModal = closeAccountModal;
+
     function loadCustomerProfile() {
       try {
         const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
@@ -1376,7 +1450,7 @@
           : (isEn ? 'Welcome 👋' : 'أهلاً بك 👋');
       }
       if (subEl) subEl.textContent = isEn ? 'How can we help you save today?' : 'كيف نقدر نوفر لك اليوم؟';
-      if (pillEl) pillEl.textContent = isEn ? 'Account ⌄' : 'حسابي ⌄';
+      if (pillEl) pillEl.textContent = isEn ? 'Account ▾' : 'حسابي ▾';
     }
     function openAccountModal() {
       const prof = loadCustomerProfile();
@@ -1488,6 +1562,8 @@
         return matchCat && matchSearch;
       });
 
+      state._lastFilteredCount = filtered.length;
+      updateOffersSectionTitle(filtered.length);
       if (filtered.length === 0) {
         const emptyMsg = isFavView
           ? (state.lang === 'ar' ? 'قائمة المفضلة فارغة — اضغط على ♥ في أي منتج لحفظه لمقاضي البيت المعتادة.' : 'Favorites is empty — tap ♥ on any item to save your weekly staples.')
@@ -1529,7 +1605,7 @@
              <button id="btn-show-all-catalog" type="button" onclick="state.showAllCatalog=true;renderProducts();"
                class="w-full bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-[#5B21B6] border border-purple-200 font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
                <span>${state.lang === 'ar' ? `عرض كل المقاضي (${filtered.length} صنف)` : `Show All Groceries (${filtered.length} items)`}</span>
-               <span>⌄</span>
+               <span>▾</span>
              </button>
            </div>`
         : '';
@@ -1565,7 +1641,7 @@
           ? `<h4 class="font-bold text-xs sm:text-[13px] text-slate-900 line-clamp-2 leading-snug">${getProductName(p)}</h4>
              <button type="button" onclick="openVariantsModal('${grp.key}')" class="w-full mt-1.5 bg-slate-100 hover:bg-slate-200/70 text-slate-700 rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold flex items-center justify-between transition">
                <span class="truncate">${state.lang === 'ar' ? `تغيير النوع (${variants.length})` : `Options (${variants.length})`}</span>
-               <span>⌄</span>
+               <span>▾</span>
              </button>`
           : `<h4 class="font-bold text-xs sm:text-[13px] text-slate-900 line-clamp-2 min-h-[2.2rem] leading-snug">${getProductName(p)}</h4>`;
 
@@ -1603,7 +1679,7 @@
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex items-center gap-1.5">
                   <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${getProductName(p)}</h4>
-                  ${variants.length > 1 ? `<button type="button" onclick="openVariantsModal('${grp.key}')" class="shrink-0 text-[10px] font-extrabold text-[#6D28D9] bg-purple-100 border border-purple-200 px-1.5 py-0.5 rounded-md hover:bg-purple-200">${variants.length} ⌄</button>` : ''}
+                  ${variants.length > 1 ? `<button type="button" onclick="openVariantsModal('${grp.key}')" class="shrink-0 text-[10px] font-extrabold text-[#6D28D9] bg-purple-100 border border-purple-200 px-1.5 py-0.5 rounded-md hover:bg-purple-200">${variants.length} ▾</button>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span class="text-slate-500 truncate">${minStore ? getStoreName(minStore) : ''}</span>
@@ -2635,6 +2711,8 @@
               });
             }
             state.verifiedMap = map;
+            if (vData && vData.updated_at) state.lastPriceUpdate = vData.updated_at;
+            updateTopPriceNotice();
             state.verifiedUpdatedAt = (vData && vData.updated_at) ? String(vData.updated_at) : '';
           }
         } catch (ve) {}
@@ -3029,8 +3107,13 @@
 
     function renderDriverPortal() {
       const container = document.getElementById('driver-orders-list');
+      const isEn = state.lang === 'en';
       if (state.orders.length === 0) {
-        container.innerHTML = '<div class="text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">لا توجد طلبات حالياً. عندما يطلب عميل من المتجر سيظهر الطلب هنا لإسناده للمندوب.</div>';
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">${
+          isEn
+            ? 'No active orders yet. Once a customer submits an order from the shop, it will appear here for driver assignment.'
+            : 'لا توجد طلبات حالياً. عندما يطلب عميل من المتجر سيظهر الطلب هنا لإسناده للمندوب.'
+        }</div>`;
         return;
       }
       container.innerHTML = state.orders.map(o => `
@@ -3038,27 +3121,29 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="font-extrabold text-sm text-slate-900">${o.id} — ${o.customerName} (${o.gov})</span>
-              <div class="text-xs text-slate-500">${o.storeName} • رسوم التوصيل: ${(typeof o.deliveryFee === 'number' ? o.deliveryFee : 2.000).toFixed(3)} د.ب • ${o.paymentMethod} • ${o.address}</div>
+              <div class="text-xs text-slate-500">${o.storeName} • ${isEn ? 'Delivery Fee' : 'رسوم التوصيل'}: ${(typeof o.deliveryFee === 'number' ? o.deliveryFee : 2.000).toFixed(3)} ${isEn ? 'BHD' : 'د.ب'} • ${o.paymentMethod} • ${o.address}</div>
             </div>
             <div class="flex items-center gap-2">
-              ${!o.driverName ? `<button data-claim-order="${o.id}" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">قبول واستلام الطلب</button>` : `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">المندوب: ${o.driverName}</span>`}
-              <button data-advance-order="${o.id}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold" ${o.statusStep >= 3 ? 'disabled' : ''}>
-                ${o.statusStep === 0 ? 'بدء التسوق في الفرع' : o.statusStep === 1 ? 'في الطريق للعميل' : o.statusStep === 2 ? 'تأكيد التسليم' : 'مكتمل ✓'}
+              ${!o.driverName
+                ? `<button data-claim-order="${o.id}" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">${isEn ? 'Claim Order' : 'قبول واستلام الطلب'}</button>`
+                : `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">${isEn ? 'Driver' : 'المندوب'}: ${o.driverName}</span>`}
+              <button data-advance-order="${o.id}" class="bg-[#6D28D9] hover:bg-[#5B21B6] text-white px-3 py-1.5 rounded-xl text-xs font-bold" ${o.statusStep >= 3 ? 'disabled' : ''}>
+                ${o.statusStep === 0 ? (isEn ? 'Start Shopping' : 'بدء التسوق في الفرع') : o.statusStep === 1 ? (isEn ? 'On the Way' : 'في الطريق للعميل') : o.statusStep === 2 ? (isEn ? 'Confirm Delivery' : 'تأكيد التسليم') : (isEn ? 'Completed ✓' : 'مكتمل ✓')}
               </button>
             </div>
           </div>
           <div class="space-y-1.5">
             <div class="flex flex-wrap gap-2 pb-1">
-              <a href="https://wa.me/${(o.customerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent('تحديث طلبك من وَفّرها (' + o.id + ')\nتابع الحالة والخريطة وتوفر المنتجات من هنا:\n' + getOrderShareUrl('track_order', o))}" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">إرسال رابط التتبع للعميل (واتساب)</a>
-              <button type="button" data-copy-track-link="${o.id}" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">نسخ رابط التتبع</button>
+              <a href="https://wa.me/${(o.customerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent((isEn ? 'Waffirha order update (' : 'تحديث طلبك من وَفّرها (') + o.id + ')\n' + getOrderShareUrl('track_order', o))}" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">${isEn ? 'Send Tracking Link (WhatsApp)' : 'إرسال رابط التتبع للعميل (واتساب)'}</a>
+              <button type="button" data-copy-track-link="${o.id}" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">${isEn ? 'Copy Tracking Link' : 'نسخ رابط التتبع'}</button>
             </div>
-            <div class="text-xs font-bold text-slate-600">تأكيد توفر المنتجات من الفرع:</div>
+            <div class="text-xs font-bold text-slate-600">${isEn ? 'Confirm item availability in-store:' : 'تأكيد توفر المنتجات من الفرع:'}</div>
             ${o.items.map((it, idx) => `
               <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-slate-200 text-xs">
-                <span>${it.name} × ${it.qty} (${(it.price * it.qty).toFixed(3)} د.ب)</span>
+                <span>${it.name} × ${it.qty} (${(it.price * it.qty).toFixed(3)} ${isEn ? 'BHD' : 'د.ب'})</span>
                 <div class="flex items-center gap-1.5">
-                  <button data-item-found="${o.id}:${idx}" class="px-2 py-1 rounded-lg font-bold ${it.status === 'found' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}">متوفر ✓</button>
-                  <button data-item-unavail="${o.id}:${idx}" class="px-2 py-1 rounded-lg font-bold ${it.status === 'unavailable' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700'}">غير متوفر ✕</button>
+                  <button data-item-found="${o.id}:${idx}" class="px-2 py-1 rounded-lg font-bold ${it.status === 'found' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}">${isEn ? 'Available ✓' : 'متوفر ✓'}</button>
+                  <button data-item-unavail="${o.id}:${idx}" class="px-2 py-1 rounded-lg font-bold ${it.status === 'unavailable' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700'}">${isEn ? 'Unavailable ✕' : 'غير متوفر ✕'}</button>
                 </div>
               </div>
             `).join('')}
