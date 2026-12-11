@@ -20,7 +20,7 @@
   <style>
     body {
       font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #F6F4FF;
+      background-color: #090512;
     }
     html[lang="en"] body {
       font-family: 'Inter', 'Tajawal', system-ui, -apple-system, sans-serif;
@@ -28,16 +28,16 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .custom-scroll::-webkit-scrollbar { width: 5px; }
-    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 9999px; }
-    .custom-scroll { scrollbar-width: thin; scrollbar-color: #7c3aed #f1f5f9; }
-    /* Metallic Automotive Car-Paint Gloss & Pearl Glass */
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #8B5CF6; border-radius: 9999px; }
+    .custom-scroll { scrollbar-width: thin; scrollbar-color: #8B5CF6 rgba(255,255,255,0.05); }
+    /* Dark Obsidian & Liquid-Chrome Royal Purple + Gold */
     .carpaint-purple {
-      background: linear-gradient(145deg, #2E0249 0%, #4C1D95 28%, #6D28D9 52%, #5B21B6 76%, #3B0764 100%);
+      background: linear-gradient(145deg, #0E051E 0%, #2B0956 36%, #5B21B6 62%, #3B0764 85%, #120624 100%);
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
-        inset 0 -3px 8px rgba(20, 4, 42, 0.45),
-        0 14px 32px rgba(76, 29, 149, 0.32);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -3px 10px rgba(5, 2, 14, 0.7),
+        0 14px 36px rgba(109, 40, 217, 0.35);
       position: relative;
     }
     .carpaint-purple::after {
@@ -45,24 +45,24 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(125deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 36%, transparent 55%, rgba(245,184,46,0.08) 100%);
+      background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 55%, rgba(245,184,46,0.10) 100%);
       border-radius: inherit;
     }
     .carpaint-pearl {
-      background: linear-gradient(155deg, rgba(255,255,255,0.99) 0%, rgba(248,245,255,0.96) 55%, rgba(237,233,254,0.97) 100%);
-      border: 1.5px solid rgba(212, 175, 55, 0.34);
+      background: linear-gradient(155deg, rgba(30, 17, 56, 0.94) 0%, rgba(18, 10, 36, 0.97) 60%, rgba(12, 7, 24, 0.98) 100%);
+      border: 1.3px solid rgba(245, 184, 46, 0.34);
       box-shadow:
-        inset 0 2px 0 rgba(255, 255, 255, 0.98),
-        inset 0 -2px 6px rgba(109, 40, 217, 0.06),
-        0 14px 36px rgba(76, 29, 149, 0.16);
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -2px 10px rgba(0, 0, 0, 0.45),
+        0 16px 40px rgba(0, 0, 0, 0.55);
     }
     .carpaint-sheen-btn {
-      background: linear-gradient(160deg, #7C3AED 0%, #5B21B6 48%, #4C1D95 82%, #6D28D9 100%);
-      border: 1px solid rgba(245, 184, 46, 0.58);
+      background: linear-gradient(160deg, #8B5CF6 0%, #6D28D9 42%, #4C1D95 78%, #6D28D9 100%);
+      border: 1px solid rgba(245, 184, 46, 0.65);
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
-        inset 0 -2px 5px rgba(30, 8, 60, 0.5),
-        0 8px 22px rgba(91, 33, 182, 0.35);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -2px 6px rgba(20, 4, 45, 0.65),
+        0 8px 24px rgba(124, 58, 237, 0.42);
       position: relative;
       overflow: hidden;
     }
@@ -78,22 +78,36 @@
       pointer-events: none;
     }
     .carpaint-tile {
-      background: linear-gradient(165deg, #FFFFFF 0%, #F5F2FF 70%, #EDE9FE 100%);
-      border: 1.2px solid rgba(212, 175, 55, 0.36);
+      background: linear-gradient(165deg, rgba(36, 21, 68, 0.92) 0%, rgba(20, 11, 40, 0.96) 100%);
+      border: 1.2px solid rgba(167, 139, 250, 0.30);
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-        0 6px 16px rgba(76, 29, 149, 0.09);
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 8px 20px rgba(0, 0, 0, 0.40);
     }
     .carpaint-nav {
-      background: linear-gradient(180deg, rgba(255,255,255,0.97) 0%, rgba(245,243,255,0.95) 100%);
-      border: 1.2px solid rgba(212, 175, 55, 0.36);
+      background: linear-gradient(180deg, rgba(22, 12, 42, 0.95) 0%, rgba(11, 6, 22, 0.98) 100%);
+      border: 1.2px solid rgba(245, 184, 46, 0.38);
       box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 1),
-        0 10px 30px rgba(76, 29, 149, 0.20);
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 12px 34px rgba(0, 0, 0, 0.65);
+    }
+    .carpaint-gold-btn {
+      background: linear-gradient(160deg, #FDE68A 0%, #F5B82E 45%, #D97706 100%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+        0 8px 22px rgba(245, 184, 46, 0.32);
+    }
+    .carpaint-emerald-btn {
+      background: linear-gradient(160deg, #10B981 0%, #059669 50%, #065F46 100%);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
+        0 8px 22px rgba(16, 185, 129, 0.25);
     }
   </style>
 </head>
-<body class="text-slate-900 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#EDE9FE] via-[#F5F3FF] to-[#EDE9FE] pb-28 sm:pb-0">
+<body class="text-slate-100 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#090512] via-[#120924] to-[#080410] pb-32 sm:pb-0">
 
   <!-- Top Curved Dark-Purple Header (Original Basket Logo + Greeting + Account Icon) -->
   <header class="carpaint-purple text-white rounded-b-[2.2rem] border-b border-[#F5B82E]/50 pb-11 relative z-20 overflow-hidden">
@@ -150,19 +164,19 @@
 
   <!-- Mobile 5-Tab Floating White Bottom Navigation (Includes Tracking) -->
   <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-2.5 inset-x-3 z-40 rounded-2xl carpaint-nav backdrop-blur-md px-2 py-2 flex items-center justify-around">
-    <button id="mob-nav-shop" type="button" onclick="document.getElementById('btn-nav-shop').click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[#6D28D9] font-black text-[11px]">
+    <button id="mob-nav-shop" type="button" onclick="document.getElementById('btn-nav-shop').click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[#FDE68A] font-black text-[11px]">
       <i data-lucide="home" class="w-5 h-5"></i>
       <span id="tab-home">الرئيسية</span>
     </button>
-    <button id="mob-nav-cats" type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('categories-section').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-2 text-slate-500 hover:text-[#6D28D9] font-extrabold text-[11px]">
+    <button id="mob-nav-cats" type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('categories-section').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-2 text-purple-200/80 hover:text-[#FDE68A] font-extrabold text-[11px]">
       <i data-lucide="layout-grid" class="w-5 h-5"></i>
       <span id="tab-cats">الأقسام</span>
     </button>
-    <button id="mob-nav-cart" type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'})" class="relative flex flex-col items-center gap-0.5 py-1 px-2 text-slate-500 hover:text-[#6D28D9] font-extrabold text-[11px]">
+    <button id="mob-nav-cart" type="button" onclick="document.getElementById('btn-nav-shop').click(); document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'})" class="relative flex flex-col items-center gap-0.5 py-1 px-2 text-purple-200/80 hover:text-[#FDE68A] font-extrabold text-[11px]">
       <i data-lucide="shopping-bag" class="w-5 h-5"></i>
       <span id="tab-cart">السلة</span>
     </button>
-    <button id="mob-nav-tracking" type="button" onclick="document.getElementById('btn-nav-tracking').click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-2 text-slate-500 hover:text-[#6D28D9] font-extrabold text-[11px]">
+    <button id="mob-nav-tracking" type="button" onclick="document.getElementById('btn-nav-tracking').click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-2 text-purple-200/80 hover:text-[#FDE68A] font-extrabold text-[11px]">
       <i data-lucide="map-pin" class="w-5 h-5"></i>
       <span id="tab-tracking">التتبع</span>
     </button>
@@ -221,8 +235,8 @@
             </svg>
             <div class="relative z-10 flex items-center justify-between gap-2 pt-0.5">
               <div class="text-start space-y-1.5 flex-1 min-w-0">
-                <div id="banner-tag" class="inline-flex items-center gap-1 text-xs sm:text-[13px] font-extrabold text-[#5B21B6] bg-purple-100/80 border border-[#F5B82E]/45 px-3 py-1 rounded-full shadow-xs">مقارنة 12 سوبرماركت ⚡</div>
-                <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug tracking-tight">
+                <div id="banner-tag" class="inline-flex items-center gap-1 text-xs sm:text-[13px] font-extrabold text-[#FDE68A] bg-purple-900/60 border border-[#F5B82E]/45 px-3 py-1 rounded-full shadow-xs">مقارنة 12 سوبرماركت ⚡</div>
+                <h2 class="text-xl sm:text-2xl font-black text-white leading-snug tracking-tight drop-shadow-[0_2px_10px_rgba(168,85,247,0.4)]">
                   <span id="banner-title">الحكم للسلة.. اعرف أرخص متجر لمقاضيك</span>
                 </h2>
               </div>
@@ -230,23 +244,23 @@
             </div>
 
             <!-- Clean 2-Tab Bar: Budget Basket (Glossy Purple) + Quick Family Basket -->
-            <div class="relative z-10 bg-white/90 backdrop-blur-sm p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 border border-purple-200/70 shadow-sm">
+            <div class="relative z-10 bg-[#0B0617]/80 backdrop-blur-sm p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 border border-purple-400/25 shadow-sm">
               <button id="btn-budget-basket" type="button" class="carpaint-sheen-btn text-white py-3 px-3 rounded-xl text-xs sm:text-sm font-black transition inline-flex items-center justify-center gap-1.5 truncate active:scale-[0.98]">
                 <i data-lucide="wallet" class="w-4 h-4 text-white shrink-0"></i>
                 <span id="btn-budget-text">سلة حسب ميزانيتك</span>
               </button>
-              <button id="hero-tab-search" type="button" onclick="document.getElementById('btn-preset-family')?.click();" class="carpaint-tile text-slate-900 hover:scale-[1.01] py-3 px-3 rounded-xl text-xs sm:text-sm font-black transition inline-flex items-center justify-center gap-1 truncate active:scale-[0.98]">⚡ سلة عائلية جاهزة</button>
+              <button id="hero-tab-search" type="button" onclick="document.getElementById('btn-preset-family')?.click();" class="carpaint-tile text-white hover:scale-[1.01] py-3 px-3 rounded-xl text-xs sm:text-sm font-black transition inline-flex items-center justify-center gap-1 truncate active:scale-[0.98]">⚡ سلة عائلية جاهزة</button>
               <button id="btn-open-assistant" type="button" class="hidden" aria-hidden="true">
                 <span id="btn-assistant-text">المساعد الصوتي</span>
               </button>
             </div>
 
             <!-- Glossy Search Bar + Car-Paint Voice Pill + Metallic Compare CTA -->
-            <div class="relative z-10 bg-white/95 backdrop-blur-sm rounded-2xl p-3 border border-purple-200/70 shadow-sm space-y-3">
+            <div class="relative z-10 bg-[#0B0617]/75 backdrop-blur-sm rounded-2xl p-3 border border-purple-400/25 shadow-sm space-y-3">
               <div class="relative flex-1">
                 <i data-lucide="search" id="search-icon" class="w-4 h-4 text-purple-500 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
                 <input id="search-input" type="text" placeholder="ابحث عن منتج أو ماركة..."
-                  class="w-full bg-[#FAF8FF] border border-purple-200 rounded-xl pr-10 pl-32 py-3 text-sm sm:text-base font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6D28D9] focus:bg-white transition" />
+                  class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl pr-10 pl-32 py-3 text-sm sm:text-base font-medium text-white placeholder-purple-300/60 focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] focus:bg-[#190E33] transition" />
                 <button id="btn-search-mic" type="button" title="اطلب بصوتك" aria-label="Voice Assistant"
                   class="carpaint-sheen-btn px-3 py-2 rounded-xl active:scale-95 text-white flex items-center gap-1.5 absolute left-1.5 top-1/2 -translate-y-1/2 transition">
                   <i data-lucide="mic" class="w-4 h-4 text-white shrink-0"></i>
@@ -261,12 +275,12 @@
           </div>
 
           <!-- Top Price Update & Official Receipt Notice -->
-          <div id="top-price-notice-bar" class="carpaint-pearl rounded-2xl px-4 py-3 text-xs sm:text-[13px] leading-relaxed text-slate-700 space-y-1">
-            <div class="font-extrabold text-[#5B21B6] flex items-center gap-1.5">
+          <div id="top-price-notice-bar" class="carpaint-pearl rounded-2xl px-4 py-3 text-xs sm:text-[13px] leading-relaxed text-purple-100/90 space-y-1">
+            <div class="font-extrabold text-[#FDE68A] flex items-center gap-1.5">
               <span>🕒</span>
               <span id="top-price-updated-text">آخر تحديث للأسعار: جاري التحديث...</span>
             </div>
-            <p id="top-price-disclaimer-text" class="text-slate-600">
+            <p id="top-price-disclaimer-text" class="text-purple-200/80">
               ملاحظة: الأسعار المعروضة استرشادية وقد تختلف اختلافاً بسيطاً عند المحاسبة في الفرع؛ يُعتمد المبلغ النهائي وفق فاتورة المتجر الرسمية.
             </p>
           </div>
@@ -278,14 +292,14 @@
               <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-100 to-purple-200/80 text-[#5B21B6] flex items-center justify-center shadow-inner border border-purple-200/70">
                 <i data-lucide="shopping-basket" class="w-5 h-5"></i>
               </div>
-              <span id="tile-staples-text" class="text-xs sm:text-sm font-black text-slate-900">السلع الأساسية</span>
+              <span id="tile-staples-text" class="text-xs sm:text-sm font-black text-white">السلع الأساسية</span>
             </button>
             <button id="btn-daily-bulletin" type="button"
               class="relative carpaint-tile hover:scale-[1.02] active:scale-95 rounded-2xl p-3.5 flex flex-col items-center gap-2 transition">
               <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-100 to-amber-200/80 text-amber-600 flex items-center justify-center shadow-inner border border-amber-200/80">
                 <i data-lucide="flame" class="w-5 h-5"></i>
               </div>
-              <span id="btn-bulletin-text" class="text-xs sm:text-sm font-black text-slate-900">عروض اليوم</span>
+              <span id="btn-bulletin-text" class="text-xs sm:text-sm font-black text-white">عروض اليوم</span>
               <span id="btn-bulletin-count" class="absolute top-2 left-2 bg-[#6D28D9] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full hidden shadow-sm">0</span>
             </button>
             <button type="button" onclick="state.selectedCategory='FAVORITES';state.curtainOpen=true;renderCategories();renderProducts();document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});"
@@ -293,7 +307,7 @@
               <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-100 to-amber-100 text-[#6D28D9] flex items-center justify-center shadow-inner border border-purple-200/70">
                 <i data-lucide="star" class="w-5 h-5"></i>
               </div>
-              <span id="tile-fav-text" class="text-xs sm:text-sm font-black text-slate-900">المفضلة</span>
+              <span id="tile-fav-text" class="text-xs sm:text-sm font-black text-white">المفضلة</span>
               <span id="hero-fav-count" class="absolute top-2 left-2 bg-[#6D28D9] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full hidden shadow-sm">0</span>
             </button>
           </div>
@@ -302,19 +316,19 @@
         <!-- Categories Section (Clean White Cards) -->
         <div id="categories-section" class="space-y-2.5 pt-1">
           <div class="flex items-center justify-between gap-2">
-            <h3 id="cat-section-title" class="text-base sm:text-lg font-black text-slate-900">الأقسام</h3>
+            <h3 id="cat-section-title" class="text-base sm:text-lg font-black text-white">الأقسام</h3>
             <div class="flex items-center gap-3">
-              <button id="btn-preset-family" class="text-xs font-extrabold text-[#6D28D9] hover:text-[#5B21B6] inline-flex items-center gap-1">
+              <button id="btn-preset-family" class="text-xs font-extrabold text-[#FDE68A] hover:text-amber-200 inline-flex items-center gap-1">
                 <span>⚡</span>
                 <span id="btn-preset-text">سلة عائلية جاهزة</span>
               </button>
-              <button type="button" onclick="state.selectedCategory='ALL'; state.curtainOpen=true; state.showAllCatalog=true; renderCategories(); renderProducts();" class="text-xs font-bold text-[#6D28D9] hover:text-[#5B21B6]" id="cat-view-all">عرض الكل</button>
+              <button type="button" onclick="state.selectedCategory='ALL'; state.curtainOpen=true; state.showAllCatalog=true; renderCategories(); renderProducts();" class="text-xs font-bold text-[#C4B5FD] hover:text-white" id="cat-view-all">عرض الكل</button>
             </div>
           </div>
           <div class="relative">
             <div id="category-pills" class="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-1.5 px-0.5"></div>
-            <div class="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-[#F5F3FF] to-transparent flex items-center justify-start">
-              <span class="text-[11px] font-black text-[#6D28D9]/80 pl-0.5">‹</span>
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-[#100821] to-transparent flex items-center justify-start">
+              <span class="text-[11px] font-black text-[#FDE68A]/90 pl-0.5">‹</span>
             </div>
           </div>
         </div>
@@ -331,17 +345,17 @@
         <!-- Collapsible Curtain ("ستارة منسدلة") for Slim Horizontal Product Rows -->
         <div class="carpaint-pearl rounded-3xl overflow-hidden">
           <button id="catalog-curtain-toggle" type="button" onclick="toggleCatalogCurtain()"
-            class="w-full px-4 py-4 flex items-center justify-between gap-3 hover:bg-purple-50/40 transition text-start">
+            class="w-full px-4 py-4 flex items-center justify-between gap-3 hover:bg-white/5 transition text-start">
             <div class="flex items-start gap-2.5 min-w-0 flex-1">
-              <div class="w-9 h-9 rounded-xl bg-purple-100/90 border border-purple-200/80 text-[#5B21B6] flex items-center justify-center shrink-0 mt-0.5">
+              <div class="w-9 h-9 rounded-xl bg-purple-900/60 border border-purple-400/35 text-[#FDE68A] flex items-center justify-center shrink-0 mt-0.5">
                 <i data-lucide="layers" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0 space-y-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 id="offers-section-title" class="text-sm sm:text-base font-black text-slate-900 leading-snug">تصفح المقاضي والأسعار</h3>
+                  <h3 id="offers-section-title" class="text-sm sm:text-base font-black text-white leading-snug">تصفح المقاضي والأسعار</h3>
                   <span onclick="event.stopPropagation(); openHonestyModal()" class="text-slate-400 hover:text-[#6D28D9] p-0.5 cursor-pointer inline-flex" aria-label="Price info"><i data-lucide="info" class="w-4 h-4"></i></span>
                 </div>
-                <span id="offers-count-badge" class="inline-flex items-center text-[11px] font-extrabold text-[#5B21B6] bg-purple-100/80 border border-purple-200 px-2.5 py-0.5 rounded-full">1,164 صنف</span>
+                <span id="offers-count-badge" class="inline-flex items-center text-[11px] font-extrabold text-[#FDE68A] bg-purple-900/60 border border-[#F5B82E]/35 px-2.5 py-0.5 rounded-full">1,164 صنف</span>
               </div>
             </div>
             <div class="flex items-center shrink-0">
@@ -356,55 +370,55 @@
       </div>
 
       <div id="cart-section-card" class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
-        <div class="bg-white text-slate-900 rounded-3xl border border-purple-100 shadow-lg overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="carpaint-pearl text-white rounded-3xl overflow-hidden">
+          <div class="p-4 border-b border-purple-400/20 flex items-center justify-between bg-[#1B0E36]/80">
             <div class="flex items-center gap-2">
-              <i data-lucide="calculator" class="w-5 h-5 text-emerald-600"></i>
-              <h3 id="cart-heading" class="font-extrabold text-slate-900">سلتك الذكية</h3>
-              <span id="cart-count-badge" class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+              <i data-lucide="calculator" class="w-5 h-5 text-[#FDE68A]"></i>
+              <h3 id="cart-heading" class="font-black text-white">سلتك الذكية</h3>
+              <span id="cart-count-badge" class="bg-purple-500/30 text-[#FDE68A] border border-[#F5B82E]/40 text-xs font-black px-2.5 py-0.5 rounded-full">0</span>
             </div>
-            <button id="btn-clear-cart" class="text-xs text-rose-600 hover:text-rose-700 font-bold hidden">مسح الكل</button>
+            <button id="btn-clear-cart" class="text-xs text-rose-300 hover:text-rose-200 font-bold hidden">مسح الكل</button>
           </div>
 
           <div class="relative">
-            <div id="cart-items-container" class="p-4 pb-6 space-y-2 max-h-[218px] overflow-y-auto custom-scroll"></div>
-            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white via-white/80 to-transparent"></div>
+            <div id="cart-items-container" class="p-4 pb-6 space-y-2 max-h-[228px] overflow-y-auto custom-scroll"></div>
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#120A24] via-[#120A24]/80 to-transparent"></div>
           </div>
 
-          <div id="comparison-box" class="hidden border-t border-purple-100 p-4 space-y-3 bg-purple-50/40">
-            <div id="best-store-card" class="bg-gradient-to-br from-[#5B21B6] via-[#6D28D9] to-[#4C1D95] text-white rounded-2xl p-4 shadow-[0_10px_25px_rgba(91,33,182,0.28)] border border-purple-400/30"></div>
+          <div id="comparison-box" class="hidden border-t border-purple-400/20 p-4 space-y-3 bg-[#0E071D]/70">
+            <div id="best-store-card" class="carpaint-sheen-btn text-white rounded-2xl p-4"></div>
 
             <div>
-              <div id="other-stores-label" class="text-xs font-bold text-slate-500 mb-2">مقارنة باقي السوبرماركتات:</div>
+              <div id="other-stores-label" class="text-xs font-extrabold text-purple-200 mb-2">مقارنة باقي السوبرماركتات:</div>
               <div class="relative">
                 <div id="other-stores-list" class="space-y-1.5 max-h-[168px] overflow-y-auto custom-scroll pl-1 pr-1 pb-5"></div>
-                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#faf8ff] to-transparent"></div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0E071D] to-transparent"></div>
               </div>
             </div>
 
-            <div class="space-y-2 pt-2 border-t border-slate-200/70">
-              <button id="btn-open-checkout" class="w-full bg-[#F5B82E] hover:bg-[#e8ac25] active:scale-[0.99] text-[#0B2418] font-extrabold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition">
+            <div class="space-y-2.5 pt-2 border-t border-purple-400/20">
+              <button id="btn-open-checkout" class="carpaint-gold-btn w-full active:scale-[0.99] text-[#1A0B2E] font-black py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                 <span id="btn-checkout-text">اطلب التوصيل للمنزل (الدفع عند الاستلام)</span>
               </button>
-              <button id="btn-send-family-wa" class="w-full bg-[#1F7A4C] hover:bg-[#18633d] active:scale-[0.99] text-white font-extrabold py-2.5 px-3 rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition">
+              <button id="btn-send-family-wa" class="carpaint-emerald-btn w-full active:scale-[0.99] text-white font-black py-3 px-3 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
                 <i data-lucide="message-circle" class="w-4 h-4"></i>
                 <span id="btn-family-wa-text">أرسل القائمة للسائق (واتساب)</span>
               </button>
               <div class="grid grid-cols-2 gap-2">
-                <button id="btn-open-maps" class="w-full bg-[#113323] hover:bg-[#17442f] border border-emerald-300/30 text-white font-bold py-2.5 px-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
-                  <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+                <button id="btn-open-maps" class="carpaint-tile w-full hover:border-[#F5B82E]/60 text-white font-extrabold py-2.5 px-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-[#FDE68A] shrink-0"></i>
                   <span id="btn-maps-text" class="truncate">أقرب فرع على الخرائط</span>
                 </button>
-                <button id="btn-copy-order" class="w-full bg-[#113323] hover:bg-[#17442f] border border-emerald-300/30 text-white font-bold py-2.5 px-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
-                  <i data-lucide="copy" class="w-4 h-4 shrink-0"></i>
+                <button id="btn-copy-order" class="carpaint-tile w-full hover:border-[#F5B82E]/60 text-white font-extrabold py-2.5 px-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="copy" class="w-4 h-4 text-[#C4B5FD] shrink-0"></i>
                   <span id="btn-copy-text" class="truncate">نسخ القائمة</span>
                 </button>
               </div>
               <button id="btn-open-drivers" class="hidden" aria-hidden="true"><span id="btn-drivers-text"></span></button>
             </div>
 
-            <p id="cart-estimate-disclaimer" class="text-[11px] text-slate-500 text-center leading-relaxed pt-1">
+            <p id="cart-estimate-disclaimer" class="text-[11px] text-purple-200/75 text-center leading-relaxed pt-1">
               ملاحظة: الأسعار المعروضة استرشادية وقد تختلف اختلافاً بسيطاً عند المحاسبة في الفرع؛ يُعتمد المبلغ النهائي وفق فاتورة المتجر الرسمية.
             </p>
           </div>
@@ -601,9 +615,9 @@
     </div>
   </div>
 
-  <footer class="border-t border-slate-200 bg-white pt-4 pb-28 sm:pb-8 px-4 text-center text-xs text-slate-500 space-y-1">
+  <footer class="border-t border-purple-400/20 bg-[#090512] pt-5 pb-32 sm:pb-10 px-4 text-center text-xs text-purple-200/80 space-y-2">
     <p id="footer-note">وَفّرها — مبادرة مجانية مستقلة لمقارنة أسعار المقاضي في البحرين دون أي ربح أو عمولة من المتاجر.</p>
-    <p id="footer-legal" class="text-[11px] text-slate-400">الأسعار المعروضة استرشادية من مصادر عامة؛ لأي متجر يرغب في تحديث أسعاره أو إزالتها يرجى التواصل: <a href="mailto:wwaffirha@gmail.com" class="underline hover:text-slate-600">wwaffirha@gmail.com</a></p>
+    <p id="footer-legal" class="text-[11px] text-purple-300/70">الأسعار المعروضة استرشادية من مصادر عامة؛ لأي متجر يرغب في تحديث أسعاره أو إزالتها يرجى التواصل: <a href="mailto:wwaffirha@gmail.com" class="underline hover:text-slate-600">wwaffirha@gmail.com</a></p>
     <div id="footer-social-links" class="flex flex-wrap items-center justify-center gap-2.5 pt-2 pb-1">
       <a href="https://www.instagram.com/_waffirha/" target="_blank" rel="noopener noreferrer"
         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-l from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white text-xs font-extrabold shadow-sm hover:opacity-95 active:scale-95 transition">
@@ -617,11 +631,11 @@
       </a>
     </div>
     <div class="flex items-center justify-center gap-3 pt-1">
-      <button id="btn-footer-register-driver" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 underline">سجّل كمندوب في وَفّرها</button>
+      <button id="btn-footer-register-driver" class="text-[11px] font-bold text-[#34D399] hover:text-emerald-300 underline">سجّل كمندوب في وَفّرها</button>
       <span class="text-slate-300">•</span>
-      <button id="btn-open-legal" type="button" class="text-[11px] font-bold text-slate-500 hover:text-slate-700 underline">الشروط والخصوصية</button>
+      <button id="btn-open-legal" type="button" class="text-[11px] font-bold text-purple-200 hover:text-white underline">الشروط والخصوصية</button>
       <span class="text-slate-300">•</span>
-      <button id="btn-open-admin-pin" class="text-[11px] text-slate-400 hover:text-slate-600 underline">تحديث الأسعار (للمشرف)</button>
+      <button id="btn-open-admin-pin" class="text-[11px] text-purple-300/70 hover:text-purple-100 underline">تحديث الأسعار (للمشرف)</button>
     </div>
   </footer>
 
@@ -1681,7 +1695,7 @@
       document.getElementById('category-pills').innerHTML = cats.map(cat => {
         const active = state.selectedCategory === cat;
         const img = CAT_IMAGES[cat];
-        return `<button data-cat="${cat}" class="cat-btn shrink-0 inline-flex items-center gap-2 rounded-full pl-4 pr-2 py-2 text-xs sm:text-sm font-extrabold ${active ? 'carpaint-sheen-btn text-white' : 'carpaint-tile text-slate-900'} transition-all focus:outline-none">
+        return `<button data-cat="${cat}" class="cat-btn shrink-0 inline-flex items-center gap-2 rounded-full pl-4 pr-2 py-2 text-xs sm:text-sm font-extrabold ${active ? 'carpaint-sheen-btn text-white' : 'carpaint-tile text-purple-100'} transition-all focus:outline-none">
           <div class="w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center overflow-hidden shrink-0 border ${active ? 'border-white/40' : 'border-purple-100'}">
             ${img ? `<img src="${img}" alt="${getCategoryLabel(cat)}" class="w-full h-full object-cover" />` : `<span class="text-base">${CATEGORY_EMOJI[cat] || '🛒'}</span>`}
           </div>
@@ -1731,7 +1745,7 @@
               ${alts.map(a => {
                 const minP = Math.min(...Object.values(a.prices).map(Number));
                 return `<div class="flex items-center justify-between gap-2 bg-purple-50/70 border border-purple-100 rounded-xl px-3 py-2 text-xs">
-                  <span class="font-bold text-slate-800 truncate">${getProductName(a)}</span>
+                  <span class="font-bold text-white truncate">${getProductName(a)}</span>
                   <div class="flex items-center gap-2 shrink-0">
                     <span class="font-black text-[#6D28D9]">${formatPrice(minP)}</span>
                     <button type="button" onclick="addProductQuick('${a.id}')" class="bg-[#6D28D9] hover:bg-[#5B21B6] text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">+ ${isEn ? 'Add' : 'أضف'}</button>
@@ -1847,7 +1861,7 @@
         const verifiedTiny = minVerified ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded-md">${state.lang === 'ar' ? 'عرض 🔥' : 'Offer 🔥'}</span>` : '';
 
         return `
-          <div class="bg-[#FAF8FF] ${qty > 0 ? 'ring-2 ring-[#6D28D9]/60' : 'border border-purple-100'} rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5 transition">
+          <div class="bg-[#160C2A]/95 ${qty > 0 ? 'ring-2 ring-[#F5B82E]/70' : 'border border-purple-400/25'} rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5 transition">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <div class="w-11 h-11 rounded-xl bg-white border border-purple-100 flex items-center justify-center shrink-0 overflow-hidden">
                 ${catImg
@@ -1856,12 +1870,12 @@
               </div>
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex items-center gap-1.5">
-                  <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate">${getProductName(p)}</h4>
+                  <h4 class="font-bold text-xs sm:text-sm text-white truncate">${getProductName(p)}</h4>
                   ${variants.length > 1 ? `<button type="button" onclick="openVariantsModal('${grp.key}')" class="shrink-0 text-[10px] font-extrabold text-[#6D28D9] bg-purple-100 border border-purple-200 px-1.5 py-0.5 rounded-md hover:bg-purple-200">${variants.length} ▾</button>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span class="text-slate-500 truncate">${minStore ? getStoreName(minStore) : ''}</span>
-                  <span class="font-black text-[#6D28D9]">${formatPrice(minPrice)}</span>
+                  <span class="text-purple-200/80 truncate">${minStore ? getStoreName(minStore) : ''}</span>
+                  <span class="font-black text-[#FDE68A]">${formatPrice(minPrice)}</span>
                   ${cheapestPill}
                   ${verifiedTiny}
                 </div>
@@ -1869,7 +1883,7 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="event.stopPropagation(); toggleFavorite('${p.id}')" aria-label="${state.lang === 'ar' ? 'المفضلة' : 'Favorite'}"
-                class="w-7 h-7 rounded-full bg-white border border-purple-100 hover:bg-amber-50 flex items-center justify-center text-sm leading-none transition ${state.favorites.includes(p.id) ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}">
+                class="w-7 h-7 rounded-full bg-white/10 border border-purple-400/25 hover:bg-white/20 flex items-center justify-center text-sm leading-none transition ${state.favorites.includes(p.id) ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}">
                 ${state.favorites.includes(p.id) ? '★' : '☆'}
               </button>
               ${rowActionBtn}
@@ -1965,17 +1979,17 @@
         const bestPrice = Number(prod.prices[comp.best.id] || 0);
         const itemVerified = isVerifiedPrice(comp.best.name, pid);
         return `
-          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm bg-slate-50 px-3 py-2 rounded-xl">
+          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm bg-[#1A0E33]/90 border border-purple-400/20 px-3 py-2 rounded-xl">
             <div class="flex items-center gap-2 min-w-0">
               ${productThumbHtml(prod, 'w-7 h-7')}
               <span class="font-bold text-slate-800 truncate">${getProductName(prod)}</span>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
-              <div class="flex items-center gap-1">${priceBadgeHtml(itemVerified, true)}<span class="text-xs font-bold text-emerald-700">${formatPrice(bestPrice * qty)}</span></div>
+              <div class="flex items-center gap-1">${priceBadgeHtml(itemVerified, true)}<span class="text-xs font-black text-[#34D399]">${formatPrice(bestPrice * qty)}</span></div>
               <div class="flex items-center gap-1">
-                <button data-inc="${pid}" class="inc-btn w-5 h-5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">+</button>
+                <button data-inc="${pid}" class="inc-btn w-5 h-5 rounded bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs">+</button>
                 <span class="font-bold w-4 text-center">${qty}</span>
-                <button data-dec="${pid}" class="dec-btn w-5 h-5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">-</button>
+                <button data-dec="${pid}" class="dec-btn w-5 h-5 rounded bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs">-</button>
               </div>
             </div>
           </div>
@@ -2029,11 +2043,11 @@
       }
 
       document.getElementById('other-stores-list').innerHTML = comp.all.slice(1).map(s => `
-        <div class="flex items-center justify-between text-xs bg-white px-3 py-1.5 rounded-lg border border-slate-200/80">
-          <span class="font-medium text-slate-700">${s.name}</span>
+        <div class="flex items-center justify-between text-xs bg-[#170D2C]/90 px-3 py-2 rounded-xl border border-purple-400/20">
+          <span class="font-bold text-purple-100">${s.name}</span>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-slate-800">${formatPrice(s.total)}</span>
-            <span class="text-[11px] text-rose-600">+${formatPrice(s.total - comp.best.total)}</span>
+            <span class="font-black text-white">${formatPrice(s.total)}</span>
+            <span class="text-[11px] font-bold text-rose-300">+${formatPrice(s.total - comp.best.total)}</span>
           </div>
         </div>
       `).join('');
