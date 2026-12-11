@@ -1429,6 +1429,79 @@
     window.openAccountModal = openAccountModal;
     window.closeAccountModal = closeAccountModal;
 
+        const CUSTOM_ITEMS_KEY = 'waffirha_custom_items_v1';
+    function loadCustomItems() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_ITEMS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveCustomItems(arr) {
+      try { localStorage.setItem(CUSTOM_ITEMS_KEY, JSON.stringify(arr || [])); } catch (e) {}
+    }
+    state.customItems = loadCustomItems();
+
+    function addCustomItem(label) {
+      const clean = String(label || '').trim();
+      if (!clean) return;
+      const existing = state.customItems.find(c => c.name.toLowerCase() === clean.toLowerCase());
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.customItems.push({ id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: clean, qty: 1 });
+      }
+      saveCustomItems(state.customItems);
+      renderCart();
+      showToast(state.lang === 'en' ? `Added "${clean}" as custom driver item` : `تمت إضافة «${clean}» كطلب خاص للسائق`);
+    }
+    function updateCustomItemQty(cid, delta) {
+      const idx = state.customItems.findIndex(c => c.id === cid);
+      if (idx === -1) return;
+      state.customItems[idx].qty += delta;
+      if (state.customItems[idx].qty <= 0) state.customItems.splice(idx, 1);
+      saveCustomItems(state.customItems);
+      renderCart();
+    }
+    window.addCustomItem = addCustomItem;
+    window.updateCustomItemQty = updateCustomItemQty;
+
+    function addProductQuick(pid) {
+      if (!pid) return;
+      state.cart[pid] = (state.cart[pid] || 0) + 1;
+      saveState();
+      renderAll();
+      const prod = state.products.find(p => p.id === pid);
+      if (prod) showToast((state.lang === 'en' ? 'Added: ' : 'تمت إضافة: ') + getProductName(prod));
+    }
+    window.addProductQuick = addProductQuick;
+
+    function findSimilarProducts(query, limit = 3) {
+      const q = normalizeAstText(String(query || ''));
+      if (!q) return [];
+      const rawTokens = q.split(/\s+/).filter(Boolean);
+      const expanded = new Set(rawTokens);
+      rawTokens.forEach(tok => {
+        if (tok.startsWith('ال') && tok.length > 3) expanded.add(tok.slice(2));
+        if (typeof VOICE_SYNONYMS !== 'undefined' && VOICE_SYNONYMS[tok]) {
+          String(VOICE_SYNONYMS[tok]).split(/\s+/).forEach(s => expanded.add(normalizeAstText(s)));
+        }
+      });
+      const scored = [];
+      for (const p of state.products) {
+        const hay = normalizeAstText((p.name || '') + ' ' + (p.nameEn || '') + ' ' + (p.category || ''));
+        let score = 0;
+        for (const t of expanded) {
+          if (t.length < 2) continue;
+          if (hay.includes(t)) score += t.length * 3;
+          else if (t.length >= 3 && hay.includes(t.slice(0, 3))) score += 2;
+        }
+        if (score > 0) scored.push({ p, score });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, limit).map(x => x.p);
+    }
+
     function loadCustomerProfile() {
       try {
         const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
@@ -1567,10 +1640,36 @@
       state._lastFilteredCount = filtered.length;
       updateOffersSectionTitle(filtered.length);
       if (filtered.length === 0) {
+        const isEn = state.lang === 'en';
         const emptyMsg = isFavView
-          ? (state.lang === 'ar' ? 'قائمة المفضلة فارغة — اضغط على ♥ في أي منتج لحفظه لمقاضي البيت المعتادة.' : 'Favorites is empty — tap ♥ on any item to save your weekly staples.')
+          ? (isEn ? 'Favorites is empty — tap ♥ on any item to save your weekly staples.' : 'قائمة المفضلة فارغة — اضغط على ♥ في أي منتج لحفظه لمقاضي البيت المعتادة.')
           : t('noResults');
-        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200">${emptyMsg}</div>`;
+        let extrasHtml = '';
+        if (!isFavView && q) {
+          const alts = findSimilarProducts(q, 3);
+          const safeQ = q.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const altsHtml = alts.length ? `
+            <div class="pt-3 border-t border-purple-100 text-start space-y-1.5">
+              <div class="text-[11px] font-extrabold text-[#5B21B6]">${isEn ? 'Closest alternatives in catalog:' : 'أقرب بدائل متوفرة في القائمة:'}</div>
+              ${alts.map(a => {
+                const minP = Math.min(...Object.values(a.prices).map(Number));
+                return `<div class="flex items-center justify-between gap-2 bg-purple-50/70 border border-purple-100 rounded-xl px-3 py-2 text-xs">
+                  <span class="font-bold text-slate-800 truncate">${getProductName(a)}</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-black text-[#6D28D9]">${formatPrice(minP)}</span>
+                    <button type="button" onclick="addProductQuick('${a.id}')" class="bg-[#6D28D9] hover:bg-[#5B21B6] text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">+ ${isEn ? 'Add' : 'أضف'}</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>` : '';
+          extrasHtml = `${altsHtml}
+            <div class="pt-2">
+              <button type="button" onclick="addCustomItem('${safeQ}')" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold py-2.5 px-3 rounded-xl text-xs transition">
+                + ${isEn ? `Add "${q}" as Custom Driver Item (Store Receipt)` : `أضف «${q}» كطلب خاص للسائق (حسب الفاتورة)`}
+              </button>
+            </div>`;
+        }
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-5 text-center text-slate-500 text-sm border border-purple-100 space-y-2">${emptyMsg}${extrasHtml}</div>`;
         return;
       }
 
@@ -1734,15 +1833,30 @@
 
     function renderCart() {
       const cartEntries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
-      const totalItems = cartEntries.reduce((sum, [, qty]) => sum + qty, 0);
+      const customList = Array.isArray(state.customItems) ? state.customItems : [];
+      const customTotalQty = customList.reduce((sum, c) => sum + (c.qty || 1), 0);
+      const totalItems = cartEntries.reduce((sum, [, qty]) => sum + qty, 0) + customTotalQty;
       document.getElementById('cart-count-badge').textContent = totalItems;
 
       const clearBtn = document.getElementById('btn-clear-cart');
-      const itemsContainer = document.getElementById('cart-items-container');
       const compBox = document.getElementById('comparison-box');
       const mobileBar = document.getElementById('mobile-cart-bar');
 
-      if (cartEntries.length === 0) {
+      const customItemsHtml = customList.map(c => `
+        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm bg-amber-50/80 border border-amber-200 px-3 py-2 rounded-xl">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">${c.name}</div>
+            <div class="text-[10px] font-extrabold text-amber-800">${state.lang === 'en' ? 'Custom Item · Store Receipt' : 'طلب خاص للسائق · حسب الفاتورة'}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="updateCustomItemQty('${c.id}', 1)" class="w-5 h-5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs">+</button>
+            <span class="font-bold w-4 text-center">${c.qty}</span>
+            <button type="button" onclick="updateCustomItemQty('${c.id}', -1)" class="w-5 h-5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs">-</button>
+          </div>
+        </div>
+      `).join('');
+
+      if (cartEntries.length === 0 && customList.length === 0) {
         clearBtn.classList.add('hidden');
         compBox.classList.add('hidden');
         mobileBar.classList.add('hidden');
@@ -1751,6 +1865,18 @@
       }
 
       clearBtn.classList.remove('hidden');
+      if (cartEntries.length === 0) {
+        compBox.classList.add('hidden');
+        mobileBar.classList.add('hidden');
+        itemsContainer.innerHTML = customItemsHtml + `
+          <div class="pt-2 space-y-2">
+            <button type="button" onclick="document.getElementById('btn-send-family-wa').click()" class="w-full bg-[#1F7A4C] hover:bg-[#18633d] text-white font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <span>${state.lang === 'en' ? 'Send Custom List to Driver (WhatsApp)' : 'أرسل القائمة للسائق (واتساب)'}</span>
+            </button>
+          </div>`;
+        return;
+      }
+
       compBox.classList.remove('hidden');
       syncStickyBarVisibility();
 
@@ -1776,7 +1902,7 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') + customItemsHtml;
 
       document.getElementById('best-store-card').innerHTML = `
         <div class="flex items-start justify-between gap-2">
@@ -1857,7 +1983,12 @@
 
     function buildShoppingListText() {
       const comp = calculateComparison();
-      if (!comp) return '';
+      const customList = Array.isArray(state.customItems) ? state.customItems : [];
+      const customLines = customList.map(c => `- ${c.name} × ${c.qty} (${state.lang === 'en' ? 'Store Receipt' : 'حسب الفاتورة'})`);
+      if (!comp) {
+        if (!customLines.length) return '';
+        return [t('listHeader'), '', ...customLines].join('\n');
+      }
       const lines = Object.entries(state.cart).filter(([, q]) => q > 0).map(([pid, qty]) => {
         const p = state.products.find(x => x.id === pid);
         const price = Number(p.prices[comp.best.id] || 0);
@@ -1868,6 +1999,7 @@
         `${t('listStore')}: ${comp.best.name}`,
         ``,
         ...lines,
+        ...customLines,
         ``,
         `${t('listTotal')}: ${formatPrice(comp.best.total)}`,
         t('listSaved')(formatPrice(comp.savingsVsWorst))
@@ -1992,7 +2124,7 @@
         return;
       }
 
-      state.cart = {};
+      state.cart = {}; state.customItems = []; saveCustomItems(state.customItems);
       bestPlan.picked.forEach(it => { state.cart[it.id] = 1; });
       saveState();
       renderAll();
@@ -2227,11 +2359,34 @@
       if (added.length) {
         saveState(); renderAll();
         appendAstMsg('bot', (isEn ? 'Added to basket: ' : 'تمت الإضافة للسلة: ') + added.join(isEn ? ', ' : '، ')
-          + (missed.length ? (isEn ? ` (Not matched: ${missed.join(', ')})` : ` (لم أجد: ${missed.join('، ')})`) : ''));
+          + (missed.length ? (isEn ? ` (Not in catalog: ${missed.join(', ')})` : ` (غير متطابق مباشرة: ${missed.join('، ')})`) : ''));
       } else {
         appendAstMsg('bot', isEn
-          ? 'Could not match that item. Try saying the product or brand name (e.g. "Abu Kass rice, Afia oil").'
-          : 'ما قدرت أطابق الصنف، جرّب تذكر اسم المنتج أو الماركة (مثل: "عيش أبو كاس، زيت عافية").');
+          ? 'Not found directly in catalog — you can pick an alternative or add it as a custom driver item below:'
+          : 'ما لقيته بالضبط في القائمة — تقدر تختار أقرب بديل أو تضيفه كطلب خاص للسائق بالأسفل:');
+      }
+      if (missed.length) {
+        const chatBox = document.getElementById('assistant-chat');
+        if (chatBox) {
+          missed.forEach(mItem => {
+            const alts = findSimilarProducts(mItem, 2);
+            const safeM = mItem.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const wrap = document.createElement('div');
+            wrap.className = 'bg-purple-50 border border-purple-200 rounded-2xl p-2.5 space-y-1.5 text-[11px] max-w-[92%]';
+            wrap.innerHTML = `
+              <div class="font-extrabold text-[#5B21B6]">${isEn ? `Options for "${mItem}":` : `خيارات لـ «${mItem}»:`}</div>
+              ${alts.map(a => `<button type="button" onclick="addProductQuick('${a.id}'); renderAssistantSummary();" class="w-full text-start bg-white hover:bg-purple-100 border border-purple-100 rounded-xl px-2.5 py-1.5 font-bold text-slate-800 flex items-center justify-between gap-2">
+                <span class="truncate">${getProductName(a)}</span>
+                <span class="text-[#6D28D9] font-black shrink-0">+ ${isEn ? 'Alternative' : 'بديل'}</span>
+              </button>`).join('')}
+              <button type="button" onclick="addCustomItem('${safeM}')" class="w-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-xl px-2.5 py-1.5 font-extrabold transition">
+                + ${isEn ? `Add "${mItem}" as Custom Driver Item` : `أضف «${mItem}» كطلب خاص للسائق`}
+              </button>
+            `;
+            chatBox.appendChild(wrap);
+          });
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }
       }
       renderAssistantSummary();
     }
