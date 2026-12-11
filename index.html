@@ -33,49 +33,63 @@
     .custom-scroll { scrollbar-width: thin; scrollbar-color: #7c3aed #f1f5f9; }
   </style>
 </head>
-<body class="text-slate-900 antialiased min-h-screen flex flex-col bg-[#F6F4FF] pb-24 sm:pb-0">
+<body class="text-slate-900 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#EDE9FE] via-[#F5F3FF] to-[#EDE9FE] pb-28 sm:pb-0">
 
-  <!-- Top Navigation (Crisp White + Royal Purple + Original Basket Logo) -->
-  <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 border-b border-purple-100">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <img src="./logo.jpg" alt="وَفّرها" class="w-9 h-9 rounded-xl object-cover shadow-sm border border-purple-200 shrink-0" />
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 id="brand-title" class="text-sm sm:text-base font-extrabold text-[#5B21B6] leading-tight">وَفّرها · البحرين</h1>
+  <!-- Top Curved Dark-Purple Header (Original Basket Logo + Greeting + Account Icon) -->
+  <header class="bg-gradient-to-br from-[#4C1D95] via-[#3B0764] to-[#4C1D95] text-white rounded-b-[2rem] shadow-[0_10px_28px_rgba(76,29,149,0.22)] pb-11 relative z-20">
+    <div class="max-w-5xl mx-auto px-4 pt-3 pb-1 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="./logo.jpg" alt="وَفّرها" class="w-10 h-10 rounded-xl object-cover shadow-md border border-white/25 shrink-0 bg-white" />
+          <div class="min-w-0">
+            <h1 id="brand-title" class="text-base sm:text-lg font-black text-white leading-tight truncate">وَفّرها · البحرين</h1>
+            <p id="brand-subtitle" class="text-[10px] text-purple-200 truncate">بوصلتك الذكية لأرخص سلة مقاضي في البحرين</p>
           </div>
-          <p id="brand-subtitle" class="text-[10px] text-slate-500">بوصلتك الذكية لأرخص سلة مقاضي في البحرين</p>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="hidden sm:flex items-center gap-1 bg-white/10 backdrop-blur-sm p-1 rounded-full border border-white/15">
+            <button id="btn-nav-shop" class="px-3.5 py-1.5 rounded-full bg-white text-[#4C1D95] text-xs font-extrabold transition shadow-sm">المتجر</button>
+            <button id="btn-nav-tracking" class="px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold flex items-center gap-1 transition">
+              <span id="nav-tracking-text">تتبع الطلب</span>
+              <span id="nav-order-badge" class="hidden bg-[#F5B82E] text-[#1E1B4B] text-[10px] font-black px-1.5 py-0.5 rounded-full">1</span>
+            </button>
+            <button id="btn-nav-driver" class="px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold transition">بوابة المندوب</button>
+          </div>
+          <button id="btn-back-shop" class="hidden px-3 py-1.5 rounded-full bg-white/15 text-white text-xs font-bold hover:bg-white/25 transition">
+            العودة للمقارنة
+          </button>
+          <button id="btn-open-account" type="button" onclick="openAccountModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white transition" aria-label="Account" title="حسابي">
+            <i data-lucide="user" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onclick="document.getElementById('top-cheapest-alert').classList.toggle('hidden')" class="relative w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white transition" aria-label="Alert">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F5B82E]"></span>
+          </button>
+          <button id="btn-lang-toggle" class="px-2.5 py-1.5 rounded-full border border-white/25 bg-white/15 hover:bg-white/25 text-xs font-extrabold text-white flex items-center gap-1 transition shrink-0">
+            <span id="lang-label">EN</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <div class="hidden sm:flex items-center gap-1 bg-purple-50 p-1 rounded-full border border-purple-100">
-          <button id="btn-nav-shop" class="px-3.5 py-1.5 rounded-full bg-[#6D28D9] text-white text-xs font-extrabold transition">المتجر</button>
-          <button id="btn-nav-tracking" class="px-3.5 py-1.5 rounded-full text-slate-600 hover:text-[#5B21B6] text-xs font-bold flex items-center gap-1 transition">
-            <span id="nav-tracking-text">تتبع الطلب</span>
-            <span id="nav-order-badge" class="hidden bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">1</span>
-          </button>
-          <button id="btn-nav-driver" class="px-3.5 py-1.5 rounded-full text-slate-600 hover:text-[#5B21B6] text-xs font-bold transition">بوابة المندوب</button>
+      <!-- Personal Customer Greeting inside Curved Header -->
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <div>
+          <div id="header-greeting-title" class="text-base sm:text-lg font-extrabold text-white leading-snug">أهلاً بك 👋</div>
+          <div id="header-greeting-sub" class="text-xs text-purple-200">كيف نقدر نوفر لك اليوم؟</div>
         </div>
-        <button id="btn-back-shop" class="hidden px-3 py-1.5 rounded-full bg-purple-100 text-[#5B21B6] text-xs font-bold hover:bg-purple-200 transition">
-          العودة للمقارنة
-        </button>
-        <button type="button" onclick="document.getElementById('top-cheapest-alert').classList.toggle('hidden')" class="relative w-9 h-9 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-100 flex items-center justify-center text-[#6D28D9] transition" aria-label="Alert">
-          <i data-lucide="bell" class="w-4 h-4"></i>
-          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500"></span>
-        </button>
-        <button id="btn-lang-toggle" class="px-2.5 py-1.5 rounded-full border border-purple-200 bg-white hover:bg-purple-50 text-xs font-extrabold text-[#5B21B6] flex items-center gap-1 transition shrink-0">
-          <span id="lang-label">EN</span>
+        <button type="button" onclick="openAccountModal()" id="btn-header-profile-pill" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 border border-white/20 text-purple-100 px-3 py-1 rounded-full transition shrink-0">
+          حسابي ⌄
         </button>
       </div>
     </div>
-    <div id="top-cheapest-alert" class="hidden bg-purple-50 border-t border-purple-100 text-[#4C1D95] text-[11px] font-bold py-1.5 px-4 text-center">
+    <div id="top-cheapest-alert" class="hidden bg-white/15 backdrop-blur-sm border-t border-white/15 text-purple-50 text-[11px] font-bold py-1.5 px-4 text-center mt-2">
       <span id="top-alert-text">جاري حساب التقدير الحالي للسلة الأوفر...</span>
     </div>
   </header>
 
-  <!-- Mobile 5-Tab Bottom Navigation (Includes Tracking) -->
-  <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-purple-100 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(91,33,182,0.08)]">
+  <!-- Mobile 5-Tab Floating White Bottom Navigation (Includes Tracking) -->
+  <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-2.5 inset-x-3 z-40 rounded-2xl bg-white/95 backdrop-blur-md border border-purple-100 px-2 py-1.5 flex items-center justify-around shadow-[0_8px_28px_rgba(76,29,149,0.16)]">
     <button id="mob-nav-shop" type="button" onclick="document.getElementById('btn-nav-shop').click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[#6D28D9] font-extrabold text-[10px]">
       <i data-lucide="home" class="w-5 h-5"></i>
       <span id="tab-home">الرئيسية</span>
@@ -99,7 +113,7 @@
   </nav>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-28 lg:pb-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-0 pb-28 lg:pb-8">
 
     <!-- VIEW 1: PUBLIC SHOP & CART COMPARISON -->
     <section id="view-shop" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -107,7 +121,7 @@
       <div class="lg:col-span-7 space-y-4">
         <!-- Clean Lavender-White Hero (أبيض مائل للبنفسجي - Zero Harsh Yellow) -->
         <div class="space-y-3.5">
-          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#EDE9FE] via-[#F5F3FF] to-white border border-purple-200/80 p-4 sm:p-5 shadow-[0_10px_30px_rgba(109,40,217,0.10)] space-y-3.5">
+          <div class="-mt-8 relative z-20 overflow-hidden rounded-3xl bg-white/95 backdrop-blur-md border border-purple-100 p-4 sm:p-5 shadow-[0_12px_32px_rgba(76,29,149,0.14)] space-y-3.5">
             <!-- Bahrain World Trade Center Twin Towers & Purple-Gold Swoosh Backdrop -->
             <svg viewBox="0 0 420 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 top-0 w-full h-44 opacity-90">
               <defs>
@@ -734,7 +748,67 @@
   </div>
 
   <!-- Mobile Bottom Summary Bar -->
-  <div id="mobile-cart-bar" class="lg:hidden fixed bottom-[62px] inset-x-3 rounded-2xl bg-[#4C1D95] text-white border border-purple-300/30 px-4 py-2.5 z-30 hidden items-center justify-between shadow-[0_10px_28px_rgba(15,23,42,0.28)]">
+  
+  <!-- Customer Account Modal (100% Free Local Profile) -->
+  <div id="modal-account" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto border border-purple-100">
+      <div class="flex items-center justify-between border-b border-purple-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-full bg-purple-100 text-[#6D28D9] flex items-center justify-center font-black text-lg">👤</div>
+          <div>
+            <h3 id="acc-modal-title" class="font-black text-slate-900 text-sm">حسابي في وَفّرها</h3>
+            <p id="acc-modal-sub" class="text-[11px] text-slate-500">محفوظ محلياً على جهازك فقط — مجاني وبدون تسجيل</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <form id="form-account" class="space-y-2.5">
+        <div>
+          <label id="lbl-acc-name" class="block text-[11px] font-bold text-slate-700 mb-1">الاسم</label>
+          <input id="acc-name" type="text" placeholder="مثال: أحمد" class="w-full border border-purple-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+        </div>
+        <div>
+          <label id="lbl-acc-phone" class="block text-[11px] font-bold text-slate-700 mb-1">رقم الواتساب (لتسريع التوصيل)</label>
+          <input id="acc-phone" type="tel" placeholder="3XXXXXXX" class="w-full border border-purple-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label id="lbl-acc-gov" class="block text-[11px] font-bold text-slate-700 mb-1">المحافظة</label>
+            <select id="acc-gov" class="w-full border border-purple-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-[#6D28D9]">
+              <option value="الجنوبية">المحافظة الجنوبية</option>
+              <option value="العاصمة">محافظة العاصمة</option>
+              <option value="المحرق">محافظة المحرق</option>
+              <option value="الشمالية">المحافظة الشمالية</option>
+            </select>
+          </div>
+          <div>
+            <label id="lbl-acc-address" class="block text-[11px] font-bold text-slate-700 mb-1">المنطقة / العنوان</label>
+            <input id="acc-address" type="text" placeholder="مجمع / طريق / بيت" class="w-full border border-purple-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+          </div>
+        </div>
+        <button type="submit" id="btn-acc-save" class="w-full bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-extrabold py-2.5 rounded-xl text-xs shadow-sm transition">حفظ بياناتي</button>
+      </form>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeAccountModal(); state.selectedCategory='FAVORITES'; state.curtainOpen=true; renderCategories(); renderProducts(); document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});" class="bg-purple-50 hover:bg-purple-100 text-[#5B21B6] font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-purple-200 transition">
+          <span>★</span>
+          <span id="acc-quick-favs">مفضلتي</span>
+        </button>
+        <button type="button" onclick="closeAccountModal(); document.getElementById('btn-nav-tracking').click(); window.scrollTo({top:0,behavior:'smooth'});" class="bg-purple-50 hover:bg-purple-100 text-[#5B21B6] font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-purple-200 transition">
+          <span>📍</span>
+          <span id="acc-quick-track">تتبع طلباتي</span>
+        </button>
+      </div>
+
+      <div class="border-t border-purple-100 pt-3">
+        <div id="acc-orders-heading" class="text-xs font-extrabold text-slate-800 mb-2">آخر طلباتي</div>
+        <div id="acc-orders-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobile-cart-bar" class="lg:hidden fixed bottom-[74px] inset-x-3 rounded-2xl bg-[#4C1D95] text-white border border-purple-300/30 px-4 py-2.5 z-30 hidden items-center justify-between shadow-[0_10px_28px_rgba(15,23,42,0.28)]">
     <div class="min-w-0 pr-1">
       <div id="mobile-bar-label" class="text-[10px] text-slate-300 font-medium">أرخص سوبرماركت اليوم:</div>
       <div id="mobile-bar-summary" class="text-xs font-extrabold text-white truncate">---</div>
@@ -1172,6 +1246,7 @@
       setTxt('tab-cats', isEn ? 'Categories' : 'الأقسام');
       setTxt('tab-cart', isEn ? 'Basket' : 'السلة');
       setTxt('tab-tracking', isEn ? 'Tracking' : 'التتبع');
+      updateHeaderGreeting();
       setTxt('tab-driver', isEn ? 'Driver' : 'المندوب');
       document.getElementById('btn-sticky-checkout').textContent = isEn ? 'Order Now' : 'اطلب الآن';
       document.getElementById('btn-checkout-text').textContent = isEn ? 'Order Delivery Now (Cash on Delivery)' : 'اطلب التوصيل للمنزل (الدفع عند الاستلام)';
@@ -1276,6 +1351,93 @@
       }
     }
 
+    
+    const PROFILE_STORAGE_KEY = 'waffirha_profile_v1';
+    function loadCustomerProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { name: '', phone: '', gov: 'الجنوبية', address: '' };
+      } catch (e) {
+        return { name: '', phone: '', gov: 'الجنوبية', address: '' };
+      }
+    }
+    function saveCustomerProfile(prof) {
+      try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(prof)); } catch (e) {}
+    }
+    function updateHeaderGreeting() {
+      const prof = loadCustomerProfile();
+      const isEn = state.lang === 'en';
+      const titleEl = document.getElementById('header-greeting-title');
+      const subEl = document.getElementById('header-greeting-sub');
+      const pillEl = document.getElementById('btn-header-profile-pill');
+      if (titleEl) {
+        titleEl.textContent = prof.name && prof.name.trim()
+          ? (isEn ? `Hello, ${prof.name.trim()} 👋` : `أهلاً، ${prof.name.trim()} 👋`)
+          : (isEn ? 'Welcome 👋' : 'أهلاً بك 👋');
+      }
+      if (subEl) subEl.textContent = isEn ? 'How can we help you save today?' : 'كيف نقدر نوفر لك اليوم؟';
+      if (pillEl) pillEl.textContent = isEn ? 'Account ⌄' : 'حسابي ⌄';
+    }
+    function openAccountModal() {
+      const prof = loadCustomerProfile();
+      const isEn = state.lang === 'en';
+      const m = document.getElementById('modal-account');
+      if (!m) return;
+      document.getElementById('acc-name').value = prof.name || '';
+      document.getElementById('acc-phone').value = prof.phone || '';
+      document.getElementById('acc-gov').value = prof.gov || 'الجنوبية';
+      document.getElementById('acc-address').value = prof.address || '';
+      setTxt('acc-modal-title', isEn ? 'My Waffirha Account' : 'حسابي في وَفّرها');
+      setTxt('acc-modal-sub', isEn ? 'Saved locally on your device — 100% free' : 'محفوظ محلياً على جهازك فقط — مجاني وبدون تسجيل');
+      setTxt('lbl-acc-name', isEn ? 'Name' : 'الاسم');
+      setTxt('lbl-acc-phone', isEn ? 'WhatsApp Number' : 'رقم الواتساب (لتسريع التوصيل)');
+      setTxt('lbl-acc-gov', isEn ? 'Governorate' : 'المحافظة');
+      setTxt('lbl-acc-address', isEn ? 'Area / Address' : 'المنطقة / العنوان');
+      setTxt('btn-acc-save', isEn ? 'Save Profile' : 'حفظ بياناتي');
+      setTxt('acc-quick-favs', isEn ? 'My Favorites' : 'مفضلتي');
+      setTxt('acc-quick-track', isEn ? 'Track Orders' : 'تتبع طلباتي');
+      setTxt('acc-orders-heading', isEn ? 'Recent Orders' : 'آخر طلباتي');
+      const listEl = document.getElementById('acc-orders-list');
+      if (listEl) {
+        const orders = Array.isArray(state.orders) ? state.orders : [];
+        if (!orders.length) {
+          listEl.innerHTML = `<div class="text-slate-400 text-center py-2">${isEn ? 'No orders yet.' : 'لا توجد طلبات سابقة بعد.'}</div>`;
+        } else {
+          listEl.innerHTML = orders.slice(0, 5).map(o => `
+            <div class="flex items-center justify-between bg-purple-50/70 border border-purple-100 rounded-xl px-3 py-2">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">${o.id} — ${o.storeName || ''}</div>
+                <div class="text-[11px] text-slate-500">${formatPrice(o.total || 0)}</div>
+              </div>
+              <button type="button" onclick="closeAccountModal(); state.currentOrderId='${o.id}'; setActiveView('tracking');" class="text-[11px] font-extrabold text-[#6D28D9] hover:underline shrink-0">${isEn ? 'Track' : 'تتبع'}</button>
+            </div>
+          `).join('');
+        }
+      }
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+    function closeAccountModal() {
+      const m = document.getElementById('modal-account');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('form-account')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const prof = {
+        name: document.getElementById('acc-name').value.trim(),
+        phone: document.getElementById('acc-phone').value.trim(),
+        gov: document.getElementById('acc-gov').value || 'الجنوبية',
+        address: document.getElementById('acc-address').value.trim(),
+      };
+      saveCustomerProfile(prof);
+      updateHeaderGreeting();
+      closeAccountModal();
+      showToast(state.lang === 'en' ? 'Profile saved locally!' : 'تم حفظ بيانات حسابك بنجاح');
+    });
+
     function renderCategories() {
       const cats = [...new Set(state.products.map(p => p.category))];
       const favActive = state.selectedCategory === 'FAVORITES';
@@ -1293,11 +1455,11 @@
       document.getElementById('category-pills').innerHTML = cats.map(cat => {
         const active = state.selectedCategory === cat;
         const img = CAT_IMAGES[cat];
-        return `<button data-cat="${cat}" class="cat-btn shrink-0 w-20 flex flex-col items-center gap-1.5 group focus:outline-none">
-          <div class="w-20 h-20 rounded-2xl bg-white border ${active ? 'border-[#6D28D9] ring-2 ring-[#6D28D9]/40' : 'border-purple-100 group-hover:border-purple-300'} flex items-center justify-center overflow-hidden transition-all shadow-sm">
-            ${img ? `<img src="${img}" alt="${getCategoryLabel(cat)}" class="w-full h-full object-cover" />` : `<span class="text-3xl">${CATEGORY_EMOJI[cat] || '🛒'}</span>`}
+        return `<button data-cat="${cat}" class="cat-btn shrink-0 inline-flex items-center gap-2 rounded-full pl-3.5 pr-1.5 py-1.5 border ${active ? 'bg-[#6D28D9] text-white border-[#6D28D9] shadow-md' : 'bg-white text-slate-800 border-purple-100 hover:border-purple-300 shadow-sm'} transition-all focus:outline-none">
+          <div class="w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center overflow-hidden shrink-0 border ${active ? 'border-white/40' : 'border-purple-100'}">
+            ${img ? `<img src="${img}" alt="${getCategoryLabel(cat)}" class="w-full h-full object-cover" />` : `<span class="text-base">${CATEGORY_EMOJI[cat] || '🛒'}</span>`}
           </div>
-          <span class="text-[11px] font-bold ${active ? 'text-[#6D28D9]' : 'text-slate-700'} text-center leading-tight line-clamp-1">${getCategoryLabel(cat)}</span>
+          <span class="text-xs font-extrabold whitespace-nowrap">${getCategoryLabel(cat)}</span>
         </button>`;
       }).join('');
     }
@@ -2764,9 +2926,9 @@
         const el = document.getElementById(id);
         if (!el) return;
         if (v === viewName) {
-          el.className = 'px-3.5 py-1.5 rounded-full bg-[#6D28D9] text-white text-xs font-extrabold flex items-center gap-1 transition shadow-sm';
+          el.className = 'px-3.5 py-1.5 rounded-full bg-white text-[#4C1D95] text-xs font-extrabold flex items-center gap-1 transition shadow-sm';
         } else {
-          el.className = 'px-3.5 py-1.5 rounded-full text-slate-600 hover:text-[#5B21B6] hover:bg-purple-50 text-xs font-bold flex items-center gap-1 transition';
+          el.className = 'px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold flex items-center gap-1 transition';
         }
       });
 
@@ -2935,6 +3097,11 @@
     document.getElementById('btn-tracking-go-shop').addEventListener('click', () => setActiveView('shop'));
 
     document.getElementById('btn-open-checkout').addEventListener('click', () => {
+      const prof = loadCustomerProfile();
+      if (prof.name && !document.getElementById('chk-name').value) document.getElementById('chk-name').value = prof.name;
+      if (prof.phone && !document.getElementById('chk-phone').value) document.getElementById('chk-phone').value = prof.phone;
+      if (prof.gov) document.getElementById('chk-gov').value = prof.gov;
+      if (prof.address && !document.getElementById('chk-address').value) document.getElementById('chk-address').value = prof.address;
       const keys = Object.keys(state.cart);
       if (keys.length === 0) return;
       const totals = state.stores.map(s => ({
