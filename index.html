@@ -705,28 +705,28 @@
   </div>
 
   <!-- Modal: Daily Verified Offers Bulletin -->
-  <div id="modal-bulletin" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-xl space-y-3 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+  <div id="modal-bulletin" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="carpaint-pearl text-white rounded-3xl max-w-lg w-full p-4 sm:p-5 space-y-3 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-purple-400/20 pb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-900/70 border border-[#F5B82E]/40 text-[#FDE68A] flex items-center justify-center">
             <i data-lucide="newspaper" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 id="bulletin-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base">النشرة اليومية للعروض المؤكدة</h3>
-            <div id="bulletin-date-badge" class="text-[11px] text-emerald-700 font-bold"></div>
+            <h3 id="bulletin-modal-title" class="font-black text-white text-sm sm:text-base">النشرة اليومية للعروض المؤكدة</h3>
+            <div id="bulletin-date-badge" class="text-[11px] text-[#FDE68A] font-bold"></div>
           </div>
         </div>
-        <button id="btn-close-bulletin" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="btn-close-bulletin" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <div id="bulletin-honesty-note" class="bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2 text-[11px] text-emerald-800 leading-relaxed shrink-0">
+      <div id="bulletin-honesty-note" class="bg-purple-950/75 border border-purple-400/25 rounded-xl px-3 py-2 text-[11px] text-purple-100/90 leading-relaxed shrink-0">
         تعرض هذه النشرة فقط الأسعار الحقيقية المرصودة اليوم من المتاجر الإلكترونية وتتحدث تلقائياً يومياً.
       </div>
 
-      <div id="bulletin-store-filters" class="flex items-center gap-1.5 overflow-x-auto pb-1 shrink-0"></div>
+      <div id="bulletin-store-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 shrink-0"></div>
 
-      <div id="bulletin-list" class="space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
+      <div id="bulletin-list" class="space-y-2 overflow-y-auto custom-scroll flex-1 pr-0.5"></div>
     </div>
   </div>
 
@@ -2687,11 +2687,11 @@
 
       const storeObjByAr = Object.fromEntries(state.stores.map(s => [s.name, s]));
       const allLabel = isEn ? `All (${allItems.length})` : `الكل (${allItems.length})`;
-      let pillsHtml = `<button type="button" onclick="setBulletinStore('ALL')" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition ${state.bulletinStore === 'ALL' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${allLabel}</button>`;
+      let pillsHtml = `<button type="button" onclick="setBulletinStore('ALL')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${state.bulletinStore === 'ALL' ? 'carpaint-sheen-btn text-white' : 'carpaint-tile text-purple-100 hover:border-[#F5B82E]/50'}">${allLabel}</button>`;
       activeStores.forEach(st => {
         const label = storeObjByAr[st] ? getStoreName(storeObjByAr[st]) : st;
         const active = state.bulletinStore === st;
-        pillsHtml += `<button type="button" onclick="setBulletinStore('${st.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border transition ${active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${label} (${storeCounts[st]})</button>`;
+        pillsHtml += `<button type="button" onclick="setBulletinStore('${st.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${active ? 'carpaint-sheen-btn text-white' : 'carpaint-tile text-purple-100 hover:border-[#F5B82E]/50'}">${label} (${storeCounts[st]})</button>`;
       });
       filtersEl.innerHTML = pillsHtml;
 
@@ -2710,20 +2710,20 @@
         const stLabel = stObj ? getStoreName(stObj) : it.storeName;
         const qty = state.cart[p.id] || 0;
         const badgeHtml = it.savePct >= 3
-          ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${isEn ? `Save ${it.savePct}%` : `أرخص بـ ${it.savePct}%`}</span>`
-          : `<span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">${isEn ? '✓ Verified today' : '✓ مؤكّد اليوم'}</span>`;
+          ? `<span class="bg-emerald-500/20 text-[#34D399] border border-emerald-400/35 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${isEn ? `Save ${it.savePct}%` : `أرخص بـ ${it.savePct}%`}</span>`
+          : `<span class="bg-purple-500/20 text-purple-200 border border-purple-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full">${isEn ? '✓ Verified today' : '✓ مؤكّد اليوم'}</span>`;
         const btnText = qty > 0 ? (isEn ? `In cart (${qty})` : `في السلة (${qty})`) : (isEn ? '+ Add' : '+ أضف');
-        return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 hover:border-emerald-200 bg-white">
+        return `<div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border border-purple-400/25 hover:border-[#F5B82E]/50 bg-[#160C2A]/95 transition">
           <div class="min-w-0 flex-1 space-y-1">
-            <div class="text-xs font-extrabold text-slate-900 truncate">${getProductName(p)}</div>
+            <div class="text-xs sm:text-sm font-extrabold text-white truncate">${getProductName(p)}</div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md">${stLabel}</span>
+              <span class="text-[10px] font-bold text-purple-200 bg-purple-950/75 border border-purple-400/25 px-2 py-0.5 rounded-md">${stLabel}</span>
               ${badgeHtml}
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <div class="text-xs font-black text-emerald-700">${formatPrice(it.storePrice)}</div>
-            <button type="button" onclick="addFromBulletin('${p.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition ${qty > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${btnText}</button>
+            <div class="text-xs sm:text-sm font-black text-[#FDE68A]">${formatPrice(it.storePrice)}</div>
+            <button type="button" onclick="addFromBulletin('${p.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-black transition whitespace-nowrap ${qty > 0 ? 'bg-emerald-500/20 text-[#34D399] border border-emerald-400/40' : 'carpaint-sheen-btn text-white active:scale-95'}">${btnText}</button>
           </div>
         </div>`;
       }).join('');
