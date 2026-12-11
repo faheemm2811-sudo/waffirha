@@ -269,7 +269,12 @@
               </div>
               <button id="btn-hero-compare" type="button" onclick="if(getCartItemCount()>0){document.getElementById('cart-section-card')?.scrollIntoView({behavior:'smooth'});}else{openCatalogCurtain();document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});showToast(state.lang==='en'?'Tap + on any item below to compare basket prices':'اضغط + على أي منتج بالأسفل لإضافته للسلة والمقارنة');}"
                 class="carpaint-sheen-btn w-full active:scale-[0.99] text-white font-black py-3.5 px-5 rounded-2xl text-base flex items-center justify-center gap-2 transition">
-                <span id="btn-hero-compare-text">قارن أسعار السلة مجاناً</span>
+                <span id="btn-hero-compare-text">ابدأ باختيار مقاضيك ↓</span>
+              </button>
+              <button id="btn-open-wa-paste" type="button" onclick="openWaPasteModal()"
+                class="carpaint-tile w-full hover:border-[#F5B82E]/60 active:scale-[0.99] text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                <span>📋</span>
+                <span id="btn-wa-paste-text">الصق قائمة الواتساب (تحويل تلقائي للسلة)</span>
               </button>
             </div>
           </div>
@@ -631,6 +636,7 @@
       <span class="text-slate-300">•</span>
       <button id="btn-open-admin-pin" class="text-[11px] text-purple-300/70 hover:text-purple-100 underline">تحديث الأسعار (للمشرف)</button>
     </div>
+    <p id="footer-copyright" class="text-[11px] text-purple-300/65 pt-1">© 2026 وَفّرها · البحرين — جميع الحقوق محفوظة للتصميم والبرمجة. أسماء المتاجر والمنتجات علامات تجارية مملوكة لأصحابها وتُعرض للمقارنة الاسترشادية فقط.</p>
   </footer>
 
   <!-- Modal: Admin PIN -->
@@ -747,6 +753,36 @@
     </div>
   </div>
 
+  <!-- Modal: Paste WhatsApp Grocery List -->
+  <div id="modal-wa-paste" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="carpaint-pearl text-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5">
+      <div class="w-10 h-1 bg-purple-300/30 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-purple-400/20 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-900/70 border border-[#F5B82E]/40 text-[#FDE68A] flex items-center justify-center text-base">📋</div>
+          <div>
+            <h3 id="wa-paste-title" class="font-black text-white text-sm sm:text-base">الصق قائمة الواتساب</h3>
+            <p id="wa-paste-sub" class="text-[11px] text-purple-200/80">حوّل رسالة مقاضي البيت إلى سلة مقارنة في ثانية</p>
+          </div>
+        </div>
+        <button id="btn-close-wa-paste" type="button" onclick="closeWaPasteModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <span id="wa-paste-hint" class="text-[11px] text-purple-200/80">مثال: عيش بسمتي، 2 دجاج ساديا، حليب، زيت</span>
+        <button id="btn-wa-clipboard" type="button" onclick="pasteFromClipboardToWa()" class="carpaint-tile shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-[#FDE68A] hover:border-[#F5B82E]/60 active:scale-95 transition">📋 لصق من الحافظة</button>
+      </div>
+
+      <textarea id="wa-paste-input" rows="5" placeholder="الصق قائمة المقاضي هنا (كل غرض في سطر أو بينها فواصل)..."
+        class="w-full bg-[#140B29] border border-purple-400/35 rounded-2xl p-3.5 text-sm text-white placeholder-purple-300/50 outline-none focus:ring-2 focus:ring-[#8B5CF6] custom-scroll"></textarea>
+
+      <button id="btn-wa-process" type="button" onclick="processWaPasteList()"
+        class="carpaint-sheen-btn w-full py-3.5 px-4 rounded-2xl text-sm font-black text-white active:scale-[0.99] transition">
+        جهّز السلة وقارن الآن ⚡
+      </button>
+    </div>
+  </div>
+
   <!-- Modal: Smart Budget Basket -->
   <div id="modal-budget" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
     <div class="carpaint-pearl text-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
@@ -782,17 +818,19 @@
   </div>
 
   <!-- Modal: Terms, Privacy & Legal Protection -->
-  <div id="modal-legal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-end sm:items-center justify-center sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
-      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
-        <div class="flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
-          <h3 id="legal-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base">الشروط والخصوصية وإخلاء المسؤولية</h3>
+  <div id="modal-legal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="carpaint-pearl text-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-3 max-h-[85vh] flex flex-col">
+      <div class="w-10 h-1 bg-purple-300/30 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-purple-400/20 pb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-900/70 border border-[#F5B82E]/40 text-[#FDE68A] flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <h3 id="legal-modal-title" class="font-black text-white text-sm sm:text-base">الشروط والخصوصية وإخلاء المسؤولية</h3>
         </div>
-        <button id="btn-close-legal" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="btn-close-legal" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div id="legal-modal-body" class="space-y-3 overflow-y-auto text-xs text-slate-600 leading-relaxed pr-1"></div>
+      <div id="legal-modal-body" class="space-y-3 overflow-y-auto custom-scroll text-xs text-purple-100/90 leading-relaxed pr-1"></div>
     </div>
   </div>
 
@@ -1283,8 +1321,7 @@
       if (bBtnTxt) bBtnTxt.textContent = isEn ? "Today's Offers" : 'عروض اليوم';
       const hTabSearch = document.getElementById('hero-tab-search');
       if (hTabSearch) hTabSearch.textContent = isEn ? '⚡ Family Basket' : '⚡ سلة عائلية جاهزة';
-      const hCompareTxt = document.getElementById('btn-hero-compare-text');
-      if (hCompareTxt) hCompareTxt.textContent = isEn ? 'Compare Basket Prices' : 'قارن أسعار السلة مجاناً';
+      if (typeof syncHeroCompareLabel === 'function') syncHeroCompareLabel();
       const tStaples = document.getElementById('tile-staples-text');
       if (tStaples) tStaples.textContent = isEn ? 'Staples' : 'السلع الأساسية';
       const tFav = document.getElementById('tile-fav-text');
@@ -1515,6 +1552,134 @@
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     }
+    function syncHeroCompareLabel(totalOverride) {
+      const el = document.getElementById('btn-hero-compare-text');
+      const waBtnTxt = document.getElementById('btn-wa-paste-text');
+      const isEn = state.lang === 'en';
+      if (waBtnTxt) {
+        waBtnTxt.textContent = isEn ? 'Paste WhatsApp List (Auto-Fill Basket)' : 'الصق قائمة الواتساب (تحويل تلقائي للسلة)';
+      }
+      if (!el) return;
+      const count = typeof totalOverride === 'number' ? totalOverride : getCartItemCount();
+      if (count > 0) {
+        el.textContent = isEn
+          ? `Compare Cheapest Store (${count} ${count === 1 ? 'item' : 'items'}) ↓`
+          : `شوف أرخص متجر لـ (${count}) سلع ↓`;
+      } else {
+        el.textContent = isEn ? 'Start Picking Groceries ↓' : 'ابدأ باختيار مقاضيك ↓';
+      }
+    }
+
+    function openWaPasteModal() {
+      const m = document.getElementById('modal-wa-paste');
+      if (!m) return;
+      const isEn = state.lang === 'en';
+      setTxt('wa-paste-title', isEn ? 'Paste WhatsApp List' : 'الصق قائمة الواتساب');
+      setTxt('wa-paste-sub', isEn ? 'Turn your family chat list into a price comparison in 1 second' : 'حوّل رسالة مقاضي البيت إلى سلة مقارنة في ثانية');
+      setTxt('wa-paste-hint', isEn ? 'Example: Basmati rice, 2 Sadia chicken, milk, oil' : 'مثال: عيش بسمتي، 2 دجاج ساديا، حليب، زيت');
+      setTxt('btn-wa-clipboard', isEn ? '📋 Paste from Clipboard' : '📋 لصق من الحافظة');
+      setTxt('btn-wa-process', isEn ? 'Build Basket & Compare Now ⚡' : 'جهّز السلة وقارن الآن ⚡');
+      const inp = document.getElementById('wa-paste-input');
+      if (inp) inp.placeholder = isEn ? 'Paste grocery list here (one per line or comma-separated)...' : 'الصق قائمة المقاضي هنا (كل غرض في سطر أو بينها فواصل)...';
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      setTimeout(() => inp?.focus(), 60);
+    }
+
+    function closeWaPasteModal() {
+      const m = document.getElementById('modal-wa-paste');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function pasteFromClipboardToWa() {
+      const inp = document.getElementById('wa-paste-input');
+      const isEn = state.lang === 'en';
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        showToast(isEn ? 'Long-press inside the box and tap Paste' : 'اضغط مطوّلاً داخل المربع واختر «لصق»');
+        inp?.focus();
+        return;
+      }
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (txt && txt.trim()) {
+          if (inp) inp.value = txt.trim();
+          showToast(isEn ? 'Pasted! Tap Build Basket now' : 'تم اللصق! اضغط «جهّز السلة» الآن');
+        } else {
+          showToast(isEn ? 'Clipboard is empty — copy your WhatsApp list first' : 'الحافظة فارغة — انسخ رسالة الواتساب أولاً');
+        }
+      } catch (e) {
+        showToast(isEn ? 'Long-press inside the box and tap Paste' : 'اضغط مطوّلاً داخل المربع واختر «لصق»');
+        inp?.focus();
+      }
+    }
+
+    function processWaPasteList() {
+      const inp = document.getElementById('wa-paste-input');
+      const raw = (inp ? inp.value : '').trim();
+      const isEn = state.lang === 'en';
+      if (!raw) {
+        showToast(isEn ? 'Paste your grocery list first' : 'الصق قائمة المقاضي أولاً');
+        return;
+      }
+      const chunks = raw
+        .split(/[\n،,;•\|]+/)
+        .map(s => s.replace(/^[-*\d.)\s]+/, '').trim())
+        .filter(Boolean);
+
+      let matchedCount = 0;
+      let customCount = 0;
+      chunks.forEach(chunk => {
+        let qty = 1;
+        let clean = chunk;
+        const leadNum = clean.match(/^(\d+)\s+(.*)$/);
+        const trailNum = clean.match(/^(.*?)\s*[x×*]\s*(\d+)$/i);
+        if (leadNum) {
+          qty = Math.min(20, Math.max(1, parseInt(leadNum[1], 10) || 1));
+          clean = leadNum[2].trim();
+        } else if (trailNum) {
+          qty = Math.min(20, Math.max(1, parseInt(trailNum[2], 10) || 1));
+          clean = trailNum[1].trim();
+        }
+        if (!clean || clean.length < 2) return;
+        const alts = typeof findSimilarProducts === 'function' ? findSimilarProducts(clean, 1) : [];
+        if (alts && alts.length > 0) {
+          const p = alts[0];
+          state.cart[p.id] = (state.cart[p.id] || 0) + qty;
+          matchedCount += 1;
+        } else {
+          if (!Array.isArray(state.customItems)) state.customItems = [];
+          const norm = clean.toLowerCase();
+          const existing = state.customItems.find(c => c.name.toLowerCase() === norm);
+          if (existing) existing.qty = (existing.qty || 1) + qty;
+          else state.customItems.push({ id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: clean, qty });
+          customCount += 1;
+        }
+      });
+
+      if (matchedCount === 0 && customCount === 0) {
+        showToast(isEn ? 'No valid items found in text' : 'لم يتم العثور على أصناف واضحة في النص');
+        return;
+      }
+      saveState();
+      if (typeof saveCustomItems === 'function') saveCustomItems();
+      renderProducts();
+      renderCart();
+      closeWaPasteModal();
+      if (inp) inp.value = '';
+      showToast(isEn
+        ? `Added ${matchedCount + customCount} items to your basket!`
+        : `تمت إضافة ${matchedCount + customCount} أصناف للسلة بنجاح!`);
+      document.getElementById('cart-section-card')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    window.openWaPasteModal = openWaPasteModal;
+    window.closeWaPasteModal = closeWaPasteModal;
+    window.pasteFromClipboardToWa = pasteFromClipboardToWa;
+    window.processWaPasteList = processWaPasteList;
+    window.syncHeroCompareLabel = syncHeroCompareLabel;
+
     window.openAccountModal = openAccountModal;
     window.closeAccountModal = closeAccountModal;
 
@@ -1926,6 +2091,7 @@
       const customTotalQty = customList.reduce((sum, c) => sum + (c.qty || 1), 0);
       const totalItems = cartEntries.reduce((sum, [, qty]) => sum + qty, 0) + customTotalQty;
       document.getElementById('cart-count-badge').textContent = totalItems;
+      if (typeof syncHeroCompareLabel === 'function') syncHeroCompareLabel(totalItems);
 
       const clearBtn = document.getElementById('btn-clear-cart');
       const itemsContainer = document.getElementById('cart-items-container');
@@ -2536,38 +2702,46 @@
       const isEn = state.lang === 'en';
       if (titleEl) titleEl.textContent = isEn ? 'Terms, Privacy & Disclaimer' : 'الشروط والخصوصية وإخلاء المسؤولية';
       bodyEl.innerHTML = isEn ? `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-          <div class="font-extrabold text-slate-900">1. Independent Comparison & Price Disclaimer</div>
+        <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">1. Independent Comparison & Price Disclaimer</div>
           <p>Waffirha is a free, independent grocery price-comparison initiative in the Kingdom of Bahrain. It is not affiliated with, endorsed by, or acting as an agent for any supermarket. Displayed prices come from public online sources or baseline estimates and may change in-store at any time; the store checkout receipt is the final binding price.</p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-          <div class="font-extrabold text-slate-900">2. Store Notice & Removal Requests</div>
+        <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">2. Store Notice & Removal Requests</div>
           <p>Supermarket names are used purely for descriptive consumer price comparison without official logos. Any store wishing to update its prices or request immediate removal may email <a href="mailto:wwaffirha@gmail.com" class="text-emerald-700 font-bold underline">wwaffirha@gmail.com</a> and we will act within 24 hours.</p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-          <div class="font-extrabold text-slate-900">3. Independent Delivery Drivers</div>
+        <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">3. Independent Delivery Drivers</div>
           <p>The Drivers tab is a free directory only with zero commission or fee handling. Delivery agreements, fees, and payments occur directly between the user and the independent driver.</p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-          <div class="font-extrabold text-slate-900">4. Privacy Policy (Local-Only Storage)</div>
+        <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">4. Privacy Policy (Local-Only Storage)</div>
           <p>Your basket and language preferences are stored locally in your browser (localStorage). Waffirha does not collect payment cards, bank details, or personal shopper accounts on any server.</p>
         </div>
+              <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">5. Copyright & Intellectual Property</div>
+          <p>© 2026 Waffirha · Bahrain. The app design, interface, source code, and original graphics are protected by copyright. Store and brand names belong to their respective owners and are displayed strictly for informational price comparison.</p>
+        </div>
       ` : `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-          <div class="font-extrabold text-slate-900">1. استقلالية المنصة وإخلاء مسؤولية الأسعار</div>
+        <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">1. استقلالية المنصة وإخلاء مسؤولية الأسعار</div>
           <p>وَفّرها مبادرة مجانية ومستقلة لمقارنة أسعار المقاضي في مملكة البحرين، وليست تابعة أو وكيلة لأي سوبرماركت. الأسعار المعروضة مرصودة من مصادر عامة أو استرشادية وقد تتغير داخل الفروع في أي وقت؛ والسعر الملزم هو فاتورة الصندوق في المتجر.</p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-          <div class="font-extrabold text-slate-900">2. حقوق المتاجر وطلب التحديث أو الإزالة</div>
+        <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">2. حقوق المتاجر وطلب التحديث أو الإزالة</div>
           <p>تُذكر أسماء المتاجر نصياً لغرض المقارنة الاسترشادية للمستهلك دون استخدام شعاراتها الرسمية. لأي متجر يرغب في تحديث أسعاره أو إزالة اسمه فوراً، يرجى مراسلتنا على <a href="mailto:wwaffirha@gmail.com" class="text-emerald-700 font-bold underline">wwaffirha@gmail.com</a> وسيتم التنفيذ خلال 24 ساعة.</p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-          <div class="font-extrabold text-slate-900">3. إخلاء مسؤولية التوصيل والمندوبين</div>
+        <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">3. إخلاء مسؤولية التوصيل والمندوبين</div>
           <p>تبويب المندوب دليل ربط مجاني فقط بدون أي عمولة أو وساطة مالية؛ الاتفاق على التوصيل والأجرة والدفع يتم مباشرة بين المستخدم والسائق المستقل.</p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-          <div class="font-extrabold text-slate-900">4. سياسة الخصوصية وحماية البيانات</div>
+        <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">4. سياسة الخصوصية وحماية البيانات</div>
           <p>تُحفظ سلتك وإعداداتك محلياً على متصفح جهازك فقط (localStorage). لا يجمع التطبيق أي بيانات بطاقات بنكية أو حسابات شخصية للمتسوقين على خوادم خارجية.</p>
+        </div>
+              <div class="p-3 rounded-xl bg-[#160C2A]/95 border border-purple-400/25 space-y-1">
+          <div class="font-extrabold text-[#FDE68A]">5. حقوق النشر والملكية الفكرية</div>
+          <p>© 2026 وَفّرها · البحرين. تصميم التطبيق، الواجهة، الشفرة البرمجية، والشعارات الخاصة بالتطبيق محمية بحقوق النشر، ويُمنع نسخها أو إعادة نشرها لأغراض تجارية دون إذن. أسماء المتاجر والمنتجات المعروضة علامات تجارية مملوكة لأصحابها وتُذكر لأغراض المقارنة الاسترشادية فقط.</p>
         </div>
       `;
       m.classList.remove('hidden');
