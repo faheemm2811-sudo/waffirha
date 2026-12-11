@@ -274,15 +274,12 @@
             </div>
           </div>
 
-          <!-- Top Price Update & Official Receipt Notice -->
-          <div id="top-price-notice-bar" class="carpaint-pearl rounded-2xl px-4 py-3 text-xs sm:text-[13px] leading-relaxed text-purple-100/90 space-y-1">
-            <div class="font-extrabold text-[#FDE68A] flex items-center gap-1.5">
+          <!-- Top Live Server Price Update Strip -->
+          <div id="top-price-notice-bar" class="carpaint-pearl rounded-2xl px-4 py-2.5 text-xs sm:text-[13px] text-purple-100/95">
+            <div class="font-extrabold text-[#FDE68A] flex items-center justify-center sm:justify-start gap-1.5">
               <span>🕒</span>
               <span id="top-price-updated-text">آخر تحديث للأسعار: جاري التحديث...</span>
             </div>
-            <p id="top-price-disclaimer-text" class="text-purple-200/80">
-              ملاحظة: الأسعار المعروضة استرشادية وقد تختلف اختلافاً بسيطاً عند المحاسبة في الفرع؛ يُعتمد المبلغ النهائي وفق فاتورة المتجر الرسمية.
-            </p>
           </div>
 
           <!-- 3 Glossy Car-Paint Quick-Access Tiles -->
@@ -318,17 +315,14 @@
           <div class="flex items-center justify-between gap-2">
             <h3 id="cat-section-title" class="text-base sm:text-lg font-black text-white">الأقسام</h3>
             <div class="flex items-center gap-3">
-              <button id="btn-preset-family" class="text-xs font-extrabold text-[#FDE68A] hover:text-amber-200 inline-flex items-center gap-1">
-                <span>⚡</span>
-                <span id="btn-preset-text">سلة عائلية جاهزة</span>
-              </button>
+              <button id="btn-preset-family" type="button" class="hidden" aria-hidden="true"><span id="btn-preset-text">سلة عائلية جاهزة</span></button>
               <button type="button" onclick="state.selectedCategory='ALL'; state.curtainOpen=true; state.showAllCatalog=true; renderCategories(); renderProducts();" class="text-xs font-bold text-[#C4B5FD] hover:text-white" id="cat-view-all">عرض الكل</button>
             </div>
           </div>
           <div class="relative">
-            <div id="category-pills" class="flex items-start gap-2.5 overflow-x-auto no-scrollbar pb-1.5 px-0.5"></div>
-            <div class="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-[#100821] to-transparent flex items-center justify-start">
-              <span class="text-[11px] font-black text-[#FDE68A]/90 pl-0.5">‹</span>
+            <div id="category-pills" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth py-1 pl-12 pr-1"></div>
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#0E071D] via-[#0E071D]/75 to-transparent flex items-center justify-start">
+              <span class="text-sm font-black text-[#FDE68A] pl-1.5 drop-shadow">‹</span>
             </div>
           </div>
         </div>
@@ -391,7 +385,7 @@
             <div>
               <div id="other-stores-label" class="text-xs font-extrabold text-purple-200 mb-2">مقارنة باقي السوبرماركتات:</div>
               <div class="relative">
-                <div id="other-stores-list" class="space-y-1.5 max-h-[168px] overflow-y-auto custom-scroll pl-1 pr-1 pb-5"></div>
+                <div id="other-stores-list" class="space-y-1.5 pb-1"></div>
                 <div class="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0E071D] to-transparent"></div>
               </div>
             </div>
@@ -754,36 +748,36 @@
   </div>
 
   <!-- Modal: Smart Budget Basket -->
-  <div id="modal-budget" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-end sm:items-center justify-center sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
-      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+  <div id="modal-budget" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="carpaint-pearl text-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+      <div class="w-10 h-1 bg-purple-300/30 rounded-full mx-auto sm:hidden"></div>
+      <div class="flex items-center justify-between border-b border-purple-400/20 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-purple-900/70 border border-[#F5B82E]/40 text-[#FDE68A] flex items-center justify-center">
             <i data-lucide="wallet" class="w-4 h-4"></i>
           </div>
-          <h3 id="budget-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base">سلة ذكية حسب ميزانيتك</h3>
+          <h3 id="budget-modal-title" class="font-black text-white text-sm sm:text-base">سلة ذكية حسب ميزانيتك</h3>
         </div>
-        <button id="btn-close-budget" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="btn-close-budget" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
-      <p id="budget-modal-desc" class="text-xs text-slate-500 leading-relaxed">
+      <p id="budget-modal-desc" class="text-xs sm:text-[13px] text-purple-200/85 leading-relaxed">
         اختر ميزانيتك اليوم وسيقوم التطبيق بتجهيز أفضل سلة أساسيات من أرخص سوبرماركت بدون ما يتعدى المبلغ.
       </p>
 
       <div class="grid grid-cols-4 gap-2">
-        <button type="button" onclick="setBudgetPreset(10)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-extrabold text-slate-700 transition">10 د.ب</button>
-        <button type="button" onclick="setBudgetPreset(15)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-extrabold text-slate-700 transition">15 د.ب</button>
-        <button type="button" onclick="setBudgetPreset(25)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-extrabold text-slate-700 transition">25 د.ب</button>
-        <button type="button" onclick="setBudgetPreset(40)" class="py-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-extrabold text-slate-700 transition">40 د.ب</button>
+        <button type="button" onclick="setBudgetPreset(10)" class="carpaint-tile py-2.5 rounded-xl hover:border-[#F5B82E]/60 text-xs font-black text-white transition active:scale-95">10 د.ب</button>
+        <button type="button" onclick="setBudgetPreset(15)" class="carpaint-tile py-2.5 rounded-xl hover:border-[#F5B82E]/60 text-xs font-black text-white transition active:scale-95">15 د.ب</button>
+        <button type="button" onclick="setBudgetPreset(25)" class="carpaint-tile py-2.5 rounded-xl hover:border-[#F5B82E]/60 text-xs font-black text-white transition active:scale-95">25 د.ب</button>
+        <button type="button" onclick="setBudgetPreset(40)" class="carpaint-tile py-2.5 rounded-xl hover:border-[#F5B82E]/60 text-xs font-black text-white transition active:scale-95">40 د.ب</button>
       </div>
 
       <div class="flex items-center gap-2">
-        <input id="input-budget-bhd" type="number" step="0.5" min="2" max="500" value="15" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-900 text-center outline-none focus:ring-2 focus:ring-emerald-500" />
-        <button id="btn-build-budget" type="button" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition">جهّز السلة</button>
+        <input id="input-budget-bhd" type="number" step="0.5" min="2" max="500" value="15" class="flex-1 bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-sm font-black text-[#FDE68A] text-center outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
+        <button id="btn-build-budget" type="button" class="carpaint-sheen-btn active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black transition">جهّز السلة</button>
       </div>
 
-      <div id="budget-result-box" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 space-y-1"></div>
+      <div id="budget-result-box" class="hidden rounded-2xl bg-emerald-500/15 border border-emerald-400/40 p-3.5 text-xs text-emerald-100 space-y-1"></div>
     </div>
   </div>
 
@@ -1392,17 +1386,22 @@
       const cartEntries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
       if (cartEntries.length === 0) return null;
 
-      const storeTotals = state.stores.map(store => {
+      const rawTotals = state.stores.map(store => {
         let total = 0;
+        let missing = 0;
         cartEntries.forEach(([pid, qty]) => {
           const prod = state.products.find(p => p.id === pid);
-          if (prod && prod.prices[store.id] !== undefined) {
+          if (prod && prod.prices[store.id] !== undefined && Number(prod.prices[store.id]) > 0) {
             total += Number(prod.prices[store.id]) * qty;
+          } else {
+            missing += 1;
           }
         });
-        return { id: store.id, name: getStoreName(store), nameEn: store.nameEn, total };
+        return { id: store.id, name: getStoreName(store), nameEn: store.nameEn, total, missing };
       });
 
+      const minMissing = Math.min(...rawTotals.map(s => s.missing));
+      const storeTotals = rawTotals.filter(s => s.missing === minMissing);
       storeTotals.sort((a, b) => a.total - b.total);
       const best = storeTotals[0];
       const worst = storeTotals[storeTotals.length - 1];
@@ -1496,20 +1495,19 @@
     const PROFILE_STORAGE_KEY = 'waffirha_profile_v1';
             function updateTopPriceNotice() {
       const isEn = state.lang === 'en';
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString(isEn ? 'en-US' : 'ar-BH', { hour: '2-digit', minute: '2-digit' });
-      const todayIso = now.toISOString().slice(0, 10);
-      const updDate = state.lastPriceUpdate || todayIso;
-      const dateLabel = updDate === todayIso ? (isEn ? 'Today' : 'اليوم') : updDate;
+      const refDate = state.serverNowIso ? new Date(state.serverNowIso) : new Date();
+      let dateStr = '';
+      let timeStr = '';
+      try {
+        dateStr = refDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Bahrain' });
+        timeStr = refDate.toLocaleTimeString(isEn ? 'en-US' : 'ar-BH', { timeZone: 'Asia/Bahrain', hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        dateStr = refDate.toISOString().slice(0, 10);
+        timeStr = refDate.toLocaleTimeString(isEn ? 'en-US' : 'ar-BH', { hour: '2-digit', minute: '2-digit' });
+      }
       setTxt(
         'top-price-updated-text',
-        isEn ? `Last price update: ${dateLabel} • ${timeStr}` : `آخر تحديث للأسعار: ${dateLabel} / ${timeStr}`
-      );
-      setTxt(
-        'top-price-disclaimer-text',
-        isEn
-          ? 'Note: Displayed prices are indicative and may vary slightly at checkout; the final total follows the store\'s official receipt.'
-          : 'ملاحظة: الأسعار المعروضة استرشادية وقد تختلف اختلافاً بسيطاً عند المحاسبة في الفرع؛ يُعتمد المبلغ النهائي وفق فاتورة المتجر الرسمية.'
+        isEn ? `Last price update: Today (${dateStr}) • ${timeStr}` : `آخر تحديث للأسعار: اليوم (${dateStr}) • ${timeStr}`
       );
     }
 
@@ -1695,7 +1693,7 @@
       document.getElementById('category-pills').innerHTML = cats.map(cat => {
         const active = state.selectedCategory === cat;
         const img = CAT_IMAGES[cat];
-        return `<button data-cat="${cat}" class="cat-btn shrink-0 inline-flex items-center gap-2 rounded-full pl-4 pr-2 py-2 text-xs sm:text-sm font-extrabold ${active ? 'carpaint-sheen-btn text-white' : 'carpaint-tile text-purple-100'} transition-all focus:outline-none">
+        return `<button data-cat="${cat}" class="cat-btn shrink-0 snap-start whitespace-nowrap inline-flex items-center gap-2 rounded-full pl-4 pr-2 py-2 text-xs sm:text-sm font-extrabold ${active ? 'carpaint-sheen-btn text-white' : 'carpaint-tile text-purple-100'} transition-all focus:outline-none">
           <div class="w-8 h-8 rounded-full bg-purple-50 flex items-center justify-center overflow-hidden shrink-0 border ${active ? 'border-white/40' : 'border-purple-100'}">
             ${img ? `<img src="${img}" alt="${getCategoryLabel(cat)}" class="w-full h-full object-cover" />` : `<span class="text-base">${CATEGORY_EMOJI[cat] || '🛒'}</span>`}
           </div>
@@ -1935,14 +1933,14 @@
       const mobileBar = document.getElementById('mobile-cart-bar');
 
       const customItemsHtml = customList.map(c => `
-        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm bg-amber-50/80 border border-amber-200 px-3 py-2 rounded-xl">
+        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm bg-amber-500/15 border border-amber-400/40 px-3 py-2 rounded-xl">
           <div class="min-w-0">
-            <div class="font-bold text-slate-900 truncate">${c.name}</div>
-            <div class="text-[10px] font-extrabold text-amber-800">${state.lang === 'en' ? 'Custom Item · Store Receipt' : 'طلب خاص للسائق · حسب الفاتورة'}</div>
+            <div class="font-bold text-white truncate">${c.name}</div>
+            <div class="text-[10px] font-extrabold text-[#FDE68A]">${state.lang === 'en' ? 'Custom Item · Store Receipt' : 'طلب خاص للسائق · حسب الفاتورة'}</div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" onclick="updateCustomItemQty('${c.id}', 1)" class="w-5 h-5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs">+</button>
-            <span class="font-bold w-4 text-center">${c.qty}</span>
+            <span class="font-black text-white w-4 text-center">${c.qty}</span>
             <button type="button" onclick="updateCustomItemQty('${c.id}', -1)" class="w-5 h-5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs">-</button>
           </div>
         </div>
@@ -1952,7 +1950,7 @@
         clearBtn.classList.add('hidden');
         compBox.classList.add('hidden');
         mobileBar.classList.add('hidden');
-        itemsContainer.innerHTML = `<div class="text-center py-6 text-slate-400 text-sm">${t('emptyCart')}</div>`;
+        itemsContainer.innerHTML = `<div class="text-center py-6 text-purple-200/80 text-sm">${t('emptyCart')}</div>`;
         return;
       }
 
@@ -1982,13 +1980,13 @@
           <div class="flex items-center justify-between gap-2 text-xs sm:text-sm bg-[#1A0E33]/90 border border-purple-400/20 px-3 py-2 rounded-xl">
             <div class="flex items-center gap-2 min-w-0">
               ${productThumbHtml(prod, 'w-7 h-7')}
-              <span class="font-bold text-slate-800 truncate">${getProductName(prod)}</span>
+              <span class="font-bold text-white truncate">${getProductName(prod)}</span>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
               <div class="flex items-center gap-1">${priceBadgeHtml(itemVerified, true)}<span class="text-xs font-black text-[#34D399]">${formatPrice(bestPrice * qty)}</span></div>
               <div class="flex items-center gap-1">
                 <button data-inc="${pid}" class="inc-btn w-5 h-5 rounded bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs">+</button>
-                <span class="font-bold w-4 text-center">${qty}</span>
+                <span class="font-black text-white w-4 text-center">${qty}</span>
                 <button data-dec="${pid}" class="dec-btn w-5 h-5 rounded bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs">-</button>
               </div>
             </div>
@@ -2015,7 +2013,7 @@
               state.lang === 'ar' ? `تشمل ${vCount} عروض محدثة اليوم` : `Includes ${vCount} updated deals today`
             }</span>`;
           })()}
-          <span class="bg-emerald-400 text-slate-950 font-black px-2.5 py-1 rounded-full shadow-sm">▼ ${t('savedVsExpensive')(formatPrice(comp.savingsVsWorst))}</span>
+          <span class="bg-emerald-400 text-slate-950 font-black px-2.5 py-1 rounded-full shadow-sm">▼ ${state.lang === 'en' ? `Save ${formatPrice(comp.savingsVsWorst)} vs ${comp.worst.name} (${formatPrice(comp.worst.total)})` : `توفر ${formatPrice(comp.savingsVsWorst)} مقارنة بـ ${comp.worst.name} (${formatPrice(comp.worst.total)})`}</span>
         </div>
       `;
 
@@ -2952,6 +2950,8 @@
         try {
           const vRes = await fetch('./verified.json', { cache: 'no-store' });
           if (vRes.ok) {
+            const srvDate = vRes.headers && vRes.headers.get ? vRes.headers.get('date') : null;
+            if (srvDate) state.serverNowIso = srvDate;
             const vData = await vRes.json();
             const map = {};
             if (vData && vData.verified) {
