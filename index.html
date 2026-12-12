@@ -557,11 +557,15 @@
         <h3 class="font-black text-white text-sm sm:text-base">إتمام طلب التوصيل (بدون رسوم بوابة دفع)</h3>
         <button id="btn-close-checkout" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div id="checkout-store-summary" class="bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-3.5 text-xs text-emerald-100 font-bold"></div>
+      <div class="space-y-1.5">
+        <label for="chk-store-select" class="block text-xs font-black text-[#FDE68A]">اختر السوبرماركت اللي تبيه (الأرخص مرشّح تلقائياً):</label>
+        <select id="chk-store-select" class="w-full bg-[#140B29] border border-[#F5B82E]/50 rounded-xl px-3.5 py-2.5 text-xs font-black text-white outline-none focus:ring-2 focus:ring-[#F5B82E]"></select>
+      </div>
+      <div id="checkout-store-summary" class="carpaint-tile border border-[#F5B82E]/35 rounded-2xl p-3.5 text-xs text-white font-bold space-y-1"></div>
       <form id="form-checkout" class="space-y-2.5">
         <input id="chk-name" type="text" required placeholder="الاسم الكامل" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
         <input id="chk-phone" type="tel" required placeholder="رقم الهاتف / الواتساب في البحرين" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <select id="chk-gov" class="bg-[#140B29] border border-purple-400/35 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-[#8B5CF6]">
             <option value="الجنوبية">المحافظة الجنوبية</option>
             <option value="العاصمة">محافظة العاصمة</option>
@@ -934,11 +938,11 @@
   <div id="mobile-cart-bar" class="fixed bottom-[76px] lg:bottom-5 inset-x-3 lg:inset-x-auto lg:left-6 lg:w-[490px] rounded-2xl carpaint-pearl border border-[#F5B82E]/55 px-3.5 py-2.5 z-30 hidden items-center justify-between gap-2 shadow-[0_14px_34px_rgba(0,0,0,0.78)] transition-all">
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-1.5 flex-wrap">
-        <span id="mobile-bar-label" class="text-[11px] text-[#FDE68A] font-extrabold truncate">🧮 الحاسبة الفورية:</span>
+        <span id="mobile-bar-label" class="text-[11px] text-[#FDE68A] font-extrabold leading-snug">🧮 الحاسبة الفورية:</span>
         <span id="mobile-bar-reaction" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-500/30 border border-purple-300/35 text-purple-100"></span>
       </div>
       <div class="flex items-center gap-1.5 flex-wrap mt-1">
-        <div id="mobile-bar-summary" class="text-xs sm:text-sm font-black text-white truncate">---</div>
+        <div id="mobile-bar-summary" class="text-xs sm:text-sm font-black text-white leading-snug">---</div>
         <span id="mobile-bar-savings" class="text-[11px] font-black text-emerald-950 bg-gradient-to-r from-emerald-300 to-[#F5B82E] px-2 py-0.5 rounded-full shadow-sm hidden"></span>
         <span id="mobile-bar-budget" class="text-[10px] font-black px-2 py-0.5 rounded-full hidden"></span>
       </div>
@@ -1338,13 +1342,17 @@
       const bdgBtn = document.getElementById('btn-budget-text');
       if (bdgBtn) bdgBtn.textContent = isEn ? 'Budget Basket' : 'سلة حسب ميزانيتك';
       const bdgTitle = document.getElementById('budget-modal-title');
-      if (bdgTitle) bdgTitle.textContent = isEn ? 'Smart Budget Basket' : 'سلة ذكية حسب ميزانيتك';
+      if (bdgTitle) bdgTitle.textContent = isEn ? 'Set Your Flexible Budget' : 'حدد ميزانيتك بحرية';
       const bdgDesc = document.getElementById('budget-modal-desc');
       if (bdgDesc) bdgDesc.textContent = isEn
-        ? 'Pick your budget and we will fill your basket with core essentials from the cheapest supermarket without exceeding it.'
-        : 'اختر ميزانيتك اليوم وسيقوم التطبيق بتجهيز أفضل سلة أساسيات من أرخص سوبرماركت بدون ما يتعدى المبلغ.';
+        ? 'Pick your budget (e.g. 15 BHD) and shop freely from any category. We will gently notify you if you cross the limit without blocking you.'
+        : 'اختر ميزانيتك (مثلاً ١٥ د.ب) وتسوّق بحرية من أي قسم تبيه. بنخبرك بلطف إذا تعدّيت الحد بدون ما نمنعك تزيد أو تنقص براحتك.';
       const bdgBuild = document.getElementById('btn-build-budget');
-      if (bdgBuild) bdgBuild.textContent = isEn ? 'Build Basket' : 'جهّز السلة';
+      if (bdgBuild) bdgBuild.textContent = isEn ? 'Activate Budget' : 'تفعيل الميزانية';
+      const bdgSug = document.getElementById('btn-suggest-budget-basket');
+      if (bdgSug) bdgSug.textContent = isEn ? 'Or suggest starter essentials (optional)' : 'أو اقترح لي سلة أساسيات (اختياري)';
+      const bdgClr = document.getElementById('btn-clear-budget');
+      if (bdgClr) bdgClr.textContent = isEn ? 'Clear Budget' : 'إلغاء الميزانية';
       const btnLeg = document.getElementById('btn-open-legal');
       if (btnLeg) btnLeg.textContent = isEn ? 'Terms & Privacy' : 'الشروط والخصوصية';
       const btnAst = document.getElementById('btn-assistant-text');
@@ -2176,7 +2184,7 @@
       `;
 
       const lblEl = document.getElementById('mobile-bar-label');
-      if (lblEl) lblEl.textContent = state.lang === 'en' ? `🧮 Instant Calc • ${totalItems} item${totalItems === 1 ? '' : 's'} · Cheapest:` : `🧮 الحاسبة الفورية • ${totalItems} ${totalItems === 1 ? 'غرض' : 'أغراض'} · الأرخص:`;
+      if (lblEl) lblEl.textContent = state.lang === 'en' ? `🧮 Instant Calc • ${totalItems} item${totalItems === 1 ? '' : 's'} · Cheapest:` : `🧮 الحاسبة الفورية • ${totalItems} ${totalItems === 1 ? 'غرض' : 'أغراض'} · ترشيح (الأرخص):`;
       document.getElementById('mobile-bar-summary').textContent = `${formatPrice(comp.best.total)} · ${comp.best.name}`;
       const existingBudgetWarn = document.getElementById('cart-budget-alert');
       if (existingBudgetWarn) existingBudgetWarn.remove();
@@ -3693,15 +3701,38 @@
           return acc + (p ? (p.prices[s.id] || 0) * state.cart[pid] : 0);
         }, 0)
       })).sort((a, b) => a.total - b.total);
-      const best = totals[0];
-      const deliveryFee = calcDeliveryFee(getCartItemCount());
-      document.getElementById('checkout-store-summary').innerHTML = `
-        <div class="flex justify-between"><span>أرخص متجر لسلتك:</span><span>${getStoreName(best.store)}</span></div>
-        <div class="flex justify-between mt-1"><span>مجموع الأغراض:</span><span>${best.total.toFixed(3)} د.ب</span></div>
-        <div class="flex justify-between mt-1"><span>أجرة التجميع والتوصيل (للمندوب):</span><span>${deliveryFee.toFixed(3)} د.ب</span></div>
-        <div class="flex justify-between mt-1.5 pt-1.5 border-t border-emerald-200 text-sm"><span>الإجمالي عند الاستلام:</span><span>${(best.total + deliveryFee).toFixed(3)} د.ب</span></div>
-        <div class="mt-2 text-[11px] font-medium text-emerald-800 bg-emerald-100/70 rounded-lg px-2 py-1">🧾 يصوّر المندوب فاتورة السوبرماركت الرسمية والمحاسبة حسب الفاتورة + الأجرة.</div>
-      `;
+      window._waffirhaCheckoutTotals = totals;
+      const selStore = document.getElementById('chk-store-select');
+      if (selStore) {
+        selStore.innerHTML = totals.map((item, idx) => {
+          const sName = getStoreName(item.store);
+          const tag = idx === 0 ? ' ⭐ (الأرخص · ترشيح)' : '';
+          return `<option value="${item.store.id}">${sName} — ${item.total.toFixed(3)} د.ب${tag}</option>`;
+        }).join('');
+        selStore.value = totals[0].store.id;
+        selStore.onchange = () => window.renderCheckoutStoreSummary(selStore.value);
+      }
+      window.renderCheckoutStoreSummary = function(storeId) {
+        const list = window._waffirhaCheckoutTotals || [];
+        const chosen = list.find(x => x.store.id === storeId) || list[0];
+        if (!chosen) return;
+        const deliveryFee = calcDeliveryFee(getCartItemCount());
+        const isCheapest = list[0] && chosen.store.id === list[0].store.id;
+        const badgeHtml = isCheapest
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[#34D399] text-[10px] font-black">الأرخص</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/35 text-purple-200 text-[10px] font-black">اختيارك الحر</span>';
+        document.getElementById('checkout-store-summary').innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-purple-200">المتجر المختار:</span>
+            <span class="flex items-center gap-1.5 font-black text-white">${getStoreName(chosen.store)} ${badgeHtml}</span>
+          </div>
+          <div class="flex justify-between mt-1"><span class="text-purple-200">مجموع الأغراض:</span><span class="font-black text-white">${chosen.total.toFixed(3)} د.ب</span></div>
+          <div class="flex justify-between mt-1"><span class="text-purple-200">أجرة التجميع والتوصيل (للمندوب):</span><span class="font-black text-white">${deliveryFee.toFixed(3)} د.ب</span></div>
+          <div class="flex justify-between mt-2 pt-2 border-t border-purple-400/25 text-sm font-black"><span class="text-[#FDE68A]">الإجمالي عند الاستلام:</span><span class="text-[#34D399]">${(chosen.total + deliveryFee).toFixed(3)} د.ب</span></div>
+          <div class="mt-2 text-[11px] font-bold text-purple-100 bg-purple-950/60 border border-purple-400/25 rounded-xl px-2.5 py-2 leading-relaxed">🧾 يصوّر المندوب فاتورة السوبرماركت الرسمية والمحاسبة حسب الفاتورة + الأجرة.</div>
+        `;
+      };
+      window.renderCheckoutStoreSummary(totals[0].store.id);
       document.getElementById('modal-checkout').classList.remove('hidden');
       document.getElementById('modal-checkout').classList.add('flex');
     });
@@ -3730,7 +3761,8 @@
           return acc + (p ? (p.prices[s.id] || 0) * state.cart[pid] : 0);
         }, 0)
       })).sort((a, b) => a.total - b.total);
-      const best = totals[0];
+      const chosenStoreId = document.getElementById('chk-store-select')?.value;
+      const best = totals.find(t => t.store.id === chosenStoreId) || totals[0];
       const gov = document.getElementById('chk-gov').value;
       const matchedDriver = state.drivers.find(d => d.gov === gov) || state.drivers[0] || null;
       const payMethod = document.querySelector('input[name="chk-pay"]:checked').value;
@@ -3924,6 +3956,10 @@
       const btnBuildBudget = document.getElementById('btn-build-budget');
       if (btnBudget && modalBudget) {
         btnBudget.addEventListener('click', () => {
+          const inpB = document.getElementById('input-budget-bhd');
+          if (inpB && state.activeBudget > 0) inpB.value = String(state.activeBudget);
+          const clrB = document.getElementById('btn-clear-budget');
+          if (clrB) clrB.classList.toggle('hidden', !(state.activeBudget > 0));
           modalBudget.classList.remove('hidden'); modalBudget.classList.add('flex');
           if (window.lucide) lucide.createIcons();
         });
