@@ -320,13 +320,13 @@
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 border border-purple-400/25 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 pb-3">
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/35 text-xs font-extrabold transition">← رجوع للرئيسية</button>
+            <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/35 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
             <div>
               <h2 id="offers-section-title" class="text-base sm:text-lg font-black text-white leading-snug">🛒 تصفّح واطلب أغراضك</h2>
               <span id="offers-count-badge" class="inline-flex items-center text-[11px] font-extrabold text-[#FDE68A] bg-purple-900/60 border border-[#F5B82E]/35 px-2.5 py-0.5 rounded-full mt-0.5">1,164 صنف</span>
             </div>
           </div>
-          <button type="button" onclick="setActiveView('cart')" class="carpaint-gold-btn text-[#120924] px-3.5 py-2 rounded-xl text-xs font-black transition">سلتك ←</button>
+          <button type="button" onclick="setActiveView('cart')" class="carpaint-gold-btn text-[#120924] px-3.5 py-2 rounded-xl text-xs font-black transition" data-ar="سلتك ←" data-en="Your Basket →">سلتك ←</button>
         </div>
 
         <!-- Catalog Search Bar (Search Only) -->
@@ -358,13 +358,13 @@
     <section id="view-cart" class="hidden space-y-4 pb-24">
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 border border-purple-400/25 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5">
-          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/35 text-xs font-extrabold transition">← رجوع وإضافة أغراض</button>
+          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/35 text-xs font-extrabold transition" data-ar="← رجوع وإضافة أغراض" data-en="→ Back & Add Items">← رجوع وإضافة أغراض</button>
           <div>
             <h2 id="cart-page-title" class="text-base sm:text-lg font-black text-white">🛒 سلتك الذكية والمقارنة</h2>
             <p id="cart-page-sub" class="text-xs text-purple-200/80">اطلع على مشترياتك، عدّل الكميات، وقارن أرخص سوبرماركت</p>
           </div>
         </div>
-        <button type="button" onclick="document.getElementById('btn-clear-cart')?.click()" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-400/30 text-xs font-extrabold transition">✕ إلغاء وتفريغ السلة</button>
+        <button type="button" onclick="document.getElementById('btn-clear-cart')?.click()" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-400/30 text-xs font-extrabold transition" data-ar="✕ إلغاء وتفريغ السلة" data-en="✕ Clear Basket">✕ إلغاء وتفريغ السلة</button>
       </div>
       <div id="cart-section-card" class="max-w-3xl mx-auto space-y-4">
         <div class="carpaint-pearl text-white rounded-3xl overflow-hidden">
@@ -501,7 +501,7 @@
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 pb-3">
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="setActiveView('shop')" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للرئيسية</button>
+            <button type="button" onclick="setActiveView('shop')" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
             <div>
               <h2 id="bulletin-modal-title" class="text-base sm:text-lg font-black text-white">النشرة اليومية للعروض المؤكدة</h2>
               <div id="bulletin-date-badge" class="text-[11px] text-[#FDE68A] font-bold"></div>
@@ -525,7 +525,7 @@
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 pb-3">
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="resetWaReviewMode(); setActiveView('shop');" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للرئيسية</button>
+            <button type="button" onclick="resetWaReviewMode(); setActiveView('shop');" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
             <div>
               <h2 id="wa-paste-title" class="text-base sm:text-lg font-black text-white">الصق قائمة أغراضك بالواتساب</h2>
               <p id="wa-paste-sub" class="text-[11px] text-purple-200/80">حوّل رسالة أغراض البيت إلى سلة مقارنة في ثانية</p>
@@ -568,7 +568,7 @@
     <section id="view-checkout" class="hidden space-y-4 pb-24">
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex items-center justify-between gap-2 pb-1">
-          <button type="button" onclick="setActiveView('cart')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للسلة</button>
+          <button type="button" onclick="setActiveView('cart')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للسلة" data-en="→ Back to Basket">← رجوع للسلة</button>
         </div>
         <div class="flex items-center justify-between border-b border-purple-400/20 pb-3">
         <h3 class="font-black text-white text-sm sm:text-base">تنفيذ الطلب (بدون رسوم بوابة دفع)</h3>
@@ -615,7 +615,7 @@
     <section id="view-drivers" class="hidden space-y-4 pb-24">
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex items-center justify-between gap-2 pb-1">
-          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للرئيسية</button>
+          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
         </div>
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2">
@@ -642,9 +642,8 @@
     <section id="view-variants" class="hidden space-y-4 pb-24">
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex items-center justify-between gap-2 pb-1">
-          <button type="button" onclick="setActiveView(state._variantsReturnView || 'catalog')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للمنتجات</button>
+          <button type="button" onclick="setActiveView(state._variantsReturnView || 'catalog')" data-ar="← رجوع للمنتجات" data-en="→ Back to Products" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للمنتجات</button>
         </div>
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
         <h3 id="variants-modal-title" class="font-extrabold text-white text-sm sm:text-base">اختر النوع والحجم</h3>
         
@@ -657,7 +656,7 @@
     <section id="view-honesty" class="hidden space-y-4 pb-24">
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex items-center justify-between gap-2 pb-1">
-          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للرئيسية</button>
+          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
         </div>
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <h3 id="honesty-modal-title" class="font-extrabold text-white text-sm">شفافية الأسعار</h3>
@@ -671,7 +670,7 @@
     <section id="view-legal" class="hidden space-y-4 pb-24">
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex items-center justify-between gap-2 pb-1">
-          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للرئيسية</button>
+          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
         </div>
         
       <div class="flex items-center justify-between border-b border-purple-400/20 pb-3 shrink-0">
@@ -691,7 +690,7 @@
     <section id="view-assistant" class="hidden space-y-4 pb-24">
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex items-center justify-between gap-2 pb-1">
-          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للرئيسية</button>
+          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
         </div>
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
@@ -749,7 +748,7 @@
     <section id="view-account" class="hidden space-y-4 pb-24">
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4 border border-purple-400/25">
         <div class="flex items-center justify-between gap-2 pb-1">
-          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للرئيسية</button>
+          <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
         </div>
         <div class="flex items-center justify-between border-b border-purple-100 pb-3">
         <div class="flex items-center gap-2.5">
@@ -1396,9 +1395,27 @@
       if (fLeg) fLeg.textContent = isEn ? 'Terms & Privacy' : 'الشروط والخصوصية';
       const fAdm = document.getElementById('btn-open-admin-pin');
       if (fAdm) fAdm.textContent = isEn ? 'Admin Price Update' : 'تحديث الأسعار (للمشرف)';
+      const _setI18n = (id, en, ar) => { const _e = document.getElementById(id); if (_e) _e.textContent = isEn ? en : ar; };
+      _setI18n('top-price-auto-badge', 'Live ✓', 'مباشر ✓');
+      _setI18n('banner-subtitle', 'Find the cheapest supermarket & your savings in one tap', 'اعرف أرخص سوبرماركت وكم وفّرت بضغطة زر');
+      _setI18n('btn-order-now-title', 'Order Now', 'اطلب الآن');
+      _setI18n('btn-order-now-sub', 'Browse 1,164 items & compare cheapest stores', 'تصفّح 1,164 سلعة وقارن أرخص سوبرماركت');
+      _setI18n('top-deals-pill-text', "Today's Deals", 'عروض اليوم');
+      _setI18n('cart-page-title', '🛒 Smart Basket & Comparison', '🛒 سلتك الذكية والمقارنة');
+      _setI18n('cart-page-sub', 'Review your items, adjust quantities, and compare the cheapest store', 'اطلع على مشترياتك، عدّل الكميات، وقارن أرخص سوبرماركت');
+      _setI18n('btn-submit-checkout', '✅ Place Order', '✅ تنفيذ الطلب');
+      _setI18n('assistant-lang-lbl', 'Voice language:', 'لغة الصوت:');
+      const _ocb = document.getElementById('offers-count-badge');
+      if (_ocb && /\d/.test(_ocb.textContent)) {
+        const _n = _ocb.textContent.replace(/[^0-9,]/g, '');
+        if (_n) _ocb.textContent = isEn ? `${_n} items` : `${_n} صنف`;
+      }
+      document.querySelectorAll('[data-en][data-ar]').forEach(_el => {
+        _el.textContent = isEn ? _el.getAttribute('data-en') : _el.getAttribute('data-ar');
+      });
       const bBtnTxt = document.getElementById('btn-bulletin-text');
       if (bBtnTxt) bBtnTxt.textContent = isEn ? "Today's Offers" : 'عروض اليوم';
-      const _bTxt = document.getElementById('btn-budget-text'); if (_bTxt) _bTxt.textContent = (state.activeBudget > 0) ? (isEn ? `Budget: ${formatPrice(state.activeBudget)}` : `ميزانيتك: ${formatPrice(state.activeBudget)}`) : (isEn ? 'Your Budget?' : 'سلتك حسب ميزانيتك');
+      const _bTxt = document.getElementById('btn-budget-text'); if (_bTxt) _bTxt.textContent = (state.activeBudget > 0) ? (isEn ? `Budget: ${formatPrice(state.activeBudget)}` : `ميزانيتك: ${formatPrice(state.activeBudget)}`) : (isEn ? 'By Your Budget' : 'سلتك حسب ميزانيتك');
       const hTabSearch = document.getElementById('hero-tab-search');
       if (hTabSearch) { const _sp = hTabSearch.querySelector('span'); if (_sp) _sp.textContent = isEn ? 'Family Basket' : 'سلة عائلية'; }
       if (typeof syncHeroCompareLabel === 'function') syncHeroCompareLabel();
@@ -1424,7 +1441,7 @@
       const oTitle = document.getElementById('offers-section-title');
       if (oTitle) oTitle.textContent = isEn ? 'All Groceries (Basket Decides)' : 'كل المنتجات (الحكم للسلة)';
       const bdgBtn = document.getElementById('btn-budget-text');
-      if (bdgBtn) bdgBtn.textContent = (state.activeBudget > 0) ? (isEn ? `Budget: ${formatPrice(state.activeBudget)}` : `ميزانيتك: ${formatPrice(state.activeBudget)}`) : (isEn ? 'Your Budget?' : 'سلتك حسب ميزانيتك');
+      if (bdgBtn) bdgBtn.textContent = (state.activeBudget > 0) ? (isEn ? `Budget: ${formatPrice(state.activeBudget)}` : `ميزانيتك: ${formatPrice(state.activeBudget)}`) : (isEn ? 'By Your Budget' : 'سلتك حسب ميزانيتك');
       const bdgTitle = document.getElementById('budget-modal-title');
       if (bdgTitle) bdgTitle.textContent = isEn ? 'Set Your Flexible Budget' : 'حدد ميزانيتك بحرية';
       const bdgDesc = document.getElementById('budget-modal-desc');
@@ -3050,15 +3067,24 @@
       const listEl = document.getElementById('variants-modal-list');
       const titleEl = document.getElementById('variants-modal-title');
       if (!m || !listEl) return;
+      const curView = ['catalog', 'shop', 'cart', 'family', 'budget'].find(v => {
+        const el = document.getElementById('view-' + v);
+        return el && !el.classList.contains('hidden');
+      });
+      if (curView && curView !== 'variants') state._variantsReturnView = curView;
       const q = state.searchQuery.trim().toLowerCase();
-      const variants = state.products.filter(p => {
-        const matchCat = state.selectedCategory === 'ALL' || p.category === state.selectedCategory;
+      let variants = state.products.filter(p => {
+        const matchCat = state.selectedCategory === 'ALL'
+          || (state.selectedCategory === 'FAVORITES' ? isFavorite(p.id) : p.category === state.selectedCategory);
         const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.nameEn && p.nameEn.toLowerCase().includes(q));
         return matchCat && matchSearch && getProductGroup(p).key === groupKey;
       });
+      if (!variants.length) {
+        variants = state.products.filter(p => getProductGroup(p).key === groupKey);
+      }
       if (!variants.length) return;
       const g = getProductGroup(variants[0]);
-      titleEl.textContent = state.lang === 'en' ? g.en : g.ar;
+      if (titleEl) titleEl.textContent = state.lang === 'en' ? g.en : g.ar;
       const selectedId = state.selectedVariants[groupKey];
       listEl.innerHTML = variants.map(v => {
         const priceVals = Object.values(v.prices).map(Number);
@@ -3067,28 +3093,27 @@
         const verified = minStore ? isVerifiedPrice(minStore.name, v.id) : false;
         const qty = state.cart[v.id] || 0;
         const active = v.id === selectedId;
-        return `<div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${active ? 'border-emerald-500 bg-emerald-50/50' : 'border-slate-100 bg-slate-50/60'}">
+        return `<div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${active ? 'border-emerald-400/70 bg-emerald-950/45' : 'border-purple-400/25 bg-[#1A0D33]'}">
           <button type="button" onclick="selectGroupVariant('${groupKey}','${v.id}')" class="flex-1 text-start min-w-0">
-            <div class="text-xs font-extrabold text-slate-900 truncate">${getProductName(v)}</div>
+            <div class="text-xs sm:text-sm font-extrabold text-white truncate">${getProductName(v)}</div>
             <div class="flex flex-wrap items-center gap-1.5 mt-1">
-              <span class="text-xs font-extrabold text-emerald-700">${formatPrice(minP)}</span>
-              <span class="text-[10px] text-slate-500">· ${minStore ? getStoreName(minStore) : ''}</span>
-              ${verified ? `<span class="text-[10px] font-bold text-emerald-700">✓ ${state.lang === 'en' ? 'Verified' : 'مؤكد'}</span>` : ''}
+              <span class="text-xs font-black text-[#FDE68A]">${formatPrice(minP)}</span>
+              <span class="text-[11px] text-purple-200/80">· ${minStore ? getStoreName(minStore) : ''}</span>
+              ${verified ? `<span class="text-[10px] font-bold text-emerald-300">✓ ${state.lang === 'en' ? 'Verified' : 'مؤكد'}</span>` : ''}
             </div>
           </button>
-          <button type="button" onclick="addFromBulletin('${v.id}'); openVariantsModal('${groupKey}')" class="px-3 py-1.5 rounded-xl ${qty > 0 ? 'bg-slate-900 text-white' : 'bg-emerald-600 text-white'} text-xs font-bold shrink-0">
+          <button type="button" onclick="addFromBulletin('${v.id}'); openVariantsModal('${groupKey}')" class="px-3 py-1.5 rounded-xl ${qty > 0 ? 'bg-[#F5B82E] text-[#120924]' : 'bg-emerald-500 text-[#052E16]'} text-xs font-black shrink-0">
             ${qty > 0 ? `+ (${qty})` : (state.lang === 'en' ? '+ Add' : '+ أضف')}
           </button>
         </div>`;
       }).join('');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      setActiveView('variants');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function selectGroupVariant(groupKey, pid) {
       state.selectedVariants[groupKey] = pid;
-      const m = document.getElementById('view-variants');
-      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      setActiveView(state._variantsReturnView || 'catalog');
       renderProducts();
     }
 
