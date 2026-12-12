@@ -1920,14 +1920,14 @@
           const alts = findSimilarProducts(q, 3);
           const safeQ = q.replace(/'/g, "\\'").replace(/"/g, '&quot;');
           const altsHtml = alts.length ? `
-            <div class="pt-3 border-t border-purple-100 text-start space-y-1.5">
-              <div class="text-[11px] font-extrabold text-[#5B21B6]">${isEn ? 'Closest alternatives in catalog:' : 'أقرب بدائل متوفرة في القائمة:'}</div>
+            <div class="pt-3 border-t border-purple-400/20 text-start space-y-1.5">
+              <div class="text-[11px] font-extrabold text-[#FDE68A]">${isEn ? 'Closest alternatives in catalog:' : 'أقرب بدائل متوفرة في القائمة:'}</div>
               ${alts.map(a => {
                 const minP = Math.min(...Object.values(a.prices).map(Number));
-                return `<div class="flex items-center justify-between gap-2 bg-purple-50/70 border border-purple-100 rounded-xl px-3 py-2 text-xs">
-                  <span class="font-bold text-white truncate">${getProductName(a)}</span>
+                return `<div class="flex items-center justify-between gap-2 bg-[#22133F] border border-purple-400/25 rounded-xl px-3 py-2 text-xs">
+                  <span class="font-bold text-white line-clamp-2">${getProductName(a)}</span>
                   <div class="flex items-center gap-2 shrink-0">
-                    <span class="font-black text-[#6D28D9]">${formatPrice(minP)}</span>
+                    <span class="font-black text-[#FDE68A]">${formatPrice(minP)}</span>
                     <button type="button" onclick="addProductQuick('${a.id}')" class="bg-[#6D28D9] hover:bg-[#5B21B6] text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">+ ${isEn ? 'Add' : 'أضف'}</button>
                   </div>
                 </div>`;
@@ -1935,12 +1935,12 @@
             </div>` : '';
           extrasHtml = `${altsHtml}
             <div class="pt-2">
-              <button type="button" onclick="addCustomItem('${safeQ}')" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold py-2.5 px-3 rounded-xl text-xs transition">
+              <button type="button" onclick="addCustomItem('${safeQ}')" class="w-full bg-amber-500/15 hover:bg-amber-500/25 text-[#FDE68A] border border-amber-400/35 font-extrabold py-2.5 px-3 rounded-xl text-xs transition">
                 + ${isEn ? `Add "${q}" as Custom Driver Item (Store Receipt)` : `أضف «${q}» كطلب خاص للسائق (حسب الفاتورة)`}
               </button>
             </div>`;
         }
-        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-5 text-center text-slate-500 text-sm border border-purple-100 space-y-2">${emptyMsg}${extrasHtml}</div>`;
+        container.innerHTML = `<div class="col-span-full bg-[#160C2A]/95 rounded-2xl p-5 text-center text-purple-200/80 text-sm border border-purple-400/25 space-y-2">${emptyMsg}${extrasHtml}</div>`;
         return;
       }
 
@@ -1964,8 +1964,8 @@
       });
 
       const favBarHtml = isFavView && filtered.length
-        ? `<div class="col-span-full bg-purple-50 border border-purple-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-             <span class="text-xs font-extrabold text-[#5B21B6]">♥ ${state.lang === 'ar' ? `مفضلتك (${filtered.length})` : `Your Favorites (${filtered.length})`}</span>
+        ? `<div class="col-span-full bg-[#1C1033] border border-purple-400/35 rounded-2xl p-3 flex items-center justify-between gap-2">
+             <span class="text-xs font-extrabold text-[#FDE68A]">♥ ${state.lang === 'ar' ? `مفضلتك (${filtered.length})` : `Your Favorites (${filtered.length})`}</span>
              <button type="button" onclick="addAllFavoritesToCart()" class="bg-[#6D28D9] hover:bg-[#5B21B6] active:scale-95 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition">${state.lang === 'ar' ? 'أضف الكل للسلة' : 'Add All to Basket'}</button>
            </div>`
         : '';
@@ -1975,7 +1975,7 @@
       const showMoreHtml = (isCompactHome && allGroups.length > 6)
         ? `<div class="col-span-full pt-1">
              <button id="btn-show-all-catalog" type="button" onclick="state.showAllCatalog=true;renderProducts();"
-               class="w-full bg-purple-50 hover:bg-purple-100 active:scale-[0.99] text-[#5B21B6] border border-purple-200 font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+               class="w-full bg-[#1C1033] hover:bg-[#271647] active:scale-[0.99] text-[#FDE68A] border border-purple-400/35 font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
                <span>${state.lang === 'ar' ? `عرض كل المنتجات (${filtered.length} صنف)` : `Show All Groceries (${filtered.length} items)`}</span>
                <span>▾</span>
              </button>
@@ -2048,14 +2048,12 @@
                   ? `<img src="${catImg}" alt="${getProductName(p).replace(/"/g, '&quot;')}" class="w-full h-full object-cover" />`
                   : `<span class="text-2xl">${p.emoji || '🛒'}</span>`}
               </div>
-              <div class="min-w-0 flex-1 space-y-0.5">
-                <div class="flex items-center gap-1.5">
-                  <h4 class="font-bold text-xs sm:text-sm text-white truncate">${getProductName(p)}</h4>
-                  ${variants.length > 1 ? `<button type="button" onclick="openVariantsModal('${grp.key}')" class="shrink-0 text-[10px] font-extrabold text-[#6D28D9] bg-purple-100 border border-purple-200 px-1.5 py-0.5 rounded-md hover:bg-purple-200">${variants.length} ▾</button>` : ''}
-                </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <h4 class="font-bold text-[13px] sm:text-sm text-white leading-snug line-clamp-2">${getProductName(p)}</h4>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span class="text-purple-200/80 truncate">${minStore ? getStoreName(minStore) : ''}</span>
                   <span class="font-black text-[#FDE68A]">${formatPrice(minPrice)}</span>
+                  <span class="text-purple-200/80">${minStore ? getStoreName(minStore) : ''}</span>
+                  ${variants.length > 1 ? `<button type="button" onclick="openVariantsModal('${grp.key}')" class="shrink-0 text-[10px] font-extrabold text-purple-200 bg-[#2A1748] border border-purple-400/35 px-1.5 py-0.5 rounded-md hover:bg-[#3A2064] transition">${variants.length} ▾</button>` : ''}
                   ${cheapestPill}
                   ${verifiedTiny}
                 </div>
@@ -2219,12 +2217,13 @@
             mobBudgetEl.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/55 text-[#FDE68A]';
             mobBudgetEl.textContent = state.lang === 'en' ? `Over by ${formatPrice(diffBudget)}` : `تعدّيت الميزانية بـ ${formatPrice(diffBudget)}`;
           }
-          if (state.voiceEnabled && !window._waffirhaBudgetOverSpoken && typeof speakText === 'function') {
+          if (typeof livingVoiceOn !== 'undefined' && livingVoiceOn && !window._waffirhaBudgetOverSpoken && typeof speakTextNative === 'function') {
             window._waffirhaBudgetOverSpoken = true;
             const spokenOver = typeof formatBhdForSpeech === 'function' ? formatBhdForSpeech(diffBudget) : `${diffBudget.toFixed(3)} دينار`;
-            speakText(state.lang === 'en'
+            speakTextNative(state.lang === 'en'
               ? `Heads up, you are ${diffBudget.toFixed(2)} BHD over your budget, feel free to continue.`
-              : `تنبيه بسيط، تعدّيت ميزانيتك بـ ${spokenOver}، وتقدر تكمل براحتك.`);
+              : `تنبيه بسيط، تعدّيت ميزانيتك بـ ${spokenOver}، وتقدر تكمل براحتك.`
+            , state.lang === 'en');
           }
         } else {
           const leftBudget = Math.max(0, state.activeBudget - comp.best.total);
