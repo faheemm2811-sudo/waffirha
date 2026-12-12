@@ -486,42 +486,45 @@
 
     <!-- VIEW 3: LIVE ORDER TRACKING -->
     <section id="view-tracking" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 pb-3">
           <div>
-            <h2 id="tracking-title" class="text-base font-extrabold text-slate-900">تتبع الطلب الحي</h2>
-            <p id="tracking-subtitle" class="text-xs text-slate-500">متابعة حالة الطلب، توفر كل منتج، وموقع المندوب في البحرين</p>
+            <h2 id="tracking-title" class="text-base font-black text-white">تتبع الطلب الحي</h2>
+            <p id="tracking-subtitle" class="text-xs text-purple-200/80">متابعة حالة الطلب، توفر كل منتج، وموقع المندوب في البحرين</p>
           </div>
-          <span id="tracking-order-id" class="text-xs font-extrabold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl border border-emerald-200">لا يوجد طلب نشط</span>
+          <span id="tracking-order-id" class="text-xs font-black bg-emerald-500/15 text-[#34D399] px-3 py-1.5 rounded-xl border border-emerald-400/40">لا يوجد طلب نشط</span>
         </div>
 
         <div id="tracking-empty" class="text-center py-8 space-y-3">
           <div class="text-3xl">📦</div>
-          <p id="tracking-empty-text" class="text-sm text-slate-500">لم تقم بأي طلب توصيل بعد. أضف منتجاتك للسلة واضغط «اطلب التوصيل الآن».</p>
-          <button id="btn-tracking-go-shop" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">تصفح المنتجات</button>
+          <p id="tracking-empty-text" class="text-sm text-purple-200/80">لم تقم بأي طلب توصيل بعد. أضف منتجاتك للسلة واضغط «بيانات التوصيل وتنفيذ الطلب».</p>
+          <button id="btn-tracking-go-shop" class="carpaint-gold-btn text-[#120924] px-5 py-2.5 rounded-xl text-xs font-black transition">تصفح المنتجات</button>
         </div>
 
         <div id="tracking-active" class="hidden space-y-4">
+          <!-- Pending Confirmation / Cancel Action Bar -->
+          <div id="tracking-confirm-banner" class="carpaint-tile border border-[#F5B82E]/45 rounded-2xl p-3.5 space-y-2.5"></div>
+
           <!-- 4-Step Timeline -->
           <div id="tracking-steps" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
-          <!-- Interactive Leaflet Map -->
-          <div class="rounded-2xl overflow-hidden border border-slate-200">
-            <div id="tracking-map" class="w-full h-64 bg-slate-100 z-10"></div>
+          <!-- Interactive Modern Dark Map -->
+          <div class="rounded-2xl overflow-hidden border border-purple-400/35 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+            <div id="tracking-map" class="w-full h-64 bg-[#0B0617] z-10"></div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Driver & Payment Card -->
-            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
-              <h3 class="text-sm font-extrabold text-slate-900">تفاصيل المندوب والدفع</h3>
-              <div id="tracking-driver-info" class="text-xs text-slate-700 space-y-1.5"></div>
+            <div class="carpaint-tile rounded-2xl p-4 border border-purple-400/25 space-y-2.5">
+              <h3 class="text-sm font-black text-[#FDE68A]">تفاصيل المندوب والدفع</h3>
+              <div id="tracking-driver-info" class="text-xs text-purple-100 space-y-1.5"></div>
             </div>
 
             <!-- Item Availability Checklist -->
-            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
+            <div class="carpaint-tile rounded-2xl p-4 border border-purple-400/25 space-y-2.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-extrabold text-slate-900">توفر المنتجات في الفرع</h3>
-                <span id="tracking-final-total" class="text-sm font-extrabold text-emerald-700"></span>
+                <h3 class="text-sm font-black text-[#FDE68A]">توفر المنتجات في الفرع</h3>
+                <span id="tracking-final-total" class="text-sm font-black text-[#34D399]"></span>
               </div>
               <div id="tracking-items-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
             </div>
@@ -532,24 +535,24 @@
 
     <!-- VIEW 4: DRIVER PORTAL (ORDER ASSIGNMENT & AVAILABILITY) -->
     <section id="view-driver" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 pb-3">
           <div>
-            <h2 id="driver-portal-title" class="text-base font-extrabold text-slate-900">بوابة المندوبين المستقلين (إسناد وتنفيذ الطلبات)</h2>
-            <p id="driver-portal-sub" class="text-xs text-slate-500">استلم الطلبات المسندة في محافظتك، أكّد توفر كل منتج، وحدّث حالة التوصيل للعميل</p>
+            <h2 id="driver-portal-title" class="text-base font-black text-white">بوابة المندوبين المستقلين (إسناد وتنفيذ الطلبات)</h2>
+            <p id="driver-portal-sub" class="text-xs text-purple-200/80">استلم الطلبات المسندة في محافظتك، أكّد توفر كل منتج، وحدّث حالة التوصيل للعميل</p>
           </div>
         </div>
 
-        <form id="form-driver-online" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-purple-50/70 p-3 rounded-xl border border-purple-200">
-          <input id="drv-online-name" type="text" required placeholder="اسم المندوب" class="border border-purple-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-[#6D28D9]" />
-          <input id="drv-online-phone" type="tel" required placeholder="رقم الواتساب (9733...)" class="border border-purple-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-[#6D28D9]" />
-          <select id="drv-online-gov" class="border border-purple-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
+        <form id="form-driver-online" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-[#140B29]/90 p-3 rounded-2xl border border-purple-400/30">
+          <input id="drv-online-name" type="text" required placeholder="اسم المندوب" class="bg-[#0E071D] border border-purple-400/35 rounded-xl px-3 py-2 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
+          <input id="drv-online-phone" type="tel" required placeholder="رقم الواتساب (9733...)" class="bg-[#0E071D] border border-purple-400/35 rounded-xl px-3 py-2 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
+          <select id="drv-online-gov" class="bg-[#0E071D] border border-purple-400/35 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
             <option value="الجنوبية">المحافظة الجنوبية</option>
             <option value="العاصمة">محافظة العاصمة</option>
             <option value="المحرق">محافظة المحرق</option>
             <option value="الشمالية">المحافظة الشمالية</option>
           </select>
-          <button id="drv-online-submit" type="submit" class="bg-[#6D28D9] hover:bg-[#5B21B6] text-white rounded-xl px-3 py-2 text-xs font-extrabold transition">تسجيل كمندوب متاح</button>
+          <button id="drv-online-submit" type="submit" class="carpaint-sheen-btn text-white rounded-xl px-3 py-2 text-xs font-black transition">تسجيل كمندوب متاح</button>
         </form>
 
         <div id="driver-orders-list" class="space-y-3"></div>
@@ -3545,6 +3548,39 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function confirmAndSendOrder(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.confirmedSent = true;
+      saveState();
+      renderTrackingView();
+      const driverLink = getOrderShareUrl('driver_order', order);
+      const waTarget = order.driverPhone ? order.driverPhone.replace(/\D/g, '') : '';
+      const waDriverText = encodeURIComponent(`طلب توصيل جديد من وَفّرها (${order.id})\nالسوبرماركت: ${order.storeName}\nالمحافظة: ${order.gov} - ${order.address}\nافتح الطلب في بوابة المندوب:\n${driverLink}`);
+      const waUrl = waTarget ? `https://wa.me/${waTarget}?text=${waDriverText}` : `https://wa.me/?text=${waDriverText}`;
+      const w = window.open(waUrl, '_blank', 'noopener');
+      if (!w) window.location.href = waUrl;
+      showToast('تم تأكيد الطلب وإرساله للمندوب ✅');
+    }
+
+    function cancelActiveOrder(orderId) {
+      state.orders = state.orders.filter(o => o.id !== orderId);
+      if (state.activeOrderId === orderId) {
+        state.activeOrderId = state.orders[0] ? state.orders[0].id : null;
+      }
+      saveState();
+      renderTrackingView();
+      renderDriverPortal();
+      const badge = document.getElementById('nav-order-badge');
+      const activeCount = state.orders.filter(o => o.statusStep < 3).length;
+      if (badge) {
+        badge.classList.toggle('hidden', activeCount === 0);
+        badge.textContent = String(activeCount);
+      }
+      showToast('تم إلغاء الطلب بنجاح');
+      if (state.orders.length === 0) setActiveView('shop');
+    }
+
     function renderTrackingView() {
       const order = state.orders.find(o => o.id === state.activeOrderId) || state.orders[0];
       const emptyEl = document.getElementById('tracking-empty');
@@ -3568,8 +3604,29 @@
         { label: 'في الطريق إليك', icon: '🚗' },
         { label: 'تم التوصيل بنجاح', icon: '✅' }
       ];
+      const confirmBanner = document.getElementById('tracking-confirm-banner');
+      if (confirmBanner) {
+        if (order.statusStep === 0) {
+          const sentTag = order.confirmedSent
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[#34D399] text-[10px] font-black">تم الإرسال للمندوب ✓</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[#FDE68A] text-[10px] font-black">⏳ قيد التأكيد</span>';
+          confirmBanner.classList.remove('hidden');
+          confirmBanner.innerHTML = `
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-xs font-black text-white">حالة الطلب: ${sentTag}</div>
+              <span class="text-[11px] text-purple-200/80">${order.storeName} · ${order.gov}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="confirmAndSendOrder('${order.id}')" class="carpaint-emerald-btn text-white py-2.5 px-3 rounded-xl text-xs font-black transition">✅ تأكيد وإرسال للمندوب (واتساب)</button>
+              <button type="button" onclick="cancelActiveOrder('${order.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 py-2.5 px-3 rounded-xl text-xs font-black transition">✕ إلغاء الطلب</button>
+            </div>
+          `;
+        } else {
+          confirmBanner.classList.add('hidden');
+        }
+      }
       document.getElementById('tracking-steps').innerHTML = steps.map((s, idx) => `
-        <div class="p-2.5 rounded-xl border text-center ${idx <= order.statusStep ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+        <div class="p-2.5 rounded-xl border text-center ${idx <= order.statusStep ? 'bg-emerald-500/15 border-emerald-400/55 text-[#34D399] font-black' : 'bg-[#140B29]/80 border-purple-400/20 text-purple-300/50'}">
           <div class="text-base">${s.icon}</div>
           <div class="text-[11px] mt-1">${s.label}</div>
         </div>
@@ -3619,13 +3676,15 @@
           trackingMapInstance = null;
         }
         trackingMapInstance = L.map('tracking-map').setView([drvLat, drvLng], 12);
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-          attribution: 'Tiles © Esri'
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '© OpenStreetMap · CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19
         }).addTo(trackingMapInstance);
         L.marker(STORE_COORDS).addTo(trackingMapInstance).bindPopup(order.storeName);
         L.marker(dest).addTo(trackingMapInstance).bindPopup('موقع التوصيل: ' + order.gov);
         L.circleMarker([drvLat, drvLng], { radius: 9, color: '#059669', fillColor: '#10b981', fillOpacity: 0.9 }).addTo(trackingMapInstance).bindPopup('موقع المندوب');
-        L.polyline([STORE_COORDS, dest], { color: '#059669', dashArray: '6, 6' }).addTo(trackingMapInstance);
+        L.polyline([STORE_COORDS, dest], { color: '#F5B82E', weight: 3, dashArray: '6, 6' }).addTo(trackingMapInstance);
         setTimeout(() => { if (trackingMapInstance) trackingMapInstance.invalidateSize(); }, 150);
       }
     }
@@ -3634,7 +3693,7 @@
       const container = document.getElementById('driver-orders-list');
       const isEn = state.lang === 'en';
       if (state.orders.length === 0) {
-        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">${
+        container.innerHTML = `<div class="text-center py-8 text-xs text-purple-200/80 bg-[#140B29]/80 rounded-2xl border border-purple-400/25">${
           isEn
             ? 'No active orders yet. Once a customer submits an order from the shop, it will appear here for driver assignment.'
             : 'لا توجد طلبات حالياً. عندما يطلب عميل من المتجر سيظهر الطلب هنا لإسناده للمندوب.'
