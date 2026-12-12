@@ -105,6 +105,14 @@
         inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
         0 8px 22px rgba(16, 185, 129, 0.25);
     }
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    select:-webkit-autofill {
+      -webkit-text-fill-color: #FFFFFF !important;
+      -webkit-box-shadow: 0 0 0px 1000px #140B29 inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
   </style>
 </head>
 <body class="text-slate-100 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#090512] via-[#120924] to-[#080410] pb-32 sm:pb-0">
@@ -562,7 +570,7 @@
         <select id="chk-store-select" class="w-full bg-[#140B29] border border-[#F5B82E]/50 rounded-xl px-3.5 py-2.5 text-xs font-black text-white outline-none focus:ring-2 focus:ring-[#F5B82E]"></select>
       </div>
       <div id="checkout-store-summary" class="carpaint-tile border border-[#F5B82E]/35 rounded-2xl p-3.5 text-xs text-white font-bold space-y-1"></div>
-      <form id="form-checkout" class="space-y-2.5">
+      <form id="form-checkout" novalidate class="space-y-2.5">
         <input id="chk-name" type="text" required placeholder="الاسم الكامل" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
         <input id="chk-phone" type="tel" required placeholder="رقم الهاتف / الواتساب في البحرين" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -589,7 +597,7 @@
             <span>تحويل BenefitPay مباشر للمندوب عند التوصيل</span>
           </label>
         </div>
-        <button type="submit" class="carpaint-emerald-btn w-full text-white py-3 rounded-2xl text-xs sm:text-sm font-black shadow-md transition">تأكيد وإسناد الطلب لأقرب مندوب</button>
+        <button id="btn-submit-checkout" type="submit" class="carpaint-emerald-btn w-full text-white py-3 rounded-2xl text-xs sm:text-sm font-black shadow-md transition">تأكيد وإسناد الطلب لأقرب مندوب</button>
       </form>
     </div>
   </div>
@@ -3766,28 +3774,73 @@
 
     document.getElementById('form-checkout').addEventListener('submit', (e) => {
       e.preventDefault();
-      const keys = Object.keys(state.cart);
-      if (keys.length === 0) return;
+      const nameEl = document.getElementById('chk-name');
+      const phoneEl = document.getElementById('chk-phone');
+      const addrEl = document.getElementById('chk-address');
+      const cName = nameEl ? nameEl.value.trim() : '';
+      const cPhone = phoneEl ? phoneEl.value.trim() : '';
+      const cAddr = addrEl ? addrEl.value.trim() : '';
+
+      if (!cName) {
+        showToast('يرجى كتابة الاسم الكامل أولاً');
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      if (!cPhone) {
+        showToast('يرجى كتابة رقم الهاتف / الواتساب في البحرين');
+        if (phoneEl) phoneEl.focus();
+        return;
+      }
+      if (!cAddr) {
+        showToast('يرجى كتابة العنوان (المنطقة / المجمع / الطريق / المنزل)');
+        if (addrEl) addrEl.focus();
+        return;
+      }
+
+      const keys = Object.keys(state.cart).filter(k => (state.cart[k] || 0) > 0);
+      const customList = Array.isArray(state.customItems) ? state.customItems : [];
+      if (keys.length === 0 && customList.length === 0) {
+        showToast('السلة فارغة — أضف أغراضاً أولاً');
+        return;
+      }
+
       const totals = state.stores.map(s => ({
         store: s,
         total: keys.reduce((acc, pid) => {
           const p = state.products.find(x => x.id === pid);
-          return acc + (p ? (p.prices[s.id] || 0) * state.cart[pid] : 0);
+          return acc + (p && p.prices ? (p.prices[s.id] || 0) * state.cart[pid] : 0);
         }, 0)
       })).sort((a, b) => a.total - b.total);
+
       const chosenStoreId = document.getElementById('chk-store-select')?.value;
       const best = totals.find(t => t.store.id === chosenStoreId) || totals[0];
-      const gov = document.getElementById('chk-gov').value;
-      const matchedDriver = state.drivers.find(d => d.gov === gov) || state.drivers[0] || null;
-      const payMethod = document.querySelector('input[name="chk-pay"]:checked').value;
+      const govEl = document.getElementById('chk-gov');
+      const timeEl = document.getElementById('chk-time');
+      const gov = govEl ? govEl.value : 'الجنوبية';
+      const matchedDriver = (state.drivers || []).find(d => d.gov === gov) || (state.drivers || [])[0] || null;
+      const payEl = document.querySelector('input[name="chk-pay"]:checked');
+      const payMethod = payEl ? payEl.value : 'نقداً عند الاستلام (Cash)';
+
+      const catalogItems = keys.map(pid => {
+        const p = state.products.find(x => x.id === pid);
+        if (!p) return null;
+        return { id: pid, name: getProductName(p), qty: state.cart[pid], price: (p.prices && p.prices[best.store.id]) || 0, status: 'pending' };
+      }).filter(Boolean);
+      const extraCustomItems = customList.map(c => ({
+        id: c.id || ('c_' + Date.now()),
+        name: c.name || 'غرض مخصص',
+        qty: c.qty || 1,
+        price: 0,
+        status: 'pending'
+      }));
 
       const newOrder = {
         id: 'WF-' + String(1000 + state.orders.length + 1),
-        customerName: document.getElementById('chk-name').value.trim(),
-        customerPhone: document.getElementById('chk-phone').value.trim(),
+        customerName: cName,
+        customerPhone: cPhone,
         gov,
-        address: document.getElementById('chk-address').value.trim(),
-        deliveryTime: document.getElementById('chk-time').value,
+        address: cAddr,
+        deliveryTime: timeEl ? timeEl.value : 'توصيل فوري (45-60 دقيقة)',
         paymentMethod: payMethod,
         storeId: best.store.id,
         storeName: getStoreName(best.store),
@@ -3795,11 +3848,12 @@
         driverName: matchedDriver ? matchedDriver.name : '',
         driverPhone: matchedDriver ? matchedDriver.phone : '',
         statusStep: 0,
-        items: keys.map(pid => {
-          const p = state.products.find(x => x.id === pid);
-          return { id: pid, name: getProductName(p), qty: state.cart[pid], price: p.prices[best.store.id] || 0, status: 'pending' };
-        })
+        items: [...catalogItems, ...extraCustomItems]
       };
+
+      if (typeof saveCustomerProfile === 'function') {
+        try { saveCustomerProfile({ name: cName, phone: cPhone, gov, address: cAddr }); } catch (err) {}
+      }
 
       state.orders.unshift(newOrder);
       state.activeOrderId = newOrder.id;
@@ -3811,7 +3865,7 @@
       if (typeof renderCart === 'function') renderCart();
       document.getElementById('modal-checkout').classList.add('hidden');
       document.getElementById('modal-checkout').classList.remove('flex');
-      e.target.reset();
+      if (e.target && typeof e.target.reset === 'function') e.target.reset();
       showToast(matchedDriver ? `تم تأكيد الطلب وإسناده للمندوب ${matchedDriver.name}` : 'تم تأكيد الطلب! بانتظار قبول أقرب مندوب');
       setActiveView('tracking');
     });
