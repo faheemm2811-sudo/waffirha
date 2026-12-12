@@ -558,46 +558,46 @@
   </main>
 
   <!-- Modal: Checkout (Zero-CR Cash / BenefitPay at Door) -->
-  <div id="modal-checkout" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <h3 class="font-extrabold text-slate-900 text-sm">إتمام طلب التوصيل (بدون رسوم بوابة دفع)</h3>
-        <button id="btn-close-checkout" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <div id="modal-checkout" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="carpaint-pearl text-white rounded-3xl max-w-md w-full p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-purple-400/20 pb-3">
+        <h3 class="font-black text-white text-sm sm:text-base">إتمام طلب التوصيل (بدون رسوم بوابة دفع)</h3>
+        <button id="btn-close-checkout" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div id="checkout-store-summary" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 font-bold"></div>
+      <div id="checkout-store-summary" class="bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-3.5 text-xs text-emerald-100 font-bold"></div>
       <form id="form-checkout" class="space-y-2.5">
-        <input id="chk-name" type="text" required placeholder="الاسم الكامل" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-emerald-500" />
-        <input id="chk-phone" type="tel" required placeholder="رقم الهاتف / الواتساب في البحرين" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="chk-name" type="text" required placeholder="الاسم الكامل" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
+        <input id="chk-phone" type="tel" required placeholder="رقم الهاتف / الواتساب في البحرين" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
         <div class="grid grid-cols-2 gap-2">
-          <select id="chk-gov" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
+          <select id="chk-gov" class="bg-[#140B29] border border-purple-400/35 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-[#8B5CF6]">
             <option value="الجنوبية">المحافظة الجنوبية</option>
             <option value="العاصمة">محافظة العاصمة</option>
             <option value="المحرق">محافظة المحرق</option>
             <option value="الشمالية">المحافظة الشمالية</option>
           </select>
-          <select id="chk-time" class="border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none">
+          <select id="chk-time" class="bg-[#140B29] border border-purple-400/35 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-[#8B5CF6]">
             <option value="توصيل فوري (45-60 دقيقة)">توصيل فوري (45-60 دقيقة)</option>
             <option value="جدولة لاحقاً اليوم">جدولة لاحقاً اليوم</option>
           </select>
         </div>
-        <input id="chk-address" type="text" required placeholder="المنطقة / المجمع / الطريق / المنزل" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-emerald-500" />
-        <div class="space-y-1.5 pt-1">
-          <div class="text-xs font-bold text-slate-700">طريقة الدفع (مباشرة للمندوب عند الباب — لا تتطلب سجل تجاري):</div>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
-            <input type="radio" name="chk-pay" value="نقداً عند الاستلام (Cash)" checked class="accent-emerald-600" />
+        <input id="chk-address" type="text" required placeholder="المنطقة / المجمع / الطريق / المنزل" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
+        <div class="space-y-2 pt-1">
+          <div class="text-xs font-black text-[#FDE68A]">طريقة الدفع (مباشرة للمندوب عند الباب — لا تتطلب سجل تجاري):</div>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#140B29]/90 border border-purple-400/30 text-xs font-bold text-white cursor-pointer hover:border-[#34D399]/60 transition">
+            <input type="radio" name="chk-pay" value="نقداً عند الاستلام (Cash)" checked class="accent-emerald-400" />
             <span>نقداً عند الاستلام (Cash on Delivery)</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-xs cursor-pointer hover:bg-slate-50">
-            <input type="radio" name="chk-pay" value="تحويل BenefitPay مباشر للمندوب عند الباب" class="accent-emerald-600" />
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#140B29]/90 border border-purple-400/30 text-xs font-bold text-white cursor-pointer hover:border-[#34D399]/60 transition">
+            <input type="radio" name="chk-pay" value="تحويل BenefitPay مباشر للمندوب عند الباب" class="accent-emerald-400" />
             <span>تحويل BenefitPay مباشر للمندوب عند التوصيل</span>
           </label>
         </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition">تأكيد وإسناد الطلب لأقرب مندوب</button>
+        <button type="submit" class="carpaint-emerald-btn w-full text-white py-3 rounded-2xl text-xs sm:text-sm font-black shadow-md transition">تأكيد وإسناد الطلب لأقرب مندوب</button>
       </form>
     </div>
   </div>
 
-  <footer class="border-t border-purple-400/20 bg-[#090512] pt-5 pb-32 sm:pb-10 px-4 text-center text-xs text-purple-200/80 space-y-2">
+<footer class="border-t border-purple-400/20 bg-[#090512] pt-5 pb-32 sm:pb-10 px-4 text-center text-xs text-purple-200/80 space-y-2">
     <p id="footer-note">وَفّرها — مبادرة مجانية مستقلة لمقارنة أسعار السوبرماركت في البحرين دون أي ربح أو عمولة من المتاجر.</p>
     <p id="footer-legal" class="text-[11px] text-purple-300/70">الأسعار المعروضة استرشادية من مصادر عامة؛ لأي متجر يرغب في تحديث أسعاره أو إزالتها يرجى التواصل: <a href="mailto:wwaffirha@gmail.com" class="underline hover:text-slate-600">wwaffirha@gmail.com</a></p>
     <div id="footer-social-links" class="flex flex-wrap items-center justify-center gap-2.5 pt-2 pb-1">
@@ -623,38 +623,38 @@
   </footer>
 
   <!-- Modal: Admin PIN -->
-  <div id="modal-pin" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-3">
+  <div id="modal-pin" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="carpaint-pearl text-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-slate-900 text-sm">دخول المشرف</h3>
-        <button id="btn-close-pin" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <h3 class="font-extrabold text-white text-sm">دخول المشرف</h3>
+        <button id="btn-close-pin" class="text-slate-400 hover:text-purple-200"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form id="form-pin" class="space-y-3">
         <input id="input-pin" type="password" inputmode="numeric" placeholder="أدخل الرمز السري" required
-          class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none" />
+          class="w-full bg-[#140B29] text-white placeholder-purple-300/60 border border-purple-400/35 rounded-xl px-3 py-2 text-sm text-center focus:ring-2 focus:ring-emerald-500 outline-none" />
         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-sm">دخول</button>
       </form>
     </div>
   </div>
 
   <!-- Modal: Add Product -->
-  <div id="modal-add-product" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="modal-add-product" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="carpaint-pearl text-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="modal-title" class="font-extrabold text-slate-900">إضافة منتج جديد</h3>
-        <button id="btn-close-modal" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h3 id="modal-title" class="font-extrabold text-white">إضافة منتج جديد</h3>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-purple-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="form-add-product" class="space-y-3">
         <div>
-          <label id="lbl-new-name" class="block text-xs font-bold text-slate-700 mb-1">اسم المنتج والوزن (بالعربية)</label>
+          <label id="lbl-new-name" class="block text-xs font-bold text-purple-200 mb-1">اسم المنتج والوزن (بالعربية)</label>
           <input id="new-prod-name" required type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none" />
         </div>
         <div>
-          <label id="lbl-new-name-en" class="block text-xs font-bold text-slate-700 mb-1">اسم المنتج (بالإنجليزية)</label>
+          <label id="lbl-new-name-en" class="block text-xs font-bold text-purple-200 mb-1">اسم المنتج (بالإنجليزية)</label>
           <input id="new-prod-name-en" type="text" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none" />
         </div>
         <div>
-          <label id="lbl-new-cat" class="block text-xs font-bold text-slate-700 mb-1">التصنيف</label>
+          <label id="lbl-new-cat" class="block text-xs font-bold text-purple-200 mb-1">التصنيف</label>
           <select id="new-prod-cat" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white outline-none"></select>
         </div>
         <div id="new-prod-prices-inputs" class="grid grid-cols-2 gap-2"></div>
@@ -664,24 +664,24 @@
   </div>
 
   <!-- Modal: Independent Drivers Directory -->
-  <div id="modal-drivers" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+  <div id="modal-drivers" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="carpaint-pearl text-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2">
           <i data-lucide="car" class="w-5 h-5 text-amber-500"></i>
-          <h3 id="drivers-modal-title" class="font-extrabold text-slate-900 text-base">سائقون مستقلون للتوصيل</h3>
+          <h3 id="drivers-modal-title" class="font-extrabold text-white text-base">سائقون مستقلون للتوصيل</h3>
         </div>
-        <button id="btn-close-drivers" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="btn-close-drivers" class="text-slate-400 hover:text-purple-200"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <div>
-        <label id="lbl-filter-gov" class="block text-xs font-bold text-slate-700 mb-1">اختر محافظتك:</label>
-        <select id="filter-driver-gov" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-amber-500"></select>
+        <label id="lbl-filter-gov" class="block text-xs font-bold text-purple-200 mb-1">اختر محافظتك:</label>
+        <select id="filter-driver-gov" class="w-full bg-[#140B29] border border-purple-400/30 text-white rounded-xl px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-amber-500"></select>
       </div>
 
       <div id="public-drivers-list" class="space-y-2.5"></div>
 
-      <div id="drivers-disclaimer" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-500 leading-relaxed">
+      <div id="drivers-disclaimer" class="bg-[#140B29] border border-purple-400/30 text-white rounded-xl p-3 text-[11px] text-purple-300/80 leading-relaxed">
         التطبيق مبادرة مجانية للربط فقط؛ الاتفاق على أجرة التوصيل والدفع يتم مباشرة بينك وبين السائق عند الاستلام.
       </div>
     </div>
@@ -714,23 +714,23 @@
   </div>
 
   <!-- Bottom Sheet: Variant Picker (replaces <select> inside product cards) -->
-  <div id="modal-variants" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-end sm:items-center justify-center sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[80vh] flex flex-col">
+  <div id="modal-variants" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="carpaint-pearl text-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[80vh] flex flex-col">
       <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
-        <h3 id="variants-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base">اختر النوع والحجم</h3>
-        <button id="btn-close-variants" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h3 id="variants-modal-title" class="font-extrabold text-white text-sm sm:text-base">اختر النوع والحجم</h3>
+        <button id="btn-close-variants" type="button" class="text-slate-400 hover:text-purple-200 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="variants-modal-list" class="space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
     </div>
   </div>
 
   <!-- Modal: Price Transparency Info -->
-  <div id="modal-honesty" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+  <div id="modal-honesty" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="carpaint-pearl text-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <h3 id="honesty-modal-title" class="font-extrabold text-slate-900 text-sm">شفافية الأسعار</h3>
-        <button id="btn-close-honesty" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h3 id="honesty-modal-title" class="font-extrabold text-white text-sm">شفافية الأسعار</h3>
+        <button id="btn-close-honesty" type="button" class="text-slate-400 hover:text-purple-200 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <p id="honesty-modal-body" class="text-xs text-slate-600 leading-relaxed"></p>
     </div>
@@ -775,13 +775,13 @@
           <div class="w-9 h-9 rounded-xl bg-purple-900/70 border border-[#F5B82E]/40 text-[#FDE68A] flex items-center justify-center">
             <i data-lucide="wallet" class="w-4 h-4"></i>
           </div>
-          <h3 id="budget-modal-title" class="font-black text-white text-sm sm:text-base">سلة ذكية حسب ميزانيتك</h3>
+          <h3 id="budget-modal-title" class="font-black text-white text-sm sm:text-base">حدد ميزانيتك بحرية</h3>
         </div>
         <button id="btn-close-budget" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
       <p id="budget-modal-desc" class="text-xs sm:text-[13px] text-purple-200/85 leading-relaxed">
-        اختر ميزانيتك اليوم وسيقوم التطبيق بتجهيز أفضل سلة أساسيات من أرخص سوبرماركت بدون ما يتعدى المبلغ.
+        اختر ميزانيتك (مثلاً ١٥ د.ب) وتسوّق بحرية من أي قسم تبيه. بنخبرك بلطف إذا تعدّيت الحد بدون ما نمنعك تزيد أو تنقص براحتك.
       </p>
 
       <div class="grid grid-cols-4 gap-2">
@@ -793,7 +793,12 @@
 
       <div class="flex items-center gap-2">
         <input id="input-budget-bhd" type="number" step="0.5" min="2" max="500" value="15" class="flex-1 bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-sm font-black text-[#FDE68A] text-center outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
-        <button id="btn-build-budget" type="button" class="carpaint-sheen-btn active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black transition">جهّز السلة</button>
+        <button id="btn-build-budget" type="button" class="carpaint-sheen-btn active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black transition">تفعيل الميزانية</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <button id="btn-suggest-budget-basket" type="button" onclick="buildBudgetBasket()" class="text-[11px] font-bold text-[#C4B5FD] hover:text-white underline underline-offset-4 transition">أو اقترح لي سلة أساسيات (اختياري)</button>
+        <button id="btn-clear-budget" type="button" onclick="clearActiveBudget()" class="hidden text-[11px] font-bold text-rose-300 hover:text-rose-200 transition">إلغاء الميزانية</button>
       </div>
 
       <div id="budget-result-box" class="hidden rounded-2xl bg-emerald-500/15 border border-emerald-400/40 p-3.5 text-xs text-emerald-100 space-y-1"></div>
@@ -818,8 +823,8 @@
   </div>
 
   <!-- Modal: Smart Multilingual Voice & Chat Assistant -->
-  <div id="modal-assistant" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-end sm:items-center justify-center sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[90vh] flex flex-col">
+  <div id="modal-assistant" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center sm:p-4">
+    <div class="carpaint-pearl text-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[90vh] flex flex-col">
       <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
         <div class="flex items-center gap-2">
@@ -827,17 +832,17 @@
             <i data-lucide="mic" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 id="assistant-modal-title" class="font-extrabold text-slate-900 text-sm sm:text-base">المساعد الذكي للمنتجات</h3>
+            <h3 id="assistant-modal-title" class="font-extrabold text-white text-sm sm:text-base">المساعد الذكي للمنتجات</h3>
             <p id="assistant-modal-sub" class="text-[10px] text-slate-400">اطلب بصوتك أو اكتب · أضف، بدّل، احذف، أو حدد ميزانية</p>
           </div>
         </div>
-        <button id="btn-close-assistant" type="button" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="btn-close-assistant" type="button" class="text-slate-400 hover:text-purple-200 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <!-- Language Selector for Bahrain Communities -->
       <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100 shrink-0">
         <span id="assistant-lang-lbl" class="text-[11px] font-bold text-slate-600">لغة الصوت:</span>
-        <select id="voice-lang-select" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+        <select id="voice-lang-select" class="bg-[#140B29] border border-purple-400/35 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-emerald-500">
           <option value="ar-BH">العربية (البحرين / عامية وفصحى)</option>
           <option value="en-US">English</option>
           <option value="hi-IN">हिन्दी (Hindi)</option>
@@ -852,7 +857,7 @@
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
         <button type="button" onclick="runAssistantExample('أبي عيش أبو كاس ودهن عافية وحليب المراعي')" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold whitespace-nowrap border border-emerald-200">عيش أبو كاس ودهن عافية</button>
         <button type="button" onclick="runAssistantExample('بدل عافية بنور')" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold whitespace-nowrap border border-amber-200">بدّل عافية بنور</button>
-        <button type="button" onclick="runAssistantExample('جهز سلة ب 15 دينار')" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold whitespace-nowrap border border-slate-200">سلة بـ 15 د.ب</button>
+        <button type="button" onclick="runAssistantExample('جهز سلة ب 15 دينار')" class="px-2.5 py-1 rounded-full bg-slate-100 text-purple-200 text-[10px] font-bold whitespace-nowrap border border-slate-200">سلة بـ 15 د.ب</button>
       </div>
 
       <!-- Conversation Log -->
@@ -866,7 +871,7 @@
         <button id="btn-voice-record" type="button" class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm transition" title="تحدث الآن">
           <i data-lucide="mic" class="w-4 h-4"></i>
         </button>
-        <input id="input-assistant-cmd" type="text" placeholder="اكتب أو اضغط الميكروفون (مثلاً: أبي دياي ساديا...)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="input-assistant-cmd" type="text" placeholder="اكتب أو اضغط الميكروفون (مثلاً: أبي دياي ساديا...)" class="flex-1 bg-[#140B29] border border-purple-400/30 text-white rounded-xl px-3 py-2.5 text-xs font-medium text-white outline-none focus:ring-2 focus:ring-emerald-500" />
         <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold shrink-0">إرسال</button>
       </form>
     </div>
@@ -875,32 +880,32 @@
   <!-- Mobile Bottom Summary Bar -->
   
   <!-- Customer Account Modal (100% Free Local Profile) -->
-  <div id="modal-account" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto border border-purple-100">
+  <div id="modal-account" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="carpaint-pearl text-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto border border-purple-100">
       <div class="flex items-center justify-between border-b border-purple-100 pb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-full bg-purple-100 text-[#6D28D9] flex items-center justify-center font-black text-lg">👤</div>
           <div>
-            <h3 id="acc-modal-title" class="font-black text-slate-900 text-sm">حسابي في وَفّرها</h3>
-            <p id="acc-modal-sub" class="text-[11px] text-slate-500">محفوظ محلياً على جهازك فقط — مجاني وبدون تسجيل</p>
+            <h3 id="acc-modal-title" class="font-black text-white text-sm">حسابي في وَفّرها</h3>
+            <p id="acc-modal-sub" class="text-[11px] text-purple-300/80">محفوظ محلياً على جهازك فقط — مجاني وبدون تسجيل</p>
           </div>
         </div>
-        <button type="button" onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeAccountModal()" class="text-slate-400 hover:text-purple-200 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
 
       <form id="form-account" class="space-y-2.5">
         <div>
-          <label id="lbl-acc-name" class="block text-[11px] font-bold text-slate-700 mb-1">الاسم</label>
-          <input id="acc-name" type="text" placeholder="مثال: أحمد" class="w-full border border-purple-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+          <label id="lbl-acc-name" class="block text-[11px] font-bold text-purple-200 mb-1">الاسم</label>
+          <input id="acc-name" type="text" placeholder="مثال: أحمد" class="w-full bg-[#140B29] text-white placeholder-purple-300/60 border border-purple-400/35 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
         </div>
         <div>
-          <label id="lbl-acc-phone" class="block text-[11px] font-bold text-slate-700 mb-1">رقم الواتساب (لتسريع التوصيل)</label>
-          <input id="acc-phone" type="tel" placeholder="3XXXXXXX" class="w-full border border-purple-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+          <label id="lbl-acc-phone" class="block text-[11px] font-bold text-purple-200 mb-1">رقم الواتساب (لتسريع التوصيل)</label>
+          <input id="acc-phone" type="tel" placeholder="3XXXXXXX" class="w-full bg-[#140B29] text-white placeholder-purple-300/60 border border-purple-400/35 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label id="lbl-acc-gov" class="block text-[11px] font-bold text-slate-700 mb-1">المحافظة</label>
-            <select id="acc-gov" class="w-full border border-purple-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-[#6D28D9]">
+            <label id="lbl-acc-gov" class="block text-[11px] font-bold text-purple-200 mb-1">المحافظة</label>
+            <select id="acc-gov" class="w-full border border-purple-400/35 rounded-xl px-3 py-2 text-xs bg-[#140B29] text-white outline-none focus:ring-2 focus:ring-[#6D28D9]">
               <option value="الجنوبية">المحافظة الجنوبية</option>
               <option value="العاصمة">محافظة العاصمة</option>
               <option value="المحرق">محافظة المحرق</option>
@@ -908,26 +913,26 @@
             </select>
           </div>
           <div>
-            <label id="lbl-acc-address" class="block text-[11px] font-bold text-slate-700 mb-1">المنطقة / العنوان</label>
-            <input id="acc-address" type="text" placeholder="مجمع / طريق / بيت" class="w-full border border-purple-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
+            <label id="lbl-acc-address" class="block text-[11px] font-bold text-purple-200 mb-1">المنطقة / العنوان</label>
+            <input id="acc-address" type="text" placeholder="مجمع / طريق / بيت" class="w-full bg-[#140B29] text-white placeholder-purple-300/60 border border-purple-400/35 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[#6D28D9]" />
           </div>
         </div>
         <button type="submit" id="btn-acc-save" class="w-full bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-extrabold py-2.5 rounded-xl text-xs shadow-sm transition">حفظ بياناتي</button>
       </form>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="closeAccountModal(); state.selectedCategory='FAVORITES'; state.curtainOpen=true; renderCategories(); renderProducts(); document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});" class="bg-purple-50 hover:bg-purple-100 text-[#5B21B6] font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-purple-200 transition">
+        <button type="button" onclick="closeAccountModal(); state.selectedCategory='FAVORITES'; state.curtainOpen=true; renderCategories(); renderProducts(); document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});" class="carpaint-tile text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-purple-200 transition">
           <span>★</span>
           <span id="acc-quick-favs">مفضلتي</span>
         </button>
-        <button type="button" onclick="closeAccountModal(); document.getElementById('btn-nav-tracking').click(); window.scrollTo({top:0,behavior:'smooth'});" class="bg-purple-50 hover:bg-purple-100 text-[#5B21B6] font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-purple-200 transition">
+        <button type="button" onclick="closeAccountModal(); document.getElementById('btn-nav-tracking').click(); window.scrollTo({top:0,behavior:'smooth'});" class="carpaint-tile text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-purple-200 transition">
           <span>📍</span>
           <span id="acc-quick-track">تتبع طلباتي</span>
         </button>
       </div>
 
       <div class="border-t border-purple-100 pt-3">
-        <div id="acc-orders-heading" class="text-xs font-extrabold text-slate-800 mb-2">آخر طلباتي</div>
+        <div id="acc-orders-heading" class="text-xs font-extrabold text-purple-100 mb-2">آخر طلباتي</div>
         <div id="acc-orders-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll text-xs"></div>
       </div>
     </div>
@@ -942,6 +947,7 @@
       <div class="flex items-center gap-1.5 flex-wrap mt-1">
         <div id="mobile-bar-summary" class="text-xs sm:text-sm font-black text-white truncate">---</div>
         <span id="mobile-bar-savings" class="text-[11px] font-black text-emerald-950 bg-gradient-to-r from-emerald-300 to-[#F5B82E] px-2 py-0.5 rounded-full shadow-sm hidden"></span>
+        <span id="mobile-bar-budget" class="text-[10px] font-black px-2 py-0.5 rounded-full hidden"></span>
       </div>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
@@ -1311,6 +1317,7 @@
       if (fAdm) fAdm.textContent = isEn ? 'Admin Price Update' : 'تحديث الأسعار (للمشرف)';
       const bBtnTxt = document.getElementById('btn-bulletin-text');
       if (bBtnTxt) bBtnTxt.textContent = isEn ? "Today's Offers" : 'عروض اليوم';
+      const _bTxt = document.getElementById('btn-budget-text'); if (_bTxt) _bTxt.textContent = (state.activeBudget > 0) ? (isEn ? `Budget: ${formatPrice(state.activeBudget)}` : `ميزانيتك: ${formatPrice(state.activeBudget)}`) : (isEn ? 'By Budget' : 'حسب ميزانيتك');
       const hTabSearch = document.getElementById('hero-tab-search');
       if (hTabSearch) hTabSearch.textContent = isEn ? '⚡ Family Basket' : '⚡ سلة عائلية جاهزة';
       if (typeof syncHeroCompareLabel === 'function') syncHeroCompareLabel();
@@ -2180,15 +2187,42 @@
       document.getElementById('mobile-bar-summary').textContent = `${formatPrice(comp.best.total)} · ${comp.best.name}`;
       const existingBudgetWarn = document.getElementById('cart-budget-alert');
       if (existingBudgetWarn) existingBudgetWarn.remove();
-      if (state.activeBudget > 0 && comp.best.total > state.activeBudget + 0.001) {
-        const over = comp.best.total - state.activeBudget;
+      const mobBudgetEl = document.getElementById('mobile-bar-budget');
+      if (state.activeBudget > 0) {
+        const diffBudget = comp.best.total - state.activeBudget;
         const warnEl = document.createElement('div');
         warnEl.id = 'cart-budget-alert';
-        warnEl.className = 'mb-2 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-[11px] font-bold text-amber-900';
-        warnEl.textContent = state.lang === 'en'
-          ? `Budget alert: Your basket (${formatPrice(comp.best.total)}) exceeds your ${formatPrice(state.activeBudget)} budget by ${formatPrice(over)}.`
-          : `تنبيه ميزانية: سلتك (${formatPrice(comp.best.total)}) تجاوزت حدك (${formatPrice(state.activeBudget)}) بـ ${formatPrice(over)}.`;
+        if (diffBudget > 0.001) {
+          warnEl.className = 'mb-2 rounded-xl bg-amber-500/15 border border-amber-400/50 px-3 py-2 text-[11px] font-bold text-[#FDE68A]';
+          warnEl.textContent = state.lang === 'en'
+            ? `Gentle alert: Your basket (${formatPrice(comp.best.total)}) is ${formatPrice(diffBudget)} over your ${formatPrice(state.activeBudget)} budget — feel free to keep adjusting or continue.`
+            : `تنبيه لطيف: سلتك (${formatPrice(comp.best.total)}) تعدّت ميزانيتك (${formatPrice(state.activeBudget)}) بـ ${formatPrice(diffBudget)} — وتقدر تكمل براحتك وتزيد أو تنقص أي غرض.`;
+          if (mobBudgetEl) {
+            mobBudgetEl.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/55 text-[#FDE68A]';
+            mobBudgetEl.textContent = state.lang === 'en' ? `Over by ${formatPrice(diffBudget)}` : `تعدّيت الميزانية بـ ${formatPrice(diffBudget)}`;
+          }
+          if (state.voiceEnabled && !window._waffirhaBudgetOverSpoken && typeof speakText === 'function') {
+            window._waffirhaBudgetOverSpoken = true;
+            const spokenOver = typeof formatBhdForSpeech === 'function' ? formatBhdForSpeech(diffBudget) : `${diffBudget.toFixed(3)} دينار`;
+            speakText(state.lang === 'en'
+              ? `Heads up, you are ${diffBudget.toFixed(2)} BHD over your budget, feel free to continue.`
+              : `تنبيه بسيط، تعدّيت ميزانيتك بـ ${spokenOver}، وتقدر تكمل براحتك.`);
+          }
+        } else {
+          const leftBudget = Math.max(0, state.activeBudget - comp.best.total);
+          window._waffirhaBudgetOverSpoken = false;
+          warnEl.className = 'mb-2 rounded-xl bg-emerald-500/15 border border-emerald-400/45 px-3 py-2 text-[11px] font-bold text-[#34D399]';
+          warnEl.textContent = state.lang === 'en'
+            ? `✅ Within budget (${formatPrice(state.activeBudget)}) · Remaining: ${formatPrice(leftBudget)}`
+            : `✅ ضمن ميزانيتك (${formatPrice(state.activeBudget)}) · متبقي: ${formatPrice(leftBudget)}`;
+          if (mobBudgetEl) {
+            mobBudgetEl.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[#34D399]';
+            mobBudgetEl.textContent = state.lang === 'en' ? `Left: ${formatPrice(leftBudget)}` : `متبقي: ${formatPrice(leftBudget)}`;
+          }
+        }
         compBox.prepend(warnEl);
+      } else if (mobBudgetEl) {
+        mobBudgetEl.classList.add('hidden');
       }
       const mobSav = document.getElementById('mobile-bar-savings');
       const mobReact = document.getElementById('mobile-bar-reaction');
@@ -2336,7 +2370,43 @@
     function setBudgetPreset(val) {
       const inp = document.getElementById('input-budget-bhd');
       if (inp) inp.value = String(val);
-      buildBudgetBasket();
+      activateFreeBudget();
+    }
+
+    function activateFreeBudget() {
+      const inp = document.getElementById('input-budget-bhd');
+      const box = document.getElementById('budget-result-box');
+      const clearBtn = document.getElementById('btn-clear-budget');
+      const budget = Math.max(1, parseFloat(inp ? inp.value : 15) || 15);
+      state.activeBudget = budget;
+      window._waffirhaBudgetOverSpoken = false;
+      saveState();
+      renderAll();
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      const isEn = state.lang === 'en';
+      if (box) {
+        box.classList.remove('hidden');
+        box.innerHTML = isEn
+          ? `<div class="font-extrabold text-[#34D399]">✅ Flexible budget set: ${formatPrice(budget)}</div>
+             <div class="text-purple-100/90 pt-0.5 leading-relaxed">Shop freely and add or remove any items you like. We'll gently notify you if you cross ${formatPrice(budget)} without blocking you.</div>
+             <button type="button" onclick="document.getElementById('modal-budget').classList.add('hidden'); document.getElementById('modal-budget').classList.remove('flex');" class="mt-2.5 w-full py-2.5 rounded-xl carpaint-emerald-btn text-white font-black text-xs transition">ابدأ التسوق بحرية</button>`
+          : `<div class="font-extrabold text-[#34D399]">✅ تم تثبيت ميزانيتك: ${formatPrice(budget)}</div>
+             <div class="text-purple-100/90 pt-0.5 leading-relaxed">تسوّق براحتك وأضف أو احذف أي أغراض تبيها. بننبهك بلطف إذا تعدّيت ${formatPrice(budget)} بدون أي منع.</div>
+             <button type="button" onclick="document.getElementById('modal-budget').classList.add('hidden'); document.getElementById('modal-budget').classList.remove('flex');" class="mt-2.5 w-full py-2.5 rounded-xl carpaint-emerald-btn text-white font-black text-xs transition">تسوّق بحرية الآن</button>`;
+      }
+      showToast(isEn ? `Budget set: ${formatPrice(budget)} — shop freely!` : `تم تثبيت الميزانية (${formatPrice(budget)}) — تسوّق براحتك!`);
+    }
+
+    function clearActiveBudget() {
+      state.activeBudget = 0;
+      window._waffirhaBudgetOverSpoken = false;
+      saveState();
+      renderAll();
+      const box = document.getElementById('budget-result-box');
+      const clearBtn = document.getElementById('btn-clear-budget');
+      if (box) box.classList.add('hidden');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      showToast(state.lang === 'en' ? 'Budget limit cleared' : 'تم إلغاء حد الميزانية');
     }
 
     function buildBudgetBasket() {
@@ -2402,9 +2472,9 @@
         const itemsHtml = bestPlan.picked.map((it, idx) => {
           const prod = byId.get(it.id);
           const nm = prod ? getProductName(prod) : it.id;
-          return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-emerald-200/60 last:border-0 text-[11px]">
-            <span class="truncate font-bold text-slate-800">${idx + 1}. ${nm}</span>
-            <span class="font-extrabold text-emerald-700 shrink-0">${formatPrice(it.price)}</span>
+          return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-purple-400/20 last:border-0 text-xs">
+            <span class="truncate font-bold text-white">${idx + 1}. ${nm}</span>
+            <span class="font-black text-[#34D399] shrink-0">${formatPrice(it.price)}</span>
           </div>`;
         }).join('');
         box.innerHTML = (isEn
@@ -2412,8 +2482,8 @@
              <div class="pb-1.5">Total: <strong>${formatPrice(bestPlan.sum)}</strong> · Remaining: <strong>${formatPrice(remaining)}</strong></div>`
           : `<div class="font-extrabold">تم تجهيز ${bestPlan.picked.length} سلعة أساسية من ${getStoreName(bestPlan.store)}</div>
              <div class="pb-1.5">الإجمالي: <strong>${formatPrice(bestPlan.sum)}</strong> · المتبقي من ميزانيتك: <strong>${formatPrice(remaining)}</strong></div>`)
-          + `<div class="max-h-48 overflow-y-auto bg-white/90 rounded-xl px-2.5 py-1 border border-emerald-200/70">${itemsHtml}</div>`
-          + `<button type="button" onclick="document.getElementById('modal-budget').classList.add('hidden');document.getElementById('modal-budget').classList.remove('flex');document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'});" class="w-full mt-2 bg-emerald-700 hover:bg-emerald-800 text-white py-2 rounded-xl text-xs font-extrabold transition">${isEn ? 'View Full Basket' : 'اعتماد وعرض السلة'}</button>`;
+          + `<div class="max-h-48 overflow-y-auto bg-[#120924]/95 rounded-xl px-3 py-1.5 border border-emerald-400/30">${itemsHtml}</div>`
+          + `<button type="button" onclick="document.getElementById('modal-budget').classList.add('hidden');document.getElementById('modal-budget').classList.remove('flex');document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'});" class="w-full mt-2 carpaint-emerald-btn text-white py-2.5 rounded-xl text-xs font-black transition">${isEn ? 'View Full Basket' : 'اعتماد وعرض السلة'}</button>`;
       }
       showToast(isEn ? `Budget basket ready (${bestPlan.picked.length} items)` : `تم تجهيز سلة الميزانية (${bestPlan.picked.length} سلعة)`);
     }
@@ -3861,7 +3931,7 @@
         btnCloseBudget.addEventListener('click', () => { modalBudget.classList.add('hidden'); modalBudget.classList.remove('flex'); });
         modalBudget.addEventListener('click', (e) => { if (e.target === modalBudget) { modalBudget.classList.add('hidden'); modalBudget.classList.remove('flex'); } });
       }
-      if (btnBuildBudget) btnBuildBudget.addEventListener('click', buildBudgetBasket);
+      if (btnBuildBudget) btnBuildBudget.addEventListener('click', activateFreeBudget);
       const btnOpenLegal = document.getElementById('btn-open-legal');
       const modalLegal = document.getElementById('modal-legal');
       const btnCloseLegal = document.getElementById('btn-close-legal');
