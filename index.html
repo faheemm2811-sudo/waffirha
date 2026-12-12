@@ -300,6 +300,19 @@
         </button>
       </div>
 
+      <!-- Prominent Voice Order Button -->
+      <button id="btn-home-voice-order" type="button" onclick="openAssistantModal()"
+        class="carpaint-tile hover:border-emerald-400/70 active:scale-[0.99] w-full rounded-2xl py-3.5 px-4 flex items-center justify-between gap-3 text-white transition">
+        <div class="flex items-center gap-3 text-start">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-2xl shrink-0 shadow-[0_4px_14px_rgba(16,185,129,0.22)]">🎙️</div>
+          <div>
+            <div id="btn-home-voice-title" data-ar="اطلب بصوتك" data-en="Order by Voice" class="text-base font-black text-white leading-tight">اطلب بصوتك</div>
+            <div id="btn-home-voice-sub" data-ar="تكلّم أو اكتب أغراضك — أضف، بدّل، أو حدد ميزانية" data-en="Speak or type your groceries — add, swap, or set a budget" class="text-xs font-semibold text-purple-200/85 mt-0.5">تكلّم أو اكتب أغراضك — أضف، بدّل، أو حدد ميزانية</div>
+          </div>
+        </div>
+        <span class="text-lg font-black text-emerald-300">←</span>
+      </button>
+
       <!-- Hidden compatibility hooks for legacy JS references -->
       <div class="hidden" aria-hidden="true">
         <button id="btn-hero-compare"><span id="btn-hero-compare-text"></span></button>
@@ -437,6 +450,9 @@
           <span id="family-page-count" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#241342] text-[#FDE68A] border border-purple-400/30">8 أصناف</span>
         </div>
 
+        <div class="flex items-center justify-end">
+          <button type="button" onclick="openCatalogPage('ALL')" data-ar="🛒 أضف أغراض من المتجر" data-en="🛒 Add Items from Shop" class="px-3.5 py-2 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white border border-purple-400/35 text-xs font-extrabold transition">🛒 أضف أغراض من المتجر</button>
+        </div>
         <div id="family-page-items" class="space-y-2"></div>
 
         <div id="family-page-summary" class="rounded-2xl bg-[#160C2A] border border-purple-400/25 p-4 space-y-2"></div>
@@ -481,9 +497,13 @@
         <div id="budget-page-meter" class="rounded-2xl bg-[#160C2A] border border-purple-400/25 p-4 space-y-2"></div>
 
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold text-purple-200">الأصناف الحالية في سلتك (تعديل مباشر):</h3>
-            <button type="button" onclick="loadStarterIntoBudget()" class="text-[11px] font-bold text-[#FDE68A] hover:underline">+ إضافة أغراض أساسية مقترحة</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-purple-100" data-ar="الأصناف الحالية في سلتك (تعديل مباشر):" data-en="Current items in your basket:">الأصناف الحالية في سلتك (تعديل مباشر):</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openCatalogPage('ALL')" data-ar="🛒 تصفّح وأضف من المتجر" data-en="🛒 Browse & Add from Shop" class="px-3 py-1.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white border border-purple-400/35 text-xs font-extrabold transition">🛒 تصفّح وأضف من المتجر</button>
+              <button type="button" onclick="loadStarterIntoBudget()" data-ar="+ أغراض مقترحة" data-en="+ Suggested Staples" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#321B59] text-[#FDE68A] border border-purple-400/30 text-xs font-extrabold transition">+ أغراض مقترحة</button>
+              <button type="button" onclick="clearBudgetItems()" data-ar="🗑 تفريغ السلة" data-en="🗑 Clear Basket" class="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-400/35 text-xs font-extrabold transition">🗑 تفريغ السلة</button>
+            </div>
           </div>
           <div id="budget-page-items" class="space-y-2"></div>
         </div>
@@ -1758,9 +1778,9 @@
               <div>${badge}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="adjWaReviewQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-[#241342] text-white text-xs font-black">-</button>
+              <button type="button" onclick="adjWaReviewQty(${idx}, -1)" class="w-8 h-8 rounded-lg bg-[#2D1854] border border-purple-400/30 text-white text-lg font-black leading-none flex items-center justify-center">-</button>
               <span class="text-xs font-black text-[#FDE68A] min-w-[18px] text-center">${it.qty}</span>
-              <button type="button" onclick="adjWaReviewQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-[#241342] text-white text-xs font-black">+</button>
+              <button type="button" onclick="adjWaReviewQty(${idx}, 1)" class="w-8 h-8 rounded-lg bg-[#2D1854] border border-purple-400/30 text-white text-lg font-black leading-none flex items-center justify-center">+</button>
               <button type="button" onclick="removeWaReviewItem(${idx})" class="w-6 h-6 rounded-lg bg-rose-950/60 text-rose-200 text-xs font-bold mr-1">✕</button>
             </div>
           </div>`;
@@ -2228,9 +2248,9 @@
           : qty === 0
             ? `<button data-add="${p.id}" aria-label="Add" class="add-btn w-8 h-8 rounded-full bg-[#059669] hover:bg-emerald-700 active:scale-90 text-white shadow-md shadow-emerald-600/20 flex items-center justify-center text-lg font-bold transition">+</button>`
             : `<div class="flex items-center gap-1 bg-[#059669] text-white rounded-full px-1.5 py-1 shadow-md">
-                <button data-inc="${p.id}" class="inc-btn w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs flex items-center justify-center">+</button>
+                <button data-inc="${p.id}" class="inc-btn w-7 h-7 rounded-full bg-white/25 hover:bg-white/35 text-white font-black text-lg leading-none flex items-center justify-center">+</button>
                 <span class="text-xs font-extrabold min-w-[14px] text-center">${qty}</span>
-                <button data-dec="${p.id}" class="dec-btn w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 text-white font-extrabold text-xs flex items-center justify-center">-</button>
+                <button data-dec="${p.id}" class="dec-btn w-7 h-7 rounded-full bg-white/25 hover:bg-white/35 text-white font-black text-lg leading-none flex items-center justify-center">-</button>
               </div>`;
 
         const rowActionBtn = p.stockStatus === 'out'
@@ -2238,9 +2258,9 @@
           : qty === 0
             ? `<button data-add="${p.id}" aria-label="Add" class="add-btn carpaint-sheen-btn px-3.5 py-1.5 rounded-full active:scale-95 text-white flex items-center justify-center gap-1 text-xs font-black transition whitespace-nowrap"><span class="text-sm leading-none">+</span><span>${state.lang === 'en' ? 'Add' : 'أضف'}</span></button>`
             : `<div class="carpaint-sheen-btn flex items-center gap-1.5 text-white rounded-full px-2 py-1">
-                <button data-inc="${p.id}" class="inc-btn w-5 h-5 rounded-full bg-white/25 hover:bg-white/35 text-white font-black text-xs flex items-center justify-center">+</button>
+                <button data-inc="${p.id}" class="inc-btn w-7 h-7 rounded-full bg-white/25 hover:bg-white/35 text-white font-black text-lg leading-none flex items-center justify-center">+</button>
                 <span class="text-xs font-black min-w-[16px] text-center">${qty}</span>
-                <button data-dec="${p.id}" class="dec-btn w-5 h-5 rounded-full bg-white/25 hover:bg-white/35 text-white font-black text-xs flex items-center justify-center">-</button>
+                <button data-dec="${p.id}" class="dec-btn w-7 h-7 rounded-full bg-white/25 hover:bg-white/35 text-white font-black text-lg leading-none flex items-center justify-center">-</button>
               </div>`;
 
         const cheapestPill = '';
@@ -2326,9 +2346,9 @@
             <div class="text-[10px] font-extrabold text-[#FDE68A]">${state.lang === 'en' ? 'Custom Item · Store Receipt' : 'طلب خاص للسائق · حسب الفاتورة'}</div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="updateCustomItemQty('${c.id}', 1)" class="w-5 h-5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs">+</button>
+            <button type="button" onclick="updateCustomItemQty('${c.id}', 1)" class="w-7 h-7 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-base leading-none flex items-center justify-center">+</button>
             <span class="font-black text-white w-4 text-center">${c.qty}</span>
-            <button type="button" onclick="updateCustomItemQty('${c.id}', -1)" class="w-5 h-5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs">-</button>
+            <button type="button" onclick="updateCustomItemQty('${c.id}', -1)" class="w-7 h-7 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 font-black text-base leading-none flex items-center justify-center">-</button>
           </div>
         </div>
       `).join('');
@@ -2372,9 +2392,9 @@
             <div class="flex items-center gap-2.5 shrink-0">
               <div class="flex items-center gap-1">${priceBadgeHtml(itemVerified, true)}<span class="text-xs font-black text-[#34D399]">${formatPrice(bestPrice * qty)}</span></div>
               <div class="flex items-center gap-1">
-                <button data-inc="${pid}" class="inc-btn w-5 h-5 rounded bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs">+</button>
+                <button data-inc="${pid}" class="inc-btn w-7 h-7 rounded-lg bg-purple-500/35 hover:bg-purple-500/55 text-white font-black text-base leading-none flex items-center justify-center">+</button>
                 <span class="font-black text-white w-4 text-center">${qty}</span>
-                <button data-dec="${pid}" class="dec-btn w-5 h-5 rounded bg-purple-500/30 hover:bg-purple-500/50 text-white font-bold text-xs">-</button>
+                <button data-dec="${pid}" class="dec-btn w-7 h-7 rounded-lg bg-purple-500/35 hover:bg-purple-500/55 text-white font-black text-base leading-none flex items-center justify-center">-</button>
               </div>
             </div>
           </div>
@@ -4489,14 +4509,14 @@
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <input type="checkbox" ${row.enabled ? 'checked' : ''} onchange="toggleFamilyDraftItem(${idx})" class="w-4 h-4 accent-[#F5B82E] shrink-0" />
               <div class="min-w-0 flex-1">
-                <div class="text-xs sm:text-sm font-bold text-white leading-snug">${getProductName(p)}</div>
-                <div class="text-[11px] text-purple-200/80">${minStore ? getStoreName(minStore) : ''} • <span class="font-black text-[#FDE68A]">${formatPrice(minP)}</span></div>
+                <div class="text-sm sm:text-base font-bold text-white leading-snug">${getProductName(p)}</div>
+                <div class="text-xs text-purple-200/85">${minStore ? getStoreName(minStore) : ''} • <span class="font-black text-[#FDE68A]">${formatPrice(minP)}</span></div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="adjFamilyDraftQty(${idx}, -1)" class="w-7 h-7 rounded-xl bg-[#241342] text-white font-black text-xs">-</button>
-              <span class="text-xs font-black text-white min-w-[18px] text-center">${row.qty}</span>
-              <button type="button" onclick="adjFamilyDraftQty(${idx}, 1)" class="w-7 h-7 rounded-xl bg-[#241342] text-white font-black text-xs">+</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="adjFamilyDraftQty(${idx}, -1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">−</button>
+              <span class="text-base font-black text-white min-w-[24px] text-center">${row.qty}</span>
+              <button type="button" onclick="adjFamilyDraftQty(${idx}, 1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">+</button>
             </div>
           </div>`;
       }).join('');
@@ -4525,10 +4545,25 @@
       renderFamilyPage();
     }
 
+    function selectAllFamilyDraft(flag) {
+      if (!window._familyDraft) {
+        window._familyDraft = Object.entries(FAMILY_PRESET_BASE).map(([id, qty]) => ({ id, qty, enabled: !!flag }));
+      } else {
+        window._familyDraft.forEach(r => { r.enabled = !!flag; });
+      }
+      renderFamilyPage();
+    }
+
     function adjFamilyDraftQty(idx, delta) {
       if (!window._familyDraft || !window._familyDraft[idx]) return;
-      window._familyDraft[idx].qty = Math.max(1, Math.min(20, (window._familyDraft[idx].qty || 1) + delta));
-      window._familyDraft[idx].enabled = true;
+      const next = (window._familyDraft[idx].qty || 1) + delta;
+      if (next <= 0) {
+        window._familyDraft[idx].enabled = false;
+        window._familyDraft[idx].qty = 1;
+      } else {
+        window._familyDraft[idx].qty = Math.min(20, next);
+        window._familyDraft[idx].enabled = true;
+      }
       renderFamilyPage();
     }
 
@@ -4548,17 +4583,26 @@
       saveState();
       renderProducts();
       renderCart();
-      setActiveView('shop');
+      setActiveView('cart');
       showToast(mode === 'replace'
-        ? (isEn ? 'Family basket ready — review & order below' : 'تم اعتماد السلة العائلية بنجاح!')
+        ? (isEn ? 'Family basket ready — compare stores & order' : 'تم اعتماد السلة العائلية — قارن واطلب الآن!')
         : (isEn ? 'Merged family items into your basket' : 'تم دمج السلة العائلية مع سلتك!'));
-      if (typeof scrollToComparison === 'function') setTimeout(scrollToComparison, 180);
     }
 
     function openBudgetPage() {
       const inp = document.getElementById('page-input-budget-bhd');
       if (inp && state.activeBudget > 0) inp.value = String(state.activeBudget);
+      renderBudgetPage();
       setActiveView('budget');
+    }
+
+    function clearBudgetItems() {
+      state.cart = {};
+      saveState();
+      renderProducts();
+      renderCart();
+      renderBudgetPage();
+      showToast(state.lang === 'en' ? 'Basket cleared — add any items you want' : 'تم تفريغ السلة — تقدر تختار أي أغراض تبيها بحرية');
     }
 
     function quickSetPageBudget(val) {
@@ -4648,13 +4692,13 @@
         return `
           <div class="rounded-2xl bg-[#160C2A] border border-purple-400/25 p-3 flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
-              <div class="text-xs sm:text-sm font-bold text-white leading-snug">${getProductName(p)}</div>
-              <div class="text-[11px] text-[#FDE68A] font-black">${formatPrice(minP)} × ${qty} = ${formatPrice(minP * qty)}</div>
+              <div class="text-sm sm:text-base font-bold text-white leading-snug">${getProductName(p)}</div>
+              <div class="text-xs text-[#FDE68A] font-black">${formatPrice(minP)} × ${qty} = ${formatPrice(minP * qty)}</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="adjBudgetItemQty('${pid}', -1)" class="w-7 h-7 rounded-xl bg-[#241342] text-white font-black text-xs">-</button>
-              <span class="text-xs font-black text-white min-w-[18px] text-center">${qty}</span>
-              <button type="button" onclick="adjBudgetItemQty('${pid}', 1)" class="w-7 h-7 rounded-xl bg-[#241342] text-white font-black text-xs">+</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="adjBudgetItemQty('${pid}', -1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">−</button>
+              <span class="text-base font-black text-white min-w-[24px] text-center">${qty}</span>
+              <button type="button" onclick="adjBudgetItemQty('${pid}', 1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">+</button>
             </div>
           </div>`;
       }).join('');
@@ -4666,8 +4710,7 @@
         showToast(state.lang === 'en' ? 'Add items to your basket first' : 'أضف أغراض لسلتك أولاً');
         return;
       }
-      setActiveView('shop');
-      if (typeof scrollToComparison === 'function') setTimeout(scrollToComparison, 160);
+      setActiveView('cart');
     }
 
     // Restore saved budget on load
