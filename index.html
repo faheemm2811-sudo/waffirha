@@ -372,20 +372,20 @@
             </div>
 
             <div class="space-y-2.5 pt-2 border-t border-purple-400/20">
-              <button id="btn-open-checkout" class="carpaint-gold-btn w-full active:scale-[0.99] text-[#1A0B2E] font-black py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
+              <button id="btn-open-checkout" type="button" class="carpaint-gold-btn w-full active:scale-[0.99] text-[#1A0B2E] font-black py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                 <span id="btn-checkout-text">اطلب التوصيل للمنزل (الدفع عند الاستلام)</span>
               </button>
-              <button id="btn-send-family-wa" class="carpaint-emerald-btn w-full active:scale-[0.99] text-white font-black py-3 px-3 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
+              <button id="btn-send-family-wa" type="button" class="carpaint-emerald-btn w-full active:scale-[0.99] text-white font-black py-3 px-3 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
                 <i data-lucide="message-circle" class="w-4 h-4"></i>
                 <span id="btn-family-wa-text">أرسل القائمة للسائق (واتساب)</span>
               </button>
               <div class="grid grid-cols-2 gap-2">
-                <button id="btn-open-maps" class="carpaint-tile w-full hover:border-[#F5B82E]/60 text-white font-extrabold py-2.5 px-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                <button id="btn-open-maps" type="button" class="carpaint-tile w-full hover:border-[#F5B82E]/60 text-white font-extrabold py-2.5 px-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
                   <i data-lucide="map-pin" class="w-4 h-4 text-[#FDE68A] shrink-0"></i>
                   <span id="btn-maps-text" class="truncate">أقرب فرع على الخرائط</span>
                 </button>
-                <button id="btn-copy-order" class="carpaint-tile w-full hover:border-[#F5B82E]/60 text-white font-extrabold py-2.5 px-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                <button id="btn-copy-order" type="button" class="carpaint-tile w-full hover:border-[#F5B82E]/60 text-white font-extrabold py-2.5 px-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
                   <i data-lucide="copy" class="w-4 h-4 text-[#C4B5FD] shrink-0"></i>
                   <span id="btn-copy-text" class="truncate">نسخ القائمة</span>
                 </button>
@@ -1229,11 +1229,17 @@
     }
 
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
+      let toast = document.getElementById('toast');
+      let toastMsg = document.getElementById('toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
       toast.classList.remove('hidden');
+      toast.classList.add('flex');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
     }
 
     function renderTopAlert() {
@@ -2064,7 +2070,7 @@
       const mobileBar = document.getElementById('mobile-cart-bar');
       if (!mobileBar) return;
       const hasItems = Object.values(state.cart).some(q => q > 0);
-      if (!hasItems || state.isAdminView || cartSectionInView) {
+      if (!hasItems || state.isAdminView || state.activeView !== 'shop' || cartSectionInView) {
         mobileBar.classList.add('hidden');
         mobileBar.classList.remove('flex');
       } else {
@@ -3048,9 +3054,11 @@
 
     document.getElementById('btn-open-maps').addEventListener('click', () => {
       const comp = calculateComparison();
-      if (!comp) return;
+      if (!comp) { showToast(state.lang === 'en' ? 'Add items to your basket first' : 'أضف أغراض للسلة أولاً'); return; }
       const q = encodeURIComponent(comp.best.nameEn + ' Bahrain');
-      window.open(`https://www.google.com/maps/search/?api=1&query=${q}`, '_blank', 'noopener,noreferrer');
+      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${q}`;
+      const w = window.open(mapUrl, '_blank', 'noopener,noreferrer');
+      if (!w) window.location.href = mapUrl;
     });
 
     document.getElementById('btn-copy-order').addEventListener('click', () => {
@@ -3495,6 +3503,10 @@
       document.getElementById('view-tracking').classList.toggle('hidden', viewName !== 'tracking');
       document.getElementById('view-driver').classList.toggle('hidden', viewName !== 'driver');
       document.getElementById('btn-back-shop').classList.toggle('hidden', viewName !== 'admin');
+      if (typeof syncStickyBarVisibility === 'function') syncStickyBarVisibility();
+      if (viewName === 'tracking' || viewName === 'driver') {
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+      }
 
       const mobMap = { shop: 'mob-nav-shop', tracking: 'mob-nav-tracking', driver: 'mob-nav-driver' };
       Object.entries(mobMap).forEach(([v, id]) => {
@@ -3739,10 +3751,12 @@
 
     document.getElementById('btn-send-family-wa').addEventListener('click', () => {
       const txt = buildShoppingListText();
-      if (!txt) return;
+      if (!txt) { showToast(state.lang === 'en' ? 'Add items to your basket first' : 'أضف أغراض للسلة أولاً'); return; }
       const comp = calculateComparison();
       const mapHint = comp ? `\n📍 https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(comp.best.name + ' Bahrain')}` : '';
-      window.open('https://wa.me/?text=' + encodeURIComponent(txt + mapHint), '_blank');
+      const waUrl = 'https://wa.me/?text=' + encodeURIComponent(txt + mapHint);
+      const w = window.open(waUrl, '_blank', 'noopener');
+      if (!w) window.location.href = waUrl;
     });
 
     document.getElementById('btn-close-checkout').addEventListener('click', () => {
@@ -3789,11 +3803,16 @@
 
       state.orders.unshift(newOrder);
       state.activeOrderId = newOrder.id;
+      state.cart = {};
+      state.customItems = [];
+      if (typeof saveCustomItems === 'function') saveCustomItems([]);
       saveState();
+      if (typeof renderProducts === 'function') renderProducts();
+      if (typeof renderCart === 'function') renderCart();
       document.getElementById('modal-checkout').classList.add('hidden');
       document.getElementById('modal-checkout').classList.remove('flex');
       e.target.reset();
-      showToast(matchedDriver ? `تم إنشاء الطلب وإسناده للمندوب ${matchedDriver.name}` : 'تم إنشاء الطلب! بانتظار قبول أقرب مندوب');
+      showToast(matchedDriver ? `تم تأكيد الطلب وإسناده للمندوب ${matchedDriver.name}` : 'تم تأكيد الطلب! بانتظار قبول أقرب مندوب');
       setActiveView('tracking');
     });
 
@@ -4109,5 +4128,13 @@
     window.addEventListener('DOMContentLoaded', syncLivingVoiceBtn);
 
   </script>
+  <!-- Global Toast Notification -->
+  <div id="toast" class="fixed top-5 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:min-w-[300px] sm:max-w-md z-[90] hidden items-center justify-center pointer-events-none">
+    <div class="carpaint-pearl border border-[#F5B82E]/60 text-white px-4 py-2.5 rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.75)] flex items-center gap-2 text-xs sm:text-sm font-black text-center">
+      <span class="w-2 h-2 rounded-full bg-[#34D399] shrink-0"></span>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
 </body>
 </html>
