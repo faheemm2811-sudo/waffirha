@@ -382,9 +382,9 @@
             <div class="space-y-2.5 pt-2 border-t border-purple-400/20">
               <button id="btn-open-checkout" type="button" class="carpaint-gold-btn w-full active:scale-[0.99] text-[#1A0B2E] font-black py-3.5 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                <span id="btn-checkout-text">اطلب التوصيل للمنزل (الدفع عند الاستلام)</span>
+                <span id="btn-checkout-text">بيانات التوصيل وتنفيذ الطلب ←</span>
               </button>
-              <button id="btn-send-family-wa" type="button" class="carpaint-emerald-btn w-full active:scale-[0.99] text-white font-black py-3 px-3 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
+              <button id="btn-send-family-wa" type="button" class="hidden" aria-hidden="true">
                 <i data-lucide="message-circle" class="w-4 h-4"></i>
                 <span id="btn-family-wa-text">أرسل القائمة للسائق (واتساب)</span>
               </button>
@@ -562,7 +562,7 @@
   <div id="modal-checkout" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="carpaint-pearl text-white rounded-3xl max-w-md w-full p-5 space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-purple-400/20 pb-3">
-        <h3 class="font-black text-white text-sm sm:text-base">إتمام طلب التوصيل (بدون رسوم بوابة دفع)</h3>
+        <h3 class="font-black text-white text-sm sm:text-base">تنفيذ الطلب (بدون رسوم بوابة دفع)</h3>
         <button id="btn-close-checkout" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-purple-200 hover:text-white flex items-center justify-center transition"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="space-y-1.5">
@@ -597,7 +597,7 @@
             <span>تحويل BenefitPay مباشر للمندوب عند التوصيل</span>
           </label>
         </div>
-        <button id="btn-submit-checkout" type="submit" class="carpaint-emerald-btn w-full text-white py-3 rounded-2xl text-xs sm:text-sm font-black shadow-md transition">تأكيد وإسناد الطلب لأقرب مندوب</button>
+        <button id="btn-submit-checkout" type="submit" class="carpaint-emerald-btn w-full text-white py-3.5 rounded-2xl text-sm sm:text-base font-black shadow-md transition">✅ تنفيذ الطلب</button>
       </form>
     </div>
   </div>
@@ -960,8 +960,8 @@
         <span>🔊</span>
         <span id="btn-speak-text" class="hidden sm:inline">اسمع</span>
       </button>
-      <button id="btn-scroll-cart" type="button" class="carpaint-tile text-white px-2.5 py-2 rounded-xl text-xs font-extrabold hover:border-purple-300/60 transition">السلة ↑</button>
-      <button id="btn-sticky-checkout" type="button" class="carpaint-gold-btn text-[#120924] px-3 py-2 rounded-xl text-xs font-black shadow-sm transition">اطلب</button>
+      <button id="btn-scroll-cart" type="button" class="carpaint-gold-btn text-[#120924] px-3 py-2 rounded-xl text-xs font-black shadow-sm transition">عرض السلة والمقارنة ↑</button>
+      <button id="btn-sticky-checkout" type="button" class="hidden" aria-hidden="true">تنفيذ الطلب</button>
     </div>
   </div>
 
@@ -1308,7 +1308,7 @@
       document.getElementById('btn-maps-text').textContent = t('openMaps');
       document.getElementById('btn-copy-text').textContent = t('copyList');
       const chkTxt = document.getElementById('btn-checkout-text');
-      if (chkTxt) chkTxt.textContent = isEn ? 'Order Home Delivery (Cash on Delivery)' : 'اطلب التوصيل للمنزل (الدفع عند الاستلام)';
+      if (chkTxt) chkTxt.textContent = isEn ? 'Delivery Details & Place Order' : 'بيانات التوصيل وتنفيذ الطلب ←';
       const waTxt = document.getElementById('btn-family-wa-text');
       if (waTxt) waTxt.textContent = isEn ? 'Send List to Driver (WhatsApp)' : 'أرسل القائمة للسائق (واتساب)';
       const discEl = document.getElementById('cart-estimate-disclaimer');
@@ -1404,8 +1404,8 @@
       setTxt('tab-tracking', isEn ? 'Tracking' : 'التتبع');
       updateHeaderGreeting();
       setTxt('tab-driver', isEn ? 'Driver' : 'المندوب');
-      document.getElementById('btn-sticky-checkout').textContent = isEn ? 'Order Now' : 'اطلب الآن';
-      document.getElementById('btn-checkout-text').textContent = isEn ? 'Order Delivery Now (Cash on Delivery)' : 'اطلب التوصيل للمنزل (الدفع عند الاستلام)';
+      document.getElementById('btn-sticky-checkout').textContent = isEn ? 'Delivery Details & Place Order' : 'بيانات التوصيل وتنفيذ الطلب ←';
+      document.getElementById('btn-checkout-text').textContent = isEn ? 'Delivery Details & Place Order' : 'بيانات التوصيل وتنفيذ الطلب ←';
       document.getElementById('step1-title').textContent = isEn ? 'Pick Items' : 'اختر أغراضك';
       document.getElementById('step1-sub').textContent = isEn ? 'Add to basket' : 'أضف السلع للسلة';
       document.getElementById('step2-title').textContent = isEn ? 'Find Cheapest' : 'شوف الأرخص';
@@ -3866,7 +3866,7 @@
       document.getElementById('modal-checkout').classList.add('hidden');
       document.getElementById('modal-checkout').classList.remove('flex');
       if (e.target && typeof e.target.reset === 'function') e.target.reset();
-      showToast(matchedDriver ? `تم تأكيد الطلب وإسناده للمندوب ${matchedDriver.name}` : 'تم تأكيد الطلب! بانتظار قبول أقرب مندوب');
+      showToast(matchedDriver ? `تم تنفيذ طلبك بنجاح ✅ وإسناده للمندوب ${matchedDriver.name}` : 'تم تنفيذ طلبك بنجاح ✅ بانتظار قبول أقرب مندوب');
       setActiveView('tracking');
     });
 
