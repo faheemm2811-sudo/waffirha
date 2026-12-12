@@ -1800,7 +1800,7 @@
       }
       const chunks = raw
         .split(/[\n،,;•\|]+/)
-        .map(s => s.replace(/^[-*\d.)\s]+/, '').trim())
+        .map(s => s.replace(/^(?:[-*•]\s*|\d+[.)]\s*)/, '').trim())
         .filter(Boolean);
 
       const parsed = [];
@@ -2037,16 +2037,29 @@
     }
     document.getElementById('form-account')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      const nameVal = document.getElementById('acc-name').value.trim();
+      const phoneVal = document.getElementById('acc-phone').value.trim();
+      const isEn = state.lang === 'en';
+      if (nameVal.length < 2) {
+        showToast(isEn ? 'Please enter your name' : 'يرجى كتابة الاسم أولاً');
+        document.getElementById('acc-name')?.focus();
+        return;
+      }
+      if (phoneVal.replace(/\D/g, '').length < 8) {
+        showToast(isEn ? 'Please enter a valid Bahrain phone number' : 'يرجى كتابة رقم هاتف بحريني صحيح (8 أرقام على الأقل)');
+        document.getElementById('acc-phone')?.focus();
+        return;
+      }
       const prof = {
-        name: document.getElementById('acc-name').value.trim(),
-        phone: document.getElementById('acc-phone').value.trim(),
+        name: nameVal,
+        phone: phoneVal,
         gov: document.getElementById('acc-gov').value || 'الجنوبية',
         address: document.getElementById('acc-address').value.trim(),
       };
       saveCustomerProfile(prof);
       updateHeaderGreeting();
       closeAccountModal();
-      showToast(state.lang === 'en' ? 'Profile saved locally!' : 'تم حفظ بيانات حسابك بنجاح');
+      showToast(isEn ? 'Profile saved locally!' : 'تم حفظ بيانات حسابك بنجاح');
     });
 
     function renderCategories() {
@@ -4477,6 +4490,11 @@
         window._familyDraft = Object.entries(FAMILY_PRESET_BASE).map(([id, qty]) => ({ id, qty, enabled: true }));
       }
       const isEn = state.lang === 'en';
+      setTxt('family-page-title', isEn ? '⚡ Ready Family Basket' : '⚡ السلة العائلية الجاهزة');
+      setTxt('family-page-sub', isEn ? 'Adjust quantities or uncheck items, and see the full total before confirming' : 'عدّل الكميات أو شيل الأصناف اللي ما تبيها، وشوف السعر الإجمالي قبل ما تعتمدها');
+      setTxt('btn-family-replace-order', isEn ? '✅ Confirm & Use This Basket' : '✅ اعتماد وطلب هذه السلة');
+      setTxt('btn-family-merge', isEn ? '➕ Merge With My Basket' : '➕ دمج مع سلتي الحالية');
+      setTxt('btn-family-cancel', isEn ? '✕ Cancel & Back' : '✕ إلغاء ورجوع');
       let activeItems = 0;
       let goodsTotal = 0;
 
@@ -4614,6 +4632,8 @@
       const pillEl = document.getElementById('budget-page-status-pill');
       if (!meterEl || !itemsEl) return;
       const isEn = state.lang === 'en';
+      setTxt('budget-page-title', isEn ? '🎯 Basket By Your Budget' : '🎯 سلتك حسب ميزانيتك');
+      setTxt('budget-page-sub', isEn ? 'Set your budget and adjust quantities freely with live tracking' : 'حدّد ميزانيتك وتابع السعر والكميات بحرية كاملة بدون أي تقييد');
       const comp = calculateComparison();
       const cartTotal = comp ? comp.best.total : 0;
       const budget = Number(state.activeBudget || 0);
