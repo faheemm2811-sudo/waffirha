@@ -599,32 +599,42 @@
         <select id="chk-store-select" class="w-full bg-[#140B29] border border-[#F5B82E]/50 rounded-xl px-3.5 py-2.5 text-xs font-black text-white outline-none focus:ring-2 focus:ring-[#F5B82E]"></select>
       </div>
       <div id="checkout-store-summary" class="carpaint-tile border border-[#F5B82E]/35 rounded-2xl p-3.5 text-xs text-white font-bold space-y-1"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-mode-delivery" type="button" onclick="setCheckoutMode('delivery')" data-ar="🚗 توصيل عبر مندوب" data-en="🚗 Driver Delivery" class="py-3 px-3 rounded-2xl border-2 border-[#F5B82E] bg-[#241342] text-white text-xs sm:text-sm font-black transition">🚗 توصيل عبر مندوب</button>
+        <button id="btn-mode-self" type="button" onclick="setCheckoutMode('self')" data-ar="🛍️ أشتريها بنفسي" data-en="🛍️ Shop Myself" class="py-3 px-3 rounded-2xl border border-purple-400/30 bg-[#140B29] text-purple-200 text-xs sm:text-sm font-extrabold transition">🛍️ أشتريها بنفسي</button>
+      </div>
       <form id="form-checkout" novalidate class="space-y-2.5">
-        <input id="chk-name" type="text" required placeholder="الاسم الكامل" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
-        <input id="chk-phone" type="tel" required placeholder="رقم الهاتف / الواتساب في البحرين" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <select id="chk-gov" class="bg-[#140B29] border border-purple-400/35 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-[#8B5CF6]">
-            <option value="الجنوبية">المحافظة الجنوبية</option>
-            <option value="العاصمة">محافظة العاصمة</option>
-            <option value="المحرق">محافظة المحرق</option>
-            <option value="الشمالية">المحافظة الشمالية</option>
-          </select>
-          <select id="chk-time" class="bg-[#140B29] border border-purple-400/35 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-[#8B5CF6]">
-            <option value="توصيل فوري (45-60 دقيقة)">توصيل فوري (45-60 دقيقة)</option>
-            <option value="جدولة لاحقاً اليوم">جدولة لاحقاً اليوم</option>
-          </select>
+        <div id="chk-delivery-fields" class="space-y-2.5">
+          <input id="chk-name" type="text" required placeholder="الاسم الكامل" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
+          <input id="chk-phone" type="tel" required placeholder="رقم الهاتف / الواتساب في البحرين" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="chk-gov" class="bg-[#140B29] border border-purple-400/35 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+              <option value="الجنوبية">المحافظة الجنوبية</option>
+              <option value="العاصمة">محافظة العاصمة</option>
+              <option value="المحرق">محافظة المحرق</option>
+              <option value="الشمالية">المحافظة الشمالية</option>
+            </select>
+            <select id="chk-time" class="bg-[#140B29] border border-purple-400/35 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-[#8B5CF6]">
+              <option value="توصيل فوري (45-60 دقيقة)">توصيل فوري (45-60 دقيقة)</option>
+              <option value="جدولة لاحقاً اليوم">جدولة لاحقاً اليوم</option>
+            </select>
+          </div>
+          <input id="chk-address" type="text" required placeholder="المنطقة / المجمع / الطريق / المنزل" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
+          <div class="space-y-2 pt-1">
+            <div class="text-xs font-black text-[#FDE68A]">طريقة الدفع (مباشرة للمندوب عند الباب — لا تتطلب سجل تجاري):</div>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#140B29]/90 border border-purple-400/30 text-xs font-bold text-white cursor-pointer hover:border-[#34D399]/60 transition">
+              <input type="radio" name="chk-pay" value="نقداً عند الاستلام (Cash)" checked class="accent-emerald-400" />
+              <span>نقداً عند الاستلام (Cash on Delivery)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#140B29]/90 border border-purple-400/30 text-xs font-bold text-white cursor-pointer hover:border-[#34D399]/60 transition">
+              <input type="radio" name="chk-pay" value="تحويل BenefitPay مباشر للمندوب عند الباب" class="accent-emerald-400" />
+              <span>تحويل BenefitPay مباشر للمندوب عند التوصيل</span>
+            </label>
+          </div>
         </div>
-        <input id="chk-address" type="text" required placeholder="المنطقة / المجمع / الطريق / المنزل" class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/60 outline-none focus:ring-2 focus:ring-[#8B5CF6]" />
-        <div class="space-y-2 pt-1">
-          <div class="text-xs font-black text-[#FDE68A]">طريقة الدفع (مباشرة للمندوب عند الباب — لا تتطلب سجل تجاري):</div>
-          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#140B29]/90 border border-purple-400/30 text-xs font-bold text-white cursor-pointer hover:border-[#34D399]/60 transition">
-            <input type="radio" name="chk-pay" value="نقداً عند الاستلام (Cash)" checked class="accent-emerald-400" />
-            <span>نقداً عند الاستلام (Cash on Delivery)</span>
-          </label>
-          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#140B29]/90 border border-purple-400/30 text-xs font-bold text-white cursor-pointer hover:border-[#34D399]/60 transition">
-            <input type="radio" name="chk-pay" value="تحويل BenefitPay مباشر للمندوب عند الباب" class="accent-emerald-400" />
-            <span>تحويل BenefitPay مباشر للمندوب عند التوصيل</span>
-          </label>
+        <div id="chk-self-box" class="hidden rounded-2xl bg-[#140B29] border border-emerald-400/35 p-4 space-y-2 text-xs text-purple-100">
+          <div class="font-black text-emerald-300 text-sm" data-ar="🛍️ التسوق بنفسك بدون أي رسوم توصيل" data-en="🛍️ Shop yourself with 0 delivery fee">🛍️ التسوق بنفسك بدون أي رسوم توصيل</div>
+          <p data-ar="ما تحتاج تكتب عنوان ولا تدفع أجرة مندوب. اضغط الزر تحت لنجهز لك قائمة الأغراض مع رابط موقع السوبرماركت بالخرائط." data-en="No address or driver fee needed. Tap below to copy your shopping list and open the store location.">ما تحتاج تكتب عنوان ولا تدفع أجرة مندوب. اضغط الزر تحت لنجهز لك قائمة الأغراض مع رابط موقع السوبرماركت بالخرائط.</p>
         </div>
         <button id="btn-submit-checkout" type="submit" class="carpaint-emerald-btn w-full text-white py-3.5 rounded-2xl text-sm sm:text-base font-black shadow-md transition">✅ تنفيذ الطلب</button>
       </form>
@@ -4037,26 +4047,57 @@
         selStore.value = totals[0].store.id;
         selStore.onchange = () => window.renderCheckoutStoreSummary(selStore.value);
       }
+      window.setCheckoutMode = function(mode) {
+        window._waffirhaCheckoutMode = (mode === 'self') ? 'self' : 'delivery';
+        const isSelf = window._waffirhaCheckoutMode === 'self';
+        const isEn = state.lang === 'en';
+        const delivBtn = document.getElementById('btn-mode-delivery');
+        const selfBtn = document.getElementById('btn-mode-self');
+        if (delivBtn) {
+          delivBtn.className = !isSelf
+            ? 'py-3 px-3 rounded-2xl border-2 border-[#F5B82E] bg-[#241342] text-white text-xs sm:text-sm font-black transition'
+            : 'py-3 px-3 rounded-2xl border border-purple-400/30 bg-[#140B29] text-purple-200 text-xs sm:text-sm font-extrabold transition';
+        }
+        if (selfBtn) {
+          selfBtn.className = isSelf
+            ? 'py-3 px-3 rounded-2xl border-2 border-emerald-400 bg-emerald-950/50 text-white text-xs sm:text-sm font-black transition'
+            : 'py-3 px-3 rounded-2xl border border-purple-400/30 bg-[#140B29] text-purple-200 text-xs sm:text-sm font-extrabold transition';
+        }
+        document.getElementById('chk-delivery-fields')?.classList.toggle('hidden', isSelf);
+        document.getElementById('chk-self-box')?.classList.toggle('hidden', !isSelf);
+        const subBtn = document.getElementById('btn-submit-checkout');
+        if (subBtn) {
+          subBtn.textContent = isSelf
+            ? (isEn ? '🛍️ Prepare Shopping List (No Fee)' : '🛍️ تجهيز قائمة التسوق (بدون رسوم)')
+            : (isEn ? '✅ Place Order' : '✅ تنفيذ الطلب');
+        }
+        const selVal = document.getElementById('chk-store-select')?.value;
+        if (selVal && typeof window.renderCheckoutStoreSummary === 'function') window.renderCheckoutStoreSummary(selVal);
+      };
+
       window.renderCheckoutStoreSummary = function(storeId) {
         const list = window._waffirhaCheckoutTotals || [];
         const chosen = list.find(x => x.store.id === storeId) || list[0];
         if (!chosen) return;
-        const deliveryFee = calcDeliveryFee(getCartItemCount());
+        const isSelf = window._waffirhaCheckoutMode === 'self';
+        const isEn = state.lang === 'en';
+        const deliveryFee = isSelf ? 0 : calcDeliveryFee(getCartItemCount());
         const isCheapest = list[0] && chosen.store.id === list[0].store.id;
         const badgeHtml = isCheapest
-          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[#34D399] text-[10px] font-black">الأرخص</span>'
-          : '<span class="px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/35 text-purple-200 text-[10px] font-black">اختيارك الحر</span>';
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[#34D399] text-[10px] font-black">${isEn ? 'Cheapest' : 'الأرخص'}</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/35 text-purple-200 text-[10px] font-black">${isEn ? 'Your Choice' : 'اختيارك الحر'}</span>`;
         document.getElementById('checkout-store-summary').innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <span class="text-purple-200">المتجر المختار:</span>
+            <span class="text-purple-200">${isEn ? 'Selected Store:' : 'المتجر المختار:'}</span>
             <span class="flex items-center gap-1.5 font-black text-white">${getStoreName(chosen.store)} ${badgeHtml}</span>
           </div>
-          <div class="flex justify-between mt-1"><span class="text-purple-200">مجموع الأغراض:</span><span class="font-black text-white">${chosen.total.toFixed(3)} د.ب</span></div>
-          <div class="flex justify-between mt-1"><span class="text-purple-200">أجرة التجميع والتوصيل (للمندوب):</span><span class="font-black text-white">${deliveryFee.toFixed(3)} د.ب</span></div>
-          <div class="flex justify-between mt-2 pt-2 border-t border-purple-400/25 text-sm font-black"><span class="text-[#FDE68A]">الإجمالي عند الاستلام:</span><span class="text-[#34D399]">${(chosen.total + deliveryFee).toFixed(3)} د.ب</span></div>
-          <div class="mt-2 text-[11px] font-bold text-purple-100 bg-purple-950/60 border border-purple-400/25 rounded-xl px-2.5 py-2 leading-relaxed">🧾 يصوّر المندوب فاتورة السوبرماركت الرسمية والمحاسبة حسب الفاتورة + الأجرة.</div>
+          <div class="flex justify-between mt-1"><span class="text-purple-200">${isEn ? 'Groceries Total:' : 'مجموع الأغراض:'}</span><span class="font-black text-white">${chosen.total.toFixed(3)} ${isEn ? 'BHD' : 'د.ب'}</span></div>
+          <div class="flex justify-between mt-1"><span class="text-purple-200">${isSelf ? (isEn ? 'Delivery Fee (Self-Shopping):' : 'رسوم التوصيل (تسوّق بنفسك):') : (isEn ? 'Driver Delivery Fee:' : 'أجرة التجميع والتوصيل (للمندوب):')}</span><span class="font-black ${isSelf ? 'text-emerald-300' : 'text-white'}">${deliveryFee.toFixed(3)} ${isEn ? 'BHD' : 'د.ب'}</span></div>
+          <div class="flex justify-between mt-2 pt-2 border-t border-purple-400/25 text-sm font-black"><span class="text-[#FDE68A]">${isSelf ? (isEn ? 'Store Total:' : 'الإجمالي في المتجر:') : (isEn ? 'Total on Delivery:' : 'الإجمالي عند الاستلام:')}</span><span class="text-[#34D399]">${(chosen.total + deliveryFee).toFixed(3)} ${isEn ? 'BHD' : 'د.ب'}</span></div>
+          <div class="mt-2 text-[11px] font-bold text-purple-100 bg-purple-950/60 border border-purple-400/25 rounded-xl px-2.5 py-2 leading-relaxed">${isSelf ? (isEn ? '📍 Visit this store directly with your list and pay only the store receipt.' : '📍 تقدر تروح هذا الفرع مباشرة بقائمتك وتدفع فاتورة السوبرماركت فقط بدون أي رسوم.') : (isEn ? '🧾 Driver photographs the official store receipt; pay receipt + fee.' : '🧾 يصوّر المندوب فاتورة السوبرماركت الرسمية والمحاسبة حسب الفاتورة + الأجرة.')}</div>
         `;
       };
+      window.setCheckoutMode('delivery');
       window.renderCheckoutStoreSummary(totals[0].store.id);
       setActiveView('checkout');
     });
@@ -4077,6 +4118,27 @@
 
     document.getElementById('form-checkout').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (window._waffirhaCheckoutMode === 'self') {
+        const keys = Object.keys(state.cart).filter(k => (state.cart[k] || 0) > 0);
+        if (!keys.length && !(state.customItems || []).length) {
+          showToast(state.lang === 'en' ? 'Basket is empty' : 'السلة فارغة — أضف أغراضاً أولاً');
+          return;
+        }
+        const chosenStoreId = document.getElementById('chk-store-select')?.value;
+        const chosenObj = (window._waffirhaCheckoutTotals || []).find(t => t.store.id === chosenStoreId);
+        const sName = chosenObj ? getStoreName(chosenObj.store) : '';
+        const txt = (typeof buildShoppingListText === 'function' ? buildShoppingListText() : '') || '';
+        const mapHint = chosenObj ? `\n📍 https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(chosenObj.store.name + ' Bahrain')}` : '';
+        const fullTxt = (sName ? `🛒 ${sName}\n` : '') + txt + mapHint;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullTxt).catch(() => {});
+        }
+        const waUrl = 'https://wa.me/?text=' + encodeURIComponent(fullTxt);
+        const w = window.open(waUrl, '_blank', 'noopener');
+        if (!w) window.location.href = waUrl;
+        showToast(state.lang === 'en' ? 'Shopping list & store map ready (0 delivery fee) ✅' : 'تم تجهيز قائمة التسوق وموقع المتجر (بدون رسوم توصيل) ✅');
+        return;
+      }
       const nameEl = document.getElementById('chk-name');
       const phoneEl = document.getElementById('chk-phone');
       const addrEl = document.getElementById('chk-address');
