@@ -527,7 +527,7 @@
               <div id="bulletin-date-badge" class="text-[11px] text-[#FDE68A] font-bold"></div>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[#FDE68A] text-[11px] font-black">🔥 عروض اليوم</span>
+          <button type="button" onclick="setActiveView('cart')" data-ar="سلتك ←" data-en="Your Basket →" class="carpaint-gold-btn text-[#120924] px-3.5 py-2 rounded-xl text-xs font-black transition">سلتك ←</button>
         </div>
 
         <div id="bulletin-honesty-note" class="bg-purple-950/75 border border-purple-400/25 rounded-xl px-3 py-2 text-[11px] text-purple-100/90 leading-relaxed">
@@ -535,6 +535,8 @@
         </div>
 
         <div id="bulletin-store-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div id="bulletin-cart-summary" class="hidden rounded-2xl bg-[#160C2A] border border-[#F5B82E]/45 p-3.5 sm:p-4 space-y-2.5"></div>
 
         <div id="bulletin-list" class="space-y-2.5"></div>
       </div>
@@ -3168,6 +3170,58 @@
       if (p) showToast((state.lang === 'en' ? 'Added: ' : 'تمت الإضافة: ') + getProductName(p));
     }
 
+    function adjBulletinCartQty(pid, delta) {
+      const next = (state.cart[pid] || 0) + delta;
+      if (next <= 0) delete state.cart[pid];
+      else state.cart[pid] = next;
+      saveState();
+      renderAll();
+      renderBulletin();
+    }
+
+    function renderBulletinCartSummary() {
+      const box = document.getElementById('bulletin-cart-summary');
+      if (!box) return;
+      const isEn = state.lang === 'en';
+      const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
+      if (!entries.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      const comp = calculateComparison();
+      const total = comp ? comp.best.total : 0;
+      const bestStore = comp ? comp.best.name : '';
+      const rowsHtml = entries.map(([pid, qty]) => {
+        const p = state.products.find(x => x.id === pid);
+        if (!p) return '';
+        const minP = Math.min(...Object.values(p.prices).map(Number));
+        return `<div class="flex items-center justify-between gap-2 rounded-xl bg-[#22133F]/80 border border-purple-400/20 px-3 py-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs sm:text-sm font-extrabold text-white truncate">${getProductName(p)}</div>
+            <div class="text-xs font-black text-[#FDE68A]">${formatPrice(minP)} × ${qty} = ${formatPrice(minP * qty)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="adjBulletinCartQty('${pid}', -1)" class="w-8 h-8 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-lg leading-none flex items-center justify-center">−</button>
+            <span class="text-sm font-black text-white min-w-[20px] text-center">${qty}</span>
+            <button type="button" onclick="adjBulletinCartQty('${pid}', 1)" class="w-8 h-8 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-lg leading-none flex items-center justify-center">+</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm font-black text-[#FDE68A]">${isEn ? `🛒 Selected Items (${entries.length})` : `🛒 مشترياتك المختارة (${entries.length})`}</div>
+          <div class="text-sm font-black text-emerald-300">${isEn ? 'Total:' : 'الإجمالي:'} ${formatPrice(total)}</div>
+        </div>
+        <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">${rowsHtml}</div>
+        ${bestStore ? `<div class="text-xs text-purple-200 font-bold">${isEn ? 'Cheapest store right now:' : 'أرخص متجر حالياً:'} <span class="text-white font-black">${bestStore}</span></div>` : ''}
+        <button type="button" onclick="setActiveView('cart')" class="carpaint-gold-btn w-full text-[#120924] font-black py-3 px-4 rounded-2xl text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          ${isEn ? '🛒 View Basket & Complete Order →' : '🛒 عرض السلة وإتمام الطلب ←'}
+        </button>`;
+    }
+
     function setBulletinStore(storeName) {
       state.bulletinStore = storeName;
       renderBulletin();
@@ -3180,6 +3234,7 @@
       const listEl = document.getElementById('bulletin-list');
       if (!filtersEl || !listEl) return;
 
+      renderBulletinCartSummary();
       const allItems = getBulletinItems();
       const storeCounts = {};
       allItems.forEach(it => {
