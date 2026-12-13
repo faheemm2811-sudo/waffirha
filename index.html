@@ -4624,18 +4624,33 @@
       setTxt('btn-family-replace-order', isEn ? '✅ Confirm & Use This Basket' : '✅ اعتماد وطلب هذه السلة');
       setTxt('btn-family-merge', isEn ? '➕ Merge With My Basket' : '➕ دمج مع سلتي الحالية');
       setTxt('btn-family-cancel', isEn ? '✕ Cancel & Back' : '✕ إلغاء ورجوع');
+      const dealIds = new Set(typeof getBulletinItems === 'function' ? getBulletinItems().map(it => it && it.product && it.product.id).filter(Boolean) : []);
       let activeItems = 0;
       let goodsTotal = 0;
+      let totalSavings = 0;
 
       itemsEl.innerHTML = window._familyDraft.map((row, idx) => {
         const p = state.products.find(x => x.id === row.id);
         if (!p) return '';
-        const minP = Math.min(...Object.values(p.prices).map(Number));
+        const vals = Object.values(p.prices || {}).map(Number).filter(v => v > 0);
+        const minP = vals.length ? Math.min(...vals) : 0;
+        const maxP = vals.length ? Math.max(...vals) : minP;
         const minStore = state.stores.find(s => Number(p.prices[s.id]) === minP);
+        const qty = row.qty || 1;
+        const pct = maxP > minP ? Math.round(((maxP - minP) / maxP) * 100) : 0;
+        const itemSavings = Math.max(0, (maxP - minP) * qty);
+        const isDeal = dealIds.has(p.id);
         if (row.enabled) {
           activeItems += 1;
-          goodsTotal += minP * (row.qty || 1);
+          goodsTotal += minP * qty;
+          totalSavings += itemSavings;
         }
+        const badgesHtml = (pct > 0 || itemSavings > 0.001 || isDeal) ? `
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            ${pct > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">${isEn ? `Save ${pct}%` : `أرخص بـ ${pct}%`}</span>` : ''}
+            ${itemSavings > 0.001 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500/15 border border-amber-400/35 text-[#FDE68A]">${isEn ? `Save ${formatPrice(itemSavings)}` : `وفّرت ${formatPrice(itemSavings)}`}</span>` : ''}
+            ${isDeal ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 border border-rose-400/40 text-rose-200">${isEn ? '🔥 Verified Deal' : '🔥 عرض مؤكد'}</span>` : ''}
+          </div>` : '';
         return `
           <div class="rounded-2xl bg-[#160C2A] border ${row.enabled ? 'border-purple-400/35' : 'border-purple-400/10 opacity-55'} p-3 flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -4643,6 +4658,7 @@
               <div class="min-w-0 flex-1">
                 <div class="text-sm sm:text-base font-bold text-white leading-snug">${getProductName(p)}</div>
                 <div class="text-xs text-purple-200/85">${minStore ? getStoreName(minStore) : ''} • <span class="font-black text-[#FDE68A]">${formatPrice(minP)}</span></div>
+                ${badgesHtml}
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -4661,6 +4677,11 @@
           <span>${isEn ? 'Estimated Groceries Total:' : 'مجموع الأغراض التقديري:'}</span>
           <span class="font-black text-white">${formatPrice(goodsTotal)}</span>
         </div>
+        ${totalSavings > 0.001 ? `
+        <div class="flex items-center justify-between text-xs font-black text-emerald-300">
+          <span>${isEn ? '🎉 Saved vs. highest prices:' : '🎉 وفّرت مقارنة بأغلى الأسعار:'}</span>
+          <span>${formatPrice(totalSavings)}</span>
+        </div>` : ''}
         <div class="flex items-center justify-between text-xs text-purple-200">
           <span>${isEn ? 'Est. Independent Driver Fee:' : 'أجرة التوصيل التقديرية (للمندوب):'}</span>
           <span class="font-black text-white">${formatPrice(driverFee)}</span>
@@ -4790,10 +4811,17 @@
       const comp = calculateComparison();
       const cartTotal = comp ? comp.best.total : 0;
       const budget = Number(state.activeBudget || 0);
+      const dealIds = new Set(typeof getBulletinItems === 'function' ? getBulletinItems().map(it => it && it.product && it.product.id).filter(Boolean) : []);
 
       if (pillEl) {
         pillEl.textContent = budget > 0 ? formatPrice(budget) : (isEn ? 'Not set' : 'غير محددة');
       }
+
+      const compSavingsHtml = comp ? `
+        <div class="text-xs text-purple-200/95 flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
+          <span>🏆 ${isEn ? 'Cheapest store:' : 'أرخص متجر لسلتك:'} <strong class="text-white">${isEn ? (comp.best.nameEn || comp.best.name) : comp.best.name}</strong></span>
+          ${comp.savingsVsWorst > 0.001 ? `<span class="text-emerald-300 font-black">· 🎉 ${isEn ? 'Saved:' : 'وفّرت:'} ${formatPrice(comp.savingsVsWorst)}</span>` : ''}
+        </div>` : '';
 
       if (budget > 0) {
         const diff = budget - cartTotal;
@@ -4807,9 +4835,12 @@
           <div class="w-full h-2.5 rounded-full bg-[#241342] overflow-hidden">
             <div class="h-full ${over ? 'bg-amber-400' : 'bg-emerald-400'} transition-all" style="width:${pct}%"></div>
           </div>
+          ${compSavingsHtml}
           <div class="text-[11px] text-purple-300/80">${isEn ? '+ 2.500 BHD est. driver fee upon delivery' : '+ 2.500 د.ب أجرة التوصيل التقديرية عند الاستلام'}</div>`;
       } else {
-        meterEl.innerHTML = `<div class="text-xs text-purple-200/80">${isEn ? 'Set a budget above to track your spending live.' : 'حدّد مبلغ الميزانية فوق لمتابعة الصرف والمتبقي مباشرة.'}</div>`;
+        meterEl.innerHTML = `
+          <div class="text-xs text-purple-200/80">${isEn ? 'Set a budget above to track your spending live.' : 'حدّد مبلغ الميزانية فوق لمتابعة الصرف والمتبقي مباشرة.'}</div>
+          ${compSavingsHtml}`;
       }
 
       const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
@@ -4820,12 +4851,25 @@
       itemsEl.innerHTML = entries.map(([pid, qty]) => {
         const p = state.products.find(x => x.id === pid);
         if (!p) return '';
-        const minP = Math.min(...Object.values(p.prices).map(Number));
+        const vals = Object.values(p.prices || {}).map(Number).filter(v => v > 0);
+        const minP = vals.length ? Math.min(...vals) : 0;
+        const maxP = vals.length ? Math.max(...vals) : minP;
+        const minStore = state.stores.find(s => Number(p.prices[s.id]) === minP);
+        const pct = maxP > minP ? Math.round(((maxP - minP) / maxP) * 100) : 0;
+        const itemSavings = Math.max(0, (maxP - minP) * qty);
+        const isDeal = dealIds.has(p.id);
+        const badgesHtml = (pct > 0 || itemSavings > 0.001 || isDeal) ? `
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            ${pct > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">${isEn ? `Save ${pct}%` : `أرخص بـ ${pct}%`}</span>` : ''}
+            ${itemSavings > 0.001 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500/15 border border-amber-400/35 text-[#FDE68A]">${isEn ? `Save ${formatPrice(itemSavings)}` : `وفّرت ${formatPrice(itemSavings)}`}</span>` : ''}
+            ${isDeal ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 border border-rose-400/40 text-rose-200">${isEn ? '🔥 Verified Deal' : '🔥 عرض مؤكد'}</span>` : ''}
+          </div>` : '';
         return `
           <div class="rounded-2xl bg-[#160C2A] border border-purple-400/25 p-3 flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1">
               <div class="text-sm sm:text-base font-bold text-white leading-snug">${getProductName(p)}</div>
-              <div class="text-xs text-[#FDE68A] font-black">${formatPrice(minP)} × ${qty} = ${formatPrice(minP * qty)}</div>
+              <div class="text-xs text-purple-200/85">${minStore ? `${getStoreName(minStore)} · ` : ''}<span class="text-[#FDE68A] font-black">${formatPrice(minP)} × ${qty} = ${formatPrice(minP * qty)}</span></div>
+              ${badgesHtml}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" onclick="adjBudgetItemQty('${pid}', -1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">−</button>
