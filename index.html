@@ -133,8 +133,8 @@
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="./logo.jpg" alt="وَفّرها" class="w-10 h-10 rounded-xl object-cover shadow-md border border-white/25 shrink-0 bg-white" />
           <div class="min-w-0">
-            <h1 id="brand-title" class="text-lg sm:text-xl font-black text-white leading-tight tracking-tight truncate">وَفّرها · البحرين</h1>
-            <p id="brand-subtitle" class="text-[11px] sm:text-xs font-medium text-purple-100/95 truncate">بوصلتك الذكية لأرخص سلة أغراض بيت في البحرين</p>
+            <h1 id="brand-title" class="text-base sm:text-xl font-black text-white leading-tight tracking-tight">وَفّرها · البحرين</h1>
+            <p id="brand-subtitle" class="text-[11px] sm:text-xs font-medium text-purple-100/95 leading-snug">بوصلتك الذكية لأرخص سلة أغراض بيت في البحرين</p>
           </div>
         </div>
 
@@ -175,7 +175,7 @@
         </button>
       </div>
     </div>
-    <div id="top-cheapest-alert" class="hidden bg-white/15 backdrop-blur-sm border-t border-white/15 text-purple-50 text-[11px] font-bold py-1.5 px-4 text-center mt-2">
+    <div id="top-cheapest-alert" class="bg-white/15 backdrop-blur-sm border-t border-white/15 text-purple-50 text-[11px] font-bold py-1.5 px-4 text-center mt-2">
       <span id="top-alert-text">جاري حساب التقدير الحالي للسلة الأوفر...</span>
     </div>
   </header>
@@ -723,55 +723,31 @@
         <div class="flex items-center justify-between gap-2 pb-1">
           <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
         </div>
-        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden"></div>
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
-            <i data-lucide="mic" class="w-4 h-4"></i>
+
+        <div class="flex items-center gap-2.5 border-b border-purple-400/20 pb-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
+            <i data-lucide="mic" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 id="assistant-modal-title" class="font-extrabold text-white text-sm sm:text-base">المساعد الذكي للمنتجات</h3>
-            <p id="assistant-modal-sub" class="text-[10px] text-slate-400">اطلب بصوتك أو اكتب · أضف، بدّل، احذف، أو حدد ميزانية</p>
+            <h3 id="assistant-modal-title" class="font-black text-white text-base sm:text-lg" data-ar="اطلب بصوتك أو اكتب" data-en="Voice & Smart Order">اطلب بصوتك أو اكتب</h3>
+            <p id="assistant-modal-sub" class="text-xs text-purple-200/80" data-ar="قول أو اكتب طلباتك وتطلع لك الأسعار والتوفير مباشرة" data-en="Speak or type your items to see prices, savings & checkout">قول أو اكتب طلباتك وتطلع لك الأسعار والتوفير مباشرة</p>
           </div>
         </div>
-        
-      </div>
 
-      <!-- Language Selector for Bahrain Communities -->
-      <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100 shrink-0">
-        <span id="assistant-lang-lbl" class="text-[11px] font-bold text-slate-600">لغة الصوت:</span>
-        <select id="voice-lang-select" class="bg-[#140B29] border border-purple-400/35 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="ar-BH">العربية (البحرين / عامية وفصحى)</option>
-          <option value="en-US">English</option>
-          <option value="hi-IN">हिन्दी (Hindi)</option>
-          <option value="ur-PK">اردو (Urdu)</option>
-          <option value="fil-PH">Filipino (Tagalog)</option>
-          <option value="ml-IN">മലയാളം (Malayalam)</option>
-          <option value="bn-BD">বাংলা (Bengali)</option>
-        </select>
-      </div>
+        <!-- Input Row: Mic + Text + Send -->
+        <form id="form-assistant" class="flex items-center gap-2">
+          <button id="btn-voice-record" type="button" class="w-11 h-11 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-md transition active:scale-95" title="تحدث الآن">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </button>
+          <input id="input-assistant-cmd" type="text" placeholder="اكتب أو اضغط الميكروفون (مثلاً: عيش أبو كاس ودهن عافية)..." class="flex-1 bg-[#140B29] border border-purple-400/35 text-white placeholder-purple-300/60 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-400" />
+          <button type="submit" class="bg-gradient-to-r from-[#F5B82E] to-[#E5A015] text-[#1A0D33] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black shrink-0 shadow active:scale-95 transition" data-ar="إرسال" data-en="Send">إرسال</button>
+        </form>
 
-      <!-- Quick Example Chips -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        <button type="button" onclick="runAssistantExample('أبي عيش أبو كاس ودهن عافية وحليب المراعي')" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold whitespace-nowrap border border-emerald-200">عيش أبو كاس ودهن عافية</button>
-        <button type="button" onclick="runAssistantExample('بدل عافية بنور')" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold whitespace-nowrap border border-amber-200">بدّل عافية بنور</button>
-        <button type="button" onclick="runAssistantExample('جهز سلة ب 15 دينار')" class="px-2.5 py-1 rounded-full bg-slate-100 text-purple-200 text-[10px] font-bold whitespace-nowrap border border-slate-200">سلة بـ 15 د.ب</button>
-      </div>
+        <!-- Live Written Order Summary + Itemized Prices & Savings -->
+        <div id="assistant-summary-box" class="rounded-2xl bg-[#160C2A] border border-purple-400/25 p-3.5 text-xs space-y-2.5"></div>
 
-      <!-- Conversation Log -->
-      <div id="assistant-chat-log" class="space-y-2 overflow-y-auto flex-1 min-h-[120px] max-h-48 bg-slate-50/70 rounded-2xl p-3 border border-slate-100 text-xs"></div>
-
-      <!-- Live Written Order Summary + Flexible Budget Alert -->
-      <div id="assistant-summary-box" class="rounded-2xl bg-emerald-50/90 border border-emerald-200 p-3 text-xs space-y-1.5 shrink-0"></div>
-
-      <!-- Input Row: Mic + Text + Send -->
-      <form id="form-assistant" class="flex items-center gap-2 shrink-0 pt-1">
-        <button id="btn-voice-record" type="button" class="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm transition" title="تحدث الآن">
-          <i data-lucide="mic" class="w-4 h-4"></i>
-        </button>
-        <input id="input-assistant-cmd" type="text" placeholder="اكتب أو اضغط الميكروفون (مثلاً: أبي دياي ساديا...)" class="flex-1 bg-[#140B29] border border-purple-400/30 text-white rounded-xl px-3 py-2.5 text-xs font-medium text-white outline-none focus:ring-2 focus:ring-emerald-500" />
-        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold shrink-0">إرسال</button>
-      </form>
+        <!-- Compact Feedback Log -->
+        <div id="assistant-chat-log" class="space-y-2 overflow-y-auto max-h-36 bg-[#120824] rounded-2xl p-3 border border-purple-400/15 text-xs"></div>
       </div>
     </section>
 
@@ -1556,6 +1532,36 @@
       }
       if (state.activeView === 'driver') renderDriverPortal();
     }
+
+    window.setCheckoutMode = function(mode) {
+      window._waffirhaCheckoutMode = (mode === 'self') ? 'self' : 'delivery';
+      const isSelf = window._waffirhaCheckoutMode === 'self';
+      const isEn = state.lang === 'en';
+      const delivBtn = document.getElementById('btn-mode-delivery');
+      const selfBtn = document.getElementById('btn-mode-self');
+      if (delivBtn) {
+        delivBtn.className = !isSelf
+          ? 'py-3 px-3 rounded-2xl border-2 border-[#F5B82E] bg-[#241342] text-white text-xs sm:text-sm font-black transition'
+          : 'py-3 px-3 rounded-2xl border border-purple-400/30 bg-[#140B29] text-purple-200 text-xs sm:text-sm font-extrabold transition';
+      }
+      if (selfBtn) {
+        selfBtn.className = isSelf
+          ? 'py-3 px-3 rounded-2xl border-2 border-emerald-400 bg-emerald-950/50 text-white text-xs sm:text-sm font-black transition'
+          : 'py-3 px-3 rounded-2xl border border-purple-400/30 bg-[#140B29] text-purple-200 text-xs sm:text-sm font-extrabold transition';
+      }
+      document.getElementById('chk-delivery-fields')?.classList.toggle('hidden', isSelf);
+      document.getElementById('chk-self-box')?.classList.toggle('hidden', !isSelf);
+      const subBtn = document.getElementById('btn-submit-checkout');
+      if (subBtn) {
+        subBtn.textContent = isSelf
+          ? (isEn ? '🛍️ Prepare Shopping List & Map' : '🛍️ تجهيز قائمة التسوّق والخريطة')
+          : (isEn ? '📲 Confirm & Send Request to Drivers' : '📲 تأكيد وإرسال الطلب للمندوبين');
+      }
+      const selEl = document.getElementById('chk-store-select');
+      if (typeof window.renderCheckoutStoreSummary === 'function' && selEl && selEl.value) {
+        window.renderCheckoutStoreSummary(selEl.value);
+      }
+    };
 
     function calculateComparison() {
       const cartEntries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
@@ -2812,8 +2818,8 @@
       const isUser = sender === 'user';
       const div = document.createElement('div');
       div.className = isUser
-        ? 'bg-slate-900 text-white rounded-2xl rounded-tl-sm px-3 py-2 mr-auto max-w-[85%] font-medium'
-        : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tr-sm px-3 py-2 ml-auto max-w-[92%] leading-relaxed';
+        ? 'bg-emerald-600/85 text-white rounded-2xl rounded-tl-sm px-3 py-2 mr-auto max-w-[88%] font-bold'
+        : 'bg-[#241342] border border-purple-400/25 text-purple-100 rounded-2xl rounded-tr-sm px-3 py-2 ml-auto max-w-[94%] leading-relaxed';
       div.textContent = text;
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
@@ -2825,40 +2831,60 @@
       const isEn = state.lang === 'en';
       const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
       if (!entries.length) {
-        box.innerHTML = `<div class="text-slate-500 text-center py-1">${isEn ? 'Your basket is empty — speak or type items to start.' : 'السلة فارغة — اطلب بصوتك أو اكتب أي صنف لتبدأ.'}</div>`;
+        box.innerHTML = `<div class="text-purple-200/75 text-center py-2 text-xs">${isEn ? 'Your basket is empty — tap the mic or type items to start.' : 'السلة فارغة — اضغط المايك أو اكتب طلباتك لتظهر الأسعار والتوفير فوراً.'}</div>`;
         return;
       }
       const comp = calculateComparison();
       if (!comp || !comp.best) return;
       const byId = new Map(state.products.map(p => [p.id, p]));
-      const itemsLine = entries.map(([pid, q]) => {
+      const itemsHtml = entries.map(([pid, q]) => {
         const p = byId.get(pid);
-        return p ? `${getProductName(p)} (${q}×)` : pid;
-      }).join(' · ');
+        if (!p) return '';
+        const vals = Object.values(p.prices || {}).map(Number).filter(v => v > 0);
+        const minP = vals.length ? Math.min(...vals) : 0;
+        const maxP = vals.length ? Math.max(...vals) : minP;
+        const minStore = state.stores.find(s => Number(p.prices[s.id]) === minP);
+        const pct = maxP > minP ? Math.round(((maxP - minP) / maxP) * 100) : 0;
+        const itemSav = Math.max(0, (maxP - minP) * q);
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-[#241342]/70 border border-purple-400/20 px-3 py-2">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-white text-xs sm:text-sm truncate">${getProductName(p)} <span class="text-[#FDE68A] font-black">(${q}×)</span></div>
+              <div class="text-[11px] text-purple-200/80 flex flex-wrap items-center gap-1.5 mt-0.5">
+                <span>${minStore ? getStoreName(minStore) : ''}</span>
+                ${pct > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black text-[10px]">${isEn ? `-${pct}%` : `أرخص ${pct}%`}</span>` : ''}
+                ${itemSav > 0.001 ? `<span class="text-emerald-300 font-extrabold text-[10px]">${isEn ? `Saved ${formatPrice(itemSav)}` : `وفّرت ${formatPrice(itemSav)}`}</span>` : ''}
+              </div>
+            </div>
+            <div class="font-black text-[#FDE68A] text-xs sm:text-sm shrink-0">${formatPrice(minP * q)}</div>
+          </div>`;
+      }).join('');
 
       const overBudgetHtml = (state.activeBudget > 0 && comp.best.total > state.activeBudget + 0.001)
-        ? `<div class="bg-amber-100 border border-amber-300 text-amber-900 rounded-xl px-2.5 py-1.5 text-[11px] font-bold">${
+        ? `<div class="bg-amber-500/20 border border-amber-400/40 text-amber-200 rounded-xl px-3 py-1.5 text-[11px] font-bold">${
             isEn
               ? `Budget alert: Exceeded ${formatPrice(state.activeBudget)} by ${formatPrice(comp.best.total - state.activeBudget)}`
               : `تنبيه ميزانية: تجاوزت ${formatPrice(state.activeBudget)} بـ ${formatPrice(comp.best.total - state.activeBudget)}`
           }</div>`
         : (state.activeBudget > 0
-            ? `<div class="text-[11px] font-bold text-emerald-700">${isEn ? `Within budget (${formatPrice(state.activeBudget)})` : `ضمن الميزانية (${formatPrice(state.activeBudget)})`}</div>`
+            ? `<div class="text-[11px] font-bold text-emerald-300">${isEn ? `Within budget (${formatPrice(state.activeBudget)})` : `ضمن الميزانية (${formatPrice(state.activeBudget)})`}</div>`
             : '');
 
       box.innerHTML = `
-        <div class="font-extrabold text-emerald-900 flex items-center justify-between gap-2">
-          <span>${isEn ? `Best Store: ${comp.best.name}` : `أرخص سوبرماركت: ${comp.best.name}`}</span>
-          <span class="text-sm text-emerald-700">${formatPrice(comp.best.total)}</span>
+        <div class="space-y-1.5 max-h-56 overflow-y-auto">${itemsHtml}</div>
+        <div class="border-t border-purple-400/25 pt-2.5 space-y-1">
+          <div class="font-extrabold text-white flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <span>🏆 ${isEn ? `Cheapest Store: ${comp.best.nameEn || comp.best.name}` : `أرخص سوبرماركت: ${comp.best.name}`}</span>
+            <span class="text-[#FDE68A] font-black">${formatPrice(comp.best.total)}</span>
+          </div>
+          ${comp.savingsVsWorst > 0.005 ? `
+          <div class="text-xs font-black text-emerald-300 flex items-center justify-between">
+            <span>🎉 ${isEn ? 'Total Saved:' : 'إجمالي التوفير:'}</span>
+            <span>${formatPrice(comp.savingsVsWorst)}</span>
+          </div>` : ''}
+          ${overBudgetHtml}
         </div>
-        <div class="text-[11px] font-extrabold text-emerald-700">${
-          comp.savingsVsWorst > 0.005
-            ? (isEn ? `You saved ${formatPrice(comp.savingsVsWorst)}` : `وفّرت ${formatPrice(comp.savingsVsWorst)}`)
-            : ''
-        }</div>
-        ${overBudgetHtml}
-        <div class="text-[11px] text-slate-600 line-clamp-2 leading-snug">${itemsLine}</div>
-        <button type="button" onclick="setActiveView('cart');document.getElementById('cart-items-container').scrollIntoView({behavior:'smooth'});" class="w-full mt-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-extrabold transition">${isEn ? 'Confirm & View Basket' : 'اعتماد وعرض السلة'}</button>
+        <button type="button" onclick="setActiveView('cart');document.getElementById('cart-items-container')?.scrollIntoView({behavior:'smooth'});" class="w-full mt-1 bg-gradient-to-r from-[#F5B82E] to-[#E5A015] hover:brightness-105 text-[#1A0D33] py-3 rounded-2xl text-sm font-black shadow-lg transition active:scale-95">${isEn ? '✅ Proceed to Order' : '✅ تنفيذ الطلب'}</button>
       `;
     }
 
@@ -3020,9 +3046,8 @@
         return;
       }
       const btn = document.getElementById('btn-voice-record');
-      const langSel = document.getElementById('voice-lang-select');
       const rec = new SpeechRec();
-      rec.lang = langSel ? langSel.value : 'ar-BH';
+      rec.lang = state.lang === 'en' ? 'en-US' : 'ar-BH';
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       if (btn) btn.classList.add('bg-rose-600', 'animate-pulse');
@@ -4636,7 +4661,7 @@
         const minP = vals.length ? Math.min(...vals) : 0;
         const maxP = vals.length ? Math.max(...vals) : minP;
         const minStore = state.stores.find(s => Number(p.prices[s.id]) === minP);
-        const qty = row.qty || 1;
+        const qty = row.enabled ? Math.max(0, Number(row.qty || 0)) : 0;
         const pct = maxP > minP ? Math.round(((maxP - minP) / maxP) * 100) : 0;
         const itemSavings = Math.max(0, (maxP - minP) * qty);
         const isDeal = dealIds.has(p.id);
@@ -4663,7 +4688,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" onclick="adjFamilyDraftQty(${idx}, -1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">−</button>
-              <span class="text-base font-black text-white min-w-[24px] text-center">${row.qty}</span>
+              <span class="text-base font-black text-white min-w-[24px] text-center">${qty}</span>
               <button type="button" onclick="adjFamilyDraftQty(${idx}, 1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">+</button>
             </div>
           </div>`;
@@ -4694,25 +4719,31 @@
 
     function toggleFamilyDraftItem(idx) {
       if (!window._familyDraft || !window._familyDraft[idx]) return;
-      window._familyDraft[idx].enabled = !window._familyDraft[idx].enabled;
+      const nextEnabled = !window._familyDraft[idx].enabled;
+      window._familyDraft[idx].enabled = nextEnabled;
+      window._familyDraft[idx].qty = nextEnabled ? (Number(window._familyDraft[idx].qty || 0) > 0 ? Number(window._familyDraft[idx].qty) : 1) : 0;
       renderFamilyPage();
     }
 
     function selectAllFamilyDraft(flag) {
       if (!window._familyDraft) {
-        window._familyDraft = Object.entries(FAMILY_PRESET_BASE).map(([id, qty]) => ({ id, qty, enabled: !!flag }));
+        window._familyDraft = Object.entries(FAMILY_PRESET_BASE).map(([id, qty]) => ({ id, qty: flag ? qty : 0, enabled: !!flag }));
       } else {
-        window._familyDraft.forEach(r => { r.enabled = !!flag; });
+        window._familyDraft.forEach(r => {
+          r.enabled = !!flag;
+          r.qty = flag ? (Number(r.qty || 0) > 0 ? Number(r.qty) : 1) : 0;
+        });
       }
       renderFamilyPage();
     }
 
     function adjFamilyDraftQty(idx, delta) {
       if (!window._familyDraft || !window._familyDraft[idx]) return;
-      const next = (window._familyDraft[idx].qty || 1) + delta;
+      const cur = window._familyDraft[idx].enabled ? Number(window._familyDraft[idx].qty || 0) : 0;
+      const next = cur + delta;
       if (next <= 0) {
         window._familyDraft[idx].enabled = false;
-        window._familyDraft[idx].qty = 1;
+        window._familyDraft[idx].qty = 0;
       } else {
         window._familyDraft[idx].qty = Math.min(20, next);
         window._familyDraft[idx].enabled = true;
