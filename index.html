@@ -1691,9 +1691,12 @@
           liveBadge.textContent = isEn ? 'Live ✓' : 'مباشر ✓';
         }
       }
+      const hasClock = /\d{2}:\d{2}/.test(String(rawUpdated));
       setTxt(
         'top-price-updated-text',
-        isEn ? `Last Data Update: ${dateStr} · ${timeStr}` : `آخر تحديث للأسعار: ${dateStr} • ${timeStr}`
+        isEn
+          ? (hasClock ? `Last Data Update: ${dateStr} · ${timeStr}` : `Last Data Update: ${dateStr}`)
+          : (hasClock ? `آخر تحديث للأسعار: ${dateStr} • ${timeStr}` : `آخر تحديث للأسعار: ${dateStr}`)
       );
     }
 
