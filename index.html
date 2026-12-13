@@ -3095,7 +3095,7 @@
       const q = state.searchQuery.trim().toLowerCase();
       let variants = state.products.filter(p => {
         const matchCat = state.selectedCategory === 'ALL'
-          || (state.selectedCategory === 'FAVORITES' ? isFavorite(p.id) : p.category === state.selectedCategory);
+          || (state.selectedCategory === 'FAVORITES' ? state.favorites.includes(p.id) : p.category === state.selectedCategory);
         const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.nameEn && p.nameEn.toLowerCase().includes(q));
         return matchCat && matchSearch && getProductGroup(p).key === groupKey;
       });
