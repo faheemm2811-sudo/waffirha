@@ -252,7 +252,7 @@
             <div id="btn-order-now-sub" class="text-xs font-extrabold opacity-85">تصفّح 1,164 سلعة وقارن أرخص سوبرماركت</div>
           </div>
         </div>
-        <span class="text-xl font-black">←</span>
+        <span id="btn-order-now-arrow" class="text-xl font-black">←</span>
       </button>
 
       <!-- Clean 3x2 Grid of 6 Full-Page Icon Tiles -->
@@ -310,7 +310,7 @@
             <div id="btn-home-voice-sub" data-ar="تكلّم أو اكتب أغراضك — أضف، بدّل، أو حدد ميزانية" data-en="Speak or type your groceries — add, swap, or set a budget" class="text-xs font-semibold text-purple-200/85 mt-0.5">تكلّم أو اكتب أغراضك — أضف، بدّل، أو حدد ميزانية</div>
           </div>
         </div>
-        <span class="text-lg font-black text-emerald-300">←</span>
+        <span id="btn-home-voice-arrow" class="text-lg font-black text-emerald-300">←</span>
       </button>
 
       <!-- Hidden compatibility hooks for legacy JS references -->
@@ -536,10 +536,9 @@
 
         <div id="bulletin-store-filters" class="flex flex-wrap items-center gap-2 pb-1"></div>
 
-        <div id="bulletin-cart-summary" class="hidden rounded-2xl bg-[#160C2A] border border-[#F5B82E]/45 p-3.5 sm:p-4 space-y-2.5"></div>
-
         <div id="bulletin-list" class="space-y-2.5"></div>
       </div>
+      <div id="bulletin-cart-summary" class="hidden fixed bottom-3 inset-x-3 z-40 max-w-3xl mx-auto rounded-2xl bg-[#160C2A]/95 backdrop-blur-md border border-[#F5B82E]/60 shadow-[0_12px_32px_rgba(0,0,0,0.65)] px-3.5 py-2.5 flex items-center justify-between gap-3"></div>
     </section>
 
     <!-- VIEW: WHATSAPP GROCERY LIST PASTE (STANDALONE FULL PAGE) -->
@@ -1437,6 +1436,12 @@
       _setI18n('cart-page-sub', 'Review your items, adjust quantities, and compare the cheapest store', 'اطلع على مشترياتك، عدّل الكميات، وقارن أرخص سوبرماركت');
       _setI18n('btn-submit-checkout', '✅ Place Order', '✅ تنفيذ الطلب');
       _setI18n('assistant-lang-lbl', 'Voice language:', 'لغة الصوت:');
+      _setI18n('voice-toggle-label', state.livingVoiceOn ? 'Voice On' : 'Voice', state.livingVoiceOn ? 'الصوت مفعّل' : 'الصوت');
+      _setI18n('footer-copyright',
+        '© 2026 Waffirha · Bahrain — All design & code rights reserved. Store & product names are trademarks of their owners and shown for indicative comparison only.',
+        '© 2026 وَفّرها · البحرين — جميع الحقوق محفوظة للتصميم والبرمجة. أسماء المتاجر والمنتجات علامات تجارية مملوكة لأصحابها وتُعرض للمقارنة الاسترشادية فقط');
+      _setI18n('btn-order-now-arrow', '→', '←');
+      _setI18n('btn-home-voice-arrow', '→', '←');
       const _ocb = document.getElementById('offers-count-badge');
       if (_ocb && /\d/.test(_ocb.textContent)) {
         const _n = _ocb.textContent.replace(/[^0-9,]/g, '');
@@ -3189,44 +3194,35 @@
         box.innerHTML = '';
         return;
       }
-      box.classList.remove('hidden');
-      const comp = calculateComparison();
-      const bestStoreId = comp ? comp.best.id : null;
-      const bestStore = comp ? comp.best.name : '';
-      let sumItems = 0;
-      const rowsHtml = entries.map(([pid, qty]) => {
+      const dealPriceById = {};
+      if (typeof getBulletinItems === 'function') {
+        getBulletinItems().forEach(it => {
+          if (it && it.product && dealPriceById[it.product.id] === undefined) {
+            dealPriceById[it.product.id] = Number(it.storePrice);
+          }
+        });
+      }
+      let totalQty = 0;
+      let dealsTotal = 0;
+      entries.forEach(([pid, qty]) => {
+        totalQty += qty;
         const p = state.products.find(x => x.id === pid);
-        if (!p) return '';
-        const unitP = (bestStoreId && p.prices && p.prices[bestStoreId] != null)
-          ? Number(p.prices[bestStoreId])
+        if (!p) return;
+        const unitP = dealPriceById[pid] !== undefined
+          ? dealPriceById[pid]
           : Math.min(...Object.values(p.prices).map(Number));
-        sumItems += unitP * qty;
-        return `<div class="flex items-center justify-between gap-2.5 rounded-xl bg-[#22133F]/90 border border-purple-400/25 px-3 py-2.5">
-          <div class="min-w-0 flex-1">
-            <div class="text-sm font-extrabold text-white leading-snug">${getProductName(p)}</div>
-            <div class="text-xs font-black text-[#FDE68A] mt-0.5">${formatPrice(unitP)} × ${qty} = ${formatPrice(unitP * qty)}</div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="adjBulletinCartQty('${pid}', -1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center">−</button>
-            <span class="text-base font-black text-white min-w-[22px] text-center">${qty}</span>
-            <button type="button" onclick="adjBulletinCartQty('${pid}', 1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center">+</button>
-          </div>
-        </div>`;
-      }).join('');
-      const displayTotal = comp ? comp.best.total : sumItems;
-
+        dealsTotal += unitP * qty;
+      });
+      box.classList.remove('hidden');
       box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-sm sm:text-base font-black text-[#FDE68A]">${isEn ? `🛒 Selected Items (${entries.length})` : `🛒 مشترياتك المختارة (${entries.length})`}</div>
-          <div class="text-sm sm:text-base font-black text-emerald-300">${isEn ? 'Total:' : 'الإجمالي:'} ${formatPrice(displayTotal)}</div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-black text-white leading-tight">${isEn ? `🛒 ${totalQty} items` : `🛒 ${totalQty} أغراض`}</div>
+          <div class="text-xs sm:text-sm font-black text-[#FDE68A]">${isEn ? 'Total:' : 'الإجمالي:'} ${formatPrice(dealsTotal)}</div>
         </div>
-        <div class="space-y-2 max-h-64 overflow-y-auto pr-0.5">${rowsHtml}</div>
-        ${bestStore ? `<div class="text-xs sm:text-sm text-purple-200 font-bold">${isEn ? 'Cheapest store for your basket:' : 'أرخص متجر لسلتك:'} <span class="text-white font-black">${bestStore}</span></div>` : ''}
-        <button type="button" onclick="setActiveView('cart')" class="carpaint-gold-btn w-full text-[#120924] font-black py-3.5 px-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-[0.99]">
-          ${isEn ? '🛒 View Basket & Complete Order →' : '🛒 عرض السلة وإتمام الطلب ←'}
+        <button type="button" onclick="setActiveView('cart')" class="carpaint-gold-btn text-[#120924] font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shadow-md active:scale-95 transition">
+          ${isEn ? 'View Basket & Order →' : 'عرض السلة والطلب ←'}
         </button>`;
     }
-
     function setBulletinStore(storeName) {
       state.bulletinStore = storeName;
       renderBulletin();
