@@ -4486,6 +4486,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
+      syncPwaBanner();
       const params = new URLSearchParams(window.location.search);
       const drvToken = params.get('driver_order');
       const trkToken = params.get('track_order');
