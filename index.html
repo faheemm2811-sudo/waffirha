@@ -353,7 +353,7 @@
         <div id="categories-section" class="space-y-1.5">
           <div class="flex items-center justify-between">
             <h3 id="cat-section-title" class="text-xs font-black text-purple-200">الأقسام</h3>
-            <button type="button" onclick="state.selectedCategory='ALL'; state.showAllCatalog=true; renderCategories(); renderProducts();" class="text-xs font-bold text-[#FDE68A] hover:underline" id="cat-view-all">عرض الكل</button>
+            <button type="button" onclick="viewAllCatalogItems()" class="px-2.5 py-1 rounded-lg bg-[#241342] hover:bg-[#321B59] border border-[#F5B82E]/40 text-xs font-extrabold text-[#FDE68A] transition" id="cat-view-all">عرض الكل</button>
           </div>
           <div class="relative">
             <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth py-1 pl-8 pr-1"></div>
@@ -4850,6 +4850,23 @@
 
   
     // === V33 FULL-PAGE CATALOG CONTROLLER & HOME SEARCH SYNC ===
+    function viewAllCatalogItems() {
+      state.selectedCategory = 'ALL';
+      state.showAllCatalog = true;
+      state.searchQuery = '';
+      const catInp = document.getElementById('catalog-search-input');
+      const homeInp = document.getElementById('search-input');
+      if (catInp) catInp.value = '';
+      if (homeInp) homeInp.value = '';
+      renderCategories();
+      renderProducts();
+      const grid = document.getElementById('products-grid');
+      if (grid && typeof grid.scrollIntoView === 'function') {
+        grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      showToast(state.lang === 'en' ? 'Showing all categories & products' : 'تم عرض جميع الأقسام والمنتجات');
+    }
+
     function openCatalogPage(categoryName) {
       state.selectedCategory = categoryName || 'ALL';
       state.curtainOpen = true;
