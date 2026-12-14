@@ -3418,7 +3418,10 @@
             </div>
           </div>
           <div class="flex items-center gap-2.5 shrink-0">
-            <div class="text-sm sm:text-base font-black text-[#FDE68A]">${formatPrice(it.storePrice)}</div>
+            <div class="text-end">
+              ${(it.savePct >= 3 && it.avgOther && it.avgOther > it.storePrice + 0.001) ? `<div class="text-[11px] text-purple-300/70 line-through leading-tight">${formatPrice(it.avgOther)}</div>` : ''}
+              <div class="text-sm sm:text-base font-black text-[#FDE68A]">${formatPrice(it.storePrice)}</div>
+            </div>
             ${actionHtml}
           </div>
         </div>`;
@@ -3458,10 +3461,10 @@
         items = state.products.map(p => {
           const vals = Object.values(p.prices || {}).map(Number).filter(v => v > 0);
           const minP = vals.length ? Math.min(...vals) : 0;
-          const maxP = vals.length ? Math.max(...vals) : minP;
+          const avgOther = vals.length > 1 ? (vals.reduce((a, b) => a + b, 0) - minP) / (vals.length - 1) : minP;
           const minStore = state.stores.find(s => Number(p.prices[s.id]) === minP);
-          const savePct = maxP > minP ? Math.round(((maxP - minP) / maxP) * 100) : 0;
-          return { product: p, storePrice: minP, storeName: minStore ? minStore.name : '', savePct };
+          const savePct = avgOther > minP ? Math.round(((avgOther - minP) / avgOther) * 100) : 0;
+          return { product: p, storePrice: minP, avgOther, storeName: minStore ? minStore.name : '', savePct };
         }).sort((a, b) => b.savePct - a.savePct).slice(0, 6);
       }
 
@@ -3492,7 +3495,10 @@
               <div class="text-xs font-bold text-white leading-snug line-clamp-2">${getProductName(p)}</div>
             </div>
             <div class="flex items-center justify-between gap-1 pt-1 border-t border-purple-400/15">
-              <span class="text-xs sm:text-sm font-black text-[#FDE68A]">${formatPrice(it.storePrice)}</span>
+              <div>
+                ${(it.savePct >= 3 && it.avgOther && it.avgOther > it.storePrice + 0.001) ? `<div class="text-[10px] text-purple-300/70 line-through leading-none mb-0.5">${formatPrice(it.avgOther)}</div>` : ''}
+                <span class="text-xs sm:text-sm font-black text-[#FDE68A]">${formatPrice(it.storePrice)}</span>
+              </div>
               ${btnHtml}
             </div>
           </div>`;
