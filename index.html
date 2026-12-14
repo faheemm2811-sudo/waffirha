@@ -2689,7 +2689,7 @@
             .map(([, v]) => Number(v));
           const avgOther = others.length ? others.reduce((a, b) => a + b, 0) / others.length : storePrice;
           const savePct = avgOther > storePrice ? Math.round(((avgOther - storePrice) / avgOther) * 100) : 0;
-          items.push({ product: p, storeName, storeId: stId, storePrice, savePct });
+          items.push({ product: p, storeName, storeId: stId, storePrice, avgOther, savePct });
         });
       });
       items.sort((a, b) => (b.savePct - a.savePct) || (a.storePrice - b.storePrice));
@@ -3476,8 +3476,8 @@
         const stLabel = stObj ? getStoreName(stObj) : (it.storeName || '');
         const qty = state.cart[p.id] || 0;
         const pctBadge = it.savePct >= 3
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[10px] font-black">${isEn ? `-${it.savePct}%` : `أرخص ${it.savePct}%`}</span>`
-          : `<span class="px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-400/30 text-purple-200 text-[10px] font-bold">${isEn ? '✓ Live' : '✓ مباشر'}</span>`;
+          ? `<span class="inline-block whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[10px] font-black">${isEn ? `Save ${it.savePct}%` : `أرخص ${it.savePct}%`}</span>`
+          : `<span class="inline-block whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-purple-500/25 border border-purple-400/30 text-purple-200 text-[10px] font-bold">${isEn ? '✓ Live' : '✓ مباشر'}</span>`;
         const btnHtml = qty > 0
           ? `<div class="flex items-center gap-1">
               <button type="button" onclick="adjHomeDealQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-[#2D1854] border border-purple-400/35 text-white font-black text-sm flex items-center justify-center">−</button>
@@ -3488,11 +3488,11 @@
         return `
           <div class="min-w-[165px] max-w-[165px] rounded-2xl bg-gradient-to-b from-[#26124A]/95 to-[#160A2E]/95 border border-purple-400/30 p-3 flex flex-col justify-between gap-2 shrink-0 shadow">
             <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center justify-start">
                 ${pctBadge}
-                <span class="text-[10px] text-purple-200/80 truncate">${stLabel}</span>
               </div>
               <div class="text-xs font-bold text-white leading-snug line-clamp-2">${getProductName(p)}</div>
+              <div class="text-[11px] text-purple-200/80 leading-snug">${stLabel}</div>
             </div>
             <div class="flex items-center justify-between gap-1 pt-1 border-t border-purple-400/15">
               <div>
