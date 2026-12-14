@@ -128,6 +128,14 @@
     [id^="modal-"] {
       overscroll-behavior: contain;
     }
+
+    @keyframes waffirhaSheen { 0% { transform: translateX(130%); } 100% { transform: translateX(-130%); } }
+    .waffirha-sheen { position: relative; overflow: hidden; }
+    .waffirha-sheen::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%);
+      animation: waffirhaSheen 3.8s infinite;
+    }
   </style>
 </head>
 <body class="text-slate-100 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#090512] via-[#120924] to-[#080410] pb-32 sm:pb-0">
@@ -221,7 +229,7 @@
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
           <span id="top-price-updated-text" class="leading-snug break-words">آخر تحديث للأسعار: جاري التحميل...</span>
         </div>
-        <span id="top-price-auto-badge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black text-[10px] shrink-0">مباشر ✓</span>
+        <span id="top-price-auto-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 font-black text-[10px] shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span><span>مباشر ✓</span></span>
       </div>
 
       <!-- Clean Hero Box with Original Vegetable Basket & Search-Only Rectangle -->
@@ -250,7 +258,7 @@
 
       <!-- Separated Primary CTA: Big Prominent "اطلب الآن" Button -->
       <button id="btn-order-now" type="button" onclick="openCatalogPage('ALL')"
-        class="carpaint-gold-btn w-full rounded-2xl py-4 px-5 flex items-center justify-between gap-3 text-[#120924] shadow-[0_10px_28px_rgba(245,184,46,0.32)] active:scale-[0.99] transition">
+        class="carpaint-gold-btn waffirha-sheen w-full rounded-2xl py-4 px-5 flex items-center justify-between gap-3 text-[#120924] shadow-[0_10px_28px_rgba(245,184,46,0.32)] active:scale-[0.99] transition">
         <div class="flex items-center gap-3 text-start">
           <span class="w-11 h-11 rounded-xl bg-[#120924]/15 flex items-center justify-center text-2xl shrink-0">🛒</span>
           <div>
@@ -260,6 +268,15 @@
         </div>
         <span id="btn-order-now-arrow" class="text-xl font-black">←</span>
       </button>
+
+      <!-- Live Hot Deals Carousel on Home -->
+      <div id="home-hot-deals-wrap" class="space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <span id="home-hot-deals-title" class="text-xs sm:text-sm font-black text-white flex items-center gap-1.5" data-ar="🔥 أقوى عروض اليوم" data-en="🔥 Today's Top Deals">🔥 أقوى عروض اليوم</span>
+          <button type="button" onclick="openDailyBulletinModal()" id="home-hot-deals-all" class="text-xs font-extrabold text-[#FDE68A] hover:underline" data-ar="عرض الكل ←" data-en="See all →">عرض الكل ←</button>
+        </div>
+        <div id="home-hot-deals-strip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
 
       <!-- Clean 3x2 Grid of 6 Full-Page Icon Tiles -->
       <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
@@ -3408,8 +3425,83 @@
       }).join('');
     }
 
+    function addFromHomeDeal(pid) {
+      state.cart[pid] = (state.cart[pid] || 0) + 1;
+      saveState();
+      renderAll();
+      const p = state.products.find(x => x.id === pid);
+      if (p) showToast((state.lang === 'en' ? 'Added: ' : 'تمت الإضافة: ') + getProductName(p));
+    }
+
+    function adjHomeDealQty(pid, delta) {
+      const next = (state.cart[pid] || 0) + delta;
+      if (next <= 0) delete state.cart[pid];
+      else state.cart[pid] = Math.min(20, next);
+      saveState();
+      renderAll();
+    }
+
+    function renderHomeHotDeals() {
+      const strip = document.getElementById('home-hot-deals-strip');
+      if (!strip) return;
+      const isEn = state.lang === 'en';
+      const titleEl = document.getElementById('home-hot-deals-title');
+      const allEl = document.getElementById('home-hot-deals-all');
+      if (titleEl) titleEl.textContent = isEn ? "🔥 Today's Top Deals" : '🔥 أقوى عروض اليوم';
+      if (allEl) allEl.textContent = isEn ? 'See all →' : 'عرض الكل ←';
+
+      let items = [];
+      if (typeof getBulletinItems === 'function') {
+        items = getBulletinItems().slice().sort((a, b) => (b.savePct || 0) - (a.savePct || 0)).slice(0, 6);
+      }
+      if (!items.length && Array.isArray(state.products)) {
+        items = state.products.map(p => {
+          const vals = Object.values(p.prices || {}).map(Number).filter(v => v > 0);
+          const minP = vals.length ? Math.min(...vals) : 0;
+          const maxP = vals.length ? Math.max(...vals) : minP;
+          const minStore = state.stores.find(s => Number(p.prices[s.id]) === minP);
+          const savePct = maxP > minP ? Math.round(((maxP - minP) / maxP) * 100) : 0;
+          return { product: p, storePrice: minP, storeName: minStore ? minStore.name : '', savePct };
+        }).sort((a, b) => b.savePct - a.savePct).slice(0, 6);
+      }
+
+      const storeObjByAr = Object.fromEntries((state.stores || []).map(s => [s.name, s]));
+      strip.innerHTML = items.map(it => {
+        const p = it.product;
+        if (!p) return '';
+        const stObj = storeObjByAr[it.storeName];
+        const stLabel = stObj ? getStoreName(stObj) : (it.storeName || '');
+        const qty = state.cart[p.id] || 0;
+        const pctBadge = it.savePct >= 3
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[10px] font-black">${isEn ? `-${it.savePct}%` : `أرخص ${it.savePct}%`}</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-400/30 text-purple-200 text-[10px] font-bold">${isEn ? '✓ Live' : '✓ مباشر'}</span>`;
+        const btnHtml = qty > 0
+          ? `<div class="flex items-center gap-1">
+              <button type="button" onclick="adjHomeDealQty('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-[#2D1854] border border-purple-400/35 text-white font-black text-sm flex items-center justify-center">−</button>
+              <span class="text-xs font-black text-emerald-300 min-w-[16px] text-center">${qty}</span>
+              <button type="button" onclick="adjHomeDealQty('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-500/25 border border-emerald-400/45 text-emerald-300 font-black text-sm flex items-center justify-center">+</button>
+            </div>`
+          : `<button type="button" onclick="addFromHomeDeal('${p.id}')" class="px-2.5 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black transition active:scale-95">${isEn ? '+ Add' : '+ أضف'}</button>`;
+        return `
+          <div class="min-w-[165px] max-w-[165px] rounded-2xl bg-gradient-to-b from-[#26124A]/95 to-[#160A2E]/95 border border-purple-400/30 p-3 flex flex-col justify-between gap-2 shrink-0 shadow">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                ${pctBadge}
+                <span class="text-[10px] text-purple-200/80 truncate">${stLabel}</span>
+              </div>
+              <div class="text-xs font-bold text-white leading-snug line-clamp-2">${getProductName(p)}</div>
+            </div>
+            <div class="flex items-center justify-between gap-1 pt-1 border-t border-purple-400/15">
+              <span class="text-xs sm:text-sm font-black text-[#FDE68A]">${formatPrice(it.storePrice)}</span>
+              ${btnHtml}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
     function renderAll() {
       applyLanguageChrome();
+      renderHomeHotDeals();
       renderTopAlert();
       updateBulletinBadge();
       renderVerifiedCarousel();
