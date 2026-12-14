@@ -137,6 +137,8 @@
       animation: waffirhaSheen 3.8s infinite;
     }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="text-slate-100 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#090512] via-[#120924] to-[#080410] pb-32 sm:pb-0">
 
@@ -911,6 +913,7 @@
             <h2 id="driver-portal-title" class="text-base font-black text-white">بوابة المندوبين المستقلين (إسناد وتنفيذ الطلبات)</h2>
             <p id="driver-portal-sub" class="text-xs text-purple-200/80">استلم الطلبات المسندة في محافظتك، أكّد توفر كل منتج، وحدّث حالة التوصيل للعميل</p>
           </div>
+          <span id="driver-cloud-badge" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-amber-500/15 text-[#FDE68A] border border-amber-400/35">🟡 مزامنة محلية</span>
         </div>
 
         <form id="form-driver-online" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-[#140B29]/90 p-3 rounded-2xl border border-purple-400/30">
@@ -3895,9 +3898,18 @@
       e.target.reset();
     });
 
+    function normalizeGovKey(g) {
+      const s = String(g || '').trim().toLowerCase();
+      if (s === 'capital' || s.includes('عاصمة')) return 'capital';
+      if (s === 'muharraq' || s.includes('محرق')) return 'muharraq';
+      if (s === 'northern' || s.includes('شمالية')) return 'northern';
+      if (s === 'southern' || s.includes('جنوبية')) return 'southern';
+      return s;
+    }
+
     function renderPublicDrivers() {
       const gov = document.getElementById('filter-driver-gov')?.value || 'capital';
-      const list = state.drivers.filter(d => d.gov === gov);
+      const list = state.drivers.filter(d => normalizeGovKey(d.gov) === normalizeGovKey(gov));
       const container = document.getElementById('public-drivers-list');
       if (list.length === 0) {
         container.innerHTML = `<div class="text-center py-4 text-xs text-slate-400">${t('noDriversInGov')}</div>`;
@@ -3955,8 +3967,10 @@
       const name = document.getElementById('drv-name').value.trim();
       const phone = document.getElementById('drv-phone').value.trim();
       const gov = document.getElementById('drv-gov')?.value;
-      state.drivers.push({ id: 'd_' + Date.now(), name, nameEn: name, phone, gov });
-      saveState(); renderAdminDrivers();
+      const newDrv = { id: 'd_' + Date.now(), name, nameEn: name, phone, gov };
+      state.drivers.push(newDrv);
+      saveState(); renderAdminDrivers(); renderPublicDrivers();
+      if (typeof fbSaveDriver === 'function') fbSaveDriver(newDrv);
       e.target.reset();
       showToast(t('driverAdded'));
     });
@@ -3964,8 +3978,10 @@
     document.getElementById('admin-drivers-list')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.del-drv-btn');
       if (!btn) return;
-      state.drivers = state.drivers.filter(d => d.id !== btn.dataset.delDrv);
-      saveState(); renderAdminDrivers();
+      const delId = btn.dataset.delDrv;
+      state.drivers = state.drivers.filter(d => d.id !== delId);
+      saveState(); renderAdminDrivers(); renderPublicDrivers();
+      if (typeof fbDeleteDriver === 'function') fbDeleteDriver(delId);
     });
 
     const GOV_COORDS = {
@@ -4004,6 +4020,192 @@
       else state.orders.unshift(order);
       state.activeOrderId = order.id;
       saveState();
+    }
+
+    // --- FIREBASE FIRESTORE REAL-TIME SYNC (waffirha-e154f) ---
+    const WAFFIRHA_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDO5eRPpaCEsZgj_1uFlsIAYJV1-e4eySw",
+      authDomain: "waffirha-e154f.firebaseapp.com",
+      projectId: "waffirha-e154f",
+      storageBucket: "waffirha-e154f.firebasestorage.app",
+      messagingSenderId: "1068553797397",
+      appId: "1:1068553797397:web:3b68747d507f6c69dcf31c"
+    };
+    let _fbDb = null;
+    let _fbOrdersUnsub = null;
+    let _fbDriversUnsub = null;
+
+    function updateCloudSyncBadge(connected) {
+      const badge = document.getElementById('driver-cloud-badge');
+      if (!badge) return;
+      const isEn = state.lang === 'en';
+      if (connected) {
+        badge.className = 'text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-500/20 text-[#34D399] border border-emerald-400/45';
+        badge.textContent = isEn ? '🟢 Live Cloud Sync' : '🟢 متصل بالسحابة مباشرة';
+      } else {
+        badge.className = 'text-[11px] font-black px-2.5 py-1 rounded-full bg-amber-500/15 text-[#FDE68A] border border-amber-400/35';
+        badge.textContent = isEn ? '🟡 Local Mode' : '🟡 مزامنة محلية';
+      }
+    }
+
+    function updateNavOrderBadge() {
+      const badge = document.getElementById('nav-order-badge');
+      if (!badge) return;
+      const activeCount = (state.orders || []).filter(o => (o.statusStep || 0) < 3).length;
+      badge.classList.toggle('hidden', activeCount === 0);
+      badge.textContent = String(activeCount);
+    }
+
+    function sanitizeForFirestore(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    async function fbSaveOrder(order) {
+      if (!_fbDb || !order || !order.id) return false;
+      try {
+        const payload = sanitizeForFirestore({
+          ...order,
+          createdAt: order.createdAt || Date.now(),
+          updatedAt: Date.now()
+        });
+        await _fbDb.collection('orders').doc(String(order.id)).set(payload, { merge: true });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function fbDeleteOrder(orderId) {
+      if (!_fbDb || !orderId) return false;
+      try {
+        await _fbDb.collection('orders').doc(String(orderId)).delete();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function fbClaimOrder(orderId, driverObj) {
+      if (!_fbDb || !orderId) return { ok: true, localOnly: true };
+      const ref = _fbDb.collection('orders').doc(String(orderId));
+      try {
+        const res = await _fbDb.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists) {
+            const localOrder = state.orders.find(o => o.id === orderId);
+            if (!localOrder) return { ok: false };
+            const next = sanitizeForFirestore({
+              ...localOrder,
+              driverName: driverObj.name,
+              driverPhone: driverObj.phone,
+              statusStep: Math.max(1, Number(localOrder.statusStep || 0)),
+              createdAt: localOrder.createdAt || Date.now(),
+              updatedAt: Date.now()
+            });
+            tx.set(ref, next);
+            return { ok: true, order: next };
+          }
+          const cur = snap.data() || {};
+          if (cur.driverName && cur.driverName !== driverObj.name) {
+            return { ok: false, conflict: true, driverName: cur.driverName };
+          }
+          const nextStep = Math.max(1, Number(cur.statusStep || 0));
+          tx.set(ref, {
+            driverName: driverObj.name,
+            driverPhone: driverObj.phone,
+            statusStep: nextStep,
+            updatedAt: Date.now()
+          }, { merge: true });
+          return { ok: true, order: { ...cur, id: snap.id, driverName: driverObj.name, driverPhone: driverObj.phone, statusStep: nextStep } };
+        });
+        return res;
+      } catch (e) {
+        return { ok: true, localOnly: true };
+      }
+    }
+
+    async function fbSaveDriver(driver) {
+      if (!_fbDb || !driver || !driver.id) return false;
+      try {
+        await _fbDb.collection('drivers').doc(String(driver.id)).set(sanitizeForFirestore({
+          ...driver,
+          updatedAt: Date.now()
+        }), { merge: true });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function fbDeleteDriver(driverId) {
+      if (!_fbDb || !driverId) return false;
+      try {
+        await _fbDb.collection('drivers').doc(String(driverId)).delete();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function fbFetchOrderById(orderId) {
+      if (!_fbDb || !orderId) return null;
+      try {
+        const snap = await _fbDb.collection('orders').doc(String(orderId)).get();
+        return snap.exists ? { ...snap.data(), id: snap.id } : null;
+      } catch (e) { return null; }
+    }
+
+    function initWaffirhaFirebase() {
+      try {
+        if (!window.firebase || typeof window.firebase.firestore !== 'function') {
+          updateCloudSyncBadge(false);
+          return false;
+        }
+        const app = (window.firebase.apps && window.firebase.apps.length)
+          ? window.firebase.app()
+          : window.firebase.initializeApp(WAFFIRHA_FIREBASE_CONFIG);
+        _fbDb = window.firebase.firestore(app);
+        updateCloudSyncBadge(true);
+
+        if (_fbOrdersUnsub) _fbOrdersUnsub();
+        _fbOrdersUnsub = _fbDb.collection('orders').orderBy('createdAt', 'desc').limit(50)
+          .onSnapshot((snapshot) => {
+            const remoteOrders = [];
+            snapshot.forEach(doc => {
+              const d = doc.data();
+              if (d) remoteOrders.push({ ...d, id: d.id || doc.id });
+            });
+            state.orders = remoteOrders;
+            if (state.activeOrderId && !state.orders.some(o => o.id === state.activeOrderId)) {
+              state.activeOrderId = state.orders[0] ? state.orders[0].id : null;
+            } else if (!state.activeOrderId && state.orders[0]) {
+              state.activeOrderId = state.orders[0].id;
+            }
+            saveState();
+            updateNavOrderBadge();
+            if (state.activeView === 'tracking') renderTrackingView();
+            if (state.activeView === 'driver') renderDriverPortal();
+          }, () => {
+            updateCloudSyncBadge(false);
+          });
+
+        if (_fbDriversUnsub) _fbDriversUnsub();
+        _fbDriversUnsub = _fbDb.collection('drivers').onSnapshot((snapshot) => {
+          const remoteDrivers = [];
+          snapshot.forEach(doc => {
+            const d = doc.data();
+            if (d && d.name && d.phone) remoteDrivers.push({ ...d, id: d.id || doc.id, fromCloud: true });
+          });
+          const sheetOnly = (state.drivers || []).filter(d => d.fromSheet);
+          const merged = [...sheetOnly];
+          const seen = new Set(merged.map(d => normalizeBahrainPhone(d.phone)));
+          remoteDrivers.forEach(d => {
+            const ph = normalizeBahrainPhone(d.phone);
+            if (!seen.has(ph)) { seen.add(ph); merged.push(d); }
+          });
+          state.drivers = merged;
+          saveState();
+          renderPublicDrivers();
+          renderAdminDrivers();
+        }, () => {});
+
+        return true;
+      } catch (e) {
+        updateCloudSyncBadge(false);
+        return false;
+      }
     }
 
     function setActiveView(viewName) {
@@ -4077,7 +4279,9 @@
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
       order.confirmedSent = true;
+      order.updatedAt = Date.now();
       saveState();
+      fbSaveOrder(order);
       renderTrackingView();
       const driverLink = getOrderShareUrl('driver_order', order);
       const waTarget = order.driverPhone ? order.driverPhone.replace(/\D/g, '') : '';
@@ -4094,6 +4298,7 @@
         state.activeOrderId = state.orders[0] ? state.orders[0].id : null;
       }
       saveState();
+      fbDeleteOrder(orderId);
       renderTrackingView();
       renderDriverPortal();
       const badge = document.getElementById('nav-order-badge');
@@ -4469,7 +4674,9 @@
       }));
 
       const newOrder = {
-        id: 'WF-' + String(1000 + state.orders.length + 1),
+        id: 'WF-' + String(Math.floor(100000 + Math.random() * 900000)),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
         customerName: cName,
         customerPhone: cPhone,
         gov,
@@ -4495,6 +4702,7 @@
       state.customItems = [];
       if (typeof saveCustomItems === 'function') saveCustomItems([]);
       saveState();
+      fbSaveOrder(newOrder);
       if (typeof renderProducts === 'function') renderProducts();
       if (typeof renderCart === 'function') renderCart();
 
@@ -4513,8 +4721,11 @@
       const name = document.getElementById('drv-online-name').value.trim();
       const phone = document.getElementById('drv-online-phone').value.trim();
       const gov = document.getElementById('drv-online-gov').value;
-      state.drivers.push({ id: 'd_' + Date.now(), name, nameEn: name, phone, gov });
+      const newDrv = { id: 'd_' + Date.now(), name, nameEn: name, phone, gov };
+      try { localStorage.setItem('waffirha_my_driver', JSON.stringify(newDrv)); } catch (err) {}
+      state.drivers.push(newDrv);
       saveState();
+      fbSaveDriver(newDrv);
       e.target.reset();
       showToast(`أهلاً ${name}، تم تجهيز طلب تسجيلك لإرساله للإدارة`);
       renderDriverPortal();
@@ -4523,17 +4734,27 @@
       window.location.href = `mailto:wwaffirha@gmail.com?subject=${subj}&body=${body}`;
     });
 
-    document.getElementById('driver-orders-list').addEventListener('click', (e) => {
+    document.getElementById('driver-orders-list').addEventListener('click', async (e) => {
       const claimBtn = e.target.closest('[data-claim-order]');
       if (claimBtn) {
-        const order = state.orders.find(o => o.id === claimBtn.dataset.claimOrder);
-        const drv = state.drivers[state.drivers.length - 1];
+        const oid = claimBtn.dataset.claimOrder;
+        const order = state.orders.find(o => o.id === oid);
+        let myDrv = null;
+        try { myDrv = JSON.parse(localStorage.getItem('waffirha_my_driver') || 'null'); } catch (err) {}
+        const drv = myDrv || state.drivers[state.drivers.length - 1] || { name: 'مندوب متاح', phone: '' };
         if (order) {
-          order.driverName = drv ? drv.name : 'مندوب متاح';
-          order.driverPhone = drv ? drv.phone : '';
+          const res = await fbClaimOrder(oid, drv);
+          if (res && res.conflict) {
+            showToast(`عذراً، تم استلام الطلب مسبقاً بواسطة ${res.driverName}`);
+            return;
+          }
+          order.driverName = drv.name || 'مندوب متاح';
+          order.driverPhone = drv.phone || '';
           if (order.statusStep === 0) order.statusStep = 1;
+          order.updatedAt = Date.now();
           saveState(); renderDriverPortal();
-          showToast('تم إسناد الطلب لك بنجاح');
+          if (res && res.localOnly) fbSaveOrder(order);
+          showToast('تم إسناد الطلب لك بنجاح ✅');
         }
         return;
       }
@@ -4542,8 +4763,10 @@
         const order = state.orders.find(o => o.id === advBtn.dataset.advanceOrder);
         if (order && order.statusStep < 3) {
           order.statusStep += 1;
+          order.updatedAt = Date.now();
           saveState(); renderDriverPortal();
-          showToast('تم تحديث حالة الطلب للعميل');
+          fbSaveOrder(order);
+          showToast('تم تحديث حالة الطلب للعميل ✅');
         }
         return;
       }
@@ -4551,14 +4774,24 @@
       if (foundBtn) {
         const [oid, idx] = foundBtn.dataset.itemFound.split(':');
         const order = state.orders.find(o => o.id === oid);
-        if (order && order.items[idx]) { order.items[idx].status = 'found'; saveState(); renderDriverPortal(); }
+        if (order && order.items[idx]) {
+          order.items[idx].status = 'found';
+          order.updatedAt = Date.now();
+          saveState(); renderDriverPortal();
+          fbSaveOrder(order);
+        }
         return;
       }
       const unavailBtn = e.target.closest('[data-item-unavail]');
       if (unavailBtn) {
         const [oid, idx] = unavailBtn.dataset.itemUnavail.split(':');
         const order = state.orders.find(o => o.id === oid);
-        if (order && order.items[idx]) { order.items[idx].status = 'unavailable'; saveState(); renderDriverPortal(); }
+        if (order && order.items[idx]) {
+          order.items[idx].status = 'unavailable';
+          order.updatedAt = Date.now();
+          saveState(); renderDriverPortal();
+          fbSaveOrder(order);
+        }
       }
     });
 
@@ -4582,12 +4815,14 @@
       showToast('تم نسخ رابط التتبع للعميل');
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       renderAll();
       syncPwaBanner();
+      initWaffirhaFirebase();
       const params = new URLSearchParams(window.location.search);
       const drvToken = params.get('driver_order');
       const trkToken = params.get('track_order');
+      const directOrderId = params.get('order_id');
       if (drvToken) {
         const order = decodeOrderPayload(drvToken);
         if (order) {
@@ -4602,6 +4837,15 @@
           setActiveView('tracking');
           showToast(`تم تحديث تتبع الطلب ${order.id}`);
         } else { setActiveView('shop'); }
+      } else if (directOrderId) {
+        const remote = await fbFetchOrderById(directOrderId);
+        if (remote) {
+          upsertOrder(remote);
+          setActiveView('tracking');
+          showToast(`تم فتح تتبع الطلب ${remote.id}`);
+        } else {
+          setActiveView('shop');
+        }
       } else {
         setActiveView('shop');
       }
