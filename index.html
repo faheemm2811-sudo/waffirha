@@ -1477,7 +1477,7 @@
       });
       const bBtnTxt = document.getElementById('btn-bulletin-text');
       if (bBtnTxt) bBtnTxt.textContent = isEn ? "Today's Offers" : 'عروض اليوم';
-      const _bTxt = document.getElementById('btn-budget-text'); if (_bTxt) _bTxt.textContent = (state.activeBudget > 0) ? (isEn ? `Budget: ${formatPrice(state.activeBudget)}` : `ميزانيتك: ${formatPrice(state.activeBudget)}`) : (isEn ? 'By Your Budget' : 'سلتك حسب ميزانيتك');
+      const _bTxt = document.getElementById('btn-budget-text'); if (_bTxt) _bTxt.textContent = isEn ? 'By Your Budget' : 'سلتك حسب ميزانيتك';
       const hTabSearch = document.getElementById('hero-tab-search');
       if (hTabSearch) { const _sp = hTabSearch.querySelector('span'); if (_sp) _sp.textContent = isEn ? 'Family Basket' : 'سلة عائلية'; }
       if (typeof syncHeroCompareLabel === 'function') syncHeroCompareLabel();
@@ -1503,7 +1503,7 @@
       const oTitle = document.getElementById('offers-section-title');
       if (oTitle) oTitle.textContent = isEn ? 'All Groceries (Basket Decides)' : 'كل المنتجات (الحكم للسلة)';
       const bdgBtn = document.getElementById('btn-budget-text');
-      if (bdgBtn) bdgBtn.textContent = (state.activeBudget > 0) ? (isEn ? `Budget: ${formatPrice(state.activeBudget)}` : `ميزانيتك: ${formatPrice(state.activeBudget)}`) : (isEn ? 'By Your Budget' : 'سلتك حسب ميزانيتك');
+      if (bdgBtn) bdgBtn.textContent = isEn ? 'By Your Budget' : 'سلتك حسب ميزانيتك';
       const bdgTitle = document.getElementById('budget-modal-title');
       if (bdgTitle) bdgTitle.textContent = isEn ? 'Set Your Flexible Budget' : 'حدد ميزانيتك بحرية';
       const bdgDesc = document.getElementById('budget-modal-desc');
