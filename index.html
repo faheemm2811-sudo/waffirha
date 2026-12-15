@@ -2639,7 +2639,7 @@
       const customItemsHtml = customList.map(c => `
         <div class="flex items-center justify-between gap-2 text-xs sm:text-sm bg-amber-500/15 border border-amber-400/40 px-3 py-2 rounded-xl">
           <div class="min-w-0">
-            <div class="font-bold text-white truncate">${c.name}</div>
+            <div class="font-bold text-white leading-snug break-words">${c.name}</div>
             <div class="text-[10px] font-extrabold text-[#FDE68A]">${state.lang === 'en' ? 'Custom Item · Store Receipt' : 'طلب خاص للسائق · حسب الفاتورة'}</div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
@@ -2684,7 +2684,7 @@
           <div class="flex items-center justify-between gap-2 text-xs sm:text-sm bg-[#1A0E33]/90 border border-purple-400/20 px-3 py-2 rounded-xl">
             <div class="flex items-center gap-2 min-w-0">
               ${productThumbHtml(prod, 'w-7 h-7')}
-              <span class="font-bold text-white truncate">${getProductName(prod)}</span>
+              <span class="font-bold text-white leading-snug break-words">${getProductName(prod)}</span>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
               <div class="flex items-center gap-1">${priceBadgeHtml(itemVerified, true)}<span class="text-xs font-black text-[#34D399]">${formatPrice(bestPrice * qty)}</span></div>
@@ -3016,7 +3016,7 @@
           const prod = byId.get(it.id);
           const nm = prod ? getProductName(prod) : it.id;
           return `<div class="flex items-center justify-between gap-2 py-1.5 border-b border-purple-400/20 last:border-0 text-xs">
-            <span class="truncate font-bold text-white">${idx + 1}. ${nm}</span>
+            <span class="font-bold text-white leading-snug break-words">${idx + 1}. ${nm}</span>
             <span class="font-black text-[#34D399] shrink-0">${formatPrice(it.price)}</span>
           </div>`;
         }).join('');
@@ -3133,7 +3133,7 @@
         return `
           <div class="flex items-center justify-between gap-2 rounded-xl bg-[#241342]/70 border border-purple-400/20 px-3 py-2">
             <div class="min-w-0 flex-1">
-              <div class="font-bold text-white text-xs sm:text-sm truncate">${getProductName(p)}</div>
+              <div class="font-bold text-white text-xs sm:text-sm leading-snug break-words">${getProductName(p)}</div>
               <div class="text-[11px] text-purple-200/80 flex flex-wrap items-center gap-1.5 mt-0.5">
                 <span class="font-black text-[#FDE68A]">${formatPrice(minP * q)}</span>
                 <span>· ${minStore ? getStoreName(minStore) : ''}</span>
@@ -3455,7 +3455,7 @@
         const active = v.id === selectedId;
         return `<div class="flex items-center justify-between gap-2 p-3 rounded-2xl border ${active ? 'border-emerald-400/70 bg-emerald-950/45' : 'border-purple-400/25 bg-[#1A0D33]'}">
           <button type="button" onclick="selectGroupVariant('${groupKey}','${v.id}')" class="flex-1 text-start min-w-0">
-            <div class="text-xs sm:text-sm font-extrabold text-white truncate">${getProductName(v)}</div>
+            <div class="text-xs sm:text-sm font-extrabold text-white leading-snug break-words">${getProductName(v)}</div>
             <div class="flex flex-wrap items-center gap-1.5 mt-1">
               <span class="text-xs font-black text-[#FDE68A]">${formatPrice(minP)}</span>
               <span class="text-[11px] text-purple-200/80">· ${minStore ? getStoreName(minStore) : ''}</span>
@@ -5697,7 +5697,7 @@
         return `
           <div class="flex items-center justify-between gap-2 bg-[#241342]/75 border border-purple-400/20 rounded-xl px-2.5 py-1.5 text-xs">
             <div class="min-w-0 flex-1">
-              <div class="font-bold text-white truncate">${getProductName(p)}</div>
+              <div class="font-bold text-white leading-snug break-words">${getProductName(p)}</div>
               <div class="text-[11px] text-[#FDE68A] font-black">${formatPrice(unitP * q)}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -5710,7 +5710,7 @@
       }).join('') + customList.map(c => `
         <div class="flex items-center justify-between gap-2 bg-amber-950/35 border border-amber-400/30 rounded-xl px-2.5 py-1.5 text-xs">
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-[#FDE68A] truncate">${c.name} × ${c.qty || 1}</div>
+            <div class="font-bold text-[#FDE68A] leading-snug break-words">${c.name} × ${c.qty || 1}</div>
             <div class="text-[10px] text-amber-200/80">${isEn ? 'Custom item (receipt)' : 'طلب خاص (حسب الفاتورة)'}</div>
           </div>
           <button type="button" onclick="delCatalogCustomItem('${c.id}')" class="w-6 h-6 rounded-lg bg-rose-950/70 text-rose-200 text-xs font-bold shrink-0">✕</button>
