@@ -267,7 +267,7 @@
           <span class="w-11 h-11 rounded-xl bg-[#120924]/15 flex items-center justify-center text-2xl shrink-0">🛒</span>
           <div>
             <div id="btn-order-now-title" class="text-lg sm:text-xl font-black leading-tight">اطلب الآن</div>
-            <div id="btn-order-now-sub" class="text-xs font-extrabold opacity-85">تصفّح 1,164 سلعة وقارن أرخص سوبرماركت</div>
+            <div id="btn-order-now-sub" class="text-xs font-extrabold opacity-85">تصفّح 1,197 سلعة وقارن أرخص سوبرماركت</div>
           </div>
         </div>
         <span id="btn-order-now-arrow" class="text-xl font-black">←</span>
@@ -378,7 +378,7 @@
             <button type="button" onclick="setActiveView('shop')" class="px-3.5 py-2 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/35 text-xs font-extrabold transition" data-ar="← رجوع للرئيسية" data-en="→ Back to Home">← رجوع للرئيسية</button>
             <div>
               <h2 id="offers-section-title" class="text-base sm:text-lg font-black text-white leading-snug">🛒 تصفّح واطلب أغراضك</h2>
-              <span id="offers-count-badge" class="inline-flex items-center text-[11px] font-extrabold text-[#FDE68A] bg-purple-900/60 border border-[#F5B82E]/35 px-2.5 py-0.5 rounded-full mt-0.5">1,164 صنف</span>
+              <span id="offers-count-badge" class="inline-flex items-center text-[11px] font-extrabold text-[#FDE68A] bg-purple-900/60 border border-[#F5B82E]/35 px-2.5 py-0.5 rounded-full mt-0.5">1,197 صنف</span>
             </div>
           </div>
           <button type="button" onclick="setActiveView('cart')" class="carpaint-gold-btn text-[#120924] px-3.5 py-2 rounded-xl text-xs font-black transition" data-ar="سلتك ←" data-en="Your Basket →">سلتك ←</button>
@@ -1467,7 +1467,8 @@
       _setI18n('top-price-auto-badge', 'Live ✓', 'مباشر ✓');
       _setI18n('banner-subtitle', 'Find the cheapest supermarket & your savings in one tap', 'اعرف أرخص سوبرماركت وكم وفّرت بضغطة زر');
       _setI18n('btn-order-now-title', 'Order Now', 'اطلب الآن');
-      _setI18n('btn-order-now-sub', 'Browse 1,164 items & compare cheapest stores', 'تصفّح 1,164 سلعة وقارن أرخص سوبرماركت');
+      const _liveProdCount = ((state.products && state.products.length) ? state.products.length : 1197).toLocaleString('en-US');
+      _setI18n('btn-order-now-sub', `Browse ${_liveProdCount} items & compare cheapest stores`, `تصفّح ${_liveProdCount} سلعة وقارن أرخص سوبرماركت`);
       _setI18n('top-deals-pill-text', "Today's Deals", 'عروض اليوم');
       _setI18n('cart-page-title', '🛒 Smart Basket & Comparison', '🛒 سلتك الذكية والمقارنة');
       _setI18n('cart-page-sub', 'Review your items, adjust quantities, and compare the cheapest store', 'اطلع على مشترياتك، عدّل الكميات، وقارن أرخص سوبرماركت');
