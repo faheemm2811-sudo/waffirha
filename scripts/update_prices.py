@@ -81,6 +81,22 @@ ALOSRA_CATEGORY_URLS = [
     "https://www.alosraonline.com/baby-care.html",
 ]
 
+LULU_CATEGORY_URLS = [
+    "https://gcc.luluhypermarket.com/en-bh/grocery/",
+    "https://gcc.luluhypermarket.com/en-bh/fresh-food/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-rice-pasta-noodles/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-cooking-ingredients/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-cooking-ingredients-condiments/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-beverage/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-breakfast-spreads/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-canned-foods/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-frozen-food-ready-meals-snacks/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-household-laundry-essentials/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-household-cleaning-essentials/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-baby-products-baby-care/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-health-beauty-hair-care/",
+]
+
 PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TILDA/", [("p1", r"Tilda.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [("p4", r"Afia.{0,180}?(\d+\.\d{2,3})")]),
@@ -156,6 +172,22 @@ def clean_html_text(html):
     txt = rx_sub(r'<style[^>]*>.*?</style>', ' ', txt, flags=IGNORECASE | DOTALL)
     txt = rx_sub(r'<[^>]+>', ' ', txt)
     return rx_sub(r'\s+', ' ', txt)
+
+
+def extract_lulu_text(raw_html):
+    if not raw_html:
+        return ""
+    unesc = raw_html.replace('\\"', '"')
+    pairs = rx_findall(
+        r'"price"\s*:\s*"(\d+\.\d{2,3})"[^\}]{0,250}?"currency_type"\s*:\s*"bhd"[^\}]{0,250}?"absolute_url"\s*:\s*"/([^/"]+)/p/',
+        unesc,
+    )
+    lines = []
+    for price, slug in pairs:
+        title = slug.replace('-', ' ').strip()
+        if len(title) >= 5:
+            lines.append(f"{title} BHD {price}")
+    return "\n".join(lines)
 
 
 def fetch_bytes(url):
@@ -318,6 +350,17 @@ def main():
                 print(f"ALOSRA_CAT_ERR {url}: {exc}")
                 cache[url] = ''
         auto_match_text(cache[url], "أسواق الأسرة", matchers, by_id, stats, seen, verified_map)
+
+    for url in LULU_CATEGORY_URLS:
+        if url not in cache:
+            try:
+                raw = fetch_bytes(url).decode('utf-8', errors='ignore')
+                cache[url] = extract_lulu_text(raw)
+                time.sleep(random.uniform(0.5, 1.0))
+            except Exception as exc:
+                print(f"LULU_ERR {url}: {exc}")
+                cache[url] = ''
+        auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, seen, verified_map)
 
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
 
