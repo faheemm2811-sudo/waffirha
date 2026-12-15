@@ -65,14 +65,19 @@ ALOSRA_CATEGORY_URLS = [
     "https://www.alosraonline.com/food-cupboard.html",
     "https://www.alosraonline.com/food-cupboard.html?p=2",
     "https://www.alosraonline.com/food-cupboard.html?p=3",
+    "https://www.alosraonline.com/food-cupboard.html?p=4",
     "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html",
     "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html?p=2",
+    "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html?p=3",
     "https://www.alosraonline.com/beverages.html",
     "https://www.alosraonline.com/beverages.html?p=2",
+    "https://www.alosraonline.com/beverages.html?p=3",
     "https://www.alosraonline.com/household.html",
     "https://www.alosraonline.com/household.html?p=2",
+    "https://www.alosraonline.com/household.html?p=3",
     "https://www.alosraonline.com/frozen-food.html",
     "https://www.alosraonline.com/frozen-food.html?p=2",
+    "https://www.alosraonline.com/frozen-food.html?p=3",
     "https://www.alosraonline.com/vegetables.html",
     "https://www.alosraonline.com/fruits.html",
     "https://www.alosraonline.com/meat-seafood.html",
@@ -161,6 +166,10 @@ JAZIRA_EXTRA_URLS = [
     "https://www.aljazirasupermarkets.com/brand/JOHNSONS/",
     "https://www.aljazirasupermarkets.com/brand/VIMTO/",
     "https://www.aljazirasupermarkets.com/brand/TANG/",
+    "https://www.aljazirasupermarkets.com/brand/INDOMIE/",
+    "https://www.aljazirasupermarkets.com/brand/KNORR/",
+    "https://www.aljazirasupermarkets.com/brand/COCA%20COLA/",
+    "https://www.aljazirasupermarkets.com/brand/DANONE/",
 ]
 
 FLYER_SOURCES = [
@@ -363,16 +372,20 @@ def main():
                 cache[url] = ''
         auto_match_text(cache[url], "أسواق الأسرة", matchers, by_id, stats, seen, verified_map)
 
-    for url in LULU_CATEGORY_URLS:
-        if url not in cache:
-            try:
-                raw = fetch_bytes(url).decode('utf-8', errors='ignore')
-                cache[url] = extract_lulu_text(raw)
-                time.sleep(random.uniform(0.5, 1.0))
-            except Exception as exc:
-                print(f"LULU_ERR {url}: {exc}")
-                cache[url] = ''
-        auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, seen, verified_map)
+    for base_url in LULU_CATEGORY_URLS:
+        for pg in (1, 2, 3):
+            url = base_url if pg == 1 else f"{base_url}?page={pg}"
+            if url not in cache:
+                try:
+                    raw = fetch_bytes(url).decode('utf-8', errors='ignore')
+                    cache[url] = extract_lulu_text(raw)
+                    time.sleep(random.uniform(0.5, 1.0))
+                except Exception as exc:
+                    print(f"LULU_ERR {url}: {exc}")
+                    cache[url] = ''
+            if not cache[url]:
+                break
+            auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, seen, verified_map)
 
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
 
@@ -413,9 +426,10 @@ def main():
             for url in HYPERMAX_URLS:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(random.randint(2500, 3500))
-                    page.evaluate("window.scrollBy(0, 1200)")
-                    page.wait_for_timeout(1200)
+                    page.wait_for_timeout(random.randint(2200, 3200))
+                    for _ in range(4):
+                        page.evaluate("window.scrollBy(0, 1400)")
+                        page.wait_for_timeout(1000)
                     body_text = page.inner_text('body')
                     auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
                 except Exception as exc:
@@ -435,14 +449,14 @@ def main():
                                 print(f"CLIC_OPEN {store}: {flyer_links[0]}")
                                 page.goto(flyer_links[0], wait_until='domcontentloaded', timeout=25000)
                                 page.wait_for_timeout(4500)
-                        for _ in range(3):
+                        for _ in range(4):
                             page.evaluate("window.scrollBy(0, 1800)")
                             page.wait_for_timeout(1200)
                         imgs = page.eval_on_selector_all(
                             'img',
                             "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
                         )
-                        unique_imgs = list(dict.fromkeys(imgs))[:14]
+                        unique_imgs = list(dict.fromkeys(imgs))[:25]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)}")
                         for img_url in unique_imgs:
                             try:
