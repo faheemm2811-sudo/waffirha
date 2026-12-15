@@ -218,6 +218,29 @@ def extract_lulu_text(raw_html):
             lines.append(f"{title} BHD {price}")
     return "\n".join(lines)
 
+MEGAMART_PAGES = 20
+
+
+def extract_megamart_text(raw_html):
+    if not raw_html:
+        return ""
+    lines = []
+    try:
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(raw_html, 'html.parser')
+        for b in soup.select('.productBox'):
+            parts = list(b.stripped_strings)
+            if not parts:
+                continue
+            name = parts[0].strip()
+            for i, p in enumerate(parts):
+                if p == 'BD' and i + 2 < len(parts) and parts[i + 1].isdigit() and parts[i + 2].startswith('.'):
+                    lines.append(f"{name} BHD {parts[i + 1]}{parts[i + 2]}")
+                    break
+    except Exception:
+        pass
+    return "\n".join(lines)
+
 
 def fetch_bytes(url):
     req = Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
@@ -347,6 +370,14 @@ def main():
     stats = {'updated': 0, 'same': 0, 'miss': 0}
     seen = set()
     verified_map = {}
+    if os.path.exists(VERIFIED_PATH):
+        try:
+            with open(VERIFIED_PATH, 'r', encoding='utf-8') as vf:
+                old_ver = json.load(vf).get('verified', {})
+            for st_name, pid_list in old_ver.items():
+                verified_map[st_name] = {pid for pid in pid_list if pid in by_id}
+        except Exception as exc:
+            print(f"VERIFIED_LOAD_ERR: {exc}")
 
     for pid, store, url, pattern in HTML_SOURCES:
         if url not in cache:
@@ -394,6 +425,20 @@ def main():
             if not cache[url]:
                 break
             auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, seen, verified_map)
+
+    for pg in range(1, MEGAMART_PAGES + 1):
+        url = f"https://megamart.bh/en/catalogue/?page={pg}"
+        if url not in cache:
+            try:
+                raw = fetch_bytes(url).decode('utf-8', errors='ignore')
+                cache[url] = extract_megamart_text(raw)
+                time.sleep(random.uniform(0.8, 1.5))
+            except Exception as exc:
+                print(f"MEGAMART_ERR {url}: {exc}")
+                cache[url] = ''
+        if not cache[url]:
+            break
+        auto_match_text(cache[url], "ميغامارت", matchers, by_id, stats, seen, verified_map)
 
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
 
