@@ -97,6 +97,18 @@ LULU_CATEGORY_URLS = [
     "https://gcc.luluhypermarket.com/en-bh/grocery-health-beauty-hair-care/",
 ]
 
+HYPERMAX_URLS = [
+    "https://www.hypermax.com.bh/mafbhr/en/c/hypermaxfoodcupboard",
+    "https://www.hypermax.com.bh/mafbhr/en/c/hypermaxdairy",
+    "https://www.hypermax.com.bh/mafbhr/en/c/hypermaxlowestpricedeals",
+    "https://www.hypermax.com.bh/mafbhr/en/c/FBHR1520000",
+    "https://www.hypermax.com.bh/mafbhr/en/c/FBHR1550000",
+    "https://www.hypermax.com.bh/mafbhr/en/c/FBHR1560000",
+    "https://www.hypermax.com.bh/mafbhr/en/c/FBHR1570000",
+    "https://www.hypermax.com.bh/mafbhr/en/c/FBHR1610000",
+    "https://www.hypermax.com.bh/mafbhr/en/c/NFBHR8090000",
+]
+
 PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TILDA/", [("p1", r"Tilda.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [("p4", r"Afia.{0,180}?(\d+\.\d{2,3})")]),
@@ -397,6 +409,17 @@ def main():
                     auto_match_text(body_text, "سوبرماركت الجزيرة", matchers, by_id, stats, seen, verified_map)
                 except Exception as exc:
                     print(f"JAZIRA_EXTRA_ERR {url}: {exc}")
+
+            for url in HYPERMAX_URLS:
+                try:
+                    page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                    page.wait_for_timeout(random.randint(2500, 3500))
+                    page.evaluate("window.scrollBy(0, 1200)")
+                    page.wait_for_timeout(1200)
+                    body_text = page.inner_text('body')
+                    auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
+                except Exception as exc:
+                    print(f"HYPERMAX_ERR {url}: {exc}")
 
             if api_key:
                 for store, url in FLYER_SOURCES:
