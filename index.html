@@ -621,7 +621,7 @@
             <button type="button" onclick="resetWaReviewMode()" class="text-[11px] font-bold text-purple-200 underline">تعديل النص</button>
           </div>
           <div id="wa-live-summary" class="rounded-2xl bg-[#160C2A] border border-emerald-400/35 p-3 space-y-1.5 text-xs"></div>
-          <div id="wa-review-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+          <div id="wa-review-list" class="space-y-2"></div>
           <div class="space-y-2 pt-1">
             <button type="button" onclick="commitWaAndCheckout()" class="w-full carpaint-gold-btn text-[#120924] font-black py-3 px-4 rounded-2xl text-sm shadow-lg transition active:scale-95">✅ تنفيذ الطلب مباشرة</button>
             <div class="grid grid-cols-2 gap-2">
@@ -3166,7 +3166,7 @@
           <span>${isEn ? `Items: ${totalQty}` : `عدد الأغراض: ${totalQty}`}</span>
           <span class="text-emerald-300">🏆 ${isEn ? (comp.best.nameEn || comp.best.name) : comp.best.name}</span>
         </div>
-        <div class="space-y-1.5 max-h-60 overflow-y-auto">${itemsHtml}</div>
+        <div class="space-y-2">${itemsHtml}</div>
         <div class="border-t border-purple-400/25 pt-2.5 space-y-1">
           <div class="font-extrabold text-white flex items-center justify-between gap-2 text-xs sm:text-sm">
             <span>💰 ${isEn ? 'Total Amount:' : 'المبلغ الإجمالي:'}</span>
@@ -5667,15 +5667,21 @@
       const box = document.getElementById('catalog-order-summary');
       if (!box) return;
       const stickyBar = document.getElementById('sticky-cart-bar');
+      const catsSec = document.getElementById('categories-section');
+      const curtainBody = document.getElementById('catalog-curtain-body');
       const isEn = state.lang === 'en';
       const entries = Object.entries(state.cart || {}).filter(([, q]) => q > 0);
       const customList = Array.isArray(state.customItems) ? state.customItems : [];
       if (!state._showSearchSummary || (!entries.length && !customList.length)) {
         box.classList.add('hidden');
         box.innerHTML = '';
+        if (catsSec) catsSec.classList.remove('hidden');
+        if (curtainBody) curtainBody.classList.remove('hidden');
         if (stickyBar && (entries.length || customList.length)) stickyBar.classList.remove('hidden');
         return;
       }
+      if (catsSec) catsSec.classList.add('hidden');
+      if (curtainBody) curtainBody.classList.add('hidden');
       if (stickyBar) stickyBar.classList.add('hidden');
       box.classList.remove('hidden');
       const comp = calculateComparison();
@@ -5716,10 +5722,10 @@
           <div class="flex items-center gap-2">
             ${bestStoreName ? `<span class="text-emerald-300">🏆 ${isEn ? 'Cheapest:' : 'أرخص سوبرماركت:'} ${bestStoreName}</span>` : ''}
             <button type="button" onclick="clearAllOrderItems()" class="text-[10px] font-bold text-rose-200 bg-rose-950/60 border border-rose-400/30 px-2 py-0.5 rounded-lg">${isEn ? 'Clear' : 'تفريغ'}</button>
-            <button type="button" onclick="closeCatalogOrderSummary()" class="text-[10px] font-bold text-purple-200 bg-[#241342] border border-purple-400/30 px-2 py-0.5 rounded-lg">✕</button>
+            <button type="button" onclick="closeCatalogOrderSummary()" class="text-[10px] font-bold text-purple-200 bg-[#241342] border border-purple-400/30 px-2.5 py-0.5 rounded-lg">${isEn ? 'Categories' : 'الأقسام'}</button>
           </div>
         </div>
-        <div class="space-y-1.5 max-h-52 overflow-y-auto">${itemsHtml}</div>
+        <div class="space-y-2">${itemsHtml}</div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-purple-400/25 text-xs font-black">
           <span class="text-[#FDE68A] text-sm">${isEn ? 'Total:' : 'المبلغ:'} ${formatPrice(bestTotal)}</span>
           ${saved > 0.005 ? `<span class="text-emerald-300">🎉 ${isEn ? 'Saved:' : 'وفّرت:'} ${formatPrice(saved)}</span>` : ''}
