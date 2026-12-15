@@ -5600,7 +5600,7 @@
       showToast(state.lang === 'en' ? 'Showing all categories & products' : 'تم عرض جميع الأقسام والمنتجات');
     }
 
-    function openCatalogPage(categoryName) {
+    function openCatalogPage(categoryName) { state._showSearchSummary = false; setTimeout(() => { if (typeof renderCatalogOrderSummary === 'function') renderCatalogOrderSummary(); }, 20);
       state.selectedCategory = categoryName || 'ALL';
       state.curtainOpen = true;
       if (categoryName === 'ALL') state.showAllCatalog = false;
@@ -5644,17 +5644,39 @@
     }
     window.delCatalogCustomItem = delCatalogCustomItem;
 
+    function closeCatalogOrderSummary() {
+      state._showSearchSummary = false;
+      renderCatalogOrderSummary();
+    }
+    window.closeCatalogOrderSummary = closeCatalogOrderSummary;
+
+    function clearAllOrderItems() {
+      state.cart = {};
+      state.customItems = [];
+      if (typeof saveCustomItems === 'function') saveCustomItems();
+      saveState();
+      renderProducts();
+      renderCart();
+      renderCatalogOrderSummary();
+      if (typeof renderAssistantSummary === 'function') renderAssistantSummary();
+      showToast(state.lang === 'en' ? 'List cleared' : 'تم تفريغ القائمة');
+    }
+    window.clearAllOrderItems = clearAllOrderItems;
+
     function renderCatalogOrderSummary() {
       const box = document.getElementById('catalog-order-summary');
       if (!box) return;
+      const stickyBar = document.getElementById('sticky-cart-bar');
       const isEn = state.lang === 'en';
       const entries = Object.entries(state.cart || {}).filter(([, q]) => q > 0);
       const customList = Array.isArray(state.customItems) ? state.customItems : [];
-      if (!entries.length && !customList.length) {
+      if (!state._showSearchSummary || (!entries.length && !customList.length)) {
         box.classList.add('hidden');
         box.innerHTML = '';
+        if (stickyBar && (entries.length || customList.length)) stickyBar.classList.remove('hidden');
         return;
       }
+      if (stickyBar) stickyBar.classList.add('hidden');
       box.classList.remove('hidden');
       const comp = calculateComparison();
       const totalQty = entries.reduce((s, [, q]) => s + q, 0) + customList.reduce((s, c) => s + (c.qty || 1), 0);
@@ -5691,7 +5713,11 @@
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black">
           <span class="text-white">${isEn ? `Items: ${totalQty}` : `عدد الأغراض: ${totalQty}`}</span>
-          ${bestStoreName ? `<span class="text-emerald-300">🏆 ${isEn ? 'Cheapest:' : 'أرخص سوبرماركت:'} ${bestStoreName}</span>` : ''}
+          <div class="flex items-center gap-2">
+            ${bestStoreName ? `<span class="text-emerald-300">🏆 ${isEn ? 'Cheapest:' : 'أرخص سوبرماركت:'} ${bestStoreName}</span>` : ''}
+            <button type="button" onclick="clearAllOrderItems()" class="text-[10px] font-bold text-rose-200 bg-rose-950/60 border border-rose-400/30 px-2 py-0.5 rounded-lg">${isEn ? 'Clear' : 'تفريغ'}</button>
+            <button type="button" onclick="closeCatalogOrderSummary()" class="text-[10px] font-bold text-purple-200 bg-[#241342] border border-purple-400/30 px-2 py-0.5 rounded-lg">✕</button>
+          </div>
         </div>
         <div class="space-y-1.5 max-h-52 overflow-y-auto">${itemsHtml}</div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-purple-400/25 text-xs font-black">
@@ -5715,6 +5741,7 @@
       if (catInp) catInp.value = raw;
       syncSearchButtons();
       openCatalogPage(state.selectedCategory || 'ALL');
+      state._showSearchSummary = true;
 
       // Check if user entered a multi-item list (2+ words with no single direct match)
       const nq = normalizeAstText(raw);
@@ -5724,8 +5751,11 @@
         return hay.includes(nq) || (words.length <= 3 && words.every(w => w.length >= 2 && hay.includes(w)));
       });
 
+      state._showSearchSummary = true;
       if (words.length >= 3 && directMatches.length === 0 && typeof splitSmartGroceryChunks === 'function') {
         const chunks = splitSmartGroceryChunks(raw);
+        state.cart = {};
+        state.customItems = [];
         let added = 0;
         chunks.forEach(chunk => {
           let qty = 1;
