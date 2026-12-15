@@ -1922,6 +1922,82 @@
       renderWaReviewList();
     }
 
+    const WA_EXTRA_SYNONYMS = {
+      'رز': 'ارز بسمتي', 'عيش': 'ارز بسمتي', 'دجاجه': 'دجاج', 'دجاجة': 'دجاج',
+      'شاهي': 'شاي', 'كتشب': 'كاتشب', 'مكرونه': 'معكرونة', 'معكرونه': 'معكرونة',
+      'حفاظات': 'حفاضات', 'حفاظه': 'حفاضات', 'المنيوم': 'المنيوم قصدير',
+      'باميه': 'بامية', 'سايل': 'سائل مبخر', 'لبنه': 'لبنة', 'قصار': 'قصيرة'
+    };
+
+    function splitSmartGroceryChunks(rawText) {
+      const baseChunks = String(rawText || '')
+        .split(/[\n،,;•\|]+/)
+        .map(s => s.replace(/^(?:[-*•]\s*|\d+[.)]\s*)/, '').trim())
+        .filter(Boolean);
+      const out = [];
+      for (const chunk of baseChunks) {
+        const words = chunk.split(/\s+/).filter(Boolean);
+        if (words.length <= 3) {
+          out.push(chunk);
+          continue;
+        }
+        // Greedy phrase/word splitter for space-separated lists
+        let i = 0;
+        while (i < words.length) {
+          let qtyPrefix = '';
+          if (/^\d+$/.test(words[i]) && i + 1 < words.length) {
+            qtyPrefix = words[i] + ' ';
+            i++;
+          }
+          let matched = null;
+          for (const len of [3, 2]) {
+            if (i + len <= words.length) {
+              const phrase = words.slice(i, i + len).join(' ');
+              const normPhrase = normalizeAstText(phrase);
+              const hit = state.products.find(p => {
+                const hay = normalizeAstText((p.name || '') + ' ' + (p.nameEn || ''));
+                return normPhrase.split(/\s+/).every(w => w.length >= 2 && hay.includes(w));
+              });
+              if (hit) {
+                // Include trailing "رقم X" if present
+                let extra = '';
+                if (i + len + 1 < words.length && /^(?:رقم|no\.?)$/i.test(words[i + len])) {
+                  extra = ' ' + words[i + len] + ' ' + words[i + len + 1];
+                  i += 2;
+                }
+                matched = qtyPrefix + phrase + extra;
+                i += len;
+                break;
+              }
+            }
+          }
+          if (matched) {
+            out.push(matched);
+          } else {
+            let single = words[i];
+            let step = 1;
+            if (i + 2 < words.length && /^(?:رقم|no\.?)$/i.test(words[i + 1])) {
+              single += ' ' + words[i + 1] + ' ' + words[i + 2];
+              step = 3;
+            }
+            out.push(qtyPrefix + single);
+            i += step;
+          }
+        }
+      }
+      return out.filter(Boolean);
+    }
+
+    function convertSearchToWaList() {
+      const q = (state.searchQuery || '').trim();
+      if (!q) return;
+      openWaPasteModal();
+      const inp = document.getElementById('wa-paste-input');
+      if (inp) inp.value = q;
+      processWaPasteList();
+    }
+    window.convertSearchToWaList = convertSearchToWaList;
+
     function processWaPasteList() {
       const inp = document.getElementById('wa-paste-input');
       const raw = (inp ? inp.value : '').trim();
@@ -1930,10 +2006,7 @@
         showToast(isEn ? 'Paste your grocery list first' : 'الصق قائمة الأغراض أولاً');
         return;
       }
-      const chunks = raw
-        .split(/[\n،,;•\|]+/)
-        .map(s => s.replace(/^(?:[-*•]\s*|\d+[.)]\s*)/, '').trim())
-        .filter(Boolean);
+      const chunks = splitSmartGroceryChunks(raw);
 
       const parsed = [];
       chunks.forEach(chunk => {
@@ -2079,6 +2152,9 @@
         if (tok.startsWith('ال') && tok.length > 3) expanded.add(tok.slice(2));
         if (typeof VOICE_SYNONYMS !== 'undefined' && VOICE_SYNONYMS[tok]) {
           String(VOICE_SYNONYMS[tok]).split(/\s+/).forEach(s => expanded.add(normalizeAstText(s)));
+        }
+        if (typeof WA_EXTRA_SYNONYMS !== 'undefined' && WA_EXTRA_SYNONYMS[tok]) {
+          String(WA_EXTRA_SYNONYMS[tok]).split(/\s+/).forEach(s => expanded.add(normalizeAstText(s)));
         }
       });
       const scored = [];
@@ -2241,7 +2317,19 @@
           ? state.favorites.includes(p.id)
           : (q ? (state.selectedCategory === 'ALL' || isFavView || p.category === state.selectedCategory)
                : (state.selectedCategory === 'ALL' || p.category === state.selectedCategory));
-        const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.nameEn && p.nameEn.toLowerCase().includes(q));
+        let matchSearch = !q || p.name.toLowerCase().includes(q) || (p.nameEn && p.nameEn.toLowerCase().includes(q));
+        if (!matchSearch && q) {
+          const nq = normalizeAstText(q);
+          const nHay = normalizeAstText((p.name || '') + ' ' + (p.nameEn || ''));
+          if (nHay.includes(nq)) {
+            matchSearch = true;
+          } else {
+            const qWords = nq.split(/\s+/).filter(w => w.length >= 2);
+            if (qWords.length > 0 && qWords.length <= 3 && qWords.every(w => nHay.includes(w))) {
+              matchSearch = true;
+            }
+          }
+        }
         return matchCat && matchSearch;
       });
 
@@ -2270,7 +2358,14 @@
                 </div>`;
               }).join('')}
             </div>` : '';
-          extrasHtml = `${altsHtml}
+          const wordCount = q.split(/\s+/).filter(Boolean).length;
+          const listCtaHtml = wordCount >= 3 ? `
+            <div class="pt-1">
+              <button type="button" onclick="convertSearchToWaList()" class="w-full carpaint-emerald-btn text-white font-black py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-lg">
+                ${isEn ? `⚡ Looks like a shopping list (${wordCount} words)! Convert to Basket Automatically` : `⚡ هذا يبدو كقائمة أغراض (${wordCount} كلمة)! حوّلها إلى سلة مقارنة تلقائياً`}
+              </button>
+            </div>` : '';
+          extrasHtml = `${listCtaHtml}${altsHtml}
             <div class="pt-2">
               <button type="button" onclick="addCustomItem('${safeQ}')" class="w-full bg-amber-500/15 hover:bg-amber-500/25 text-[#FDE68A] border border-amber-400/35 font-extrabold py-2.5 px-3 rounded-xl text-xs transition">
                 + ${isEn ? `Add "${q}" as Custom Driver Item (Store Receipt)` : `أضف «${q}» كطلب خاص للسائق (حسب الفاتورة)`}
@@ -2659,9 +2754,10 @@
       }
       const lines = Object.entries(state.cart).filter(([, q]) => q > 0).map(([pid, qty]) => {
         const p = state.products.find(x => x.id === pid);
+        if (!p || !p.prices) return null;
         const price = Number(p.prices[comp.best.id] || 0);
         return `- ${getProductName(p)} × ${qty} = ${formatPrice(price * qty)}`;
-      });
+      }).filter(Boolean);
       return [
         t('listHeader'),
         `${t('listStore')}: ${comp.best.name}`,
@@ -3957,9 +4053,7 @@
       const btn = e.target.closest('.drv-wa-btn');
       if (!btn) return;
       const msg = buildDriverOrderText();
-      if (!msg) return;
-      const phone = normalizeBahrainPhone(btn.dataset.driverWa || '');
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      openWhatsAppUrl(btn.dataset.driverWa || '', msg);
     });
 
     document.getElementById('form-add-driver')?.addEventListener('submit', (e) => {
@@ -4010,7 +4104,46 @@
 
     function getOrderShareUrl(paramName, order) {
       const base = window.location.origin !== 'null' ? (window.location.origin + window.location.pathname) : 'https://waffirha-1.vercel.app/';
+      if (order && order.id) {
+        const key = paramName === 'driver_order' ? 'driver_order_id' : 'order_id';
+        return `${base}?${key}=${encodeURIComponent(order.id)}`;
+      }
       return `${base}?${paramName}=${encodeOrderPayload(order)}`;
+    }
+
+    function buildWhatsAppHref(phone, text) {
+      const cleanPhone = phone ? normalizeBahrainPhone(phone) : '';
+      const params = [];
+      if (cleanPhone) params.push('phone=' + encodeURIComponent(cleanPhone));
+      if (text) params.push('text=' + encodeURIComponent(text));
+      return 'https://api.whatsapp.com/send?' + params.join('&');
+    }
+
+    function openWhatsAppUrl(phone, text) {
+      const msg = String(text || '').trim();
+      if (!msg) {
+        showToast(state.lang === 'en' ? 'Add items to your basket first' : 'أضف أغراض للسلة أولاً');
+        return false;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+      }
+      const url = buildWhatsAppHref(phone, msg);
+      const isMobileOrPwa = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if (isMobileOrPwa) {
+        window.location.href = url;
+        return true;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 200);
+      return true;
     }
 
     function upsertOrder(order) {
@@ -4284,11 +4417,8 @@
       fbSaveOrder(order);
       renderTrackingView();
       const driverLink = getOrderShareUrl('driver_order', order);
-      const waTarget = order.driverPhone ? order.driverPhone.replace(/\D/g, '') : '';
-      const waDriverText = encodeURIComponent(`طلب توصيل جديد من وَفّرها (${order.id})\nالسوبرماركت: ${order.storeName}\nالمحافظة: ${order.gov} - ${order.address}\nافتح الطلب في بوابة المندوب:\n${driverLink}`);
-      const waUrl = waTarget ? `https://wa.me/${waTarget}?text=${waDriverText}` : `https://wa.me/?text=${waDriverText}`;
-      const w = window.open(waUrl, '_blank', 'noopener');
-      if (!w) window.location.href = waUrl;
+      const waDriverMsg = `طلب توصيل جديد من وَفّرها (${order.id})\nالسوبرماركت: ${order.storeName}\nالمحافظة: ${order.gov} - ${order.address}\nافتح الطلب في بوابة المندوب:\n${driverLink}`;
+      openWhatsAppUrl(order.driverPhone || '', waDriverMsg);
       showToast('تم تأكيد الطلب وإرساله للمندوب ✅');
     }
 
@@ -4363,9 +4493,8 @@
       `).join('');
 
       const driverLink = getOrderShareUrl('driver_order', order);
-      const waTarget = order.driverPhone ? order.driverPhone.replace(/\D/g, '') : '';
-      const waDriverText = encodeURIComponent(`طلب توصيل جديد من وَفّرها (${order.id})\nالسوبرماركت: ${order.storeName}\nالمحافظة: ${order.gov} - ${order.address}\nافتح الطلب في بوابة المندوب:\n${driverLink}`);
-      const waDriverHref = waTarget ? `https://wa.me/${waTarget}?text=${waDriverText}` : `https://wa.me/?text=${waDriverText}`;
+      const waDriverMsg = `طلب توصيل جديد من وَفّرها (${order.id})\nالسوبرماركت: ${order.storeName}\nالمحافظة: ${order.gov} - ${order.address}\nافتح الطلب في بوابة المندوب:\n${driverLink}`;
+      const waDriverHref = buildWhatsAppHref(order.driverPhone || '', waDriverMsg);
 
       const drvHtml = (order.driverName
         ? `<div><strong>المندوب المسند:</strong> ${order.driverName} (${order.gov})</div>
@@ -4448,7 +4577,7 @@
           </div>
           <div class="space-y-1.5">
             <div class="flex flex-wrap gap-2 pb-1">
-              <a href="https://wa.me/${(o.customerPhone || '').replace(/\D/g, '')}?text=${encodeURIComponent((isEn ? 'Waffirha order update (' : 'تحديث طلبك من وَفّرها (') + o.id + ')\n' + getOrderShareUrl('track_order', o))}" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">${isEn ? 'Send Tracking Link (WhatsApp)' : 'إرسال رابط التتبع للعميل (واتساب)'}</a>
+              <a href="${buildWhatsAppHref(o.customerPhone || '', (isEn ? 'Waffirha order update (' : 'تحديث طلبك من وَفّرها (') + o.id + ')\n' + getOrderShareUrl('track_order', o))}" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">${isEn ? 'Send Tracking Link (WhatsApp)' : 'إرسال رابط التتبع للعميل (واتساب)'}</a>
               <button type="button" data-copy-track-link="${o.id}" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">${isEn ? 'Copy Tracking Link' : 'نسخ رابط التتبع'}</button>
             </div>
             <div class="text-xs font-bold text-slate-600">${isEn ? 'Confirm item availability in-store:' : 'تأكيد توفر المنتجات من الفرع:'}</div>
@@ -4581,13 +4710,11 @@
       if (!txt) { showToast(state.lang === 'en' ? 'Add items to your basket first' : 'أضف أغراض للسلة أولاً'); return; }
       const comp = calculateComparison();
       const mapHint = comp ? `\n📍 https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(comp.best.name + ' Bahrain')}` : '';
-      const waUrl = 'https://wa.me/?text=' + encodeURIComponent(txt + mapHint);
-      const w = window.open(waUrl, '_blank', 'noopener');
-      if (!w) window.location.href = waUrl;
+      openWhatsAppUrl('', txt + mapHint);
     });
 
     document.getElementById('btn-close-checkout')?.addEventListener('click', () => {
-
+      setActiveView('cart');
     });
 
     document.getElementById('form-checkout').addEventListener('submit', (e) => {
@@ -4604,12 +4731,7 @@
         const txt = (typeof buildShoppingListText === 'function' ? buildShoppingListText() : '') || '';
         const mapHint = chosenObj ? `\n📍 https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(chosenObj.store.name + ' Bahrain')}` : '';
         const fullTxt = (sName ? `🛒 ${sName}\n` : '') + txt + mapHint;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(fullTxt).catch(() => {});
-        }
-        const waUrl = 'https://wa.me/?text=' + encodeURIComponent(fullTxt);
-        const w = window.open(waUrl, '_blank', 'noopener');
-        if (!w) window.location.href = waUrl;
+        openWhatsAppUrl('', fullTxt);
         showToast(state.lang === 'en' ? 'Shopping list & store map ready (0 delivery fee) ✅' : 'تم تجهيز قائمة التسوق وموقع المتجر (بدون رسوم توصيل) ✅');
         return;
       }
@@ -4822,6 +4944,7 @@
       const params = new URLSearchParams(window.location.search);
       const drvToken = params.get('driver_order');
       const trkToken = params.get('track_order');
+      const directDriverOrderId = params.get('driver_order_id');
       const directOrderId = params.get('order_id');
       if (drvToken) {
         const order = decodeOrderPayload(drvToken);
@@ -4837,6 +4960,15 @@
           setActiveView('tracking');
           showToast(`تم تحديث تتبع الطلب ${order.id}`);
         } else { setActiveView('shop'); }
+      } else if (directDriverOrderId) {
+        const remoteDrv = await fbFetchOrderById(directDriverOrderId);
+        if (remoteDrv) {
+          upsertOrder(remoteDrv);
+          setActiveView('driver');
+          showToast(`تم فتح الطلب ${remoteDrv.id} في بوابة المندوب`);
+        } else {
+          setActiveView('driver');
+        }
       } else if (directOrderId) {
         const remote = await fbFetchOrderById(directOrderId);
         if (remote) {
