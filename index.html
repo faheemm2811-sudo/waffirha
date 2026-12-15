@@ -254,7 +254,9 @@
         <div class="relative z-10">
           <i data-lucide="search" id="search-icon" class="w-4 h-4 text-purple-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input id="search-input" type="text" placeholder="وش تبي تشتري؟ (مثلاً: عيش، حليب المراعي، زيت...)"
-            class="w-full bg-[#140B29] border border-purple-400/40 rounded-2xl pr-10 pl-4 py-3.5 text-sm sm:text-base font-medium text-white placeholder-purple-300/65 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] focus:bg-[#190E33] transition" />
+            class="w-full bg-[#140B29] border border-purple-400/40 rounded-2xl pr-10 pl-20 py-3.5 text-sm sm:text-base font-medium text-white placeholder-purple-300/65 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] focus:bg-[#190E33] transition" />
+          <button id="btn-home-search" type="button" onclick="executeSearchAction('home')"
+            class="hidden absolute left-2 top-1/2 -translate-y-1/2 carpaint-gold-btn text-[#120924] px-3.5 py-1.5 rounded-xl text-xs font-black shadow transition active:scale-95">بحث</button>
         </div>
       </div>
 
@@ -386,8 +388,11 @@
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-purple-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input id="catalog-search-input" type="text" placeholder="ابحث عن أي منتج..."
-            class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl pr-10 pl-4 py-3 text-sm font-medium text-white placeholder-purple-300/60 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] transition" />
+            class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl pr-10 pl-20 py-3 text-sm font-medium text-white placeholder-purple-300/60 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] transition" />
+          <button id="btn-cat-search" type="button" onclick="executeSearchAction('catalog')"
+            class="hidden absolute left-2 top-1/2 -translate-y-1/2 carpaint-gold-btn text-[#120924] px-3.5 py-1.5 rounded-lg text-xs font-black shadow transition active:scale-95">بحث</button>
         </div>
+        <div id="catalog-order-summary" class="hidden rounded-2xl bg-[#160C2A] border border-emerald-400/35 p-3.5 space-y-2.5"></div>
 
         <!-- Category Pills -->
         <div id="categories-section" class="space-y-1.5">
@@ -610,16 +615,19 @@
           </button>
         </div>
 
-        <div id="wa-review-box" class="hidden space-y-2.5 pt-2 border-t border-purple-400/25">
+        <div id="wa-review-box" class="hidden space-y-3 pt-2 border-t border-purple-400/25">
           <div class="flex items-center justify-between">
             <span id="wa-review-summary" class="text-xs font-extrabold text-[#FDE68A]">مراجعة الأصناف المطابقة</span>
             <button type="button" onclick="resetWaReviewMode()" class="text-[11px] font-bold text-purple-200 underline">تعديل النص</button>
           </div>
-          <div id="wa-review-list" class="space-y-2"></div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="commitWaReview('merge')" class="bg-[#059669] hover:bg-emerald-700 text-white font-black py-2.5 px-3 rounded-xl text-xs transition">➕ إضافة إلى سلتي</button>
-            <button type="button" onclick="commitWaReview('replace')" class="bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-extrabold py-2.5 px-3 rounded-xl text-xs transition">🔄 استبدال السلة</button>
-            <button type="button" onclick="resetWaReviewMode(); closeWaPasteModal();" class="bg-[#241342] hover:bg-[#321B59] text-purple-100 font-bold py-2.5 px-3 rounded-xl text-xs transition">إلغاء</button>
+          <div id="wa-live-summary" class="rounded-2xl bg-[#160C2A] border border-emerald-400/35 p-3 space-y-1.5 text-xs"></div>
+          <div id="wa-review-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+          <div class="space-y-2 pt-1">
+            <button type="button" onclick="commitWaAndCheckout()" class="w-full carpaint-gold-btn text-[#120924] font-black py-3 px-4 rounded-2xl text-sm shadow-lg transition active:scale-95">✅ تنفيذ الطلب مباشرة</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="commitWaReview('merge')" class="bg-[#059669] hover:bg-emerald-700 text-white font-black py-2 px-3 rounded-xl text-xs transition">➕ حفظ في السلة</button>
+              <button type="button" onclick="resetWaReviewMode(); closeWaPasteModal();" class="bg-[#241342] hover:bg-[#321B59] text-purple-100 font-bold py-2 px-3 rounded-xl text-xs transition">إلغاء</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1878,8 +1886,42 @@
       if (!listEl) return;
       const isEn = state.lang === 'en';
       const items = window._waReviewItems || [];
+      const liveSumEl = document.getElementById('wa-live-summary');
+      const totalQty = items.reduce((s, it) => s + (it.qty || 1), 0);
       if (sumEl) {
-        sumEl.textContent = isEn ? `Review ${items.length} items before adding` : `راجع ${items.length} أصناف قبل الإضافة للسلة`;
+        sumEl.textContent = isEn ? `Review ${items.length} items (${totalQty} pcs)` : `مراجعة ${items.length} أصناف (${totalQty} قطعة)`;
+      }
+      if (liveSumEl) {
+        const matchedItems = items.filter(it => it.productId);
+        const customCount = items.filter(it => !it.productId).length;
+        if (matchedItems.length > 0 && state.stores && state.stores.length) {
+          const storeTotals = state.stores.map(s => {
+            let tot = 0;
+            matchedItems.forEach(it => {
+              const p = state.products.find(x => x.id === it.productId);
+              if (p && p.prices) tot += Number(p.prices[s.id] || 0) * (it.qty || 1);
+            });
+            return { store: s, total: tot };
+          }).sort((a, b) => a.total - b.total);
+          const best = storeTotals[0];
+          const worst = storeTotals[storeTotals.length - 1];
+          const saved = Math.max(0, (worst ? worst.total : 0) - (best ? best.total : 0));
+          liveSumEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-purple-200 font-bold">${isEn ? 'Items:' : 'عدد الأغراض:'} <strong class="text-white">${totalQty}</strong></span>
+              <span class="text-emerald-300 font-black">🏆 ${isEn ? 'Cheapest:' : 'أرخص سوبرماركت:'} ${best ? getStoreName(best.store) : ''}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-purple-400/20">
+              <span class="text-[#FDE68A] font-black text-sm">${isEn ? 'Total:' : 'المبلغ الإجمالي:'} ${formatPrice(best ? best.total : 0)}</span>
+              ${saved > 0.005 ? `<span class="text-emerald-300 font-black">🎉 ${isEn ? 'Saved:' : 'وفّرت:'} ${formatPrice(saved)}</span>` : ''}
+            </div>
+            ${customCount > 0 ? `<div class="text-[11px] text-amber-200 font-bold">${isEn ? `+ ${customCount} custom item(s) priced by store receipt` : `+ ${customCount} غرض خاص حسب الفاتورة`}</div>` : ''}
+          `;
+        } else if (customCount > 0) {
+          liveSumEl.innerHTML = `<div class="text-[#FDE68A] font-black">${isEn ? `${totalQty} custom item(s) ready for driver (priced by receipt)` : `عدد الأغراض: ${totalQty} (طلبات خاصة حسب الفاتورة)`}</div>`;
+        } else {
+          liveSumEl.innerHTML = `<div class="text-purple-200/75">${isEn ? 'No items selected' : 'لا توجد أغراض محددة'}</div>`;
+        }
       }
       if (!items.length) {
         listEl.innerHTML = `<div class="text-xs text-purple-200/75 text-center py-3">${isEn ? 'No items left in review.' : 'لا توجد أصناف في المراجعة.'}</div>`;
@@ -2048,6 +2090,44 @@
       renderWaReviewList();
     }
 
+    function openCheckoutDirect() {
+      const hasCart = Object.values(state.cart || {}).some(q => q > 0);
+      const hasCustom = Array.isArray(state.customItems) && state.customItems.length > 0;
+      if (!hasCart && !hasCustom) {
+        showToast(state.lang === 'en' ? 'Add items first' : 'أضف أغراضاً أولاً');
+        return;
+      }
+      document.getElementById('btn-open-checkout')?.click();
+    }
+    window.openCheckoutDirect = openCheckoutDirect;
+
+    function commitWaAndCheckout() {
+      const items = window._waReviewItems || [];
+      const isEn = state.lang === 'en';
+      if (!items.length) {
+        showToast(isEn ? 'No items to order' : 'لا توجد أصناف لتنفيذ الطلب');
+        return;
+      }
+      state.cart = {};
+      state.customItems = [];
+      items.forEach(it => {
+        if (it.productId) {
+          state.cart[it.productId] = (state.cart[it.productId] || 0) + (it.qty || 1);
+        } else {
+          state.customItems.push({ id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: it.clean, qty: it.qty || 1 });
+        }
+      });
+      saveState();
+      if (typeof saveCustomItems === 'function') saveCustomItems();
+      renderProducts();
+      renderCart();
+      resetWaReviewMode();
+      const inp = document.getElementById('wa-paste-input');
+      if (inp) inp.value = '';
+      openCheckoutDirect();
+    }
+    window.commitWaAndCheckout = commitWaAndCheckout;
+
     function commitWaReview(mode) {
       const items = window._waReviewItems || [];
       const isEn = state.lang === 'en';
@@ -2078,7 +2158,7 @@
       renderProducts();
       renderCart();
       resetWaReviewMode();
-      closeWaPasteModal();
+      setActiveView('cart');
       const inp = document.getElementById('wa-paste-input');
       if (inp) inp.value = '';
       showToast(isEn
@@ -2543,7 +2623,7 @@
       });
     }
 
-    function renderCart() {
+    function renderCart() { if (typeof renderCatalogOrderSummary === 'function') renderCatalogOrderSummary();
       const cartEntries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
       const customList = Array.isArray(state.customItems) ? state.customItems : [];
       const customTotalQty = customList.reduce((sum, c) => sum + (c.qty || 1), 0);
@@ -3017,6 +3097,18 @@
       log.scrollTop = log.scrollHeight;
     }
 
+    function adjAstItemQty(pid, delta) {
+      const cur = state.cart[pid] || 0;
+      const next = cur + delta;
+      if (next <= 0) delete state.cart[pid];
+      else state.cart[pid] = next;
+      saveState();
+      renderProducts();
+      renderCart();
+      renderAssistantSummary();
+    }
+    window.adjAstItemQty = adjAstItemQty;
+
     function renderAssistantSummary() {
       const box = document.getElementById('assistant-summary-box');
       if (!box) return;
@@ -3041,14 +3133,20 @@
         return `
           <div class="flex items-center justify-between gap-2 rounded-xl bg-[#241342]/70 border border-purple-400/20 px-3 py-2">
             <div class="min-w-0 flex-1">
-              <div class="font-bold text-white text-xs sm:text-sm truncate">${getProductName(p)} <span class="text-[#FDE68A] font-black">(${q}×)</span></div>
+              <div class="font-bold text-white text-xs sm:text-sm truncate">${getProductName(p)}</div>
               <div class="text-[11px] text-purple-200/80 flex flex-wrap items-center gap-1.5 mt-0.5">
-                <span>${minStore ? getStoreName(minStore) : ''}</span>
+                <span class="font-black text-[#FDE68A]">${formatPrice(minP * q)}</span>
+                <span>· ${minStore ? getStoreName(minStore) : ''}</span>
                 ${pct > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black text-[10px]">${isEn ? `-${pct}%` : `أرخص ${pct}%`}</span>` : ''}
                 ${itemSav > 0.001 ? `<span class="text-emerald-300 font-extrabold text-[10px]">${isEn ? `Saved ${formatPrice(itemSav)}` : `وفّرت ${formatPrice(itemSav)}`}</span>` : ''}
               </div>
             </div>
-            <div class="font-black text-[#FDE68A] text-xs sm:text-sm shrink-0">${formatPrice(minP * q)}</div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="adjAstItemQty('${pid}', -1)" class="w-7 h-7 rounded-lg bg-[#140B29] border border-purple-400/35 text-white font-black flex items-center justify-center">−</button>
+              <span class="text-xs font-black text-[#FDE68A] min-w-[18px] text-center">${q}</span>
+              <button type="button" onclick="adjAstItemQty('${pid}', 1)" class="w-7 h-7 rounded-lg bg-[#140B29] border border-purple-400/35 text-white font-black flex items-center justify-center">+</button>
+              <button type="button" onclick="adjAstItemQty('${pid}', -999)" class="w-6 h-6 rounded-lg bg-rose-950/70 text-rose-200 text-xs font-bold mr-0.5">✕</button>
+            </div>
           </div>`;
       }).join('');
 
@@ -3062,21 +3160,26 @@
             ? `<div class="text-[11px] font-bold text-emerald-300">${isEn ? `Within budget (${formatPrice(state.activeBudget)})` : `ضمن الميزانية (${formatPrice(state.activeBudget)})`}</div>`
             : '');
 
+      const totalQty = entries.reduce((s, [, q]) => s + q, 0);
       box.innerHTML = `
-        <div class="space-y-1.5 max-h-56 overflow-y-auto">${itemsHtml}</div>
+        <div class="flex items-center justify-between text-xs font-black text-purple-100 bg-[#241342]/80 rounded-xl px-3 py-2 border border-purple-400/25">
+          <span>${isEn ? `Items: ${totalQty}` : `عدد الأغراض: ${totalQty}`}</span>
+          <span class="text-emerald-300">🏆 ${isEn ? (comp.best.nameEn || comp.best.name) : comp.best.name}</span>
+        </div>
+        <div class="space-y-1.5 max-h-60 overflow-y-auto">${itemsHtml}</div>
         <div class="border-t border-purple-400/25 pt-2.5 space-y-1">
           <div class="font-extrabold text-white flex items-center justify-between gap-2 text-xs sm:text-sm">
-            <span>🏆 ${isEn ? `Cheapest Store: ${comp.best.nameEn || comp.best.name}` : `أرخص سوبرماركت: ${comp.best.name}`}</span>
+            <span>💰 ${isEn ? 'Total Amount:' : 'المبلغ الإجمالي:'}</span>
             <span class="text-[#FDE68A] font-black">${formatPrice(comp.best.total)}</span>
           </div>
           ${comp.savingsVsWorst > 0.005 ? `
           <div class="text-xs font-black text-emerald-300 flex items-center justify-between">
-            <span>🎉 ${isEn ? 'Total Saved:' : 'إجمالي التوفير:'}</span>
+            <span>🎉 ${isEn ? 'Total Saved:' : 'كم وفّرت:'}</span>
             <span>${formatPrice(comp.savingsVsWorst)}</span>
           </div>` : ''}
           ${overBudgetHtml}
         </div>
-        <button type="button" onclick="setActiveView('cart');document.getElementById('cart-items-container')?.scrollIntoView({behavior:'smooth'});" class="w-full mt-1 bg-gradient-to-r from-[#F5B82E] to-[#E5A015] hover:brightness-105 text-[#1A0D33] py-3 rounded-2xl text-sm font-black shadow-lg transition active:scale-95">${isEn ? '✅ Proceed to Order' : '✅ تنفيذ الطلب'}</button>
+        <button type="button" onclick="openCheckoutDirect()" class="w-full mt-1 bg-gradient-to-r from-[#F5B82E] to-[#E5A015] hover:brightness-105 text-[#1A0D33] py-3 rounded-2xl text-sm font-black shadow-lg transition active:scale-95">${isEn ? '✅ Place Order Now' : '✅ تنفيذ الطلب'}</button>
       `;
     }
 
@@ -4630,8 +4733,9 @@
       if (prof.phone && !document.getElementById('chk-phone').value) document.getElementById('chk-phone').value = prof.phone;
       if (prof.gov) document.getElementById('chk-gov').value = prof.gov;
       if (prof.address && !document.getElementById('chk-address').value) document.getElementById('chk-address').value = prof.address;
-      const keys = Object.keys(state.cart);
-      if (keys.length === 0) return;
+      const keys = Object.keys(state.cart).filter(k => (state.cart[k] || 0) > 0);
+      const hasCustom = Array.isArray(state.customItems) && state.customItems.length > 0;
+      if (keys.length === 0 && !hasCustom) return;
       const totals = state.stores.map(s => ({
         store: s,
         total: keys.reduce((acc, pid) => {
@@ -5510,6 +5614,154 @@
       renderProducts();
     }
 
+    function syncSearchButtons() {
+      const homeInp = document.getElementById('search-input');
+      const catInp = document.getElementById('catalog-search-input');
+      const homeBtn = document.getElementById('btn-home-search');
+      const catBtn = document.getElementById('btn-cat-search');
+      if (homeBtn) homeBtn.classList.toggle('hidden', !(homeInp && homeInp.value.trim().length >= 1));
+      if (catBtn) catBtn.classList.toggle('hidden', !(catInp && catInp.value.trim().length >= 1));
+    }
+
+    function adjCatalogSummaryQty(pid, delta) {
+      const cur = state.cart[pid] || 0;
+      const next = cur + delta;
+      if (next <= 0) delete state.cart[pid];
+      else state.cart[pid] = next;
+      saveState();
+      renderProducts();
+      renderCart();
+      renderCatalogOrderSummary();
+    }
+    window.adjCatalogSummaryQty = adjCatalogSummaryQty;
+
+    function delCatalogCustomItem(cid) {
+      state.customItems = (state.customItems || []).filter(c => c.id !== cid);
+      if (typeof saveCustomItems === 'function') saveCustomItems();
+      saveState();
+      renderCart();
+      renderCatalogOrderSummary();
+    }
+    window.delCatalogCustomItem = delCatalogCustomItem;
+
+    function renderCatalogOrderSummary() {
+      const box = document.getElementById('catalog-order-summary');
+      if (!box) return;
+      const isEn = state.lang === 'en';
+      const entries = Object.entries(state.cart || {}).filter(([, q]) => q > 0);
+      const customList = Array.isArray(state.customItems) ? state.customItems : [];
+      if (!entries.length && !customList.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      const comp = calculateComparison();
+      const totalQty = entries.reduce((s, [, q]) => s + q, 0) + customList.reduce((s, c) => s + (c.qty || 1), 0);
+      const bestStoreName = comp && comp.best ? (isEn ? (comp.best.nameEn || comp.best.name) : comp.best.name) : '';
+      const bestTotal = comp && comp.best ? comp.best.total : 0;
+      const saved = comp ? Math.max(0, comp.savingsVsWorst || 0) : 0;
+
+      const itemsHtml = entries.map(([pid, q]) => {
+        const p = state.products.find(x => x.id === pid);
+        if (!p) return '';
+        const unitP = comp && comp.best && p.prices ? Number(p.prices[comp.best.id] || 0) : Math.min(...Object.values(p.prices || {}).map(Number));
+        return `
+          <div class="flex items-center justify-between gap-2 bg-[#241342]/75 border border-purple-400/20 rounded-xl px-2.5 py-1.5 text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold text-white truncate">${getProductName(p)}</div>
+              <div class="text-[11px] text-[#FDE68A] font-black">${formatPrice(unitP * q)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="adjCatalogSummaryQty('${pid}', -1)" class="w-7 h-7 rounded-lg bg-[#140B29] border border-purple-400/35 text-white font-black flex items-center justify-center">−</button>
+              <span class="text-xs font-black text-white min-w-[18px] text-center">${q}</span>
+              <button type="button" onclick="adjCatalogSummaryQty('${pid}', 1)" class="w-7 h-7 rounded-lg bg-[#140B29] border border-purple-400/35 text-white font-black flex items-center justify-center">+</button>
+              <button type="button" onclick="adjCatalogSummaryQty('${pid}', -999)" class="w-6 h-6 rounded-lg bg-rose-950/70 text-rose-200 text-xs font-bold">✕</button>
+            </div>
+          </div>`;
+      }).join('') + customList.map(c => `
+        <div class="flex items-center justify-between gap-2 bg-amber-950/35 border border-amber-400/30 rounded-xl px-2.5 py-1.5 text-xs">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-[#FDE68A] truncate">${c.name} × ${c.qty || 1}</div>
+            <div class="text-[10px] text-amber-200/80">${isEn ? 'Custom item (receipt)' : 'طلب خاص (حسب الفاتورة)'}</div>
+          </div>
+          <button type="button" onclick="delCatalogCustomItem('${c.id}')" class="w-6 h-6 rounded-lg bg-rose-950/70 text-rose-200 text-xs font-bold shrink-0">✕</button>
+        </div>`).join('');
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black">
+          <span class="text-white">${isEn ? `Items: ${totalQty}` : `عدد الأغراض: ${totalQty}`}</span>
+          ${bestStoreName ? `<span class="text-emerald-300">🏆 ${isEn ? 'Cheapest:' : 'أرخص سوبرماركت:'} ${bestStoreName}</span>` : ''}
+        </div>
+        <div class="space-y-1.5 max-h-52 overflow-y-auto">${itemsHtml}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-purple-400/25 text-xs font-black">
+          <span class="text-[#FDE68A] text-sm">${isEn ? 'Total:' : 'المبلغ:'} ${formatPrice(bestTotal)}</span>
+          ${saved > 0.005 ? `<span class="text-emerald-300">🎉 ${isEn ? 'Saved:' : 'وفّرت:'} ${formatPrice(saved)}</span>` : ''}
+        </div>
+        <button type="button" onclick="openCheckoutDirect()" class="w-full carpaint-gold-btn text-[#120924] font-black py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-lg transition active:scale-95">
+          ${isEn ? '✅ Place Order Now' : '✅ تنفيذ الطلب مباشرة'}
+        </button>
+      `;
+    }
+    window.renderCatalogOrderSummary = renderCatalogOrderSummary;
+
+    function executeSearchAction(source) {
+      const homeInp = document.getElementById('search-input');
+      const catInp = document.getElementById('catalog-search-input');
+      const raw = (source === 'home' ? (homeInp?.value || '') : (catInp?.value || '')).trim();
+      if (!raw) return;
+      state.searchQuery = raw;
+      if (homeInp) homeInp.value = raw;
+      if (catInp) catInp.value = raw;
+      syncSearchButtons();
+      openCatalogPage(state.selectedCategory || 'ALL');
+
+      // Check if user entered a multi-item list (2+ words with no single direct match)
+      const nq = normalizeAstText(raw);
+      const words = nq.split(/\s+/).filter(Boolean);
+      const directMatches = state.products.filter(p => {
+        const hay = normalizeAstText((p.name || '') + ' ' + (p.nameEn || ''));
+        return hay.includes(nq) || (words.length <= 3 && words.every(w => w.length >= 2 && hay.includes(w)));
+      });
+
+      if (words.length >= 3 && directMatches.length === 0 && typeof splitSmartGroceryChunks === 'function') {
+        const chunks = splitSmartGroceryChunks(raw);
+        let added = 0;
+        chunks.forEach(chunk => {
+          let qty = 1;
+          let clean = chunk;
+          const leadNum = clean.match(/^(\d+)\s+(.*)$/);
+          if (leadNum) { qty = Math.min(20, Math.max(1, parseInt(leadNum[1], 10) || 1)); clean = leadNum[2].trim(); }
+          if (!clean || clean.length < 2) return;
+          const alts = findSimilarProducts(clean, 3);
+          if (alts && alts.length > 0) {
+            state.cart[alts[0].id] = (state.cart[alts[0].id] || 0) + qty;
+            added++;
+          } else {
+            if (!Array.isArray(state.customItems)) state.customItems = [];
+            state.customItems.push({ id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: clean, qty });
+            added++;
+          }
+        });
+        if (added > 0) {
+          state.searchQuery = '';
+          if (homeInp) homeInp.value = '';
+          if (catInp) catInp.value = '';
+          syncSearchButtons();
+          saveState();
+          if (typeof saveCustomItems === 'function') saveCustomItems();
+          renderProducts();
+          renderCart();
+          renderCatalogOrderSummary();
+          showToast(state.lang === 'en' ? `Added ${added} items — review & order below ✅` : `تم تجهيز ${added} أصناف في هذه الصفحة — راجعها ونفّذ الطلب ✅`);
+          return;
+        }
+      }
+      renderProducts();
+      renderCatalogOrderSummary();
+    }
+    window.executeSearchAction = executeSearchAction;
+
     (function wireV33SearchSync() {
       const homeInp = document.getElementById('search-input');
       const catInp = document.getElementById('catalog-search-input');
@@ -5517,30 +5769,31 @@
         homeInp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            state.searchQuery = homeInp.value;
-            if (catInp) catInp.value = homeInp.value;
-            openCatalogPage(state.selectedCategory || 'ALL');
-            setTimeout(() => catInp?.focus(), 60);
+            executeSearchAction('home');
           }
         });
         homeInp.addEventListener('input', () => {
           state.searchQuery = homeInp.value;
           if (catInp) catInp.value = homeInp.value;
-          if (homeInp.value.trim().length >= 2 && state.activeView === 'shop') {
-            openCatalogPage('ALL');
-            setTimeout(() => { try { catInp?.focus(); } catch(e){} }, 50);
-          } else {
-            renderProducts();
-          }
+          syncSearchButtons();
         });
       }
       if (catInp) {
+        catInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            executeSearchAction('catalog');
+          }
+        });
         catInp.addEventListener('input', () => {
           state.searchQuery = catInp.value;
           if (homeInp) homeInp.value = catInp.value;
+          syncSearchButtons();
           renderProducts();
+          renderCatalogOrderSummary();
         });
       }
+      syncSearchButtons();
     })();
 
   </script>
