@@ -187,6 +187,7 @@ FLYER_SOURCES = [
     ("سوبرماركت الحلي", "https://d4donline.com/en/bahrain/bahrain/offers/al-helli-8"),
     ("أسواق العوافي", "https://d4donline.com/en/bahrain/bahrain/offers/al-awafi-markets-2915"),
     ("سوبرماركت جواد", "https://d4donline.com/en/bahrain/bahrain/offers/jawad-super-markets-12"),
+    ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-82"),
     ("رامز هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/ramez-1081"),
     ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
     ("ميغامارت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/megamart-macromart-1088"),
