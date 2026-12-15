@@ -435,6 +435,18 @@
             <button id="btn-clear-cart" class="text-xs text-rose-300 hover:text-rose-200 font-bold hidden">مسح الكل</button>
           </div>
 
+          <div id="saved-baskets-bar" class="px-4 py-2.5 border-b border-purple-400/15 bg-[#150B2B]/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-purple-200" data-ar="📋 قوائم مقاضي البيت المحفوظة:" data-en="📋 Saved Grocery Lists:">📋 قوائم مقاضي البيت المحفوظة:</span>
+              <button type="button" onclick="toggleSaveBasketBox()" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/35 text-[#FDE68A] text-[11px] font-black transition" data-ar="💾 حفظ السلة الحالية" data-en="💾 Save Current Basket">💾 حفظ السلة الحالية</button>
+            </div>
+            <div id="save-basket-input-row" class="hidden flex items-center gap-2">
+              <input id="input-saved-basket-name" type="text" placeholder="مثلاً: مقاضي الأسبوع" class="flex-1 bg-[#22133F] border border-purple-400/35 rounded-xl px-3 py-1.5 text-xs font-bold text-white outline-none focus:border-[#F5B82E]" />
+              <button type="button" onclick="confirmSaveBasket()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#052E16] text-xs font-black">حفظ</button>
+              <button type="button" onclick="toggleSaveBasketBox(false)" class="px-2.5 py-1.5 rounded-xl bg-rose-950/60 text-rose-200 text-xs font-bold">✕</button>
+            </div>
+            <div id="saved-baskets-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
           <div class="relative">
             <div id="cart-items-container" class="p-4 pb-6 space-y-2 max-h-[228px] overflow-y-auto custom-scroll"></div>
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#120A24] via-[#120A24]/80 to-transparent"></div>
@@ -2611,7 +2623,103 @@
       }
     }
     if (typeof IntersectionObserver !== 'undefined') {
-      window.addEventListener('DOMContentLoaded', () => {
+  
+    // === v69: Saved Baskets, Driver Receipt Amount & Rating ===
+    const SAVED_BASKETS_KEY = 'waffirha_saved_baskets_v1';
+    function getSavedBaskets() {
+      try { return JSON.parse(localStorage.getItem(SAVED_BASKETS_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function setSavedBaskets(list) {
+      try { localStorage.setItem(SAVED_BASKETS_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    function toggleSaveBasketBox(forceShow) {
+      const row = document.getElementById('save-basket-input-row');
+      const inp = document.getElementById('input-saved-basket-name');
+      if (!row) return;
+      const show = typeof forceShow === 'boolean' ? forceShow : row.classList.contains('hidden');
+      row.classList.toggle('hidden', !show);
+      if (show && inp) {
+        inp.value = state.lang === 'en' ? `Weekly List ${getSavedBaskets().length + 1}` : `مقاضي البيت ${getSavedBaskets().length + 1}`;
+        inp.focus();
+      }
+    }
+    function confirmSaveBasket() {
+      const hasItems = Object.keys(state.cart || {}).length > 0 || (state.customItems || []).length > 0;
+      if (!hasItems) {
+        showToast(state.lang === 'en' ? 'Your basket is empty' : 'سلتك فاضية حالياً — أضف أغراض أولاً');
+        return;
+      }
+      const inp = document.getElementById('input-saved-basket-name');
+      const name = (inp && inp.value.trim()) || (state.lang === 'en' ? 'My Basket' : 'مقاضي البيت');
+      const list = getSavedBaskets();
+      list.unshift({
+        id: 'sb_' + Date.now(),
+        name,
+        cart: { ...state.cart },
+        customItems: JSON.parse(JSON.stringify(state.customItems || []))
+      });
+      setSavedBaskets(list.slice(0, 8));
+      toggleSaveBasketBox(false);
+      renderSavedBaskets();
+      showToast(state.lang === 'en' ? `Saved "${name}"` : `تم حفظ قائمة "${name}" ✓`);
+    }
+    function loadSavedBasket(id) {
+      const found = getSavedBaskets().find(b => b.id === id);
+      if (!found) return;
+      state.cart = { ...(found.cart || {}) };
+      state.customItems = JSON.parse(JSON.stringify(found.customItems || []));
+      saveState();
+      renderProducts();
+      renderCart();
+      showToast(state.lang === 'en' ? `Loaded "${found.name}"` : `تم استرجاع "${found.name}" ✓`);
+    }
+    function deleteSavedBasket(id) {
+      setSavedBaskets(getSavedBaskets().filter(b => b.id !== id));
+      renderSavedBaskets();
+    }
+    function renderSavedBaskets() {
+      const el = document.getElementById('saved-baskets-list');
+      if (!el) return;
+      const list = getSavedBaskets();
+      if (!list.length) {
+        el.innerHTML = `<span class="text-[11px] text-purple-300/70">${state.lang === 'en' ? 'No saved lists yet — save your weekly groceries for 1-tap reorder.' : 'ما حفظت أي قائمة بعد — احفظ مقاضيك الأسبوعية لإعادتها بضغطة زر.'}</span>`;
+        return;
+      }
+      el.innerHTML = list.map(b => {
+        const cnt = Object.values(b.cart || {}).reduce((s, q) => s + q, 0) + (b.customItems || []).reduce((s, c) => s + (c.qty || 1), 0);
+        return `<div class="inline-flex items-center gap-1 bg-[#241342] border border-purple-400/30 rounded-xl px-2.5 py-1 text-xs">
+          <button type="button" onclick="loadSavedBasket('${b.id}')" class="font-bold text-white hover:text-[#FDE68A]">📋 ${b.name} (${cnt})</button>
+          <button type="button" onclick="deleteSavedBasket('${b.id}')" class="text-rose-300 hover:text-rose-200 font-black px-1">✕</button>
+        </div>`;
+      }).join('');
+    }
+    function saveDriverReceipt(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      const inp = document.getElementById('drv-receipt-' + orderId);
+      if (!o || !inp) return;
+      const val = parseFloat(inp.value);
+      if (isNaN(val) || val <= 0) {
+        showToast(state.lang === 'en' ? 'Enter a valid amount' : 'اكتب مبلغ صحيح للفاتورة');
+        return;
+      }
+      o.actualReceiptTotal = Number(val.toFixed(3));
+      saveState();
+      if (typeof fbSyncOrder === 'function') fbSyncOrder(o);
+      renderDriverPortal();
+      if (state.activeView === 'tracking') renderTrackingView();
+      showToast(state.lang === 'en' ? 'Receipt total saved ✓' : `تم حفظ مبلغ الفاتورة (${o.actualReceiptTotal.toFixed(3)} د.ب) ✓`);
+    }
+    function rateDriverOrder(orderId, stars) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.driverRating = stars;
+      saveState();
+      if (typeof fbSyncOrder === 'function') fbSyncOrder(o);
+      renderTrackingView();
+      showToast(state.lang === 'en' ? `Rated ${stars}/5 ★` : `شكراً لتقييمك (${stars}/5 ★)`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
         const cartEl = document.getElementById('cart-section-card');
         if (cartEl) {
           const obs = new IntersectionObserver((entries) => {
@@ -2627,6 +2735,7 @@
       const cartEntries = Object.entries(state.cart).filter(([, qty]) => qty > 0);
       const customList = Array.isArray(state.customItems) ? state.customItems : [];
       const customTotalQty = customList.reduce((sum, c) => sum + (c.qty || 1), 0);
+      if (typeof renderSavedBaskets === 'function') renderSavedBaskets();
       const totalItems = cartEntries.reduce((sum, [, qty]) => sum + qty, 0) + customTotalQty;
       document.getElementById('cart-count-badge').textContent = totalItems;
       if (typeof syncHeroCompareLabel === 'function') syncHeroCompareLabel(totalItems);
@@ -3573,13 +3682,15 @@
           : `تحديث: ${dt} · ${allItems.length} سعر مؤكد في ${activeStores.length} متاجر`;
       }
 
-      if (state.bulletinStore !== 'ALL' && !storeCounts[state.bulletinStore]) {
+      if (state.bulletinStore !== 'ALL' && state.bulletinStore !== 'TOP10' && !storeCounts[state.bulletinStore]) {
         state.bulletinStore = 'ALL';
       }
 
       const storeObjByAr = Object.fromEntries(state.stores.map(s => [s.name, s]));
       const allLabel = isEn ? `All (${allItems.length})` : `الكل (${allItems.length})`;
       let pillsHtml = `<button type="button" onclick="setBulletinStore('ALL')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${state.bulletinStore === 'ALL' ? 'carpaint-sheen-btn text-white' : 'carpaint-tile text-purple-100 hover:border-[#F5B82E]/50'}">${allLabel}</button>`;
+      const top10Label = isEn ? '🔥 Top 10 Deals' : '🔥 أقوى 10 عروض';
+      pillsHtml += `<button type="button" onclick="setBulletinStore('TOP10')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${state.bulletinStore === 'TOP10' ? 'carpaint-gold-btn text-[#120924]' : 'carpaint-tile text-[#FDE68A] border-[#F5B82E]/40 hover:border-[#F5B82E]'}">${top10Label}</button>`;
       activeStores.forEach(st => {
         const label = storeObjByAr[st] ? getStoreName(storeObjByAr[st]) : st;
         const active = state.bulletinStore === st;
@@ -3587,9 +3698,11 @@
       });
       filtersEl.innerHTML = pillsHtml;
 
-      const filtered = state.bulletinStore === 'ALL'
-        ? allItems
-        : allItems.filter(it => it.storeName === state.bulletinStore);
+      const filtered = state.bulletinStore === 'TOP10'
+        ? allItems.slice(0, 10)
+        : state.bulletinStore === 'ALL'
+          ? allItems
+          : allItems.filter(it => it.storeName === state.bulletinStore);
 
       if (!filtered.length) {
         listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">${isEn ? 'No verified prices loaded yet today.' : 'لا توجد أسعار مؤكدة محمّلة حالياً — أعد التحديث بعد قليل.'}</div>`;
@@ -4624,7 +4737,28 @@
         </div>`;
       }).join('');
       const fee = typeof order.deliveryFee === 'number' ? order.deliveryFee : 2.000;
-      document.getElementById('tracking-final-total').textContent = `الأغراض ${finalTotal.toFixed(3)} + التوصيل ${fee.toFixed(3)} = ${(finalTotal + fee).toFixed(3)} د.ب`;
+      const receiptNote = order.actualReceiptTotal > 0
+        ? ` · 🧾 الفاتورة الفعلية: ${Number(order.actualReceiptTotal).toFixed(3)} د.ب`
+        : '';
+      document.getElementById('tracking-final-total').textContent = `الأغراض ${finalTotal.toFixed(3)} + التوصيل ${fee.toFixed(3)} = ${(finalTotal + fee).toFixed(3)} د.ب${receiptNote}`;
+      let rateBox = document.getElementById('tracking-rating-box');
+      if (!rateBox) {
+        rateBox = document.createElement('div');
+        rateBox.id = 'tracking-rating-box';
+        const totalEl = document.getElementById('tracking-final-total');
+        if (totalEl && totalEl.parentNode) totalEl.parentNode.appendChild(rateBox);
+      }
+      if (order.statusStep >= 3) {
+        const curR = Number(order.driverRating || 0);
+        rateBox.className = 'mt-3 p-3 rounded-2xl bg-[#1A0D33] border border-[#F5B82E]/40 space-y-2';
+        rateBox.innerHTML = curR > 0
+          ? `<div class="text-xs font-black text-[#FDE68A]">⭐ شكراً لتقييمك المندوب: ${'★'.repeat(curR)}${'☆'.repeat(5 - curR)} (${curR}/5)</div>`
+          : `<div class="text-xs font-black text-white">⭐ قيّم المندوب بعد التوصيل:</div>
+             <div class="flex items-center gap-1.5">${[1,2,3,4,5].map(n => `<button type="button" onclick="rateDriverOrder('${order.id}', ${n})" class="px-2.5 py-1 rounded-xl bg-[#241342] hover:bg-[#F5B82E] hover:text-[#120924] text-[#FDE68A] border border-purple-400/30 text-sm font-black transition">★ ${n}</button>`).join('')}</div>`;
+      } else {
+        rateBox.className = 'hidden';
+        rateBox.innerHTML = '';
+      }
 
       // Render Leaflet Map
       const dest = GOV_COORDS[order.gov] || [26.1736, 50.5478];
@@ -4683,6 +4817,13 @@
               <a href="${buildWhatsAppHref(o.customerPhone || '', (isEn ? 'Waffirha order update (' : 'تحديث طلبك من وَفّرها (') + o.id + ')\n' + getOrderShareUrl('track_order', o))}" target="_blank" rel="noopener noreferrer" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold">${isEn ? 'Send Tracking Link (WhatsApp)' : 'إرسال رابط التتبع للعميل (واتساب)'}</a>
               <button type="button" data-copy-track-link="${o.id}" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">${isEn ? 'Copy Tracking Link' : 'نسخ رابط التتبع'}</button>
             </div>
+            ${o.statusStep >= 2 ? `
+              <div class="flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                <span class="text-xs font-extrabold text-amber-900">${isEn ? 'Actual Receipt (BHD):' : '🧾 مبلغ الفاتورة الفعلي (د.ب):'}</span>
+                <input id="drv-receipt-${o.id}" type="number" step="0.001" min="0" value="${o.actualReceiptTotal || ''}" placeholder="0.000" class="w-24 bg-white border border-amber-300 rounded-lg px-2 py-1 text-xs font-black text-slate-900" />
+                <button type="button" onclick="saveDriverReceipt('${o.id}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-black">${isEn ? 'Save' : 'حفظ الفاتورة'}</button>
+              </div>
+            ` : ''}
             <div class="text-xs font-bold text-slate-600">${isEn ? 'Confirm item availability in-store:' : 'تأكيد توفر المنتجات من الفرع:'}</div>
             ${o.items.map((it, idx) => `
               <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-slate-200 text-xs">
