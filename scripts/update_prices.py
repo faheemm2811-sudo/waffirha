@@ -81,6 +81,8 @@ ALOSRA_CATEGORY_URLS = [
     "https://www.alosraonline.com/vegetables.html",
     "https://www.alosraonline.com/fruits.html",
     "https://www.alosraonline.com/meat-seafood.html",
+    "https://www.alosraonline.com/meat-seafood.html?p=2",
+    "https://www.alosraonline.com/fresh-chilled.html",
     "https://www.alosraonline.com/bakery.html",
     "https://www.alosraonline.com/health-beauty.html",
     "https://www.alosraonline.com/baby-care.html",
@@ -89,6 +91,8 @@ ALOSRA_CATEGORY_URLS = [
 LULU_CATEGORY_URLS = [
     "https://gcc.luluhypermarket.com/en-bh/grocery/",
     "https://gcc.luluhypermarket.com/en-bh/fresh-food/",
+    "https://gcc.luluhypermarket.com/en-bh/fresh-food-fresh-meat-poultry-fresh-chicken/",
+    "https://gcc.luluhypermarket.com/en-bh/fresh-food-fresh-meat-poultry/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-rice-pasta-noodles/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-cooking-ingredients/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-cooking-ingredients-condiments/",
@@ -170,6 +174,10 @@ JAZIRA_EXTRA_URLS = [
     "https://www.aljazirasupermarkets.com/brand/KNORR/",
     "https://www.aljazirasupermarkets.com/brand/COCA%20COLA/",
     "https://www.aljazirasupermarkets.com/brand/DANONE/",
+    "https://www.aljazirasupermarkets.com/brand/TANMIAH/",
+    "https://www.aljazirasupermarkets.com/brand/ALYOUM/",
+    "https://www.aljazirasupermarkets.com/brand/AL%20MAZRAA/",
+    "https://www.aljazirasupermarkets.com/brand/DELMON/",
 ]
 
 FLYER_SOURCES = [
