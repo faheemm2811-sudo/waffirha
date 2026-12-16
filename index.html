@@ -160,7 +160,7 @@
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div class="hidden sm:flex items-center gap-1 bg-white/10 backdrop-blur-sm p-1 rounded-full border border-white/15">
             <button id="btn-nav-shop" class="px-3.5 py-1.5 rounded-full bg-white text-[#4C1D95] text-xs font-extrabold transition shadow-sm">المتجر</button>
-            <button id="btn-nav-tracking" class="px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold flex items-center gap-1 transition">
+            <button id="btn-nav-tracking" class="hidden px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold flex items-center gap-1 transition">
               <span id="nav-tracking-text">تتبع الطلب</span>
               <span id="nav-order-badge" class="hidden bg-[#F5B82E] text-[#1E1B4B] text-[10px] font-black px-1.5 py-0.5 rounded-full">1</span>
             </button>
@@ -223,7 +223,7 @@
       <i data-lucide="shopping-bag" class="w-5 h-5"></i>
       <span id="tab-cart">السلة</span>
     </button>
-    <button id="mob-nav-tracking" type="button" onclick="document.getElementById('btn-nav-tracking')?.click(); window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 py-1 px-2 text-purple-200/80 hover:text-[#FDE68A] font-extrabold text-[11px]">
+    <button id="mob-nav-tracking" type="button" onclick="document.getElementById('btn-nav-tracking')?.click(); window.scrollTo({top:0,behavior:'smooth'})" class="hidden flex flex-col items-center gap-0.5 py-1 px-2 text-purple-200/80 hover:text-[#FDE68A] font-extrabold text-[11px]">
       <i data-lucide="map-pin" class="w-5 h-5"></i>
       <span id="tab-tracking">التتبع</span>
     </button>
@@ -4594,11 +4594,19 @@
     }
 
     function updateNavOrderBadge() {
+      const myIds = typeof getMyOrderIds === 'function' ? getMyOrderIds() : [];
+      const myOrders = (state.orders || []).filter(o => myIds.includes(o.id));
+      const hasMyOrder = myOrders.length > 0;
+      const mobTrk = document.getElementById('mob-nav-tracking');
+      const btnTrk = document.getElementById('btn-nav-tracking');
+      if (mobTrk) mobTrk.classList.toggle('hidden', !hasMyOrder);
+      if (btnTrk) btnTrk.classList.toggle('hidden', !hasMyOrder);
       const badge = document.getElementById('nav-order-badge');
-      if (!badge) return;
-      const activeCount = (state.orders || []).filter(o => (o.statusStep || 0) < 3).length;
-      badge.classList.toggle('hidden', activeCount === 0);
-      badge.textContent = String(activeCount);
+      if (badge) {
+        const activeCount = myOrders.filter(o => (o.statusStep || 0) < 3).length;
+        badge.classList.toggle('hidden', activeCount === 0);
+        badge.textContent = String(activeCount);
+      }
     }
 
     function sanitizeForFirestore(obj) {
@@ -4713,7 +4721,8 @@
               if (d) remoteOrders.push({ ...d, id: d.id || doc.id });
             });
             state.orders = remoteOrders;
-            const myIds = getMyOrderIds();
+            if (typeof updateNavOrderBadge === 'function') updateNavOrderBadge();
+      const myIds = getMyOrderIds();
             const myOrders = state.orders.filter(o => myIds.includes(o.id));
             if (state.activeOrderId && !myOrders.some(o => o.id === state.activeOrderId)) {
               state.activeOrderId = myOrders[0] ? myOrders[0].id : null;
@@ -4803,20 +4812,23 @@
       Object.entries(mobMap).forEach(([v, id]) => {
         const mel = document.getElementById(id);
         if (!mel) return;
-        mel.className = v === viewName
+        const wasHidden = mel.classList.contains('hidden');
+        mel.className = (wasHidden ? 'hidden ' : '') + (v === viewName
           ? 'flex flex-col items-center gap-0.5 py-1 px-2 text-[#FDE68A] font-black text-[11px]'
-          : 'flex flex-col items-center gap-0.5 py-1 px-2 text-purple-200/80 hover:text-[#FDE68A] font-extrabold text-[11px]';
+          : 'flex flex-col items-center gap-0.5 py-1 px-2 text-purple-200/80 hover:text-[#FDE68A] font-extrabold text-[11px]');
       });
       const navMap = { shop: 'btn-nav-shop', tracking: 'btn-nav-tracking', driver: 'btn-nav-driver' };
       Object.entries(navMap).forEach(([v, id]) => {
         const el = document.getElementById(id);
         if (!el) return;
+        const wasHidden = el.classList.contains('hidden');
         if (v === viewName) {
-          el.className = 'px-3.5 py-1.5 rounded-full bg-white text-[#4C1D95] text-xs font-extrabold flex items-center gap-1 transition shadow-sm';
+          el.className = (wasHidden ? 'hidden ' : '') + 'px-3.5 py-1.5 rounded-full bg-white text-[#4C1D95] text-xs font-extrabold flex items-center gap-1 transition shadow-sm';
         } else {
-          el.className = 'px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold flex items-center gap-1 transition';
+          el.className = (wasHidden ? 'hidden ' : '') + 'px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold flex items-center gap-1 transition';
         }
       });
+      if (typeof updateNavOrderBadge === 'function') updateNavOrderBadge();
 
       const badge = document.getElementById('nav-order-badge');
       const activeCount = state.orders.filter(o => o.statusStep < 3).length;
