@@ -879,7 +879,7 @@
 
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" onclick="closeAccountModal(); state.selectedCategory='FAVORITES'; state.curtainOpen=true; renderCategories(); renderProducts(); document.getElementById('catalog-curtain-toggle')?.scrollIntoView({behavior:'smooth'});" class="carpaint-tile text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-purple-200 transition">
-          <span>★</span>
+          <span>❤️</span>
           <span id="acc-quick-favs">مفضلتي</span>
         </button>
         <button type="button" onclick="closeAccountModal(); document.getElementById('btn-nav-tracking')?.click(); window.scrollTo({top:0,behavior:'smooth'});" class="carpaint-tile text-white font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-purple-200 transition">
@@ -2407,7 +2407,7 @@
       if (hfc) { hfc.textContent = String(favCount); hfc.classList.toggle('hidden', favCount === 0); }
       const favCard = `<button data-cat="FAVORITES" class="cat-btn shrink-0 w-20 flex flex-col items-center gap-1.5 group focus:outline-none">
           <div class="relative w-20 h-20 rounded-2xl bg-[#163A2B] border ${favActive ? 'border-amber-400 ring-2 ring-amber-400/60' : 'border-amber-400/25 group-hover:border-amber-400/60'} flex items-center justify-center overflow-hidden transition-all shadow-sm">
-            <span class="text-3xl text-amber-400">★</span>
+            <span class="text-3xl">❤️</span>
             ${favCount ? `<span class="absolute top-1.5 left-1.5 bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none">${favCount}</span>` : ''}
           </div>
           <span class="text-[11px] font-bold ${favActive ? 'text-amber-300' : 'text-emerald-100'} text-center leading-tight line-clamp-1">${favLabel}</span>
@@ -2639,8 +2639,8 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="event.stopPropagation(); toggleFavorite('${p.id}')" aria-label="${state.lang === 'ar' ? 'المفضلة' : 'Favorite'}"
-                class="w-7 h-7 rounded-full bg-white/10 border border-purple-400/25 hover:bg-white/20 flex items-center justify-center text-sm leading-none transition ${state.favorites.includes(p.id) ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}">
-                ${state.favorites.includes(p.id) ? '★' : '☆'}
+                class="w-7 h-7 rounded-full flex items-center justify-center text-base leading-none active:scale-90 transition ${state.favorites.includes(p.id) ? 'opacity-100 scale-110' : 'opacity-45 hover:opacity-90'}">
+                ${state.favorites.includes(p.id) ? '❤️' : '🤍'}
               </button>
               ${rowActionBtn}
             </div>
