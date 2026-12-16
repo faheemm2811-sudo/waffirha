@@ -261,12 +261,14 @@
         </div>
 
         <!-- Search Rectangle: Search ONLY (Zero extra buttons inside) -->
-        <div class="relative z-10">
-          <i data-lucide="search" id="search-icon" class="w-4 h-4 text-purple-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="search-input" type="text" placeholder="وش تبي تشتري؟ (مثلاً: عيش، حليب المراعي، زيت...)"
-            class="w-full bg-[#140B29] border border-purple-400/40 rounded-2xl pr-10 pl-14 py-3.5 text-sm sm:text-base font-medium text-white placeholder-purple-300/65 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] focus:bg-[#190E33] transition" />
+        <div class="relative z-10 flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
+            <i data-lucide="search" id="search-icon" class="w-4 h-4 text-purple-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="search-input" type="text" placeholder="وش تبي تشتري؟ (مثلاً: عيش، حليب المراعي، زيت...)"
+              class="w-full bg-[#140B29] border border-purple-400/40 rounded-2xl pr-10 pl-3 py-3.5 text-sm sm:text-base font-medium text-white placeholder-purple-300/65 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] focus:bg-[#190E33] transition" />
+          </div>
           <button id="btn-home-search" type="button" onclick="executeSearchAction('home')"
-            class="hidden absolute left-2 top-1/2 -translate-y-1/2 carpaint-gold-btn text-[#120924] px-3.5 py-1.5 rounded-xl text-xs font-black shadow transition active:scale-95">بحث</button>
+            class="hidden shrink-0 carpaint-gold-btn text-[#120924] px-4 py-3.5 rounded-2xl text-sm font-black shadow transition active:scale-95">بحث</button>
         </div>
       </div>
 
@@ -402,12 +404,14 @@
         </div>
 
         <!-- Catalog Search Bar (Search Only) -->
-        <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-purple-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="catalog-search-input" type="text" placeholder="ابحث عن أي منتج..."
-            class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl pr-10 pl-14 py-3 text-sm sm:text-base font-medium text-white placeholder-purple-300/60 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] transition" />
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
+            <i data-lucide="search" class="w-4 h-4 text-purple-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="catalog-search-input" type="text" placeholder="ابحث عن أي منتج..."
+              class="w-full bg-[#140B29] border border-purple-400/35 rounded-xl pr-10 pl-3 py-3 text-sm sm:text-base font-medium text-white placeholder-purple-300/60 focus:outline-none focus:ring-2 focus:ring-[#F5B82E] transition" />
+          </div>
           <button id="btn-cat-search" type="button" onclick="executeSearchAction('catalog')"
-            class="hidden absolute left-2 top-1/2 -translate-y-1/2 carpaint-gold-btn text-[#120924] px-3.5 py-1.5 rounded-lg text-xs font-black shadow transition active:scale-95">بحث</button>
+            class="hidden shrink-0 carpaint-gold-btn text-[#120924] px-4 py-3 rounded-xl text-sm font-black shadow transition active:scale-95">بحث</button>
         </div>
         <div id="catalog-order-summary" class="hidden rounded-2xl bg-[#160C2A] border border-emerald-400/35 p-3.5 space-y-2.5"></div>
 
@@ -2464,25 +2468,20 @@
       syncCurtainUI();
       // Search searches the full catalog when query is entered unless user explicitly stays in Favorites without search
       const effectiveFavOnly = isFavView && !q;
+      const nq = q ? normalizeAstText(q) : '';
+      const qWords = nq ? nq.split(/\s+/).filter(w => w.length >= 2) : [];
       const filtered = state.products.filter(p => {
         const matchCat = effectiveFavOnly
           ? state.favorites.includes(p.id)
           : (q ? (state.selectedCategory === 'ALL' || isFavView || p.category === state.selectedCategory)
                : (state.selectedCategory === 'ALL' || p.category === state.selectedCategory));
-        let matchSearch = !q || p.name.toLowerCase().includes(q) || (p.nameEn && p.nameEn.toLowerCase().includes(q));
-        if (!matchSearch && q) {
-          const nq = normalizeAstText(q);
-          const nHay = normalizeAstText((p.name || '') + ' ' + (p.nameEn || ''));
-          if (nHay.includes(nq)) {
-            matchSearch = true;
-          } else {
-            const qWords = nq.split(/\s+/).filter(w => w.length >= 2);
-            if (qWords.length > 0 && qWords.length <= 3 && qWords.every(w => nHay.includes(w))) {
-              matchSearch = true;
-            }
-          }
-        }
-        return matchCat && matchSearch;
+        if (!matchCat) return false;
+        if (!q) return true;
+        if ((p.name && p.name.toLowerCase().includes(q)) || (p.nameEn && p.nameEn.toLowerCase().includes(q))) return true;
+        if (!p._norm) p._norm = normalizeAstText((p.name || '') + ' ' + (p.nameEn || ''));
+        if (p._norm.includes(nq)) return true;
+        if (qWords.length > 0 && qWords.length <= 3 && qWords.every(w => p._norm.includes(w))) return true;
+        return false;
       });
 
       state._lastFilteredCount = filtered.length;
@@ -3957,7 +3956,7 @@
     document.getElementById('search-input').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       clearTimeout(_searchDebounceTimer);
-      _searchDebounceTimer = setTimeout(() => { renderProducts(); }, 120);
+      _searchDebounceTimer = setTimeout(() => { renderProducts(); }, 380);
     });
     window.addEventListener('popstate', (e) => {
       if (state.activeView && state.activeView !== 'shop') {
@@ -6116,7 +6115,7 @@
           _catSearchTimer = setTimeout(() => {
             renderProducts();
             renderCatalogOrderSummary();
-          }, 200);
+          }, 380);
         });
       }
       syncSearchButtons();
