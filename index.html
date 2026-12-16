@@ -1099,22 +1099,19 @@
   <!-- Customer Account Modal (100% Free Local Profile) -->
   
 
-  <div id="mobile-cart-bar" class="fixed bottom-[76px] lg:bottom-5 inset-x-3 lg:inset-x-auto lg:left-6 lg:w-[480px] rounded-2xl bg-[#140A26]/95 backdrop-blur-md border border-[#F5B82E]/70 px-3.5 py-2 z-30 hidden items-center justify-between gap-2 shadow-[0_10px_28px_rgba(0,0,0,0.85)] transition-all">
+  <div id="mobile-cart-bar" class="fixed bottom-[82px] lg:bottom-5 inset-x-3 lg:inset-x-auto lg:left-6 lg:w-[480px] rounded-2xl bg-[#140A26]/95 backdrop-blur-md border border-[#F5B82E]/70 px-4 py-3 z-30 hidden items-center justify-between gap-2.5 shadow-[0_10px_28px_rgba(0,0,0,0.85)] transition-all">
     <div class="min-w-0 flex-1 space-y-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <span id="mobile-bar-label" class="text-xs font-extrabold text-[#FDE68A]">🧮 سلتك:</span>
+        <span id="mobile-bar-label" class="text-sm font-black text-[#FDE68A]">🧮 سلتك:</span>
         <span id="mobile-bar-reaction" class="hidden"></span>
-        <span id="mobile-bar-savings" class="text-[11px] font-black text-emerald-950 bg-gradient-to-r from-emerald-300 to-[#F5B82E] px-2 py-0.5 rounded-full shadow-sm hidden"></span>
-        <span id="mobile-bar-budget" class="text-[11px] font-black px-2 py-0.5 rounded-full hidden"></span>
+        <span id="mobile-bar-savings" class="text-xs font-black text-emerald-950 bg-gradient-to-r from-emerald-300 to-[#F5B82E] px-2.5 py-0.5 rounded-full shadow-sm hidden"></span>
+        <span id="mobile-bar-budget" class="text-xs font-black px-2.5 py-0.5 rounded-full hidden"></span>
       </div>
-      <div id="mobile-bar-summary" class="text-xs sm:text-sm font-black text-white leading-tight truncate">---</div>
+      <div id="mobile-bar-summary" class="text-sm sm:text-base font-black text-white leading-snug truncate">---</div>
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <button id="btn-speak-result" type="button" onclick="speakCurrentBasket()" class="w-9 h-9 rounded-xl bg-[#2A1748] hover:bg-[#3A2064] border border-purple-400/40 text-white text-sm font-extrabold flex items-center justify-center shadow-sm active:scale-95 transition" title="اسمع النتيجة">
-        <span>🔊</span>
-        <span id="btn-speak-text" class="hidden">اسمع</span>
-      </button>
-      <button id="btn-scroll-cart" type="button" onclick="setActiveView('cart')" class="carpaint-gold-btn text-[#120924] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-black shadow-md transition whitespace-nowrap">عرض السلة ←</button>
+      <button id="btn-speak-result" type="button" class="hidden" aria-hidden="true"><span id="btn-speak-text" class="hidden">اسمع</span></button>
+      <button id="btn-scroll-cart" type="button" onclick="setActiveView('cart')" class="carpaint-gold-btn text-[#120924] px-4 py-2.5 rounded-xl text-sm font-black shadow-md transition whitespace-nowrap">عرض السلة ←</button>
       <button id="btn-sticky-checkout" type="button" class="hidden" aria-hidden="true">تنفيذ الطلب</button>
     </div>
   </div>
@@ -2933,18 +2930,7 @@
         }
       }
       if (mobReact) {
-        if (comp.savingsVsWorst >= 3) {
-          mobReact.textContent = state.lang === 'en' ? 'Mega Savings! 👑' : 'توفير بطل! 👑';
-          mobReact.classList.remove('hidden');
-        } else if (comp.savingsVsWorst >= 1) {
-          mobReact.textContent = state.lang === 'en' ? 'Great Savings! 🔥' : 'توفير ممتاز! 🔥';
-          mobReact.classList.remove('hidden');
-        } else if (comp.savingsVsWorst > 0.005) {
-          mobReact.textContent = state.lang === 'en' ? 'Smart Pick 👌' : 'بداية موفقة 👌';
-          mobReact.classList.remove('hidden');
-        } else {
-          mobReact.classList.add('hidden');
-        }
+        mobReact.classList.add('hidden');
       }
       window.__lastCompResult = { totalItems, comp };
       if (typeof scheduleLivingSpeech === 'function') scheduleLivingSpeech();
@@ -3888,7 +3874,8 @@
 
     function updateFloatingCartBar() {
       const bar = document.getElementById('floating-cart-bar');
-      if (!bar) return;
+      if (bar) bar.classList.add('hidden');
+      return;
       const cartView = document.getElementById('view-cart');
       const inCart = cartView && !cartView.classList.contains('hidden');
       const entries = Object.entries(state.cart || {}).filter(([, q]) => q > 0);
