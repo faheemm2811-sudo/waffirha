@@ -912,7 +912,7 @@
           <div class="flex items-center gap-2.5">
             <button type="button" onclick="setActiveView('shop')" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">← رجوع للمتجر</button>
             <div>
-              <h2 id="tracking-title" class="text-base font-black text-white">تتبع الطلب الحي</h2>
+              <h2 id="tracking-title" class="text-base font-black text-white">تتبع الطلب</h2>
               <p id="tracking-subtitle" class="text-xs text-purple-200/80">متابعة حالة الطلب، توفر كل منتج، وموقع المندوب في البحرين</p>
             </div>
           </div>
@@ -962,7 +962,7 @@
       <div class="carpaint-pearl text-white rounded-3xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-400/20 pb-3">
           <div>
-            <h2 id="driver-portal-title" class="text-base font-black text-white">بوابة المندوبين المستقلين (إسناد وتنفيذ الطلبات)</h2>
+            <h2 id="driver-portal-title" class="text-base font-black text-white">اشتراك المندوبين</h2>
             <p id="driver-portal-sub" class="text-xs text-purple-200/80">استلم الطلبات المسندة في محافظتك، أكّد توفر كل منتج، وحدّث حالة التوصيل للعميل</p>
           </div>
           <span id="driver-cloud-badge" class="hidden text-[11px] font-black px-2.5 py-1 rounded-full bg-amber-500/15 text-[#FDE68A] border border-amber-400/35">🟡 مزامنة محلية</span>
@@ -970,7 +970,7 @@
 
         <details id="driver-reg-details" class="rounded-2xl bg-[#160C2A] border border-purple-400/25 p-3">
           <summary class="cursor-pointer text-xs font-extrabold text-purple-200 flex items-center justify-between list-none">
-            <span>👤 تسجيل / تحديث بيانات المندوب المتاح</span>
+            <span>🚗 اشتراك المندوبين</span>
             <span class="text-[#FDE68A] text-[11px]">اضغط للفتح ▾</span>
           </summary>
           <div class="pt-3">
@@ -1631,12 +1631,12 @@
       document.getElementById('step2-sub').textContent = isEn ? 'Compare 12 stores' : 'مقارنة 12 متجر';
       document.getElementById('step3-title').textContent = isEn ? 'Order & Track' : 'اطلب وتابع';
       document.getElementById('step3-sub').textContent = isEn ? '2.000 BHD delivery' : 'توصيل 2.000 د.ب';
-      document.getElementById('tracking-title').textContent = isEn ? 'Live Order Tracking' : 'تتبع الطلب الحي';
+      document.getElementById('tracking-title').textContent = isEn ? 'Track Order' : 'تتبع الطلب';
       document.getElementById('tracking-subtitle').textContent = isEn ? 'Track order status, item availability & driver route in Bahrain' : 'متابعة حالة الطلب، توفر كل منتج، وموقع المندوب في البحرين';
       document.getElementById('tracking-empty-text').textContent = isEn ? 'No active delivery order yet. Add items to your cart and tap "Order Delivery Now".' : 'لم تقم بأي طلب توصيل بعد. أضف منتجاتك للسلة واضغط «اطلب التوصيل الآن».';
       { const _el = document.getElementById('btn-tracking-go-shop'); if (_el) _el.textContent = isEn ? 'Browse Products' : 'تصفح المنتجات'; }
       if (state.activeView === 'tracking') renderTrackingView();
-            setTxt('driver-portal-title', isEn ? 'Independent Driver Portal (Order Dispatch)' : 'بوابة المندوبين المستقلين (إسناد وتنفيذ الطلبات)');
+            setTxt('driver-portal-title', isEn ? 'Driver Registration' : 'اشتراك المندوبين');
       setTxt('driver-portal-sub', isEn ? 'Claim orders in your governorate, confirm item availability & update delivery status' : 'استلم الطلبات المسندة في محافظتك، أكّد توفر كل منتج، وحدّث حالة التوصيل للعميل');
       setTxt('drv-online-submit', isEn ? 'Register as Available Driver' : 'تسجيل كمندوب متاح');
       const drvNameEl = document.getElementById('drv-online-name');
@@ -5032,19 +5032,9 @@
       const directId = window.__directDriverOrderId || null;
 
       if (!myDrv && !directId) {
-        container.innerHTML = `
-          <div class="text-center py-8 px-4 space-y-3 bg-[#140B29]/85 rounded-2xl border border-purple-400/30">
-            <div class="text-3xl">🔒</div>
-            <div class="text-sm font-black text-white">${isEn ? 'Registered Drivers Only' : 'بوابة خاصة بالمندوبين المسجّلين فقط'}</div>
-            <p class="text-xs text-purple-200/80 leading-relaxed max-w-md mx-auto">${
-              isEn
-                ? 'Customer orders and addresses are private. Register as a driver above, or open the direct order link sent to you on WhatsApp.'
-                : 'حفاظاً على خصوصية الزبائن، لا تظهر الطلبات والعناوين للزوار. سجّل بياناتك كمندوب أعلاه أو افتح رابط الطلب المرسل لك على الواتساب.'
-            }</p>
-            <button type="button" onclick="const d=document.getElementById('driver-reg-details'); if(d){d.open=true; d.scrollIntoView({behavior:'smooth'});}" class="carpaint-gold-btn text-[#120924] px-4 py-2.5 rounded-xl text-xs font-black transition">${
-              isEn ? 'Register as a Driver ↑' : 'تسجيل كمندوب متاح ↑'
-            }</button>
-          </div>`;
+        const regDet = document.getElementById('driver-reg-details');
+        if (regDet) regDet.open = true;
+        container.innerHTML = '';
         return;
       }
 
