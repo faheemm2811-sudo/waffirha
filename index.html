@@ -2796,7 +2796,18 @@
         clearBtn.classList.add('hidden');
         compBox.classList.add('hidden');
         mobileBar.classList.add('hidden');
-        itemsContainer.innerHTML = `<div class="text-center py-6 text-purple-200/80 text-sm">${t('emptyCart')}</div>`;
+        itemsContainer.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="text-purple-200/85 text-sm leading-relaxed">${t('emptyCart')}</div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button type="button" onclick="openCatalogPage('ALL')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#F5B82E] to-[#E5A015] text-[#1A0D33] text-xs sm:text-sm font-black shadow-lg active:scale-95 transition">
+                ${state.lang === 'en' ? '+ Add Items to Basket' : '+ أضف أغراض للسلة'}
+              </button>
+              <button type="button" onclick="openFamilyPage()" class="px-4 py-2.5 rounded-xl bg-[#2D1854] hover:bg-[#3A206B] border border-purple-400/35 text-white text-xs sm:text-sm font-extrabold active:scale-95 transition">
+                ${state.lang === 'en' ? '⚡ Family Basket' : '⚡ سلة عائلية جاهزة'}
+              </button>
+            </div>
+          </div>`;
         return;
       }
 
@@ -3922,9 +3933,16 @@
       showToast(t('toastLang'));
     });
 
+    let _searchDebounceTimer = null;
     document.getElementById('search-input').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
-      renderProducts();
+      clearTimeout(_searchDebounceTimer);
+      _searchDebounceTimer = setTimeout(() => { renderProducts(); }, 120);
+    });
+    window.addEventListener('popstate', (e) => {
+      if (state.activeView && state.activeView !== 'shop') {
+        setActiveView((e.state && e.state.view) || 'shop');
+      }
     });
 
     document.getElementById('category-pills').addEventListener('click', (e) => {
@@ -4647,6 +4665,12 @@
       document.getElementById('view-catalog')?.classList.toggle('hidden', viewName !== 'catalog');
       document.getElementById('view-cart')?.classList.toggle('hidden', viewName !== 'cart');
       if (viewName === 'cart' && typeof renderCart === 'function') renderCart();
+      if (typeof updateFloatingCartBar === 'function') updateFloatingCartBar();
+      try {
+        if (viewName !== 'shop' && window.history && history.pushState && (!history.state || history.state.view !== viewName)) {
+          history.pushState({ view: viewName }, '');
+        }
+      } catch (e) {}
       document.getElementById('view-family')?.classList.toggle('hidden', viewName !== 'family');
       document.getElementById('view-budget')?.classList.toggle('hidden', viewName !== 'budget');
       document.getElementById('view-deals')?.classList.toggle('hidden', viewName !== 'deals');
