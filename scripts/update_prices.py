@@ -110,6 +110,7 @@ HYPERMAX_URLS = [
     "https://www.hypermax.com.bh/mafbhr/en/c/hypermaxfoodcupboard",
     "https://www.hypermax.com.bh/mafbhr/en/c/hypermaxdairy",
     "https://www.hypermax.com.bh/mafbhr/en/c/hypermaxlowestpricedeals",
+    "https://www.hypermax.com.bh/mafbhr/en/c/04012",
     "https://www.hypermax.com.bh/mafbhr/en/c/FBHR1520000",
     "https://www.hypermax.com.bh/mafbhr/en/c/FBHR1550000",
     "https://www.hypermax.com.bh/mafbhr/en/c/FBHR1560000",
@@ -550,17 +551,22 @@ def main():
                 except Exception as exc:
                     print(f"JAZIRA_EXTRA_ERR {url}: {exc}")
 
-            for url in HYPERMAX_URLS:
-                try:
-                    page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(random.randint(2200, 3200))
-                    for _ in range(7):
-                        page.evaluate("window.scrollBy(0, 1400)")
-                        page.wait_for_timeout(1000)
-                    body_text = page.inner_text('body')
-                    auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
-                except Exception as exc:
-                    print(f"HYPERMAX_ERR {url}: {exc}")
+            for base_hm in HYPERMAX_URLS:
+                for hm_pg in (0, 1, 2):
+                    url = base_hm if hm_pg == 0 else f"{base_hm}?currentPage={hm_pg}"
+                    try:
+                        page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                        page.wait_for_timeout(random.randint(2000, 2800))
+                        for _ in range(5):
+                            page.evaluate("window.scrollBy(0, 1400)")
+                            page.wait_for_timeout(900)
+                        body_text = page.inner_text('body')
+                        if not body_text or len(body_text) < 200:
+                            break
+                        auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
+                    except Exception as exc:
+                        print(f"HYPERMAX_ERR {url}: {exc}")
+                        break
 
             if api_key:
                 for store, url in FLYER_SOURCES:
