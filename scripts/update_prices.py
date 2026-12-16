@@ -279,19 +279,69 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_ma
         stats['same'] += 1
 
 
-STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and"}
+STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and", "for"}
+VARIANT_TOKENS = {"zero", "diet", "light", "low", "skimmed", "full", "chocolate", "strawberry", "mango", "mint", "lemon", "orange", "apple", "wings", "night", "baby", "kitten", "cat", "dog", "decaf"}
+UNIT_GROUPS = {
+    "g": ("g", "gm", "gms", "gram", "grams"),
+    "kg": ("kg", "kgs", "kilo"),
+    "ml": ("ml", "mls"),
+    "l": ("l", "ltr", "ltrs", "litre", "litres", "liter", "liters"),
+    "oz": ("oz",),
+    "pcs": ("pcs", "pc", "s", "pack", "packs", "bags", "bag", "rolls", "roll", "teabags", "count", "sticks", "cubes"),
+}
+
+
+def norm_unit(u):
+    u = u.lower()
+    for k, grp in UNIT_GROUPS.items():
+        if u in grp:
+            return k
+    return u
+
+
+def extract_size_sig(text):
+    t = text.lower()
+    multi = rx_search(r'\b(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|kgs|g|gm|ml|l|ltr|litre|litres|oz|pcs|s)?\b', t)
+    if multi:
+        return ("multi", multi.group(1), multi.group(2), norm_unit(multi.group(3) or ""))
+    single = rx_search(r'\b(\d+(?:\.\d+)?)\s*(kg|kgs|g|gm|gms|ml|l|ltr|ltrs|litre|litres|oz|pcs|pc|bags|rolls|teabags|count|sticks|cubes|s)\b', t)
+    if single:
+        return ("single", single.group(1), norm_unit(single.group(2)))
+    return None
 
 
 def build_catalog_matchers(rows):
     matchers = []
     for r in rows:
         en = (r.get('name_en') or '').lower()
-        tokens = [t for t in rx_findall(r'[a-z0-9]+', en) if len(t) >= 3 and t not in STOP_WORDS]
-        size_m = rx_search(r'(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pcs|s|pack|bags|rolls|m)\b', en)
-        size_tok = (size_m.group(1), size_m.group(2)) if size_m else None
+        tokens = [t for t in rx_findall(r'[a-z]+', en) if len(t) >= 3 and t not in STOP_WORDS]
+        variants = {t for t in tokens if t in VARIANT_TOKENS}
+        size_sig = extract_size_sig(en)
         if len(tokens) >= 2:
-            matchers.append((r['id'], tokens[:4], size_tok))
+            matchers.append((r['id'], tokens[:6], size_sig, variants))
     return matchers
+
+
+def sizes_match(sig, chunk):
+    if not sig:
+        return True
+    if sig[0] == "multi":
+        _, cnt, num, unit = sig
+        pat = rf'\b{cnt}\s*[x×]\s*{num}\b'
+        if not rx_search(pat, chunk):
+            return False
+        if unit:
+            c_sig = extract_size_sig(chunk)
+            if c_sig and c_sig[-1] and c_sig[-1] != unit:
+                return False
+        return True
+    _, num, unit = sig
+    c_sig = extract_size_sig(chunk)
+    if c_sig:
+        if c_sig[0] == "multi":
+            return False
+        return c_sig[1] == num and c_sig[2] == unit
+    return bool(rx_search(rf'(?<![\d\.]){num}(?![\d\.])', chunk))
 
 
 def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map):
@@ -303,14 +353,17 @@ def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map
             price_val = float(price_str)
         except Exception:
             continue
-        for pid, req_tokens, size_tok in matchers:
+        chunk_words = set(rx_findall(r'[a-z]+', title_chunk))
+        chunk_variants = chunk_words & VARIANT_TOKENS
+        for pid, req_tokens, size_sig, variants in matchers:
             if (store, pid) in seen:
                 continue
-            if size_tok:
-                num, _ = size_tok
-                if num not in title_chunk:
+            if not sizes_match(size_sig, title_chunk):
+                continue
+            if variants != chunk_variants and (variants or chunk_variants):
+                if (variants - chunk_variants) or (chunk_variants - variants):
                     continue
-            hits = sum(1 for tok in req_tokens if tok in title_chunk)
+            hits = sum(1 for tok in req_tokens if tok in chunk_words)
             if hits >= min(3, len(req_tokens)) or (len(req_tokens) == 2 and hits == 2):
                 apply_price(by_id, pid, store, price_val, 'AUTO', stats, seen, verified_map)
                 break
