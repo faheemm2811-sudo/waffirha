@@ -524,8 +524,13 @@
           <span id="family-page-count" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#241342] text-[#FDE68A] border border-purple-400/30">8 أصناف</span>
         </div>
 
-        <div class="flex items-center justify-end">
-          <button type="button" onclick="openCatalogPage('ALL')" data-ar="🛒 أضف أغراض من المتجر" data-en="🛒 Add Items from Shop" class="px-3.5 py-2 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white border border-purple-400/35 text-xs font-extrabold transition">🛒 أضف أغراض من المتجر</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-purple-200/90" data-ar="أغراض السلة العائلية (تعديل مباشر):" data-en="Family Basket Items (Direct Edit):">أغراض السلة العائلية (تعديل مباشر):</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openCatalogPage('ALL')" data-ar="🛒 تصفّح وأضف من المتجر" data-en="🛒 Browse & Add from Shop" class="px-3 py-1.5 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white border border-purple-400/35 text-xs font-extrabold transition">🛒 تصفّح وأضف من المتجر</button>
+            <button type="button" onclick="loadFamilySuggestedItems()" data-ar="+ أغراض مقترحة" data-en="+ Suggested Items" class="px-3 py-1.5 rounded-xl bg-[#241342] hover:bg-[#321B59] text-purple-100 border border-purple-400/30 text-xs font-extrabold transition">+ أغراض مقترحة</button>
+            <button type="button" onclick="clearFamilyDraft()" data-ar="🗑️ تفريغ السلة" data-en="🗑️ Clear Basket" class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-400/30 text-xs font-extrabold transition">🗑️ تفريغ السلة</button>
+          </div>
         </div>
         <div id="family-page-items" class="space-y-2"></div>
 
@@ -5528,9 +5533,35 @@
 
     function openFamilyPage() {
       if (!window._familyDraft) {
-        window._familyDraft = Object.entries(FAMILY_PRESET_BASE).map(([id, qty]) => ({ id, qty, enabled: true }));
+        window._familyDraft = [];
       }
       setActiveView('family');
+    }
+
+    function loadFamilySuggestedItems() {
+      const existing = new Set((window._familyDraft || []).map(r => r.id));
+      const base = Object.entries(FAMILY_PRESET_BASE).map(([id, qty]) => ({ id, qty, enabled: true }));
+      if (!window._familyDraft || !window._familyDraft.length) {
+        window._familyDraft = base;
+      } else {
+        base.forEach(item => {
+          if (!existing.has(item.id)) window._familyDraft.push(item);
+        });
+      }
+      renderFamilyPage();
+      showToast(state.lang === 'en' ? 'Suggested family items added!' : 'تمت إضافة الأغراض العائلية المقترحة!');
+    }
+
+    function clearFamilyDraft() {
+      window._familyDraft = [];
+      renderFamilyPage();
+      showToast(state.lang === 'en' ? 'Family basket cleared' : 'تم تفريغ السلة العائلية');
+    }
+
+    function removeFamilyDraftItem(idx) {
+      if (!window._familyDraft) return;
+      window._familyDraft.splice(idx, 1);
+      renderFamilyPage();
     }
 
     function renderFamilyPage() {
@@ -5539,61 +5570,65 @@
       const countEl = document.getElementById('family-page-count');
       if (!itemsEl || !sumEl) return;
       if (!window._familyDraft) {
-        window._familyDraft = Object.entries(FAMILY_PRESET_BASE).map(([id, qty]) => ({ id, qty, enabled: true }));
+        window._familyDraft = [];
       }
       const isEn = state.lang === 'en';
       setTxt('family-page-title', isEn ? '⚡ Ready Family Basket' : '⚡ السلة العائلية الجاهزة');
-      setTxt('family-page-sub', isEn ? 'Adjust quantities or uncheck items, and see the full total before confirming' : 'عدّل الكميات أو شيل الأصناف اللي ما تبيها، وشوف السعر الإجمالي قبل ما تعتمدها');
+      setTxt('family-page-sub', isEn ? 'Add items from the shop or load suggested staples freely without any forced items' : 'أضف أغراضك من المتجر أو حمّل المقترحات وعدّلها بحرية بدون أي أصناف مفروضة');
       setTxt('btn-family-replace-order', isEn ? '✅ Confirm & Use This Basket' : '✅ اعتماد وطلب هذه السلة');
       setTxt('btn-family-merge', isEn ? '➕ Merge With My Basket' : '➕ دمج مع سلتي الحالية');
       setTxt('btn-family-cancel', isEn ? '✕ Cancel & Back' : '✕ إلغاء ورجوع');
       const dealIds = new Set(typeof getBulletinItems === 'function' ? getBulletinItems().map(it => it && it.product && it.product.id).filter(Boolean) : []);
+
       let activeItems = 0;
       let goodsTotal = 0;
       let totalSavings = 0;
 
-      itemsEl.innerHTML = window._familyDraft.map((row, idx) => {
-        const p = state.products.find(x => x.id === row.id);
-        if (!p) return '';
-        const vals = Object.values(p.prices || {}).map(Number).filter(v => v > 0);
-        const minP = vals.length ? Math.min(...vals) : 0;
-        const maxP = vals.length ? Math.max(...vals) : minP;
-        const minStore = state.stores.find(s => Number(p.prices[s.id]) === minP);
-        const qty = row.enabled ? Math.max(0, Number(row.qty || 0)) : 0;
-        const pct = maxP > minP ? Math.round(((maxP - minP) / maxP) * 100) : 0;
-        const itemSavings = Math.max(0, (maxP - minP) * qty);
-        const isDeal = dealIds.has(p.id);
-        if (row.enabled) {
+      if (!window._familyDraft.length) {
+        itemsEl.innerHTML = `<div class="rounded-2xl bg-[#160C2A] border border-purple-400/20 p-5 text-center text-xs text-purple-200/85">${isEn ? 'Your family basket is empty — browse the shop to add items or tap «+ Suggested Items» above.' : 'سلتك العائلية فارغة حالياً — تقدر تضيف أغراض من المتجر أو تضغط «+ أغراض مقترحة» فوق.'}</div>`;
+      } else {
+        itemsEl.innerHTML = window._familyDraft.map((row, idx) => {
+          const p = state.products.find(x => x.id === row.id);
+          if (!p) return '';
+          const vals = Object.values(p.prices || {}).map(Number).filter(v => v > 0);
+          const minP = vals.length ? Math.min(...vals) : 0;
+          const maxP = vals.length ? Math.max(...vals) : minP;
+          const minStore = state.stores.find(st => Number(p.prices[st.id]) === minP);
+          const qty = Math.max(1, Number(row.qty || 1));
+          const pct = maxP > minP ? Math.round(((maxP - minP) / maxP) * 100) : 0;
+          const itemSavings = Math.max(0, (maxP - minP) * qty);
+          const isDeal = dealIds.has(p.id);
           activeItems += 1;
           goodsTotal += minP * qty;
           totalSavings += itemSavings;
-        }
-        const badgesHtml = (pct > 0 || itemSavings > 0.001 || isDeal) ? `
-          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-            ${pct > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">${isEn ? `Save ${pct}%` : `أرخص بـ ${pct}%`}</span>` : ''}
-            ${itemSavings > 0.001 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500/15 border border-amber-400/35 text-[#FDE68A]">${isEn ? `Save ${formatPrice(itemSavings)}` : `وفّرت ${formatPrice(itemSavings)}`}</span>` : ''}
-            ${isDeal ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 border border-rose-400/40 text-rose-200">${isEn ? '🔥 Verified Deal' : '🔥 عرض مؤكد'}</span>` : ''}
-          </div>` : '';
-        return `
-          <div class="rounded-2xl bg-[#160C2A] border ${row.enabled ? 'border-purple-400/35' : 'border-purple-400/10 opacity-55'} p-3 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <input type="checkbox" ${row.enabled ? 'checked' : ''} onchange="toggleFamilyDraftItem(${idx})" class="w-4 h-4 accent-[#F5B82E] shrink-0" />
+          const badgesHtml = (pct > 0 || itemSavings > 0.001 || isDeal) ? `
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+              ${pct > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">${isEn ? `Save ${pct}%` : `أرخص بـ ${pct}%`}</span>` : ''}
+              ${itemSavings > 0.001 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500/15 border border-amber-400/35 text-[#FDE68A]">${isEn ? `Save ${formatPrice(itemSavings)}` : `وفّرت ${formatPrice(itemSavings)}`}</span>` : ''}
+              ${isDeal ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 border border-rose-400/40 text-rose-200">${isEn ? '🔥 Verified Deal' : '🔥 عرض مؤكد'}</span>` : ''}
+            </div>` : '';
+          return `
+            <div class="rounded-2xl bg-[#160C2A] border border-purple-400/35 p-3 flex items-center justify-between gap-2.5">
               <div class="min-w-0 flex-1">
                 <div class="text-sm sm:text-base font-bold text-white leading-snug">${getProductName(p)}</div>
                 <div class="text-xs text-purple-200/85">${minStore ? getStoreName(minStore) : ''} • <span class="font-black text-[#FDE68A]">${formatPrice(minP)}</span></div>
                 ${badgesHtml}
               </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="adjFamilyDraftQty(${idx}, -1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">−</button>
-              <span class="text-base font-black text-white min-w-[24px] text-center">${qty}</span>
-              <button type="button" onclick="adjFamilyDraftQty(${idx}, 1)" class="w-9 h-9 rounded-xl bg-[#2D1854] hover:bg-[#3D2270] border border-purple-400/35 text-white font-black text-xl leading-none flex items-center justify-center active:scale-95 transition">+</button>
-            </div>
-          </div>`;
-      }).join('');
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="adjFamilyDraftQty(${idx}, -1)" class="w-8 h-8 rounded-xl bg-[#2D1854] hover:bg-[#3A206B] text-white font-black text-base flex items-center justify-center">−</button>
+                <span class="w-6 text-center text-sm font-black text-white">${qty}</span>
+                <button type="button" onclick="adjFamilyDraftQty(${idx}, 1)" class="w-8 h-8 rounded-xl bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-black text-base flex items-center justify-center">+</button>
+                <button type="button" onclick="removeFamilyDraftItem(${idx})" title="${isEn ? 'Remove' : 'حذف'}" class="w-8 h-8 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-400/30 font-black text-xs flex items-center justify-center">✕</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
 
-      if (countEl) countEl.textContent = isEn ? `${activeItems} items` : `${activeItems} أصناف`;
-      const driverFee = activeItems > 0 ? 2.500 : 0;
+      if (countEl) {
+        countEl.textContent = isEn ? `${activeItems} items` : `${activeItems} أصناف`;
+      }
+
+      const driverFee = activeItems > 0 ? 1.500 : 0;
       const grandTotal = goodsTotal + driverFee;
       sumEl.innerHTML = `
         <div class="flex items-center justify-between text-xs text-purple-200">
@@ -5615,33 +5650,12 @@
         </div>`;
     }
 
-    function toggleFamilyDraftItem(idx) {
-      if (!window._familyDraft || !window._familyDraft[idx]) return;
-      const nextEnabled = !window._familyDraft[idx].enabled;
-      window._familyDraft[idx].enabled = nextEnabled;
-      window._familyDraft[idx].qty = nextEnabled ? (Number(window._familyDraft[idx].qty || 0) > 0 ? Number(window._familyDraft[idx].qty) : 1) : 0;
-      renderFamilyPage();
-    }
-
-    function selectAllFamilyDraft(flag) {
-      if (!window._familyDraft) {
-        window._familyDraft = Object.entries(FAMILY_PRESET_BASE).map(([id, qty]) => ({ id, qty: flag ? qty : 0, enabled: !!flag }));
-      } else {
-        window._familyDraft.forEach(r => {
-          r.enabled = !!flag;
-          r.qty = flag ? (Number(r.qty || 0) > 0 ? Number(r.qty) : 1) : 0;
-        });
-      }
-      renderFamilyPage();
-    }
-
     function adjFamilyDraftQty(idx, delta) {
       if (!window._familyDraft || !window._familyDraft[idx]) return;
-      const cur = window._familyDraft[idx].enabled ? Number(window._familyDraft[idx].qty || 0) : 0;
+      const cur = Number(window._familyDraft[idx].qty || 1);
       const next = cur + delta;
       if (next <= 0) {
-        window._familyDraft[idx].enabled = false;
-        window._familyDraft[idx].qty = 0;
+        window._familyDraft.splice(idx, 1);
       } else {
         window._familyDraft[idx].qty = Math.min(20, next);
         window._familyDraft[idx].enabled = true;
