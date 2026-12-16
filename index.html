@@ -198,7 +198,7 @@
 
   <!-- Mobile 5-Tab Floating White Bottom Navigation (Includes Tracking) -->
   <!-- Floating Mini-Cart Comparison Bar -->
-  <button id="floating-cart-bar" type="button" onclick="document.getElementById('btn-nav-cart')?.click()"
+  <button id="floating-cart-bar" type="button" onclick="setActiveView('cart'); window.scrollTo({top:0,behavior:'smooth'})"
     class="hidden fixed bottom-[72px] sm:bottom-4 inset-x-3 sm:max-w-md sm:mx-auto z-40 rounded-2xl bg-gradient-to-r from-[#2D1458]/95 to-[#1A0B36]/95 border border-[#F5B82E]/65 px-3.5 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md flex items-center justify-between gap-2 text-white active:scale-[0.99] transition">
     <div class="flex items-center gap-2 min-w-0">
       <span class="w-7 h-7 rounded-xl bg-[#F5B82E] text-[#1A0D33] font-black text-xs flex items-center justify-center shrink-0" id="floating-cart-count">0</span>
