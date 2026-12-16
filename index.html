@@ -3048,11 +3048,35 @@
       return items;
     }
 
+    function getDailyRotatedDeals(allItems, poolSize = 25, pickCount = 10) {
+      const pool = allItems.slice(0, poolSize);
+      if (pool.length <= pickCount) return pool;
+      let dateStr = '';
+      try {
+        dateStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bahrain' }).format(new Date());
+      } catch (e) {
+        dateStr = new Date().toISOString().slice(0, 10);
+      }
+      let seed = 0;
+      for (let i = 0; i < dateStr.length; i++) {
+        seed = ((seed * 31) + dateStr.charCodeAt(i)) >>> 0;
+      }
+      const arr = pool.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const j = seed % (i + 1);
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr.slice(0, pickCount);
+    }
+
     function renderVerifiedCarousel() {
       const wrap = document.getElementById('verified-carousel-wrap');
       const strip = document.getElementById('verified-carousel');
       if (!wrap || !strip) return;
-      const items = getBulletinItems().slice(0, 10);
+      const items = getDailyRotatedDeals(getBulletinItems(), 25, 10);
       if (!items.length) {
         wrap.classList.add('hidden');
         return;
