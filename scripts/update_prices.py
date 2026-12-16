@@ -155,6 +155,26 @@ PW_SOURCES = [
 ]
 
 JAZIRA_EXTRA_URLS = [
+    "https://www.aljazirasupermarkets.com/brand/ALMARAI/",
+    "https://www.aljazirasupermarkets.com/brand/NADEC/",
+    "https://www.aljazirasupermarkets.com/brand/AWAL/",
+    "https://www.aljazirasupermarkets.com/brand/KDD/",
+    "https://www.aljazirasupermarkets.com/brand/AL%20ALALI/",
+    "https://www.aljazirasupermarkets.com/brand/HEINZ/",
+    "https://www.aljazirasupermarkets.com/brand/MAGGI/",
+    "https://www.aljazirasupermarkets.com/brand/SADIA/",
+    "https://www.aljazirasupermarkets.com/brand/AMERICANA%20QUALITY/",
+    "https://www.aljazirasupermarkets.com/brand/PUCK/",
+    "https://www.aljazirasupermarkets.com/brand/LURPAK/",
+    "https://www.aljazirasupermarkets.com/brand/AFIA/",
+    "https://www.aljazirasupermarkets.com/brand/NOOR/",
+    "https://www.aljazirasupermarkets.com/brand/LIPTON/",
+    "https://www.aljazirasupermarkets.com/brand/NESCAFE/",
+    "https://www.aljazirasupermarkets.com/brand/PEPSI/",
+    "https://www.aljazirasupermarkets.com/brand/TIDE/",
+    "https://www.aljazirasupermarkets.com/brand/ARIEL/",
+    "https://www.aljazirasupermarkets.com/brand/DETTOL/",
+    "https://www.aljazirasupermarkets.com/brand/PAMPERS/",
     "https://www.aljazirasupermarkets.com/brand/GALAXY/",
     "https://www.aljazirasupermarkets.com/brand/KIT%20KAT/",
     "https://www.aljazirasupermarkets.com/brand/LAYS/",
@@ -466,7 +486,7 @@ def main():
         auto_match_text(cache[url], "أسواق الأسرة", matchers, by_id, stats, seen, verified_map)
 
     for base_url in LULU_CATEGORY_URLS:
-        for pg in (1, 2, 3):
+        for pg in (1, 2, 3, 4, 5):
             url = base_url if pg == 1 else f"{base_url}?page={pg}"
             if url not in cache:
                 try:
@@ -534,7 +554,7 @@ def main():
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
                     page.wait_for_timeout(random.randint(2200, 3200))
-                    for _ in range(4):
+                    for _ in range(7):
                         page.evaluate("window.scrollBy(0, 1400)")
                         page.wait_for_timeout(1000)
                     body_text = page.inner_text('body')
@@ -556,14 +576,14 @@ def main():
                                 print(f"CLIC_OPEN {store}: {flyer_links[0]}")
                                 page.goto(flyer_links[0], wait_until='domcontentloaded', timeout=25000)
                                 page.wait_for_timeout(4500)
-                        for _ in range(4):
+                        for _ in range(7):
                             page.evaluate("window.scrollBy(0, 1800)")
-                            page.wait_for_timeout(1200)
+                            page.wait_for_timeout(1000)
                         imgs = page.eval_on_selector_all(
                             'img',
                             "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
                         )
-                        unique_imgs = list(dict.fromkeys(imgs))[:25]
+                        unique_imgs = list(dict.fromkeys(imgs))[:45]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)}")
                         for img_url in unique_imgs:
                             try:
@@ -575,7 +595,7 @@ def main():
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
                                 apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map)
-                            time.sleep(3)
+                            time.sleep(1.5)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
 
