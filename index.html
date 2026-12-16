@@ -2618,7 +2618,10 @@
                   : `<span class="text-2xl">${p.emoji || '🛒'}</span>`}
               </div>
               <div class="min-w-0 flex-1 space-y-1">
-                <h4 class="font-bold text-[13px] sm:text-sm text-white leading-snug line-clamp-2">${getProductName(p)}</h4>
+                ${variants.length > 1
+                  ? `<h4 onclick="openVariantsModal('${grp.key}')" class="cursor-pointer font-bold text-[13px] sm:text-sm text-white leading-snug line-clamp-1 hover:text-[#FDE68A] transition">${groupTitle}</h4>
+                     <div class="text-[11px] text-purple-200/75 truncate">${getProductName(p)}</div>`
+                  : `<h4 class="font-bold text-[13px] sm:text-sm text-white leading-snug line-clamp-2">${getProductName(p)}</h4>`}
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span class="font-black text-[#FDE68A]">${formatPrice(minPrice)}</span>
                   <span class="text-purple-200/80">${minStore ? getStoreName(minStore) : ''}</span>
