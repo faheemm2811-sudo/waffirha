@@ -136,6 +136,9 @@
       background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%);
       animation: waffirhaSheen 3.8s infinite;
     }
+      #tracking-map .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(195deg) brightness(88%) contrast(92%);
+    }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -965,7 +968,7 @@
           <span id="driver-cloud-badge" class="hidden text-[11px] font-black px-2.5 py-1 rounded-full bg-amber-500/15 text-[#FDE68A] border border-amber-400/35">🟡 مزامنة محلية</span>
         </div>
 
-        <details class="rounded-2xl bg-[#160C2A] border border-purple-400/25 p-3">
+        <details id="driver-reg-details" class="rounded-2xl bg-[#160C2A] border border-purple-400/25 p-3">
           <summary class="cursor-pointer text-xs font-extrabold text-purple-200 flex items-center justify-between list-none">
             <span>👤 تسجيل / تحديث بيانات المندوب المتاح</span>
             <span class="text-[#FDE68A] text-[11px]">اضغط للفتح ▾</span>
@@ -4532,12 +4535,35 @@
       return true;
     }
 
-    function upsertOrder(order) {
+    function getMyOrderIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('waffirha_my_order_ids') || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function addMyOrderId(id) {
+      if (!id) return;
+      const arr = getMyOrderIds();
+      if (!arr.includes(id)) {
+        arr.unshift(id);
+        try { localStorage.setItem('waffirha_my_order_ids', JSON.stringify(arr.slice(0, 30))); } catch (e) {}
+      }
+    }
+    function removeMyOrderId(id) {
+      if (!id) return;
+      const arr = getMyOrderIds().filter(x => x !== id);
+      try { localStorage.setItem('waffirha_my_order_ids', JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function upsertOrder(order, markMine = false) {
       if (!order || !order.id) return;
       const idx = state.orders.findIndex(o => o.id === order.id);
       if (idx >= 0) state.orders[idx] = order;
       else state.orders.unshift(order);
-      state.activeOrderId = order.id;
+      if (markMine) {
+        addMyOrderId(order.id);
+        state.activeOrderId = order.id;
+      }
       saveState();
     }
 
@@ -4687,10 +4713,12 @@
               if (d) remoteOrders.push({ ...d, id: d.id || doc.id });
             });
             state.orders = remoteOrders;
-            if (state.activeOrderId && !state.orders.some(o => o.id === state.activeOrderId)) {
-              state.activeOrderId = state.orders[0] ? state.orders[0].id : null;
-            } else if (!state.activeOrderId && state.orders[0]) {
-              state.activeOrderId = state.orders[0].id;
+            const myIds = getMyOrderIds();
+            const myOrders = state.orders.filter(o => myIds.includes(o.id));
+            if (state.activeOrderId && !myOrders.some(o => o.id === state.activeOrderId)) {
+              state.activeOrderId = myOrders[0] ? myOrders[0].id : null;
+            } else if (!state.activeOrderId && myOrders[0]) {
+              state.activeOrderId = myOrders[0].id;
             }
             saveState();
             updateNavOrderBadge();
@@ -4814,10 +4842,38 @@
       showToast('تم تأكيد الطلب وإرساله للمندوب ✅');
     }
 
-    function cancelActiveOrder(orderId) {
+    function editActiveOrder(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (order && Array.isArray(order.items)) {
+        state.cart = {};
+        order.items.forEach(it => {
+          const pid = it.pid || it.id;
+          const qty = Number(it.qty || 1);
+          if (pid && qty > 0) state.cart[pid] = qty;
+        });
+      }
+      removeMyOrderId(orderId);
       state.orders = state.orders.filter(o => o.id !== orderId);
+      const myIdsAfterEdit = getMyOrderIds();
+      const myAfterEdit = state.orders.filter(o => myIdsAfterEdit.includes(o.id));
       if (state.activeOrderId === orderId) {
-        state.activeOrderId = state.orders[0] ? state.orders[0].id : null;
+        state.activeOrderId = myAfterEdit[0] ? myAfterEdit[0].id : null;
+      }
+      saveState();
+      fbDeleteOrder(orderId);
+      renderAll();
+      setActiveView('shop');
+      if (typeof openCartSheetOrScroll === 'function') openCartSheetOrScroll();
+      showToast(state.lang === 'en' ? 'Items restored to your basket for editing ✏️' : 'تم إرجاع الأغراض للسلة للتعديل ✏️');
+    }
+
+    function cancelActiveOrder(orderId) {
+      removeMyOrderId(orderId);
+      state.orders = state.orders.filter(o => o.id !== orderId);
+      const myIdsAfterEdit = getMyOrderIds();
+      const myAfterEdit = state.orders.filter(o => myIdsAfterEdit.includes(o.id));
+      if (state.activeOrderId === orderId) {
+        state.activeOrderId = myAfterEdit[0] ? myAfterEdit[0].id : null;
       }
       saveState();
       fbDeleteOrder(orderId);
@@ -4834,7 +4890,9 @@
     }
 
     function renderTrackingView() {
-      const order = state.orders.find(o => o.id === state.activeOrderId) || state.orders[0];
+      const myIds = getMyOrderIds();
+      const myOrders = state.orders.filter(o => myIds.includes(o.id));
+      const order = myOrders.find(o => o.id === state.activeOrderId) || myOrders[0];
       const emptyEl = document.getElementById('tracking-empty');
       const activeEl = document.getElementById('tracking-active');
       const idBadge = document.getElementById('tracking-order-id');
@@ -4858,18 +4916,24 @@
       ];
       const confirmBanner = document.getElementById('tracking-confirm-banner');
       if (confirmBanner) {
-        if (order.statusStep === 0) {
-          const sentTag = order.confirmedSent
-            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[#34D399] text-[10px] font-black">تم الإرسال للمندوب ✓</span>'
-            : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[#FDE68A] text-[10px] font-black">⏳ قيد التأكيد</span>';
+        if (order.statusStep < 2) {
+          const sentTag = order.statusStep === 1
+            ? '<span class="px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-400/50 text-purple-100 text-[10px] font-black">🚗 استلمه المندوب (قبل الشراء)</span>'
+            : (order.confirmedSent
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-[#34D399] text-[10px] font-black">تم الإرسال للمندوب ✓</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[#FDE68A] text-[10px] font-black">⏳ قيد التأكيد</span>');
+          const confirmBtn = order.statusStep === 0
+            ? `<button type="button" onclick="confirmAndSendOrder('${order.id}')" class="sm:col-span-2 carpaint-emerald-btn text-white py-2.5 px-3 rounded-xl text-xs font-black transition">✅ تأكيد وإرسال للمندوب (واتساب)</button>`
+            : '';
           confirmBanner.classList.remove('hidden');
           confirmBanner.innerHTML = `
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="text-xs font-black text-white">حالة الطلب: ${sentTag}</div>
               <span class="text-[11px] text-purple-200/80">${order.storeName} · ${order.gov}</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-              <button type="button" onclick="confirmAndSendOrder('${order.id}')" class="carpaint-emerald-btn text-white py-2.5 px-3 rounded-xl text-xs font-black transition">✅ تأكيد وإرسال للمندوب (واتساب)</button>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              ${confirmBtn}
+              <button type="button" onclick="editActiveOrder('${order.id}')" class="bg-[#241342] hover:bg-[#321B59] border border-purple-400/40 text-[#FDE68A] py-2.5 px-3 rounded-xl text-xs font-black transition">✏️ تعديل السلة</button>
               <button type="button" onclick="cancelActiveOrder('${order.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 py-2.5 px-3 rounded-xl text-xs font-black transition">✕ إلغاء الطلب</button>
             </div>
           `;
@@ -4948,9 +5012,8 @@
           trackingMapInstance = null;
         }
         trackingMapInstance = L.map('tracking-map').setView([drvLat, drvLng], 12);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          attribution: '© OpenStreetMap · CARTO',
-          subdomains: 'abcd',
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap',
           maxZoom: 19
         }).addTo(trackingMapInstance);
         L.marker(STORE_COORDS).addTo(trackingMapInstance).bindPopup(order.storeName);
@@ -4964,7 +5027,32 @@
     function renderDriverPortal() {
       const container = document.getElementById('driver-orders-list');
       const isEn = state.lang === 'en';
-      if (state.orders.length === 0) {
+      let myDrv = null;
+      try { myDrv = JSON.parse(localStorage.getItem('waffirha_my_driver') || 'null'); } catch (e) {}
+      const directId = window.__directDriverOrderId || null;
+
+      if (!myDrv && !directId) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 space-y-3 bg-[#140B29]/85 rounded-2xl border border-purple-400/30">
+            <div class="text-3xl">🔒</div>
+            <div class="text-sm font-black text-white">${isEn ? 'Registered Drivers Only' : 'بوابة خاصة بالمندوبين المسجّلين فقط'}</div>
+            <p class="text-xs text-purple-200/80 leading-relaxed max-w-md mx-auto">${
+              isEn
+                ? 'Customer orders and addresses are private. Register as a driver above, or open the direct order link sent to you on WhatsApp.'
+                : 'حفاظاً على خصوصية الزبائن، لا تظهر الطلبات والعناوين للزوار. سجّل بياناتك كمندوب أعلاه أو افتح رابط الطلب المرسل لك على الواتساب.'
+            }</p>
+            <button type="button" onclick="const d=document.getElementById('driver-reg-details'); if(d){d.open=true; d.scrollIntoView({behavior:'smooth'});}" class="carpaint-gold-btn text-[#120924] px-4 py-2.5 rounded-xl text-xs font-black transition">${
+              isEn ? 'Register as a Driver ↑' : 'تسجيل كمندوب متاح ↑'
+            }</button>
+          </div>`;
+        return;
+      }
+
+      const visibleOrders = (!myDrv && directId)
+        ? state.orders.filter(o => o.id === directId)
+        : state.orders;
+
+      if (visibleOrders.length === 0) {
         container.innerHTML = `<div class="text-center py-8 text-xs text-purple-200/80 bg-[#140B29]/80 rounded-2xl border border-purple-400/25">${
           isEn
             ? 'No active orders yet. Once a customer submits an order from the shop, it will appear here for driver assignment.'
@@ -4972,7 +5060,7 @@
         }</div>`;
         return;
       }
-      container.innerHTML = state.orders.map(o => `
+      container.innerHTML = visibleOrders.map(o => `
         <div class="rounded-2xl p-4 bg-[#160C2A] border border-purple-400/30 space-y-3 shadow-lg">
           <div class="flex flex-wrap items-start justify-between gap-2 border-b border-purple-400/20 pb-3">
             <div class="space-y-1 min-w-0 flex-1">
@@ -5249,6 +5337,7 @@
       }
 
       state.orders.unshift(newOrder);
+      addMyOrderId(newOrder.id);
       state.activeOrderId = newOrder.id;
       state.cart = {};
       state.customItems = [];
@@ -5376,9 +5465,13 @@
       const trkToken = params.get('track_order');
       const directDriverOrderId = params.get('driver_order_id');
       const directOrderId = params.get('order_id');
+      if (directDriverOrderId) {
+        window.__directDriverOrderId = directDriverOrderId;
+      }
       if (drvToken) {
         const order = decodeOrderPayload(drvToken);
         if (order) {
+          window.__directDriverOrderId = order.id || null;
           upsertOrder(order);
           setActiveView('driver');
           showToast(`تم فتح الطلب ${order.id} في بوابة المندوب`);
@@ -5386,7 +5479,7 @@
       } else if (trkToken) {
         const order = decodeOrderPayload(trkToken);
         if (order) {
-          upsertOrder(order);
+          upsertOrder(order, true);
           setActiveView('tracking');
           showToast(`تم تحديث تتبع الطلب ${order.id}`);
         } else { setActiveView('shop'); }
