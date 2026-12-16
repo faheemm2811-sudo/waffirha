@@ -478,10 +478,7 @@
 
             <div>
               <div id="other-stores-label" class="text-xs font-extrabold text-purple-200 mb-2">مقارنة باقي السوبرماركتات:</div>
-              <div class="relative">
-                <div id="other-stores-list" class="space-y-1.5 pb-1"></div>
-                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[#0E071D] to-transparent"></div>
-              </div>
+              <div id="other-stores-list" class="space-y-1.5 pb-1"></div>
             </div>
 
             <div class="space-y-2.5 pt-2 border-t border-purple-400/20">
@@ -2965,15 +2962,42 @@
       window.__lastCompResult = { totalItems, comp };
       if (typeof scheduleLivingSpeech === 'function') scheduleLivingSpeech();
 
-      document.getElementById('other-stores-list').innerHTML = comp.all.slice(1).map(s => `
+      window.__otherStoresData = { others: comp.all.slice(1), bestTotal: comp.best.total };
+      renderOtherStoresList();
+    }
+
+
+    window.__showAllOtherStores = false;
+    function toggleOtherStoresList() {
+      window.__showAllOtherStores = !window.__showAllOtherStores;
+      renderOtherStoresList();
+    }
+    function renderOtherStoresList() {
+      const container = document.getElementById('other-stores-list');
+      const data = window.__otherStoresData;
+      if (!container || !data) return;
+      const others = data.others || [];
+      const showAll = !!window.__showAllOtherStores;
+      const visible = showAll ? others : others.slice(0, 2);
+      const extraCount = Math.max(0, others.length - 2);
+      const rowsHtml = visible.map(s => `
         <div class="flex items-center justify-between text-xs bg-[#170D2C]/90 px-3 py-2 rounded-xl border border-purple-400/20">
           <span class="font-bold text-purple-100">${s.name}</span>
           <div class="flex items-center gap-2">
             <span class="font-black text-white">${formatPrice(s.total)}</span>
-            <span class="text-[11px] font-bold text-rose-300">+${formatPrice(s.total - comp.best.total)}</span>
+            <span class="text-[11px] font-bold text-rose-300">+${formatPrice(s.total - data.bestTotal)}</span>
           </div>
         </div>
       `).join('');
+      const toggleBtn = extraCount > 0 ? `
+        <button type="button" onclick="toggleOtherStoresList()" class="w-full mt-1.5 py-2 px-3 rounded-xl bg-[#1E1038]/80 hover:bg-[#2A1650] border border-purple-400/25 text-[11px] font-extrabold text-[#FDE68A] flex items-center justify-center gap-1.5 transition">
+          <span>${showAll
+            ? (state.lang === 'en' ? 'Hide extra supermarkets ▴' : 'إخفاء باقي السوبرماركتات ▴')
+            : (state.lang === 'en' ? `Show ${extraCount} more supermarkets ▾` : `عرض باقي السوبرماركتات (${extraCount}) ▾`)
+          }</span>
+        </button>
+      ` : '';
+      container.innerHTML = rowsHtml + toggleBtn;
     }
 
     function renderPriceTable() {
