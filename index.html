@@ -145,57 +145,34 @@
 </head>
 <body class="text-slate-100 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#090512] via-[#120924] to-[#080410] pb-32 sm:pb-0">
 
-  <!-- Top Curved Dark-Purple Header (Original Basket Logo + Greeting + Account Icon) -->
-  <header id="main-app-header" class="carpaint-purple text-white rounded-b-[2.2rem] border-b border-[#F5B82E]/50 pb-11 relative z-20 overflow-hidden">
-    <div class="max-w-5xl mx-auto px-4 pt-3 pb-1 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img src="./logo.jpg" alt="وَفّرها" class="w-10 h-10 rounded-xl object-cover shadow-md border border-white/25 shrink-0 bg-white" />
-          <div class="min-w-0">
-            <h1 id="brand-title" class="text-base sm:text-xl font-black text-white leading-tight tracking-tight">وَفّرها · البحرين</h1>
-            <p id="brand-subtitle" class="text-[11px] sm:text-xs font-medium text-purple-100/95 leading-snug">بوصلتك الذكية لأرخص سلة أغراض بيت في البحرين</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div class="hidden sm:flex items-center gap-1 bg-white/10 backdrop-blur-sm p-1 rounded-full border border-white/15">
-            <button id="btn-nav-shop" class="px-3.5 py-1.5 rounded-full bg-white text-[#4C1D95] text-xs font-extrabold transition shadow-sm">المتجر</button>
-            <button id="btn-nav-tracking" class="hidden px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold flex items-center gap-1 transition">
-              <span id="nav-tracking-text">تتبع الطلب</span>
-              <span id="nav-order-badge" class="hidden bg-[#F5B82E] text-[#1E1B4B] text-[10px] font-black px-1.5 py-0.5 rounded-full">1</span>
-            </button>
-            <button id="btn-nav-driver" class="px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold transition">بوابة المندوب</button>
-          </div>
-          <button id="btn-back-shop" class="hidden px-3 py-1.5 rounded-full bg-white/15 text-white text-xs font-bold hover:bg-white/25 transition">
-            العودة للمقارنة
-          </button>
-          <button type="button" onclick="document.getElementById('top-cheapest-alert').classList.toggle('hidden')" class="relative w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white transition" aria-label="Alert">
-            <i data-lucide="bell" class="w-4 h-4"></i>
-            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#F5B82E]"></span>
-          </button>
-                    <button id="btn-voice-toggle" type="button" onclick="toggleLivingVoice()" class="hidden px-2.5 py-1.5 rounded-full border border-purple-300/35 bg-purple-950/60 hover:bg-purple-800/70 text-xs font-extrabold text-[#FDE68A] flex items-center gap-1 transition shrink-0 shadow-[0_0_12px_rgba(168,85,247,0.3)]" title="تفعيل الصوت التفاعلي">
-            <span id="voice-toggle-icon">🔇</span>
-            <span id="voice-toggle-label">الصوت</span>
-          </button>
-          <button id="btn-lang-toggle" class="px-2.5 py-1.5 rounded-full border border-white/25 bg-white/15 hover:bg-white/25 text-xs font-extrabold text-white flex items-center gap-1 transition shrink-0">
-            <span id="lang-label">EN</span>
-          </button>
-        </div>
+  <!-- Slim Top Header: App Logo Only -->
+  <header id="main-app-header" class="carpaint-purple text-white rounded-b-3xl border-b border-[#F5B82E]/40 py-2.5 mb-2 relative z-20 overflow-hidden">
+    <div class="max-w-5xl mx-auto px-4 flex items-center justify-center sm:justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./logo.jpg" alt="وَفّرها" class="w-9 h-9 rounded-xl object-cover shadow-md border border-white/25 shrink-0 bg-white" />
+        <h1 id="brand-title" class="text-lg font-black text-white leading-tight tracking-tight">وَفّرها</h1>
       </div>
 
-      <!-- Personal Customer Greeting inside Curved Header -->
-      <div class="flex items-center justify-between gap-2 pt-0.5">
-        <div>
-          <div id="header-greeting-title" class="text-base sm:text-lg font-extrabold text-white leading-snug">أهلاً بك 👋</div>
-          <div id="header-greeting-sub" class="text-xs text-purple-200">كيف نقدر نوفر لك اليوم؟</div>
-        </div>
-        <button type="button" onclick="openAccountModal()" id="btn-header-profile-pill" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 border border-white/20 text-purple-100 px-3 py-1 rounded-full transition shrink-0">
-          حسابي ▾
+      <div class="hidden sm:flex items-center gap-1 bg-white/10 backdrop-blur-sm p-1 rounded-full border border-white/15">
+        <button id="btn-nav-shop" class="px-3.5 py-1.5 rounded-full bg-white text-[#4C1D95] text-xs font-extrabold transition shadow-sm">المتجر</button>
+        <button id="btn-nav-tracking" class="hidden px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold flex items-center gap-1 transition">
+          <span id="nav-tracking-text">تتبع الطلب</span>
+          <span id="nav-order-badge" class="hidden bg-[#F5B82E] text-[#1E1B4B] text-[10px] font-black px-1.5 py-0.5 rounded-full">1</span>
         </button>
+        <button id="btn-nav-driver" class="px-3.5 py-1.5 rounded-full text-purple-100 hover:text-white hover:bg-white/10 text-xs font-bold transition">بوابة المندوب</button>
       </div>
     </div>
-    <div id="top-cheapest-alert" role="button" tabindex="0" onclick="openDailyBulletinModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDailyBulletinModal();}" class="hidden bg-white/15 hover:bg-white/25 active:scale-[0.99] cursor-pointer transition backdrop-blur-sm border-t border-white/15 text-purple-50 text-[11px] font-bold py-1.5 px-4 text-center mt-2">
-      <span id="top-alert-text">جاري حساب التقدير الحالي للسلة الأوفر...</span>
+
+    <!-- Hidden compatibility hooks for legacy JS -->
+    <div class="hidden" aria-hidden="true">
+      <p id="brand-subtitle"></p>
+      <button id="btn-back-shop"></button>
+      <button id="btn-voice-toggle"><span id="voice-toggle-icon"></span><span id="voice-toggle-label"></span></button>
+      <button id="btn-lang-toggle"><span id="lang-label">EN</span></button>
+      <div id="header-greeting-title"></div>
+      <div id="header-greeting-sub"></div>
+      <button id="btn-header-profile-pill"></button>
+      <div id="top-cheapest-alert"><span id="top-alert-text"></span></div>
     </div>
   </header>
 
@@ -239,7 +216,7 @@
     <!-- VIEW 1: PUBLIC SHOP & CART COMPARISON -->
     <section id="view-shop" class="space-y-4 pb-24">
       <!-- Subtle Daily Update Strip -->
-      <div onclick="openDailyBulletinModal()" class="-mt-2 relative z-20 flex items-center justify-between gap-2 carpaint-pearl rounded-2xl px-3.5 py-1.5 border border-emerald-400/35 text-[11px] cursor-pointer active:scale-[0.99] transition">
+      <div onclick="openDailyBulletinModal()" class="relative z-20 flex items-center justify-between gap-2 carpaint-pearl rounded-2xl px-3.5 py-1.5 border border-emerald-400/35 text-[11px] cursor-pointer active:scale-[0.99] transition">
         <div class="font-bold text-white flex items-center gap-2 min-w-0 flex-1">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
           <span id="top-price-updated-text" class="leading-snug break-words">آخر تحديث للأسعار: جاري التحميل...</span>
