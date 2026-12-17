@@ -106,6 +106,17 @@ LULU_CATEGORY_URLS = [
     "https://gcc.luluhypermarket.com/en-bh/grocery-health-beauty-hair-care/",
 ]
 
+BAHRAIN_PRIDE_URLS = [
+    "https://bahrainpride.com/c/8",
+    "https://bahrainpride.com/d/6",
+]
+BAHRAIN_PRIDE_PAGES = 12
+
+RAMEZ_SHOP_URLS = [
+    "https://ramezshopping.com/bh",
+]
+
+HYPERMAX_MAX_PAGES = 15
 HYPERMAX_URLS = [
     "https://www.hypermax.com.bh/mafbhr/en/c/hypermaxfoodcupboard",
     "https://www.hypermax.com.bh/mafbhr/en/c/hypermaxdairy",
@@ -203,18 +214,25 @@ JAZIRA_EXTRA_URLS = [
 
 FLYER_SOURCES = [
     ("نستو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/nesto-441"),
+    ("نستو هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/nesto-1080"),
     ("لولو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/lulu-hypermarket-4"),
     ("هايبر ماكس", "https://d4donline.com/en/bahrain/bahrain/offers/hypermax-3862"),
+    ("هايبر ماكس", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/hypermax-3231"),
     ("سوبرماركت الحلي", "https://d4donline.com/en/bahrain/bahrain/offers/al-helli-8"),
+    ("سوبرماركت الحلي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/alhelli-supermarket-1082"),
     ("أسواق العوافي", "https://d4donline.com/en/bahrain/bahrain/offers/al-awafi-markets-2915"),
     ("سوبرماركت جواد", "https://d4donline.com/en/bahrain/bahrain/offers/jawad-super-markets-12"),
     ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-82"),
     ("رامز هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/ramez-1081"),
     ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
+    ("سوبرماركت ميدوي", "https://d4donline.com/en/bahrain/bahrain/offers/midway-supermarket-956"),
     ("ميغامارت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/megamart-macromart-1088"),
     ("بحرين برايد", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/bahrain-pride-trading-centre-1203"),
+    ("بحرين برايد", "https://d4donline.com/en/bahrain/bahrain/offers/bahrain-pride-2384"),
 ]
 
+CLIC_MAX_FLYERS = 6
+FLYER_MAX_IMGS = 80
 GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
 
 
@@ -239,6 +257,45 @@ def extract_lulu_text(raw_html):
         if len(title) >= 5:
             lines.append(f"{title} BHD {price}")
     return "\n".join(lines)
+
+
+def extract_hypermax_text(raw_html):
+    if not raw_html:
+        return "", 0, 0
+    unesc = raw_html.replace('\\"', '"').replace('\\/', '/')
+    tp_match = rx_search(r'"totalPages"\s*:\s*(\d+)', unesc)
+    total_pages = int(tp_match.group(1)) if tp_match else 0
+    lines = []
+    seen_local = set()
+    pat1 = r'"productName"\s*:\s*"([^"]{4,160})"[^\}]{0,500}?"sellingPrice"\s*:\s*"?(\d+(?:\.\d{1,3})?)"?'
+    pat2 = r'"sellingPrice"\s*:\s*"?(\d+(?:\.\d{1,3})?)"?[^\}]{0,500}?"productName"\s*:\s*"([^"]{4,160})"'
+    pairs = rx_findall(pat1, unesc)
+    if pairs:
+        for name, price_str in pairs:
+            clean_name = rx_sub(r'\s+', ' ', name).strip()
+            try:
+                price_val = float(price_str)
+            except Exception:
+                continue
+            if 0 < price_val <= 100:
+                key = (clean_name.lower(), f"{price_val:.3f}")
+                if key not in seen_local:
+                    seen_local.add(key)
+                    lines.append(f"{clean_name} BHD {price_val:.3f}")
+    else:
+        for price_str, name in rx_findall(pat2, unesc):
+            clean_name = rx_sub(r'\s+', ' ', name).strip()
+            try:
+                price_val = float(price_str)
+            except Exception:
+                continue
+            if 0 < price_val <= 100:
+                key = (clean_name.lower(), f"{price_val:.3f}")
+                if key not in seen_local:
+                    seen_local.add(key)
+                    lines.append(f"{clean_name} BHD {price_val:.3f}")
+    return "\n".join(lines), total_pages, len(lines)
+
 
 MEGAMART_PAGES = 20
 
@@ -551,46 +608,109 @@ def main():
                 except Exception as exc:
                     print(f"JAZIRA_EXTRA_ERR {url}: {exc}")
 
+            bp_urls = list(BAHRAIN_PRIDE_URLS)
+            try:
+                page.goto("https://bahrainpride.com/", wait_until='domcontentloaded', timeout=25000)
+                page.wait_for_timeout(2000)
+                found_bp = page.eval_on_selector_all(
+                    'a[href]',
+                    "els => els.map(e => e.href).filter(h => /bahrainpride\\.com\\/(c|d)\\/\\d+/.test(h))"
+                )
+                for u in found_bp:
+                    base_u = u.split('?')[0]
+                    if base_u not in bp_urls:
+                        bp_urls.append(base_u)
+            except Exception as exc:
+                print(f"BP_DISCOVER_ERR: {exc}")
+            for base_bp in bp_urls[:14]:
+                for bp_pg in range(1, BAHRAIN_PRIDE_PAGES + 1):
+                    url = base_bp if bp_pg == 1 else f"{base_bp}?page={bp_pg}"
+                    try:
+                        page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                        page.wait_for_timeout(random.randint(1200, 1800))
+                        body_text = page.inner_text('body')
+                        if not body_text or 'BHD' not in body_text:
+                            break
+                        auto_match_text(body_text, "بحرين برايد", matchers, by_id, stats, seen, verified_map)
+                    except Exception as exc:
+                        print(f"BP_ERR {url}: {exc}")
+                        break
+
+            for url in RAMEZ_SHOP_URLS:
+                try:
+                    page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                    page.wait_for_timeout(2500)
+                    for _ in range(5):
+                        page.evaluate("window.scrollBy(0, 1400)")
+                        page.wait_for_timeout(800)
+                    body_text = page.inner_text('body')
+                    if body_text and len(body_text) >= 200:
+                        auto_match_text(body_text, "رامز هايبرماركت", matchers, by_id, stats, seen, verified_map)
+                except Exception as exc:
+                    print(f"RAMEZ_SHOP_ERR {url}: {exc}")
+
             for base_hm in HYPERMAX_URLS:
-                for hm_pg in (0, 1, 2):
+                max_pg = HYPERMAX_MAX_PAGES
+                hm_pg = 0
+                while hm_pg < max_pg:
                     url = base_hm if hm_pg == 0 else f"{base_hm}?currentPage={hm_pg}"
                     try:
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        page.wait_for_timeout(random.randint(2000, 2800))
-                        for _ in range(5):
-                            page.evaluate("window.scrollBy(0, 1400)")
-                            page.wait_for_timeout(900)
-                        body_text = page.inner_text('body')
-                        if not body_text or len(body_text) < 200:
-                            break
-                        auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
+                        page.wait_for_timeout(random.randint(1500, 2200))
+                        hm_text, total_pages, item_count = extract_hypermax_text(page.content())
+                        if hm_pg == 0 and total_pages > 0:
+                            max_pg = min(total_pages, HYPERMAX_MAX_PAGES)
+                        if item_count > 0:
+                            auto_match_text(hm_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
+                        else:
+                            for _ in range(4):
+                                page.evaluate("window.scrollBy(0, 1400)")
+                                page.wait_for_timeout(800)
+                            body_text = page.inner_text('body')
+                            if not body_text or len(body_text) < 200:
+                                break
+                            auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
                     except Exception as exc:
                         print(f"HYPERMAX_ERR {url}: {exc}")
                         break
+                    hm_pg += 1
 
             if api_key:
                 for store, url in FLYER_SOURCES:
                     try:
+                        target_pages = [url]
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        page.wait_for_timeout(4500)
+                        page.wait_for_timeout(4000)
                         if 'clicflyer.com' in url:
                             flyer_links = page.eval_on_selector_all(
                                 'a[href]',
                                 "els => els.map(e => e.href).filter(h => h.includes('/flyer') || h.includes('/flyers/'))"
                             )
-                            if flyer_links:
-                                print(f"CLIC_OPEN {store}: {flyer_links[0]}")
-                                page.goto(flyer_links[0], wait_until='domcontentloaded', timeout=25000)
-                                page.wait_for_timeout(4500)
-                        for _ in range(7):
-                            page.evaluate("window.scrollBy(0, 1800)")
-                            page.wait_for_timeout(1000)
-                        imgs = page.eval_on_selector_all(
-                            'img',
-                            "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
-                        )
-                        unique_imgs = list(dict.fromkeys(imgs))[:45]
-                        print(f"FLYER_IMGS {store}: found={len(unique_imgs)}")
+                            uniq_flyers = list(dict.fromkeys(flyer_links))[:CLIC_MAX_FLYERS]
+                            if uniq_flyers:
+                                target_pages = uniq_flyers
+                        seen_imgs = set()
+                        store_imgs = []
+                        for tp in target_pages:
+                            if tp != url:
+                                print(f"CLIC_OPEN {store}: {tp}")
+                                page.goto(tp, wait_until='domcontentloaded', timeout=25000)
+                                page.wait_for_timeout(3500)
+                            for _ in range(6):
+                                page.evaluate("window.scrollBy(0, 1800)")
+                                page.wait_for_timeout(900)
+                            imgs = page.eval_on_selector_all(
+                                'img',
+                                "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
+                            )
+                            for src in imgs:
+                                if src not in seen_imgs:
+                                    seen_imgs.add(src)
+                                    store_imgs.append(src)
+                            if len(store_imgs) >= FLYER_MAX_IMGS:
+                                break
+                        unique_imgs = store_imgs[:FLYER_MAX_IMGS]
+                        print(f"FLYER_IMGS {store}: found={len(unique_imgs)} pages={len(target_pages)}")
                         for img_url in unique_imgs:
                             try:
                                 img_bytes = fetch_bytes(img_url)
