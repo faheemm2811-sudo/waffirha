@@ -4532,6 +4532,24 @@
       try { localStorage.setItem('waffirha_my_order_ids', JSON.stringify(arr)); } catch (e) {}
     }
 
+
+    const WAFFIRHA_WEB3FORMS_KEY = 'dcf45808-a566-445e-86c4-aa1389758a01';
+    function sendWaffirhaEmailAlert(subject, message) {
+      if (!WAFFIRHA_WEB3FORMS_KEY) return;
+      try {
+        fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: WAFFIRHA_WEB3FORMS_KEY,
+            subject: subject,
+            from_name: 'وَفّرها · البحرين',
+            message: message
+          })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     function upsertOrder(order, markMine = false) {
       if (!order || !order.id) return;
       const idx = state.orders.findIndex(o => o.id === order.id);
@@ -5323,6 +5341,25 @@
       if (typeof saveCustomItems === 'function') saveCustomItems([]);
       saveState();
       fbSaveOrder(newOrder);
+      try {
+        const drvLink = getOrderShareUrl('driver_order', newOrder);
+        const itemsText = (newOrder.items || []).map(it => `- ${it.name} × ${it.qty}`).join('\n');
+        const msg = [
+          `طلب جديد رقم: ${newOrder.id}`,
+          `العميل: ${newOrder.customerName || '-'} | ${newOrder.customerPhone || '-'}`,
+          `المحافظة: ${newOrder.gov || '-'}`,
+          `العنوان: ${newOrder.address || '-'}`,
+          `السوبرماركت الأرخص: ${newOrder.storeName || '-'}`,
+          `الإجمالي التقديري: ${typeof formatPrice === 'function' ? formatPrice(newOrder.total || 0) : (newOrder.total || 0)}`,
+          `الدفع: ${newOrder.paymentMethod || '-'}`,
+          '',
+          'الأغراض:',
+          itemsText || '-',
+          '',
+          `رابط فتح الطلب للمندوب:\n${drvLink}`
+        ].join('\n');
+        sendWaffirhaEmailAlert(`🛒 طلب جديد من وَفّرها — ${newOrder.id} (${newOrder.gov || ''})`, msg);
+      } catch (err) {}
       if (typeof renderProducts === 'function') renderProducts();
       if (typeof renderCart === 'function') renderCart();
 
@@ -5346,6 +5383,12 @@
       state.drivers.push(newDrv);
       saveState();
       fbSaveDriver(newDrv);
+      try {
+        sendWaffirhaEmailAlert(
+          `🚗 تسجيل مندوب جديد في وَفّرها — ${name}`,
+          `اسم المندوب: ${name}\nرقم الواتساب: ${phone}\nالمحافظة: ${gov}`
+        );
+      } catch (err) {}
       e.target.reset();
       showToast(`أهلاً ${name}، تم تجهيز طلب تسجيلك لإرساله للإدارة`);
       renderDriverPortal();
