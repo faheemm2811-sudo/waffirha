@@ -7320,6 +7320,63 @@
 })();
 </script>
 <!-- === END V36 === -->
+<!-- === V36.1 EN BUTTON + MAGAZINE LANG + LOGICAL DEALS (<=65%) === -->
+<style id="waffirha-v36-1-fix">
+  html.waffirha-light #wf-lang-visible-btn,
+  html.waffirha-light #wf-lang-visible-btn * {
+    color: #0F172A !important;
+    background: #F1F3F7 !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+  }
+  html.waffirha-dark #wf-lang-visible-btn,
+  html.waffirha-dark #wf-lang-visible-btn * {
+    color: #F1F5F9 !important;
+    background: #222630 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+</style>
+<script id="waffirha-v36-1-script">
+  (function () {
+    function syncMagBannerLang() {
+      const btn = document.getElementById('wf-mag-banner');
+      if (!btn) return;
+      const en = (typeof state !== 'undefined' && state.lang === 'en') || document.documentElement.lang === 'en';
+      const title = btn.querySelector('.wf-mag-title');
+      const sub = btn.querySelector('.wf-mag-sub');
+      const cta = btn.querySelector('.wf-mag-cta');
+      if (title) title.textContent = en ? '📖 Weekly Offers Magazine' : '📖 مجلة عروض الأسبوع';
+      if (cta) cta.textContent = en ? 'Open →' : 'افتح ←';
+      if (sub) {
+        const num = (sub.textContent.match(/\d+/) || [''])[0];
+        sub.textContent = num
+          ? (en ? `${num} live deals · Swipe & add to basket` : `${num} عرضاً حقيقياً · اسحب وأضف لسلتك`)
+          : (en ? 'Swipe store deals & add to basket' : 'تصفّح عروض المتاجر وأضف لسلتك');
+      }
+    }
+
+    const langBtn = document.getElementById('wf-lang-visible-btn');
+    if (langBtn) {
+      langBtn.addEventListener('click', () => setTimeout(syncMagBannerLang, 120));
+    }
+
+    if (typeof window.wfMagOpen === 'function') {
+      const _origMagOpen = window.wfMagOpen;
+      window.wfMagOpen = function () {
+        _origMagOpen.apply(this, arguments);
+        setTimeout(() => {
+          document.querySelectorAll('#wf-mag-track .wf-mag-card').forEach(card => {
+            const b = card.querySelector('.wf-mag-badge');
+            const m = b && b.textContent.match(/(\d+)\s*%/);
+            if (m && parseInt(m[1], 10) > 65) {
+              card.remove();
+            }
+          });
+        }, 30);
+      };
+    }
+  })();
+</script>
+<!-- === END V36.1 === -->
 
 </body>
 </html>
