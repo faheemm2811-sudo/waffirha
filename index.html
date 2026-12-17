@@ -147,7 +147,7 @@
 
   <!-- Slim Top Header: App Logo Only -->
   <header id="main-app-header" class="carpaint-purple text-white rounded-b-3xl border-b border-[#F5B82E]/40 py-2.5 mb-2 relative z-20 overflow-hidden">
-    <div class="max-w-5xl mx-auto px-4 flex items-center justify-center sm:justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <img src="./logo.jpg" alt="وَفّرها" class="w-9 h-9 rounded-xl object-cover shadow-md border border-white/25 shrink-0 bg-white" />
         <h1 id="brand-title" class="text-lg font-black text-white leading-tight tracking-tight">وَفّرها</h1>
@@ -1433,7 +1433,7 @@
           : `مباشر اليوم: تم رصد ${vCount} سعراً مؤكداً عبر ${vStores} متاجر — أضف سلتك وقارن بنفسك`;
         const topUpEl = document.getElementById('top-price-updated-text');
         if (topUpEl) {
-          const dt = (state.priceUpdatedAt || '2026-12-16');
+          const dt = (state.verifiedUpdatedAt || state.lastPriceUpdate || state.priceUpdatedAt || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bahrain' }).format(new Date()));
           topUpEl.textContent = state.lang === 'en'
             ? `Updated ${dt} · ${vCount} verified prices (${vStores} stores)`
             : `تحديث ${dt} · ${vCount} سعراً مؤكداً (${vStores} متاجر)`;
@@ -4204,7 +4204,7 @@
               });
             }
             state.verifiedMap = map;
-            if (vData && vData.updated_at) state.lastPriceUpdate = vData.updated_at;
+            if (vData && vData.updated_at) { state.lastPriceUpdate = vData.updated_at; state.priceUpdatedAt = vData.updated_at; }
             updateTopPriceNotice();
             state.verifiedUpdatedAt = (vData && vData.updated_at) ? String(vData.updated_at) : '';
           }
