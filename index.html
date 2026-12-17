@@ -6929,6 +6929,397 @@
   }
 </style>
 <!-- === END V35.3 === -->
+<!-- === V36 INTERACTIVE OFFERS MAGAZINE === -->
+<style id="waffirha-v36-mag-styles">
+  #wf-mag-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 13px 15px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #FF6B35 0%, #EA580C 52%, #C2410C 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 22px rgba(234, 88, 12, 0.28);
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    text-align: start;
+  }
+  #wf-mag-banner * { color: #FFFFFF !important; }
+  #wf-mag-banner .wf-mag-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  #wf-mag-banner .wf-mag-sub {
+    font-size: 11.5px;
+    opacity: 0.94;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  #wf-mag-banner .wf-mag-cta {
+    background: #FFFFFF !important;
+    color: #C2410C !important;
+    border-radius: 9999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #wf-mag-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #0F172A;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #wf-mag-overlay.open { display: flex; }
+
+  #wf-mag-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #1E1B4B;
+    color: #FFFFFF;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+  #wf-mag-topbar * { color: #FFFFFF !important; }
+  #wf-mag-close {
+    background: rgba(255,255,255,0.16);
+    border: none;
+    border-radius: 9999px;
+    padding: 6px 13px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  #wf-mag-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 9px 12px;
+    background: #1E1B4B;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  #wf-mag-tabs::-webkit-scrollbar { display: none; }
+  .wf-mag-tab {
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.08);
+    color: #FFFFFF !important;
+    border-radius: 9999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wf-mag-tab.active {
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF !important;
+  }
+
+  #wf-mag-track {
+    flex: 1;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wf-mag-page {
+    min-width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    overflow-y: auto;
+    padding: 14px 14px 90px;
+    box-sizing: border-box;
+    background: #F6F7F9;
+    color: #0F172A;
+  }
+  html.waffirha-dark .wf-mag-page {
+    background: #0F1115;
+    color: #F1F5F9;
+  }
+
+  .wf-mag-cover {
+    background: linear-gradient(155deg, #5B21B6 0%, #312E81 55%, #EA580C 100%);
+    color: #FFFFFF !important;
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(49, 46, 129, 0.35);
+    margin-bottom: 14px;
+  }
+  .wf-mag-cover * { color: #FFFFFF !important; }
+  .wf-mag-store-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%);
+    color: #FFFFFF !important;
+    padding: 14px 16px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+  }
+  .wf-mag-store-hdr * { color: #FFFFFF !important; }
+
+  .wf-mag-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+  }
+  html.waffirha-dark .wf-mag-card {
+    background: #181B22;
+    color: #F1F5F9;
+    border-color: rgba(255,255,255,0.09);
+  }
+  .wf-mag-badge {
+    display: inline-block;
+    background: #ECFDF5;
+    color: #047857 !important;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    margin-bottom: 4px;
+  }
+  .wf-mag-add {
+    background: #059669 !important;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .wf-mag-add.in-cart {
+    background: #5B21B6 !important;
+  }
+</style>
+
+<script id="waffirha-v36-mag-script">
+(function initWaffirhaMagV36() {
+  function isEn() {
+    return (typeof state !== 'undefined' && state.lang === 'en') || document.documentElement.lang === 'en';
+  }
+  function fmt(v) {
+    return (typeof formatPrice === 'function') ? formatPrice(v) : (Number(v).toFixed(3) + (isEn() ? ' BHD' : ' د.ب'));
+  }
+  function storeName(key) {
+    if (typeof STORES !== 'undefined' && Array.isArray(STORES)) {
+      const f = STORES.find(s => s.id === key || s.key === key);
+      if (f) return isEn() ? (f.nameEn || f.name) : f.name;
+    }
+    if (typeof state !== 'undefined' && Array.isArray(state.stores)) {
+      const f = state.stores.find(s => s.id === key || s.key === key);
+      if (f) return isEn() ? (f.nameEn || f.name) : f.name;
+    }
+    const map = {
+      nesto: ['نستو هايبرماركت', 'Nesto'],
+      lulu: ['لولو هايبرماركت', 'LuLu'],
+      alhelli: ['سوبرماركت الحلي', 'Al Helli'],
+      helli: ['سوبرماركت الحلي', 'Al Helli'],
+      ramez: ['رامز هايبرماركت', 'Ramez'],
+      carrefour: ['كارفور', 'Carrefour'],
+      jazeera: ['الجزيرة', 'Al Jazeera'],
+      aljazeera: ['الجزيرة', 'Al Jazeera'],
+      family: ['أسواق الأسرة', 'Family Mart'],
+      megamart: ['ميجامارت', 'Megamart'],
+      midway: ['ميدوي', 'Midway'],
+      alawafi: ['أسواق العوافي', 'Al Awafi'],
+      jawad: ['جواد', 'Jawad'],
+      ansar: ['أنصار جاليري', 'Ansar Gallery'],
+      bahrainpride: ['بحرين برايد', 'Bahrain Pride']
+    };
+    const k = String(key || '').toLowerCase();
+    if (map[k]) return isEn() ? map[k][1] : map[k][0];
+    return key;
+  }
+
+  function buildDealsByStore() {
+    if (typeof state === 'undefined' || !Array.isArray(state.products)) return { total: 0, stores: [] };
+    const byStore = {};
+    let total = 0;
+    for (const p of state.products) {
+      if (!p || !p.prices) continue;
+      const entries = Object.entries(p.prices).map(([k, v]) => [k, Number(v)]).filter(([, v]) => v > 0);
+      if (entries.length < 2) continue;
+      entries.sort((a, b) => a[1] - b[1]);
+      const [minKey, minP] = entries[0];
+      const maxP = entries[entries.length - 1][1];
+      if (maxP <= minP) continue;
+      const pct = Math.round(((maxP - minP) / maxP) * 100);
+      if (pct < 12) continue;
+      total++;
+      if (!byStore[minKey]) byStore[minKey] = [];
+      byStore[minKey].push({ p, minP, maxP, pct });
+    }
+    const stores = Object.entries(byStore)
+      .map(([key, items]) => {
+        items.sort((a, b) => b.pct - a.pct);
+        return { key, name: storeName(key), items: items.slice(0, 12), count: items.length };
+      })
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+    return { total, stores };
+  }
+
+  window.wfMagAdd = function (pid, btn) {
+    if (typeof state === 'undefined') return;
+    if (!state.cart) state.cart = {};
+    state.cart[pid] = (state.cart[pid] || 0) + 1;
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderProducts === 'function') renderProducts();
+    if (typeof renderCart === 'function') renderCart();
+    if (btn) {
+      btn.classList.add('in-cart');
+      btn.textContent = (isEn() ? '✓ Added (' : '✓ أُضيف (') + state.cart[pid] + ')';
+    }
+    if (typeof showToast === 'function') {
+      showToast(isEn() ? 'Added to basket ✓' : 'تمت الإضافة للسلة ✓');
+    }
+  };
+
+  window.wfMagJump = function (idx) {
+    const track = document.getElementById('wf-mag-track');
+    if (!track) return;
+    const page = track.children[idx];
+    if (page) page.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+    document.querySelectorAll('.wf-mag-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  };
+
+  window.wfMagOpen = function () {
+    let ov = document.getElementById('wf-mag-overlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'wf-mag-overlay';
+      document.body.appendChild(ov);
+    }
+    const en = isEn();
+    const data = buildDealsByStore();
+    const today = new Date().toLocaleDateString(en ? 'en-GB' : 'ar-BH', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const tabsHtml = [
+      `<button type="button" class="wf-mag-tab active" onclick="wfMagJump(0)">${en ? 'Cover' : 'الغلاف'}</button>`,
+      ...data.stores.map((s, i) => `<button type="button" class="wf-mag-tab" onclick="wfMagJump(${i + 1})">${s.name} (${s.count})</button>`)
+    ].join('');
+
+    const coverHtml = `
+      <div class="wf-mag-page">
+        <div class="wf-mag-cover">
+          <div style="font-size:12px;font-weight:800;opacity:0.9;margin-bottom:8px;">${en ? 'WAFFIRHA WEEKLY FLYER' : 'مجلة وَفّرها الأسبوعية'} · ${today}</div>
+          <div style="font-family:'Cairo',sans-serif;font-size:28px;font-weight:900;line-height:1.25;">${en ? 'Top Bahrain Deals' : 'أقوى عروض البحرين'}</div>
+          <div style="font-size:14px;margin-top:10px;opacity:0.95;">${en ? `${data.total} verified discounts across ${data.stores.length} stores` : `${data.total} عرضاً وتخفيضاً مؤكداً في ${data.stores.length} متاجر`}</div>
+          <div style="margin-top:18px;font-size:12px;font-weight:800;background:rgba(255,255,255,0.2);display:inline-block;padding:7px 14px;border-radius:9999px;">${en ? 'Swipe or pick a store below →' : 'اسحب لتصفّح الصفحات أو اختار متجر تحت ←'}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          ${data.stores.map((s, i) => `
+            <button type="button" onclick="wfMagJump(${i + 1})" style="background:var(--wf-surface,#fff);color:var(--wf-text,#0F172A);border:1px solid rgba(15,23,42,0.1);border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,0.05);">
+              <div style="font-weight:900;font-size:14px;">${s.name}</div>
+              <div style="color:#059669;font-size:12px;font-weight:800;margin-top:4px;">${s.count} ${en ? 'deals' : 'عرض'}</div>
+            </button>
+          `).join('')}
+        </div>
+      </div>`;
+
+    const pagesHtml = data.stores.map((s, i) => `
+      <div class="wf-mag-page">
+        <div class="wf-mag-store-hdr">
+          <div>
+            <div style="font-family:'Cairo',sans-serif;font-size:19px;font-weight:900;">${s.name}</div>
+            <div style="font-size:11.5px;opacity:0.9;">${en ? `Page ${i + 1} of ${data.stores.length}` : `صفحة ${i + 1} من ${data.stores.length}`} · ${s.count} ${en ? 'deals' : 'عرض'}</div>
+          </div>
+          <div style="font-size:22px;">🏷️</div>
+        </div>
+        ${s.items.map(({ p, minP, maxP, pct }) => {
+          const qty = (state.cart && state.cart[p.id]) || 0;
+          const label = qty > 0 ? (en ? `✓ (${qty})` : `✓ (${qty})`) : (en ? '+ Add' : '+ أضف');
+          return `
+            <div class="wf-mag-card">
+              <div style="min-width:0;flex:1;">
+                <span class="wf-mag-badge">${en ? `${pct}% OFF` : `أرخص ${pct}%`}</span>
+                <div style="font-weight:800;font-size:13.5px;line-height:1.35;">${en ? (p.nameEn || p.name) : p.name}</div>
+                <div style="margin-top:5px;display:flex;align-items:center;gap:8px;">
+                  <strong style="color:#5B21B6;font-size:14.5px;">${fmt(minP)}</strong>
+                  <span style="color:#94A3B8;font-size:12px;text-decoration:line-through;">${fmt(maxP)}</span>
+                </div>
+              </div>
+              <button type="button" class="wf-mag-add ${qty > 0 ? 'in-cart' : ''}" onclick="wfMagAdd('${p.id}', this)">${label}</button>
+            </div>`;
+        }).join('')}
+      </div>`).join('');
+
+    ov.innerHTML = `
+      <div id="wf-mag-topbar">
+        <div style="font-family:'Cairo',sans-serif;font-weight:900;font-size:16px;">📖 ${en ? 'Offers Magazine' : 'مجلة العروض الأسبوعية'}</div>
+        <button type="button" id="wf-mag-close" onclick="wfMagClose()">✕ ${en ? 'Close' : 'إغلاق'}</button>
+      </div>
+      <div id="wf-mag-tabs">${tabsHtml}</div>
+      <div id="wf-mag-track">${coverHtml}${pagesHtml}</div>`;
+
+    const track = document.getElementById('wf-mag-track');
+    track.addEventListener('scroll', () => {
+      const idx = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+      document.querySelectorAll('.wf-mag-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+    }, { passive: true });
+
+    ov.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.wfMagClose = function () {
+    const ov = document.getElementById('wf-mag-overlay');
+    if (ov) ov.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  function injectMagBanner() {
+    if (document.getElementById('wf-mag-banner')) return;
+    const anchor = document.getElementById('wf-savings-strip') || document.getElementById('hero-card');
+    if (!anchor) return;
+    const en = isEn();
+    const btn = document.createElement('button');
+    btn.id = 'wf-mag-banner';
+    btn.type = 'button';
+    btn.onclick = window.wfMagOpen;
+    const total = buildDealsByStore().total;
+    btn.innerHTML = `
+      <div style="min-width:0;flex:1;">
+        <div class="wf-mag-title">📖 ${en ? 'Weekly Offers Magazine' : 'مجلة عروض الأسبوع'}</div>
+        <div class="wf-mag-sub">${total ? (en ? `${total} live deals · Swipe & add to basket` : `${total} عرضاً حقيقياً · اسحب وأضف لسلتك`) : (en ? 'Swipe store deals & add to basket' : 'تصفّح عروض المتاجر وأضف لسلتك')}</div>
+      </div>
+      <span class="wf-mag-cta">${en ? 'Open →' : 'افتح ←'}</span>`;
+    anchor.insertAdjacentElement('afterend', btn);
+  }
+
+  injectMagBanner();
+  setTimeout(injectMagBanner, 800);
+})();
+</script>
+<!-- === END V36 === -->
 
 </body>
 </html>
