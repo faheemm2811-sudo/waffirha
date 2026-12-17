@@ -6813,6 +6813,76 @@
 })();
 </script>
 <!-- === END V35 === -->
+<!-- === V35.1 POLISH FIX === -->
+<style id="waffirha-v35-1-fix">
+  html.waffirha-light [class*="from-[#"],
+  html.waffirha-light [class*="bg-[#1E"],
+  html.waffirha-light [class*="bg-[#1B"],
+  html.waffirha-light [class*="bg-[#1A"],
+  html.waffirha-light [class*="bg-[#18"],
+  html.waffirha-light [class*="bg-[#1C"],
+  html.waffirha-light [class*="bg-[#20"],
+  html.waffirha-light [class*="bg-[#21"],
+  html.waffirha-light [class*="bg-[#22"],
+  html.waffirha-light [class*="bg-[#25"],
+  html.waffirha-light [class*="bg-[#26"] {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    border-color: rgba(15, 23, 42, 0.09) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  html.waffirha-light span[class*="amber"],
+  html.waffirha-light [class*="bg-amber-"] {
+    background: #FEF3C7 !important;
+    color: #92400E !important;
+    border-color: rgba(217, 119, 6, 0.25) !important;
+  }
+  html.waffirha-light span[class*="emerald"],
+  html.waffirha-light [class*="bg-emerald-500/"] {
+    background: #ECFDF5 !important;
+    color: #047857 !important;
+    border-color: rgba(5, 150, 105, 0.22) !important;
+  }
+
+  html.waffirha-light .carpaint-purple,
+  html.waffirha-light #btn-order-now,
+  html.waffirha-light [onclick*="openCatalogPage('ALL')"].w-full,
+  html.waffirha-light button[class*="bg-gradient-to-"].w-full {
+    background: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+  }
+  html.waffirha-light .carpaint-purple .text-white,
+  html.waffirha-light .carpaint-purple .text-purple-100,
+  html.waffirha-light .carpaint-purple .text-purple-200,
+  html.waffirha-light .carpaint-purple .text-purple-200\/85,
+  html.waffirha-light .carpaint-purple span,
+  html.waffirha-light .carpaint-purple p,
+  html.waffirha-light button[class*="bg-gradient-to-"].w-full *,
+  html.waffirha-light [onclick*="openCatalogPage('ALL')"].w-full * {
+    color: #FFFFFF !important;
+  }
+  html.waffirha-light #main-app-header {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+  }
+  html.waffirha-light #main-app-header #brand-title {
+    color: #5B21B6 !important;
+  }
+</style>
+<script>
+  (function () {
+    const tBtn = document.getElementById('wf-theme-toggle-btn');
+    if (tBtn) {
+      const isDark = document.documentElement.classList.contains('waffirha-dark');
+      tBtn.textContent = isDark ? '☀️' : '🌙';
+    }
+  })();
+</script>
+<!-- === END V35.1 === -->
 
 </body>
 </html>
