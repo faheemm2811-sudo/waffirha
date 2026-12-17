@@ -6343,6 +6343,476 @@
       });
       syncModalBodyLock();
     })();
-  </script>
+  </script><!-- === V35 UI REDESIGN (LIGHT DEFAULT + CHARCOAL DARK + EN/AR HEADER + SMART FEATURES) === -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style id="waffirha-v35-styles">
+  :root {
+    --wf-bg: #F6F7F9;
+    --wf-surface: #FFFFFF;
+    --wf-surface-soft: #F1F3F7;
+    --wf-text: #0F172A;
+    --wf-text-muted: #64748B;
+    --wf-border: rgba(15, 23, 42, 0.09);
+    --wf-purple: #5B21B6;
+    --wf-purple-soft: #EDE9FE;
+    --wf-emerald: #059669;
+    --wf-emerald-soft: #ECFDF5;
+    --wf-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  html.waffirha-dark {
+    --wf-bg: #0F1115;
+    --wf-surface: #181B22;
+    --wf-surface-soft: #222630;
+    --wf-text: #F1F5F9;
+    --wf-text-muted: #94A3B8;
+    --wf-border: rgba(255, 255, 255, 0.09);
+    --wf-purple: #8B5CF6;
+    --wf-purple-soft: rgba(139, 92, 246, 0.16);
+    --wf-emerald: #10B981;
+    --wf-emerald-soft: rgba(16, 185, 129, 0.16);
+    --wf-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  body.waffirha-v35 {
+    font-family: 'IBM Plex Sans Arabic', 'Cairo', 'Tajawal', 'Inter', system-ui, sans-serif !important;
+    background: var(--wf-bg) !important;
+    background-image: none !important;
+    color: var(--wf-text) !important;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html.waffirha-v35-active #main-app-header {
+    background: var(--wf-surface) !important;
+    color: var(--wf-text) !important;
+    border-bottom: 1px solid var(--wf-border) !important;
+    box-shadow: var(--wf-shadow) !important;
+  }
+  html.waffirha-v35-active #main-app-header::after { display: none !important; }
+  html.waffirha-v35-active #brand-title {
+    color: var(--wf-purple) !important;
+    font-family: 'Cairo', sans-serif !important;
+    font-weight: 900 !important;
+  }
+
+  .wf-header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .wf-ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 9999px;
+    background: var(--wf-surface-soft);
+    color: var(--wf-text);
+    border: 1px solid var(--wf-border);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+  }
+  .wf-ctrl-btn:active { transform: scale(0.95); }
+
+  html.waffirha-v35-active .carpaint-pearl,
+  html.waffirha-v35-active .carpaint-tile,
+  html.waffirha-v35-active #hero-card,
+  html.waffirha-v35-active #catalog-order-summary {
+    background: var(--wf-surface) !important;
+    color: var(--wf-text) !important;
+    border: 1px solid var(--wf-border) !important;
+    box-shadow: var(--wf-shadow) !important;
+    backdrop-filter: none !important;
+  }
+
+  html.waffirha-v35-active .carpaint-nav {
+    background: var(--wf-surface) !important;
+    border: 1px solid var(--wf-border) !important;
+    box-shadow: 0 -2px 20px rgba(15, 23, 42, 0.10) !important;
+  }
+  html.waffirha-v35-active #mobile-bottom-nav button {
+    color: var(--wf-text-muted) !important;
+  }
+  html.waffirha-v35-active #mobile-bottom-nav #mob-nav-shop {
+    color: var(--wf-purple) !important;
+  }
+
+  html.waffirha-light .text-white,
+  html.waffirha-light #banner-title,
+  html.waffirha-light #top-price-updated-text {
+    color: #0F172A !important;
+  }
+  html.waffirha-light .text-purple-100,
+  html.waffirha-light .text-purple-200,
+  html.waffirha-light .text-purple-200\/85,
+  html.waffirha-light .text-purple-200\/80,
+  html.waffirha-light .text-purple-300\/80,
+  html.waffirha-light #banner-subtitle {
+    color: #475569 !important;
+  }
+  html.waffirha-light #banner-tag {
+    background: #EDE9FE !important;
+    color: #5B21B6 !important;
+    border-color: rgba(91, 33, 182, 0.18) !important;
+  }
+  html.waffirha-light #top-price-auto-badge {
+    background: #ECFDF5 !important;
+    color: #047857 !important;
+    border-color: rgba(5, 150, 105, 0.25) !important;
+  }
+  html.waffirha-light .bg-\[\#160C2A\],
+  html.waffirha-light .bg-\[\#160C2A\]\/85,
+  html.waffirha-light .bg-\[\#140B29\],
+  html.waffirha-light .bg-\[\#241342\],
+  html.waffirha-light .bg-\[\#241342\]\/75,
+  html.waffirha-light .bg-\[\#2D1854\] {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+  }
+  html.waffirha-light input,
+  html.waffirha-light textarea,
+  html.waffirha-light select {
+    background-color: #F1F3F7 !important;
+    color: #0F172A !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+  }
+  html.waffirha-light input::placeholder,
+  html.waffirha-light textarea::placeholder {
+    color: #64748B !important;
+  }
+  html.waffirha-light .text-\[\#FDE68A\] {
+    color: #5B21B6 !important;
+  }
+  html.waffirha-light .text-emerald-300 {
+    color: #059669 !important;
+  }
+  html.waffirha-light .carpaint-sheen-btn {
+    background: #5B21B6 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(91, 33, 182, 0.22) !important;
+  }
+  html.waffirha-light .carpaint-sheen-btn::after { display: none !important; }
+  html.waffirha-light .carpaint-emerald-btn {
+    background: #059669 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.20) !important;
+  }
+  html.waffirha-light .carpaint-gold-btn {
+    background: #5B21B6 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(91, 33, 182, 0.25) !important;
+  }
+  html.waffirha-light #floating-cart-bar {
+    background: #5B21B6 !important;
+    border: none !important;
+    color: #FFFFFF !important;
+  }
+  html.waffirha-light #floating-cart-bar .text-white,
+  html.waffirha-light #floating-cart-bar #floating-cart-summary {
+    color: #FFFFFF !important;
+  }
+  html.waffirha-light #floating-cart-bar #floating-cart-cta {
+    color: #FDE68A !important;
+  }
+
+  html.waffirha-light button.carpaint-sheen-btn,
+  html.waffirha-light button.carpaint-emerald-btn,
+  html.waffirha-light button.carpaint-gold-btn,
+  html.waffirha-light .bg-emerald-500,
+  html.waffirha-light .bg-emerald-600,
+  html.waffirha-light .bg-purple-600,
+  html.waffirha-light .bg-purple-700 {
+    color: #FFFFFF !important;
+  }
+
+  #wf-savings-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 14px;
+    background: var(--wf-emerald-soft);
+    border: 1px solid rgba(5, 150, 105, 0.20);
+    color: var(--wf-emerald);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  #wf-smart-swap-box {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--wf-surface);
+    border: 1px solid var(--wf-border);
+    box-shadow: var(--wf-shadow);
+    color: var(--wf-text);
+  }
+  .wf-wa-share-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: #16A34A;
+    color: #FFFFFF !important;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.22);
+  }
+</style>
+
+<script id="waffirha-v35-script">
+(function initWaffirhaV35() {
+  const THEME_KEY = 'waffirha_theme_v1';
+  const SAVINGS_KEY = 'waffirha_monthly_savings_v1';
+
+  function getLangEn() {
+    return (typeof state !== 'undefined' && state.lang === 'en') || document.documentElement.lang === 'en';
+  }
+
+  function applyTheme(mode) {
+    const isDark = mode === 'dark';
+    document.documentElement.classList.add('waffirha-v35-active');
+    document.documentElement.classList.toggle('waffirha-dark', isDark);
+    document.documentElement.classList.toggle('waffirha-light', !isDark);
+    document.body.classList.add('waffirha-v35');
+    try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+    const tBtn = document.getElementById('wf-theme-toggle-btn');
+    if (tBtn) tBtn.textContent = isDark ? '☀️' : '🌙';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0F1115' : '#FFFFFF');
+  }
+
+  function injectHeaderControls() {
+    const row = document.querySelector('#main-app-header > div');
+    if (!row || document.getElementById('wf-header-controls')) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'wf-header-controls';
+    wrap.className = 'wf-header-controls';
+
+    const langBtn = document.createElement('button');
+    langBtn.id = 'wf-lang-visible-btn';
+    langBtn.type = 'button';
+    langBtn.className = 'wf-ctrl-btn';
+    langBtn.textContent = getLangEn() ? 'عربي' : 'EN';
+    langBtn.onclick = function () {
+      const legacy = document.getElementById('btn-lang-toggle');
+      if (legacy) legacy.click();
+      setTimeout(() => {
+        langBtn.textContent = getLangEn() ? 'عربي' : 'EN';
+        renderSavingsStrip();
+        renderSmartSwapAndShare();
+      }, 60);
+    };
+
+    const themeBtn = document.createElement('button');
+    themeBtn.id = 'wf-theme-toggle-btn';
+    themeBtn.type = 'button';
+    themeBtn.className = 'wf-ctrl-btn';
+    themeBtn.setAttribute('aria-label', 'Toggle theme');
+    themeBtn.onclick = function () {
+      const cur = document.documentElement.classList.contains('waffirha-dark') ? 'dark' : 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    };
+
+    wrap.appendChild(langBtn);
+    wrap.appendChild(themeBtn);
+    row.appendChild(wrap);
+  }
+
+  function monthKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  function getMonthlySavings() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(SAVINGS_KEY) || '{}');
+      return Number(obj[monthKey()] || 0);
+    } catch (e) { return 0; }
+  }
+
+  function recordCartSavingsIfHigher(val) {
+    if (!val || val <= 0.01) return;
+    try {
+      const key = monthKey();
+      const obj = JSON.parse(localStorage.getItem(SAVINGS_KEY) || '{}');
+      const prev = Number(obj[key] || 0);
+      if (val > prev) {
+        obj[key] = Number(val.toFixed(3));
+        localStorage.setItem(SAVINGS_KEY, JSON.stringify(obj));
+      }
+    } catch (e) {}
+  }
+
+  function renderSavingsStrip() {
+    const hero = document.getElementById('hero-card');
+    if (!hero) return;
+    let strip = document.getElementById('wf-savings-strip');
+    const saved = getMonthlySavings();
+    const isEn = getLangEn();
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'wf-savings-strip';
+      hero.insertAdjacentElement('afterend', strip);
+    }
+    const fmt = (typeof formatPrice === 'function') ? formatPrice(saved) : (saved.toFixed(3) + ' BHD');
+    strip.innerHTML = isEn
+      ? `<span>💰 Your savings this month</span><strong>${fmt}</strong>`
+      : `<span>💰 توفيرك هذا الشهر</span><strong>${fmt}</strong>`;
+  }
+
+  function extractSizeKey(name) {
+    if (!name) return '';
+    const t = String(name).toLowerCase();
+    const multi = t.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|l|ltr)?/);
+    if (multi) return 'm_' + multi[1] + 'x' + multi[2] + (multi[3] || '');
+    const s = t.match(/(\d+(?:\.\d+)?)\s*(kg|g|gm|ml|l|ltr|pcs|bags|rolls)/);
+    if (!s) return '';
+    let n = parseFloat(s[1]);
+    let u = s[2];
+    if (u === 'kg') { n *= 1000; u = 'g'; }
+    if (u === 'gm') u = 'g';
+    if (u === 'l' || u === 'ltr') { n *= 1000; u = 'ml'; }
+    return 's_' + Math.round(n) + u;
+  }
+
+  function findCheaperSwap(pid) {
+    if (typeof state === 'undefined' || !Array.isArray(state.products)) return null;
+    const p = state.products.find(x => x.id === pid);
+    if (!p || !p.prices) return null;
+    const pVals = Object.values(p.prices).map(Number).filter(v => v > 0);
+    if (!pVals.length) return null;
+    const pMin = Math.min(...pVals);
+    const pSize = extractSizeKey(p.nameEn || p.name);
+    if (!pSize) return null;
+    const pCat = p.category || '';
+    let best = null;
+    let bestDiff = 0.050;
+    for (const c of state.products) {
+      if (c.id === p.id || (c.category || '') !== pCat) continue;
+      const cSize = extractSizeKey(c.nameEn || c.name);
+      if (cSize !== pSize) continue;
+      const cVals = Object.values(c.prices || {}).map(Number).filter(v => v > 0);
+      if (!cVals.length) continue;
+      const cMin = Math.min(...cVals);
+      const diff = pMin - cMin;
+      if (diff > bestDiff && cMin >= pMin * 0.45) {
+        bestDiff = diff;
+        best = { item: c, diff: diff, price: cMin };
+      }
+    }
+    return best;
+  }
+
+  window.wfSwapCartItem = function (oldId, newId) {
+    if (typeof state === 'undefined' || !state.cart || !state.cart[oldId]) return;
+    const qty = state.cart[oldId];
+    delete state.cart[oldId];
+    state.cart[newId] = (state.cart[newId] || 0) + qty;
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderProducts === 'function') renderProducts();
+    if (typeof renderCart === 'function') renderCart();
+    renderSmartSwapAndShare();
+    if (typeof showToast === 'function') {
+      showToast(getLangEn() ? 'Swapped for cheaper alternative!' : 'تم الاستبدال بالبديل الأوفر ✓');
+    }
+  };
+
+  window.wfShareSavingsWA = function () {
+    if (typeof calculateComparison !== 'function') return;
+    const comp = calculateComparison();
+    if (!comp || !comp.best) return;
+    const isEn = getLangEn();
+    const storeName = isEn ? (comp.best.nameEn || comp.best.name) : comp.best.name;
+    const total = (typeof formatPrice === 'function') ? formatPrice(comp.best.total) : comp.best.total.toFixed(3);
+    const saved = (typeof formatPrice === 'function') ? formatPrice(Math.max(0, comp.savingsVsWorst || 0)) : '0';
+    const msg = isEn
+      ? `I compared my grocery basket on Waffirha! Cheapest store: ${storeName} (${total}). Saved: ${saved}!\nhttps://waffirha-1.vercel.app/`
+      : `قارنت سلة أغراض البيت على وَفّرها! أرخص متجر طلع: ${storeName} بمجموع ${total} ووفّرت ${saved}!\nhttps://waffirha-1.vercel.app/`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  };
+
+  function renderSmartSwapAndShare() {
+    if (typeof state === 'undefined' || typeof calculateComparison !== 'function') return;
+    const comp = calculateComparison();
+    const cartAnchor = document.getElementById('cart-comparison-results') || document.getElementById('view-cart');
+    if (!cartAnchor) return;
+    let box = document.getElementById('wf-smart-swap-box');
+    const entries = Object.entries(state.cart || {}).filter(([, q]) => q > 0);
+    if (!entries.length || !comp || !comp.best) {
+      if (box) box.remove();
+      return;
+    }
+    recordCartSavingsIfHigher(Math.max(0, comp.savingsVsWorst || 0));
+    renderSavingsStrip();
+
+    const isEn = getLangEn();
+    const swaps = [];
+    for (const [pid] of entries) {
+      const s = findCheaperSwap(pid);
+      if (s) {
+        const oldP = state.products.find(x => x.id === pid);
+        if (oldP) swaps.push({ oldP, newP: s.item, diff: s.diff });
+      }
+      if (swaps.length >= 2) break;
+    }
+
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'wf-smart-swap-box';
+      cartAnchor.appendChild(box);
+    }
+
+    const swapHtml = swaps.length
+      ? `<div style="font-size:12px;font-weight:800;margin-bottom:6px;">${isEn ? '💡 Smart Swap (cheaper same-size)' : '💡 بديل ذكي أرخص بنفس الحجم'}</div>` +
+        swaps.map(sw => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--wf-border);font-size:12px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;">${isEn ? (sw.newP.nameEn || sw.newP.name) : sw.newP.name}</div>
+              <div style="color:var(--wf-emerald);font-weight:800;">${isEn ? 'Save' : 'وفّر'} ${typeof formatPrice === 'function' ? formatPrice(sw.diff) : sw.diff.toFixed(3)}</div>
+            </div>
+            <button type="button" onclick="wfSwapCartItem('${sw.oldP.id}','${sw.newP.id}')" style="background:var(--wf-purple);color:#fff;border:none;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;">${isEn ? 'Swap' : 'استبدال'}</button>
+          </div>`).join('')
+      : '';
+
+    const waBtn = `<button type="button" class="wf-wa-share-btn" onclick="wfShareSavingsWA()">${isEn ? '📲 Share your savings on WhatsApp' : '📲 شارك توفيرك على واتساب'}</button>`;
+    box.innerHTML = swapHtml + waBtn;
+  }
+
+  const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; } })();
+  applyTheme(savedTheme);
+  injectHeaderControls();
+  renderSavingsStrip();
+  setTimeout(renderSmartSwapAndShare, 400);
+
+  if (typeof window.renderCart === 'function') {
+    const _origRenderCart = window.renderCart;
+    window.renderCart = function () {
+      _origRenderCart.apply(this, arguments);
+      setTimeout(renderSmartSwapAndShare, 50);
+    };
+  }
+})();
+</script>
+<!-- === END V35 === -->
+
 </body>
 </html>
