@@ -6883,6 +6883,30 @@
   })();
 </script>
 <!-- === END V35.1 === -->
+<!-- === V35.2 DARK-CARD FIX === -->
+<style id="waffirha-v35-2-fix">
+  html.waffirha-light [class*="bg-[#0" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="bg-[#1" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="bg-[#2" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="from-[#0" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="from-[#1" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="from-[#2" i]:not(.carpaint-purple):not(button) {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  }
+  html.waffirha-light #btn-order-now,
+  html.waffirha-light .carpaint-purple {
+    background: linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%) !important;
+    color: #FFFFFF !important;
+  }
+  html.waffirha-light button[class*="bg-emerald"] {
+    color: #FFFFFF !important;
+  }
+</style>
+<!-- === END V35.2 === -->
 
 </body>
 </html>
