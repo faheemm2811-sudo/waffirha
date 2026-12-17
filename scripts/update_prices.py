@@ -220,7 +220,6 @@ JAZIRA_EXTRA_URLS = [
     "https://www.aljazirasupermarkets.com/brand/DELMON/",
 ]
 
-# Bahrain Pride moved to TOP so it gets fresh Gemini quota before HTTP 429
 FLYER_SOURCES = [
     ("بحرين برايد", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/bahrain-pride-trading-centre-1203"),
     ("بحرين برايد", "https://d4donline.com/en/bahrain/bahrain/offers/bahrain-pride-2384"),
@@ -240,7 +239,6 @@ FLYER_SOURCES = [
     ("ميغامارت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/megamart-macromart-1088"),
 ]
 
-# Tuned for ~30-40 min daily GitHub Actions runs (was 6 / 80 -> ~5h)
 CLIC_MAX_FLYERS = 4
 FLYER_MAX_IMGS = 30
 MAX_429_STREAK = 5
@@ -515,7 +513,6 @@ def sizes_match(sig, chunk):
 def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map):
     if not page_text:
         return
-    # Match both "item BHD 1.900" and "item 1.900 BHD"
     pat_a = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(?:BHD|BD)\s*(\d+\.\d{3})\b', page_text, flags=IGNORECASE)
     pat_b = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(\d+\.\d{3})\s*(?:BHD|BD)\b', page_text, flags=IGNORECASE)
     pat_c = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(\d+\.\d{3})\b', page_text, flags=IGNORECASE)
@@ -543,7 +540,6 @@ def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map
 
 
 def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
-    """Returns (matches_list, hit_429_bool)."""
     b64 = base64.b64encode(img_bytes).decode('ascii')
     prompt = (
         "Extract grocery item prices in Bahraini Dinar (BHD) from this supermarket flyer image. "
@@ -709,7 +705,6 @@ def main():
                 except Exception as exc:
                     print(f"JAZIRA_EXTRA_ERR {url}: {exc}")
 
-            # Bahrain Pride direct online store (supports "name 1.900 BHD" format)
             bp_urls = list(BAHRAIN_PRIDE_URLS)
             try:
                 page.goto("https://bahrainpride.com/", wait_until='domcontentloaded', timeout=25000)
@@ -739,7 +734,6 @@ def main():
                         print(f"BP_ERR {url}: {exc}")
                         break
 
-            # Ramez direct online store (Bahrain)
             for url in RAMEZ_SHOP_URLS:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
@@ -753,7 +747,6 @@ def main():
                 except Exception as exc:
                     print(f"RAMEZ_SHOP_ERR {url}: {exc}")
 
-            # HyperMax structured JSON extractor (up to 15 pages per category)
             for base_hm in HYPERMAX_URLS:
                 max_pg = HYPERMAX_MAX_PAGES
                 hm_pg = 0
@@ -780,7 +773,6 @@ def main():
                         break
                     hm_pg += 1
 
-            # Extra Bahrain online stores (Ansar Gallery, Al Sater, Al Adil)
             for store_name, url in EXTRA_WEB_STORES:
                 if any(store_name in r for r in rows[:1]):
                     try:
@@ -795,19 +787,20 @@ def main():
                     except Exception as exc:
                         print(f"EXTRA_STORE_ERR {store_name} {url}: {exc}")
 
-            # Flyer extraction with early stop on repeated HTTP 429 quota hits
             if api_key:
                 quota_streak = 0
                 quota_exhausted = False
                 for store, url in FLYER_SOURCES:
                     if quota_exhausted:
                         break
+                    f_page = None
                     try:
+                        f_page = context.new_page()
                         target_pages = [url]
-                        page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        page.wait_for_timeout(3500)
+                        f_page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                        f_page.wait_for_timeout(3500)
                         if 'clicflyer.com' in url:
-                            flyer_links = page.eval_on_selector_all(
+                            flyer_links = f_page.eval_on_selector_all(
                                 'a[href]',
                                 "els => els.map(e => e.href).filter(h => h.includes('/flyer') || h.includes('/flyers/'))"
                             )
@@ -819,12 +812,12 @@ def main():
                         for tp in target_pages:
                             if tp != url:
                                 print(f"CLIC_OPEN {store}: {tp}")
-                                page.goto(tp, wait_until='domcontentloaded', timeout=25000)
-                                page.wait_for_timeout(3000)
+                                f_page.goto(tp, wait_until='domcontentloaded', timeout=25000)
+                                f_page.wait_for_timeout(3000)
                             for _ in range(5):
-                                page.evaluate("window.scrollBy(0, 1800)")
-                                page.wait_for_timeout(800)
-                            imgs = page.eval_on_selector_all(
+                                f_page.evaluate("window.scrollBy(0, 1800)")
+                                f_page.wait_for_timeout(800)
+                            imgs = f_page.eval_on_selector_all(
                                 'img',
                                 "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
                             )
@@ -859,6 +852,12 @@ def main():
                             time.sleep(1.5)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
+                    finally:
+                        if f_page is not None:
+                            try:
+                                f_page.close()
+                            except Exception:
+                                pass
 
             browser.close()
     except Exception as exc:
