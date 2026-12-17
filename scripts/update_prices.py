@@ -62,6 +62,9 @@ HTML_SOURCES = [
 ]
 
 ALOSRA_CATEGORY_URLS = [
+    "https://www.alosraonline.com/deals.html",
+    "https://www.alosraonline.com/mega-deals.html",
+    "https://www.alosraonline.com/deals-of-the-week.html",
     "https://www.alosraonline.com/food-cupboard.html",
     "https://www.alosraonline.com/food-cupboard.html?p=2",
     "https://www.alosraonline.com/food-cupboard.html?p=3",
@@ -130,6 +133,12 @@ HYPERMAX_URLS = [
     "https://www.hypermax.com.bh/mafbhr/en/c/NFBHR8090000",
 ]
 
+EXTRA_WEB_STORES = [
+    ("أنصار جاليري", "https://www.ansargallery.bh/en"),
+    ("سوبرماركت الساتر", "https://alsater.com/"),
+    ("سوبرماركت العادل", "https://bh.adilstore.com/"),
+]
+
 PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TILDA/", [("p1", r"Tilda.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [("p4", r"Afia.{0,180}?(\d+\.\d{2,3})")]),
@@ -193,7 +202,6 @@ JAZIRA_EXTRA_URLS = [
     "https://www.aljazirasupermarkets.com/brand/PRINGLES/",
     "https://www.aljazirasupermarkets.com/brand/SANITA/",
     "https://www.aljazirasupermarkets.com/brand/FINE/",
-    "https://www.aljazirasupermarkets.com/brand/AL%20ALALI/",
     "https://www.aljazirasupermarkets.com/brand/NADA/",
     "https://www.aljazirasupermarkets.com/brand/OREO/",
     "https://www.aljazirasupermarkets.com/brand/NESTLE/",
@@ -212,27 +220,30 @@ JAZIRA_EXTRA_URLS = [
     "https://www.aljazirasupermarkets.com/brand/DELMON/",
 ]
 
+# Bahrain Pride moved to TOP so it gets fresh Gemini quota before HTTP 429
 FLYER_SOURCES = [
+    ("بحرين برايد", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/bahrain-pride-trading-centre-1203"),
+    ("بحرين برايد", "https://d4donline.com/en/bahrain/bahrain/offers/bahrain-pride-2384"),
     ("نستو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/nesto-441"),
     ("نستو هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/nesto-1080"),
-    ("لولو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/lulu-hypermarket-4"),
     ("هايبر ماكس", "https://d4donline.com/en/bahrain/bahrain/offers/hypermax-3862"),
     ("هايبر ماكس", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/hypermax-3231"),
     ("سوبرماركت الحلي", "https://d4donline.com/en/bahrain/bahrain/offers/al-helli-8"),
     ("سوبرماركت الحلي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/alhelli-supermarket-1082"),
-    ("أسواق العوافي", "https://d4donline.com/en/bahrain/bahrain/offers/al-awafi-markets-2915"),
-    ("سوبرماركت جواد", "https://d4donline.com/en/bahrain/bahrain/offers/jawad-super-markets-12"),
     ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-82"),
     ("رامز هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/ramez-1081"),
     ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
     ("سوبرماركت ميدوي", "https://d4donline.com/en/bahrain/bahrain/offers/midway-supermarket-956"),
+    ("أسواق العوافي", "https://d4donline.com/en/bahrain/bahrain/offers/al-awafi-markets-2915"),
+    ("سوبرماركت جواد", "https://d4donline.com/en/bahrain/bahrain/offers/jawad-super-markets-12"),
+    ("لولو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/lulu-hypermarket-4"),
     ("ميغامارت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/megamart-macromart-1088"),
-    ("بحرين برايد", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/bahrain-pride-trading-centre-1203"),
-    ("بحرين برايد", "https://d4donline.com/en/bahrain/bahrain/offers/bahrain-pride-2384"),
 ]
 
-CLIC_MAX_FLYERS = 6
-FLYER_MAX_IMGS = 80
+# Tuned for ~30-40 min daily GitHub Actions runs (was 6 / 80 -> ~5h)
+CLIC_MAX_FLYERS = 4
+FLYER_MAX_IMGS = 30
+MAX_429_STREAK = 5
 GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
 
 
@@ -297,6 +308,21 @@ def extract_hypermax_text(raw_html):
     return "\n".join(lines), total_pages, len(lines)
 
 
+def extract_bahrain_pride_text(body_text):
+    if not body_text:
+        return ""
+    lines = []
+    for m in rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{6,100}?)\s+(\d+\.\d{2,3})\s*(?:BHD|BD)\b', body_text, flags=IGNORECASE):
+        name = rx_sub(r'\s+', ' ', m[0]).strip()
+        try:
+            val = float(m[1])
+        except Exception:
+            continue
+        if len(name) >= 5 and 0.05 <= val <= 100:
+            lines.append(f"{name} BHD {val:.3f}")
+    return "\n".join(lines)
+
+
 MEGAMART_PAGES = 20
 
 
@@ -327,10 +353,17 @@ def fetch_bytes(url):
         return getattr(resp, 'read')()
 
 
-def is_sane_price(old_val, new_val):
+def is_multipack_name(name_en):
+    if not name_en:
+        return False
+    return bool(rx_search(r'\b([2-9]|\d{2,})\s*[x×]\s*\d+', name_en.lower()))
+
+
+def is_sane_price(old_val, new_val, multipack=False):
     if new_val < 0.050 or new_val > 40.000:
         return False
-    if old_val > 0 and (new_val > old_val * 3.0 or new_val < old_val * 0.3):
+    floor_ratio = 0.45 if multipack else 0.30
+    if old_val > 0 and (new_val > old_val * 3.0 or new_val < old_val * floor_ratio):
         return False
     return True
 
@@ -345,8 +378,9 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_ma
         old_val = float(by_id[pid][store] or 0)
     except Exception:
         old_val = 0.0
-    if not is_sane_price(old_val, new_val):
-        print(f"SKIP_SANITY {pid} {store}: old={old_val:.3f} new={new_val:.3f}")
+    mp = is_multipack_name(by_id[pid].get('name_en', ''))
+    if not is_sane_price(old_val, new_val, multipack=mp):
+        print(f"SKIP_SANITY {pid} {store}: old={old_val:.3f} new={new_val:.3f} mp={mp}")
         return
     verified_map.setdefault(store, set()).add(pid)
     if abs(old_val - new_val) > 0.0005:
@@ -359,6 +393,24 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_ma
 
 STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and", "for"}
 VARIANT_TOKENS = {"zero", "diet", "light", "low", "skimmed", "full", "chocolate", "strawberry", "mango", "mint", "lemon", "orange", "apple", "wings", "night", "baby", "kitten", "cat", "dog", "decaf"}
+TOKEN_SYNONYMS = {
+    "yoghurt": "yogurt",
+    "yougurt": "yogurt",
+    "cream": "cream",
+    "ltr": "l",
+    "ltrs": "l",
+    "litre": "l",
+    "litres": "l",
+    "liter": "l",
+    "liters": "l",
+    "gm": "g",
+    "gms": "g",
+    "gram": "g",
+    "grams": "g",
+    "kilo": "kg",
+    "kgs": "kg",
+    "mls": "ml",
+}
 UNIT_GROUPS = {
     "g": ("g", "gm", "gms", "gram", "grams"),
     "kg": ("kg", "kgs", "kilo"),
@@ -369,6 +421,14 @@ UNIT_GROUPS = {
 }
 
 
+def normalize_synonyms(text):
+    t = text.lower()
+    t = rx_sub(r'\bfull\s+cream\b', 'full fat', t)
+    t = rx_sub(r'\bsemi\s*[-]?\s*skimmed\b', 'low fat', t)
+    t = rx_sub(r'\byoghurt\b|\byougurt\b', 'yogurt', t)
+    return t
+
+
 def norm_unit(u):
     u = u.lower()
     for k, grp in UNIT_GROUPS.items():
@@ -377,22 +437,44 @@ def norm_unit(u):
     return u
 
 
+def to_base_measure(num_str, unit):
+    try:
+        val = float(num_str)
+    except Exception:
+        return (num_str, unit)
+    if unit == "kg":
+        return (round(val * 1000, 1), "g")
+    if unit == "g":
+        return (round(val, 1), "g")
+    if unit == "l":
+        return (round(val * 1000, 1), "ml")
+    if unit == "ml":
+        return (round(val, 1), "ml")
+    return (round(val, 3), unit)
+
+
 def extract_size_sig(text):
-    t = text.lower()
-    multi = rx_search(r'\b(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|kgs|g|gm|ml|l|ltr|litre|litres|oz|pcs|s)?\b', t)
+    t = normalize_synonyms(text)
+    multi = rx_search(r'\b(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|g|gm|gms|ml|mls|l|ltr|ltrs|litre|litres|liter|liters|oz|pcs|s)?\b', t)
     if multi:
-        return ("multi", multi.group(1), multi.group(2), norm_unit(multi.group(3) or ""))
-    single = rx_search(r'\b(\d+(?:\.\d+)?)\s*(kg|kgs|g|gm|gms|ml|l|ltr|ltrs|litre|litres|oz|pcs|pc|bags|rolls|teabags|count|sticks|cubes|s)\b', t)
+        cnt = int(multi.group(1))
+        unit = norm_unit(multi.group(3) or "")
+        bval, bunit = to_base_measure(multi.group(2), unit) if unit else (multi.group(2), "")
+        return ("multi", cnt, bval, bunit)
+    single = rx_search(r'\b(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|g|gm|gms|gram|grams|ml|mls|l|ltr|ltrs|litre|litres|liter|liters|oz|pcs|pc|bags|rolls|teabags|count|sticks|cubes|s)\b', t)
     if single:
-        return ("single", single.group(1), norm_unit(single.group(2)))
+        unit = norm_unit(single.group(2))
+        bval, bunit = to_base_measure(single.group(1), unit)
+        return ("single", bval, bunit)
     return None
 
 
 def build_catalog_matchers(rows):
     matchers = []
     for r in rows:
-        en = (r.get('name_en') or '').lower()
-        tokens = [t for t in rx_findall(r'[a-z]+', en) if len(t) >= 3 and t not in STOP_WORDS]
+        en = normalize_synonyms(r.get('name_en') or '')
+        raw_tokens = [TOKEN_SYNONYMS.get(t, t) for t in rx_findall(r'[a-z]+', en)]
+        tokens = [t for t in raw_tokens if len(t) >= 3 and t not in STOP_WORDS]
         variants = {t for t in tokens if t in VARIANT_TOKENS}
         size_sig = extract_size_sig(en)
         if len(tokens) >= 2:
@@ -403,35 +485,48 @@ def build_catalog_matchers(rows):
 def sizes_match(sig, chunk):
     if not sig:
         return True
-    if sig[0] == "multi":
-        _, cnt, num, unit = sig
-        pat = rf'\b{cnt}\s*[x×]\s*{num}\b'
-        if not rx_search(pat, chunk):
-            return False
-        if unit:
-            c_sig = extract_size_sig(chunk)
-            if c_sig and c_sig[-1] and c_sig[-1] != unit:
-                return False
-        return True
-    _, num, unit = sig
     c_sig = extract_size_sig(chunk)
+    if sig[0] == "multi":
+        _, cnt, bval, bunit = sig
+        if not c_sig or c_sig[0] != "multi":
+            return False
+        _, c_cnt, c_bval, c_bunit = c_sig
+        if c_cnt != cnt:
+            return False
+        if bunit and c_bunit and bunit != c_bunit:
+            return False
+        try:
+            return abs(float(bval) - float(c_bval)) < 0.5
+        except Exception:
+            return str(bval) == str(c_bval)
+    _, bval, bunit = sig
     if c_sig:
         if c_sig[0] == "multi":
             return False
-        return c_sig[1] == num and c_sig[2] == unit
-    return bool(rx_search(rf'(?<![\d\.]){num}(?![\d\.])', chunk))
+        if c_sig[2] != bunit:
+            return False
+        try:
+            return abs(float(c_sig[1]) - float(bval)) < 0.5
+        except Exception:
+            return str(c_sig[1]) == str(bval)
+    return False
 
 
 def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map):
     if not page_text:
         return
-    for m in rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(?:BHD|BD)?\s*(\d+\.\d{3})\b', page_text, flags=IGNORECASE):
-        title_chunk, price_str = m[0].lower(), m[1]
+    # Match both "item BHD 1.900" and "item 1.900 BHD"
+    pat_a = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(?:BHD|BD)\s*(\d+\.\d{3})\b', page_text, flags=IGNORECASE)
+    pat_b = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(\d+\.\d{3})\s*(?:BHD|BD)\b', page_text, flags=IGNORECASE)
+    pat_c = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(\d+\.\d{3})\b', page_text, flags=IGNORECASE)
+    candidates = pat_a + pat_b + (pat_c if not (pat_a or pat_b) else [])
+    for title_raw, price_str in candidates:
+        title_chunk = normalize_synonyms(title_raw)
         try:
             price_val = float(price_str)
         except Exception:
             continue
-        chunk_words = set(rx_findall(r'[a-z]+', title_chunk))
+        chunk_words = {TOKEN_SYNONYMS.get(w, w) for w in rx_findall(r'[a-z]+', title_chunk)}
         chunk_variants = chunk_words & VARIANT_TOKENS
         for pid, req_tokens, size_sig, variants in matchers:
             if (store, pid) in seen:
@@ -448,6 +543,7 @@ def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map
 
 
 def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
+    """Returns (matches_list, hit_429_bool)."""
     b64 = base64.b64encode(img_bytes).decode('ascii')
     prompt = (
         "Extract grocery item prices in Bahraini Dinar (BHD) from this supermarket flyer image. "
@@ -466,6 +562,7 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
     }).encode('utf-8')
 
     last_err = None
+    saw_429 = False
     for model_name in GEMINI_MODELS:
         for attempt in range(2):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
@@ -476,18 +573,22 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
                 data = json.loads(raw)
                 txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
                 m = rx_search(r'\[.*\]', txt, DOTALL)
-                return json.loads(m[0]) if m else []
+                return (json.loads(m[0]) if m else []), False
             except HTTPError as he:
                 last_err = f"{model_name}: HTTP Error {he.code}: {he.reason}"
-                if he.code in (429, 500, 502, 503, 504):
-                    time.sleep(8 if attempt == 0 else 4)
+                if he.code == 429:
+                    saw_429 = True
+                    time.sleep(6 if attempt == 0 else 3)
+                    continue
+                if he.code in (500, 502, 503, 504):
+                    time.sleep(5)
                     continue
                 break
             except Exception as exc:
                 last_err = f"{model_name}: {exc}"
-                time.sleep(5)
+                time.sleep(4)
     print(f"GEMINI_ERR {store}: {last_err}")
-    return []
+    return [], saw_429
 
 
 def main():
@@ -608,6 +709,7 @@ def main():
                 except Exception as exc:
                     print(f"JAZIRA_EXTRA_ERR {url}: {exc}")
 
+            # Bahrain Pride direct online store (supports "name 1.900 BHD" format)
             bp_urls = list(BAHRAIN_PRIDE_URLS)
             try:
                 page.goto("https://bahrainpride.com/", wait_until='domcontentloaded', timeout=25000)
@@ -629,13 +731,15 @@ def main():
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
                         page.wait_for_timeout(random.randint(1200, 1800))
                         body_text = page.inner_text('body')
-                        if not body_text or 'BHD' not in body_text:
+                        if not body_text or 'BHD' not in body_text.upper():
                             break
-                        auto_match_text(body_text, "بحرين برايد", matchers, by_id, stats, seen, verified_map)
+                        bp_lines = extract_bahrain_pride_text(body_text)
+                        auto_match_text(bp_lines or body_text, "بحرين برايد", matchers, by_id, stats, seen, verified_map)
                     except Exception as exc:
                         print(f"BP_ERR {url}: {exc}")
                         break
 
+            # Ramez direct online store (Bahrain)
             for url in RAMEZ_SHOP_URLS:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
@@ -649,6 +753,7 @@ def main():
                 except Exception as exc:
                     print(f"RAMEZ_SHOP_ERR {url}: {exc}")
 
+            # HyperMax structured JSON extractor (up to 15 pages per category)
             for base_hm in HYPERMAX_URLS:
                 max_pg = HYPERMAX_MAX_PAGES
                 hm_pg = 0
@@ -675,12 +780,32 @@ def main():
                         break
                     hm_pg += 1
 
+            # Extra Bahrain online stores (Ansar Gallery, Al Sater, Al Adil)
+            for store_name, url in EXTRA_WEB_STORES:
+                if any(store_name in r for r in rows[:1]):
+                    try:
+                        page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                        page.wait_for_timeout(2500)
+                        for _ in range(4):
+                            page.evaluate("window.scrollBy(0, 1200)")
+                            page.wait_for_timeout(700)
+                        body_text = page.inner_text('body')
+                        if body_text and len(body_text) >= 200:
+                            auto_match_text(body_text, store_name, matchers, by_id, stats, seen, verified_map)
+                    except Exception as exc:
+                        print(f"EXTRA_STORE_ERR {store_name} {url}: {exc}")
+
+            # Flyer extraction with early stop on repeated HTTP 429 quota hits
             if api_key:
+                quota_streak = 0
+                quota_exhausted = False
                 for store, url in FLYER_SOURCES:
+                    if quota_exhausted:
+                        break
                     try:
                         target_pages = [url]
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        page.wait_for_timeout(4000)
+                        page.wait_for_timeout(3500)
                         if 'clicflyer.com' in url:
                             flyer_links = page.eval_on_selector_all(
                                 'a[href]',
@@ -695,10 +820,10 @@ def main():
                             if tp != url:
                                 print(f"CLIC_OPEN {store}: {tp}")
                                 page.goto(tp, wait_until='domcontentloaded', timeout=25000)
-                                page.wait_for_timeout(3500)
-                            for _ in range(6):
+                                page.wait_for_timeout(3000)
+                            for _ in range(5):
                                 page.evaluate("window.scrollBy(0, 1800)")
-                                page.wait_for_timeout(900)
+                                page.wait_for_timeout(800)
                             imgs = page.eval_on_selector_all(
                                 'img',
                                 "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
@@ -712,12 +837,22 @@ def main():
                         unique_imgs = store_imgs[:FLYER_MAX_IMGS]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)} pages={len(target_pages)}")
                         for img_url in unique_imgs:
+                            if quota_exhausted:
+                                break
                             try:
                                 img_bytes = fetch_bytes(img_url)
                             except Exception as iexc:
                                 print(f"IMG_ERR {store}: {iexc}")
                                 continue
-                            matches = call_gemini_flyer(api_key, img_bytes, catalog_text, store)
+                            matches, hit_429 = call_gemini_flyer(api_key, img_bytes, catalog_text, store)
+                            if hit_429:
+                                quota_streak += 1
+                                if quota_streak >= MAX_429_STREAK:
+                                    print(f"GEMINI_QUOTA_STOP: {quota_streak} consecutive 429s — stopping flyer calls cleanly.")
+                                    quota_exhausted = True
+                                    break
+                            else:
+                                quota_streak = 0
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
                                 apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map)
