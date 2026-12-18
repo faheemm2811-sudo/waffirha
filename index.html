@@ -2564,7 +2564,7 @@
         }
 
         const qty = state.cart[p.id] || 0;
-        const priceVals = Object.values(p.prices).map(Number);
+        const priceVals = Object.values(p.prices).map(Number).filter(v => v > 0);
         const minPrice = Math.min(...priceVals);
         const maxPrice = Math.max(...priceVals);
         const minStore = state.stores.find(s => Number(p.prices[s.id]) === minPrice);
@@ -2638,7 +2638,7 @@
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="event.stopPropagation(); toggleFavorite('${p.id}')" aria-label="${state.lang === 'ar' ? 'المفضلة' : 'Favorite'}"
                 class="w-7 h-7 rounded-full flex items-center justify-center text-base leading-none active:scale-90 transition ${state.favorites.includes(p.id) ? 'opacity-100 scale-110' : 'opacity-45 hover:opacity-90'}">
-                ${state.favorites.includes(p.id) ? '❤️' : '🤍'}
+                ${state.favorites.includes(p.id) ? '❤️' : '♡'}
               </button>
               ${rowActionBtn}
             </div>
@@ -3648,7 +3648,7 @@
       if (titleEl) titleEl.textContent = state.lang === 'en' ? g.en : g.ar;
       const selectedId = state.selectedVariants[groupKey];
       listEl.innerHTML = variants.map(v => {
-        const priceVals = Object.values(v.prices).map(Number);
+        const priceVals = Object.values(v.prices).map(Number).filter(x => x > 0);
         const minP = Math.min(...priceVals);
         const minStore = state.stores.find(s => Number(v.prices[s.id]) === minP);
         const verified = minStore ? isVerifiedPrice(minStore.name, v.id) : false;
@@ -7921,5 +7921,24 @@
 </script>
 <!-- === END V36.5 === -->
 
+
+<style id="waffirha-v36-6-browse-fix">
+/* v36.6-browse-light-fix */
+html.waffirha-light button[class*="bg-[#2A1748]"],
+html.waffirha-light button[class*="bg-[#241342]"],
+html.waffirha-light button[class*="bg-[#1C1033]"] {
+  background: #EDE9FE !important;
+  color: #5B21B6 !important;
+  border-color: rgba(91, 33, 182, 0.28) !important;
+}
+html.waffirha-light button[onclick*="toggleFavorite"] {
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #475569 !important;
+  opacity: 1 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+</style>
 </body>
 </html>
