@@ -7349,7 +7349,7 @@
       if (sub) {
         const num = (sub.textContent.match(/\d+/) || [''])[0];
         sub.textContent = num
-          ? (en ? `${num} live deals · Swipe & add to basket` : `${num} عرضاً حقيقياً · اسحب وأضف لسلتك`)
+          ? (en ? `${num} verified deals ✓ · Swipe & add` : `${num} عرض مؤكد ✓ · اسحب وأضف لسلتك`)
           : (en ? 'Swipe store deals & add to basket' : 'تصفّح عروض المتاجر وأضف لسلتك');
       }
     }
@@ -7625,7 +7625,7 @@
       const total = buildLogicalDeals().total;
       const sub = b.querySelector('.wf-mag-sub');
       if (sub && total) {
-        sub.textContent = en ? `${total} logical deals · Swipe & add to basket` : `${total} عرضاً حقيقياً · اسحب وأضف لسلتك`;
+        /* V36.5 owns banner count */
       }
     }
   }, 1100);
