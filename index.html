@@ -7689,10 +7689,22 @@
     return _verMap;
   }
 
+  function getStoreArName(key) {
+    if (typeof STORES !== 'undefined' && Array.isArray(STORES)) {
+      const f = STORES.find(s => s.id === key || s.key === key);
+      if (f && f.name) return f.name;
+    }
+    if (typeof state !== 'undefined' && Array.isArray(state.stores)) {
+      const f = state.stores.find(s => s.id === key || s.key === key);
+      if (f && f.name) return f.name;
+    }
+    return key;
+  }
+
   function isVerified(storeKey, pid) {
     if (!_verMap) return false;
     if (_verMap[storeKey] && _verMap[storeKey].has(pid)) return true;
-    const ar = getStoreLabel(storeKey);
+    const ar = getStoreArName(storeKey);
     if (ar && _verMap[ar] && _verMap[ar].has(pid)) return true;
     return false;
   }
@@ -7899,6 +7911,9 @@
     });
   }
   bindAndSync();
+  /* v36.5 lang sync */
+  const _wfLangBtn = document.getElementById('wf-lang-visible-btn');
+  if (_wfLangBtn) _wfLangBtn.addEventListener('click', () => setTimeout(bindAndSync, 220));
   setTimeout(bindAndSync, 1300);
   setTimeout(bindAndSync, 2800);
   setTimeout(bindAndSync, 4500);
