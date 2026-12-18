@@ -728,3 +728,141 @@ window.wfVarQty = function (pid, delta, groupKey) {
   if (typeof renderAll === 'function') renderAll();
   if (typeof openVariantsModal === 'function' && groupKey) openVariantsModal(groupKey);
 };
+
+/* === wf-unit-price-v1 === */
+(function () {
+  function normDigits(s) {
+    return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  }
+
+  function parseUnitSize(name) {
+    const s = normDigits(name).replace(/[×*✕]/g, 'x').replace(/\s+/g, ' ').trim();
+
+    // 1) Multipack with unit: e.g. 24x500ml, 8x135 gm, 2x1.5L
+    const multi = s.match(/(?:^|[\s(])(\d{1,3})\s*x\s*(\d+(?:\.\d+)?)\s*(كجم|كيلو|kg|kilo|جم|جرام|غرام|gm|g|لتر|ليتر|ltr|lt|l|ملل|مل|ml)(?=$|[\s),·،])/i);
+    if (multi) {
+      const count = parseFloat(multi[1]);
+      const qty = parseFloat(multi[2]);
+      const u = multi[3].toLowerCase();
+      if (count > 0 && qty > 0 && count <= 200) {
+        if (/^(كجم|كيلو|kg|kilo)$/i.test(u)) return toResult(count * qty, 'kg');
+        if (/^(جم|جرام|غرام|gm|g)$/i.test(u)) return toResult((count * qty) / 1000, 'kg');
+        if (/^(لتر|ليتر|ltr|lt|l)$/i.test(u)) return toResult(count * qty, 'l');
+        if (/^(ملل|مل|ml)$/i.test(u)) return toResult((count * qty) / 1000, 'l');
+      }
+    }
+
+    // 2) Single pack with unit: e.g. 5 كجم, 1.5 لتر, 500 ml, 900g
+    const single = s.match(/(?:^|[\s(])(\d+(?:\.\d+)?)\s*(كجم|كيلو|kg|kilo|جم|جرام|غرام|gm|g|لتر|ليتر|ltr|lt|l|ملل|مل|ml)(?=$|[\s),·،])/i);
+    if (single) {
+      const qty = parseFloat(single[1]);
+      const u = single[2].toLowerCase();
+      if (qty > 0) {
+        if (/^(كجم|كيلو|kg|kilo)$/i.test(u)) return toResult(qty, 'kg');
+        if (/^(جم|جرام|غرام|gm|g)$/i.test(u)) return toResult(qty / 1000, 'kg');
+        if (/^(لتر|ليتر|ltr|lt|l)$/i.test(u)) return toResult(qty, 'l');
+        if (/^(ملل|مل|ml)$/i.test(u)) return toResult(qty / 1000, 'l');
+      }
+    }
+
+    return null;
+  }
+
+  function toResult(amount, unit) {
+    if (!amount || amount <= 0 || amount > 100) return null;
+    return { amount, unit };
+  }
+
+  function isEnMode() {
+    try {
+      if (typeof state !== 'undefined' && state && state.lang === 'en') return true;
+    } catch (e) {}
+    return document.documentElement.lang === 'en';
+  }
+
+  function annotateVariantsModal() {
+    const en = isEnMode();
+    const rows = Array.from(document.querySelectorAll('div')).filter(el => {
+      if (el.dataset && el.dataset.wfUnitDone === '1') return false;
+      const cls = typeof el.className === 'string' ? el.className : '';
+      return cls.includes('rounded-2xl') && cls.includes('justify-between') && el.querySelector('button[onclick*="wfVarQty"]');
+    });
+    if (!rows.length) return;
+
+    const parsed = [];
+    rows.forEach(row => {
+      const txt = normDigits(row.textContent || '');
+      const pm = txt.match(/(\d+(?:\.\d{1,3}))\s*(?:د\.ب|BHD)/i);
+      if (!pm) return;
+      const price = parseFloat(pm[1]);
+      if (!price || price <= 0) return;
+
+      const sizeInfo = parseUnitSize(txt);
+      if (!sizeInfo) return;
+
+      const unitPrice = price / sizeInfo.amount;
+      if (!isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 200) return;
+
+      parsed.push({ row, unit: sizeInfo.unit, unitPrice });
+    });
+
+    // Find best (lowest) unit price per unit when >= 2 comparable rows exist
+    const bestByUnit = {};
+    const countByUnit = {};
+    parsed.forEach(p => {
+      countByUnit[p.unit] = (countByUnit[p.unit] || 0) + 1;
+      if (bestByUnit[p.unit] === undefined || p.unitPrice < bestByUnit[p.unit]) {
+        bestByUnit[p.unit] = p.unitPrice;
+      }
+    });
+
+    parsed.forEach(p => {
+      if (p.row.querySelector('.wf-unit-wrap')) return;
+      const unitLabel = p.unit === 'kg'
+        ? (en ? '/ kg' : '/ كجم')
+        : (en ? '/ L' : '/ لتر');
+      const curLabel = en ? 'BHD' : 'د.ب';
+      const isBest = (countByUnit[p.unit] >= 2) && Math.abs(p.unitPrice - bestByUnit[p.unit]) < 0.0005;
+      const bestText = p.unit === 'kg'
+        ? (en ? 'Best per kg ✓' : 'الأوفر بالكيلو ✓')
+        : (en ? 'Best per L ✓' : 'الأوفر باللتر ✓');
+
+      const wrap = document.createElement('div');
+      wrap.className = 'wf-unit-wrap';
+      wrap.innerHTML =
+        `<span class="wf-unit-pill">${p.unitPrice.toFixed(3)} ${curLabel} ${unitLabel}</span>` +
+        (isBest ? `<span class="wf-best-val">${bestText}</span>` : '');
+
+      // Append inside the text column (first div child that contains product text)
+      const targetCol = p.row.querySelector('div.min-w-0') || p.row.firstElementChild;
+      if (targetCol) {
+        targetCol.appendChild(wrap);
+        p.row.dataset.wfUnitDone = '1';
+      }
+    });
+  }
+
+  function hookOpenVariants() {
+    if (typeof window.openVariantsModal !== 'function') return false;
+    if (window.openVariantsModal._wfUnitHooked) return true;
+    const orig = window.openVariantsModal;
+    const wrapped = function () {
+      const r = orig.apply(this, arguments);
+      setTimeout(annotateVariantsModal, 40);
+      setTimeout(annotateVariantsModal, 180);
+      return r;
+    };
+    wrapped._wfUnitHooked = true;
+    window.openVariantsModal = wrapped;
+    return true;
+  }
+
+  if (!hookOpenVariants()) {
+    let tries = 0;
+    const iv = setInterval(() => {
+      tries++;
+      if (hookOpenVariants() || tries > 30) clearInterval(iv);
+    }, 300);
+  }
+})();
+/* === end wf-unit-price-v1 === */
