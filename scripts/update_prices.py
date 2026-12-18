@@ -390,7 +390,15 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_ma
 
 
 STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and", "for"}
-VARIANT_TOKENS = {"zero", "diet", "light", "low", "skimmed", "full", "chocolate", "strawberry", "mango", "mint", "lemon", "orange", "apple", "wings", "night", "baby", "kitten", "cat", "dog", "decaf"}
+VARIANT_TOKENS = {
+    "zero", "diet", "light", "low", "skimmed", "full",
+    "chocolate", "strawberry", "mango", "mint", "lemon", "orange", "apple",
+    "wings", "night", "baby", "kitten", "cat", "dog", "decaf",
+    "chicken", "beef", "lamb", "tuna", "salmon", "shrimp",
+    "spicy", "salted", "unsalted", "sugar", "free",
+    "liquid", "powder", "gel", "capsules", "pods", "loose",
+    "classic", "gold",
+}
 TOKEN_SYNONYMS = {
     "yoghurt": "yogurt",
     "yougurt": "yogurt",
@@ -510,6 +518,36 @@ def sizes_match(sig, chunk):
     return False
 
 
+def verify_flyer_match(item_row, seen_text, store, pid):
+    if not item_row:
+        return False
+    seen = (seen_text or "").strip()
+    if not seen:
+        print(f"SKIP_NO_TEXT {pid} {store}")
+        return False
+    cat_name = normalize_synonyms(item_row.get('name_en') or '')
+    seen_norm = normalize_synonyms(seen)
+
+    cat_sig = extract_size_sig(cat_name)
+    seen_sig = extract_size_sig(seen_norm)
+    if cat_sig is not None:
+        if seen_sig is None:
+            print(f"SKIP_NO_SIZE {pid} {store}: cat={cat_sig} seen={seen!r}")
+            return False
+        if not sizes_match(cat_sig, seen_norm):
+            print(f"SKIP_SIZE {pid} {store}: cat={cat_sig} seen_sig={seen_sig} seen={seen!r}")
+            return False
+
+    cat_words = {TOKEN_SYNONYMS.get(w, w) for w in rx_findall(r'[a-z]+', cat_name)}
+    seen_words = {TOKEN_SYNONYMS.get(w, w) for w in rx_findall(r'[a-z]+', seen_norm)}
+    cat_vars = cat_words & VARIANT_TOKENS
+    seen_vars = seen_words & VARIANT_TOKENS
+    if cat_vars != seen_vars:
+        print(f"SKIP_VARIANT {pid} {store}: cat={sorted(cat_vars)} seen={sorted(seen_vars)} text={seen!r}")
+        return False
+    return True
+
+
 def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map):
     if not page_text:
         return
@@ -543,10 +581,13 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
     b64 = base64.b64encode(img_bytes).decode('ascii')
     prompt = (
         "Extract grocery item prices in Bahraini Dinar (BHD) from this supermarket flyer image. "
-        "Match ONLY when BOTH the brand/product AND pack size/weight clearly match an item in this list:\n"
+        "Match ONLY when BOTH the exact brand/product variant AND the exact pack size/weight/count clearly match an item in this list:\n"
         + catalog_text
-        + "\nReturn ONLY a valid JSON array of objects like [{\"id\":\"p1\",\"price\":4.990}]. "
-        "If nothing matches with high confidence, return []."
+        + "\nReturn ONLY a valid JSON array of objects with exact fields: "
+        "[{\"id\":\"p1\",\"price\":4.990,\"seen_text\":\"Tilda Basmati Rice 5kg\"}]. "
+        "seen_text MUST copy the exact product name, variant, and pack size/weight/count printed on the flyer in English. "
+        "If the pack size, weight, count, or variant is missing or unclear in the image, skip it. "
+        "If nothing matches with 100% confidence, return []."
     )
     payload = json.dumps({
         "contents": [{
@@ -856,7 +897,11 @@ def main():
                                 quota_streak = 0
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
-                                apply_price(by_id, str(item.get('id', '')), store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map)
+                                pid = str(item.get('id', ''))
+                                seen_text = str(item.get('seen_text', '') or '')
+                                if not verify_flyer_match(by_id.get(pid), seen_text, store, pid):
+                                    continue
+                                apply_price(by_id, pid, store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map)
                             time.sleep(1.5)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
