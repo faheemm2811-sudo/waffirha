@@ -7741,7 +7741,9 @@
 
     const cards = shown.map(({ p, minP, maxP, pct }) => {
       const qty = (state.cart && state.cart[p.id]) || 0;
-      const label = qty > 0 ? `✓ (${qty})` : (en ? '+ Add' : '+ أضف');
+      const ctrlHtml = qty > 0
+        ? `<div class="wf-mag-qty" data-pid="${p.id}" style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><button type="button" onclick="wfMagQty('${p.id}', -1, this)" aria-label="remove" style="width:32px;height:32px;border-radius:10px;border:none;background:#EF4444;color:#fff;font-size:18px;font-weight:900;line-height:1;cursor:pointer;">−</button><span style="min-width:20px;text-align:center;font-weight:900;font-size:14px;">${qty}</span><button type="button" onclick="wfMagQty('${p.id}', 1, this)" aria-label="add" style="width:32px;height:32px;border-radius:10px;border:none;background:#059669;color:#fff;font-size:18px;font-weight:900;line-height:1;cursor:pointer;">+</button></div>`
+        : `<button type="button" class="wf-mag-add" onclick="wfMagQty('${p.id}', 1, this)">${en ? '+ Add' : '+ أضف'}</button>`;
       return `
         <div class="wf-mag-card">
           <div style="min-width:0;flex:1;">
@@ -7752,7 +7754,7 @@
               <span style="color:#94A3B8;font-size:12px;text-decoration:line-through;">${fmt(maxP)}</span>
             </div>
           </div>
-          <button type="button" class="wf-mag-add ${qty > 0 ? 'in-cart' : ''}" onclick="wfMagAdd('${p.id}', this)">${label}</button>
+          ${ctrlHtml}
         </div>`;
     }).join('');
 
@@ -7762,6 +7764,32 @@
       : '';
     box.innerHTML = countHtml + (cards || `<div style="text-align:center;padding:24px;color:#64748B;font-weight:700;">${en ? 'No matching verified items' : 'لا توجد عروض مؤكدة مطابقة'}</div>`) + moreBtn;
   }
+
+  window.wfMagQty = function (pid, delta, btn) {
+    if (typeof state === 'undefined') return;
+    if (!state.cart) state.cart = {};
+    const next = Math.max(0, (state.cart[pid] || 0) + delta);
+    if (next > 0) state.cart[pid] = next;
+    else delete state.cart[pid];
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderProducts === 'function') renderProducts();
+    if (typeof renderCart === 'function') renderCart();
+    const en = isEn();
+    const card = btn && btn.closest('.wf-mag-card');
+    if (card) {
+      const oldCtrl = card.querySelector('.wf-mag-qty, .wf-mag-add');
+      if (oldCtrl) {
+        oldCtrl.outerHTML = next > 0
+          ? `<div class="wf-mag-qty" data-pid="${pid}" style="display:flex;align-items:center;gap:6px;flex-shrink:0;"><button type="button" onclick="wfMagQty('${pid}', -1, this)" aria-label="remove" style="width:32px;height:32px;border-radius:10px;border:none;background:#EF4444;color:#fff;font-size:18px;font-weight:900;line-height:1;cursor:pointer;">−</button><span style="min-width:20px;text-align:center;font-weight:900;font-size:14px;">${next}</span><button type="button" onclick="wfMagQty('${pid}', 1, this)" aria-label="add" style="width:32px;height:32px;border-radius:10px;border:none;background:#059669;color:#fff;font-size:18px;font-weight:900;line-height:1;cursor:pointer;">+</button></div>`
+          : `<button type="button" class="wf-mag-add" onclick="wfMagQty('${pid}', 1, this)">${en ? '+ Add' : '+ أضف'}</button>`;
+      }
+    }
+    if (typeof showToast === 'function') {
+      showToast(next > 0
+        ? (delta > 0 ? (en ? 'Added to basket ✓' : 'تمت الإضافة للسلة ✓') : (en ? 'Quantity updated' : 'تم تعديل الكمية'))
+        : (en ? 'Removed from basket' : 'تم الحذف من السلة'));
+    }
+  };
 
   window.wfVerMore = function (idx) {
     _verLim[idx] = (_verLim[idx] || PAGE_STEP) + PAGE_STEP;
