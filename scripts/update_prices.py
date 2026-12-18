@@ -593,6 +593,14 @@ def main():
         fields = list(rows[0].keys()) if rows else []
 
     by_id = {r['id']: r for r in rows}
+    NEW_STORES = ["أنصار جاليري", "أسواق العوافي", "سوبرماركت جواد"]
+    added_cols = False
+    for ns in NEW_STORES:
+        if ns not in fields:
+            fields.append(ns)
+            for r in rows:
+                r[ns] = ""
+            added_cols = True
     matchers = build_catalog_matchers(rows)
     catalog_text = "\n".join(f"{r['id']}: {r['name_en']}" for r in rows)
     cache = {}
@@ -863,7 +871,7 @@ def main():
     except Exception as exc:
         print(f"PLAYWRIGHT_UNAVAILABLE: {exc}")
 
-    if stats['updated'] > 0 and fields:
+    if (stats['updated'] > 0 or added_cols) and fields:
         with open(CSV_PATH, 'w', encoding='utf-8-sig', newline='') as f:
             writer = csv.DictWriter(f, fieldnames=fields)
             writer.writeheader()
