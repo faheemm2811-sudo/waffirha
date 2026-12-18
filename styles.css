@@ -754,3 +754,21 @@ html.waffirha-dark .wf-best-val {
   color: #6EE7B7;
   border-color: rgba(52, 211, 153, 0.45);
 }
+
+
+/* === wf-qty-white-unified === */
+html.waffirha-light div.wf-var-qty,
+html.waffirha-light div.wf-var-qty > button,
+html.waffirha-light div.wf-var-qty > span,
+html.waffirha-dark div.wf-var-qty,
+html.waffirha-dark div.wf-var-qty > button,
+html.waffirha-dark div.wf-var-qty > span,
+body div.wf-var-qty > button,
+body div.wf-var-qty > span {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+html.waffirha-light div.wf-var-qty > button {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: transparent !important;
+}
