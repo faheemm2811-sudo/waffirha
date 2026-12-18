@@ -221,26 +221,26 @@ JAZIRA_EXTRA_URLS = [
 ]
 
 FLYER_SOURCES = [
-    ("بحرين برايد", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/bahrain-pride-trading-centre-1203"),
-    ("بحرين برايد", "https://d4donline.com/en/bahrain/bahrain/offers/bahrain-pride-2384"),
-    ("نستو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/nesto-441"),
-    ("نستو هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/nesto-1080"),
-    ("هايبر ماكس", "https://d4donline.com/en/bahrain/bahrain/offers/hypermax-3862"),
-    ("هايبر ماكس", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/hypermax-3231"),
-    ("سوبرماركت الحلي", "https://d4donline.com/en/bahrain/bahrain/offers/al-helli-8"),
-    ("سوبرماركت الحلي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/alhelli-supermarket-1082"),
-    ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-82"),
-    ("رامز هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/ramez-1081"),
-    ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
-    ("سوبرماركت ميدوي", "https://d4donline.com/en/bahrain/bahrain/offers/midway-supermarket-956"),
     ("أسواق العوافي", "https://d4donline.com/en/bahrain/bahrain/offers/al-awafi-markets-2915"),
     ("سوبرماركت جواد", "https://d4donline.com/en/bahrain/bahrain/offers/jawad-super-markets-12"),
+    ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
+    ("سوبرماركت ميدوي", "https://d4donline.com/en/bahrain/bahrain/offers/midway-supermarket-956"),
+    ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-82"),
+    ("رامز هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/ramez-1081"),
+    ("نستو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/nesto-441"),
+    ("نستو هايبرماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/nesto-1080"),
+    ("سوبرماركت الحلي", "https://d4donline.com/en/bahrain/bahrain/offers/al-helli-8"),
+    ("سوبرماركت الحلي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/alhelli-supermarket-1082"),
+    ("هايبر ماكس", "https://d4donline.com/en/bahrain/bahrain/offers/hypermax-3862"),
+    ("هايبر ماكس", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/hypermax-3231"),
     ("لولو هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/lulu-hypermarket-4"),
     ("ميغامارت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/megamart-macromart-1088"),
+    ("بحرين برايد", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/bahrain-pride-trading-centre-1203"),
+    ("بحرين برايد", "https://d4donline.com/en/bahrain/bahrain/offers/bahrain-pride-2384"),
 ]
 
-CLIC_MAX_FLYERS = 4
-FLYER_MAX_IMGS = 30
+CLIC_MAX_FLYERS = 2
+FLYER_MAX_IMGS = 6
 MAX_429_STREAK = 5
 GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
 
