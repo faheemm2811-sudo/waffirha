@@ -3862,7 +3862,7 @@
 
       let items = [];
       if (typeof getBulletinItems === 'function') {
-        items = getDailyRotatedDeals(getBulletinItems(), 25, 8);
+        items = getDailyRotatedDeals(getBulletinItems().filter(x => x.savePct <= 35), 25, 8);
       }
       if (!items.length && Array.isArray(state.products)) {
         items = state.products.map(p => {
@@ -7710,9 +7710,9 @@
       entries.sort((a, b) => a[1] - b[1]);
       const [minKey, minP] = entries[0];
       const maxP = entries[entries.length - 1][1];
-      if (maxP <= minP || maxP > minP * 2.5) continue;
+      if (maxP <= minP || maxP > minP * 1.55) continue;
       const pct = Math.round(((maxP - minP) / maxP) * 100);
-      if (pct < 10 || pct > 60) continue;
+      if (pct < 10 || pct > 35) continue;
       total++;
       if (!byStore[minKey]) byStore[minKey] = [];
       byStore[minKey].push({ p, minP, maxP, pct });
@@ -7797,7 +7797,7 @@
         <div class="wf-mag-cover">
           <div style="font-size:12px;font-weight:800;opacity:0.9;margin-bottom:8px;">${en ? 'WAFFIRHA VERIFIED DEALS' : 'مجلة وَفّرها · عروض مؤكدة ✓'} · ${today}</div>
           <div style="font-family:'Cairo',sans-serif;font-size:27px;font-weight:900;line-height:1.25;">${en ? '100% Verified Prices' : 'أسعار مؤكدة ومقارنة حقيقية'}</div>
-          <div style="font-size:14px;margin-top:10px;opacity:0.95;">${en ? `${_verData.total} verified deals (10%–60% off) across ${_verData.stores.length} stores` : `${_verData.total} عرض مؤكد ✓ (خصم 10%–60%) في ${_verData.stores.length} متاجر`}</div>
+          <div style="font-size:14px;margin-top:10px;opacity:0.95;">${en ? `${_verData.total} verified deals (10%–35% off) across ${_verData.stores.length} stores` : `${_verData.total} عرض مؤكد ✓ (خصم 10%–35%) في ${_verData.stores.length} متاجر`}</div>
           <div style="margin-top:18px;font-size:12px;font-weight:800;background:rgba(255,255,255,0.2);display:inline-block;padding:7px 14px;border-radius:9999px;">${en ? 'Swipe or pick a store below →' : 'اسحب أو اختار متجر تحت ←'}</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
