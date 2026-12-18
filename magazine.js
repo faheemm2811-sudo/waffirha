@@ -824,13 +824,13 @@ window.wfVarQty = function (pid, delta, groupKey) {
       const curLabel = en ? 'BHD' : 'د.ب';
       const isBest = (countByUnit[p.unit] >= 2) && Math.abs(p.unitPrice - bestByUnit[p.unit]) < 0.0005;
       const bestText = p.unit === 'kg'
-        ? (en ? 'Best per kg ✓' : 'الأوفر بالكيلو ✓')
-        : (en ? 'Best per L ✓' : 'الأوفر باللتر ✓');
+        ? (en ? 'Best value ✓' : 'الأوفر ✓')
+        : (en ? 'Best value ✓' : 'الأوفر ✓');
 
       const wrap = document.createElement('div');
       wrap.className = 'wf-unit-wrap';
       wrap.innerHTML =
-        `<span class="wf-unit-pill">${p.unitPrice.toFixed(3)} ${curLabel} ${unitLabel}</span>` +
+        `<span class="wf-unit-pill">${p.unit === 'kg' ? (en ? 'Per kg: ' : 'سعر الكيلو الواحد: ') : (en ? 'Per L: ' : 'سعر اللتر الواحد: ')}${p.unitPrice.toFixed(3)} ${curLabel}</span>` +
         (isBest ? `<span class="wf-best-val">${bestText}</span>` : '');
 
       // Append inside the text column (first div child that contains product text)
