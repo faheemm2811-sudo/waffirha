@@ -1,0 +1,712 @@
+body {
+      font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090512;
+    }
+    html[lang="en"] body {
+      font-family: 'Inter', 'Tajawal', system-ui, -apple-system, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #8B5CF6; border-radius: 9999px; }
+    .custom-scroll { scrollbar-width: thin; scrollbar-color: #8B5CF6 rgba(255,255,255,0.05); }
+    /* Dark Obsidian & Liquid-Chrome Royal Purple + Gold */
+    .carpaint-purple {
+      background: linear-gradient(145deg, #0E051E 0%, #2B0956 36%, #5B21B6 62%, #3B0764 85%, #120624 100%);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -3px 10px rgba(5, 2, 14, 0.7),
+        0 14px 36px rgba(109, 40, 217, 0.35);
+      position: relative;
+    }
+    .carpaint-purple::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 55%, rgba(245,184,46,0.10) 100%);
+      border-radius: inherit;
+    }
+    .carpaint-pearl {
+      background: linear-gradient(155deg, rgba(30, 17, 56, 0.94) 0%, rgba(18, 10, 36, 0.97) 60%, rgba(12, 7, 24, 0.98) 100%);
+      border: 1.3px solid rgba(245, 184, 46, 0.34);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -2px 10px rgba(0, 0, 0, 0.45),
+        0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .carpaint-sheen-btn {
+      background: linear-gradient(160deg, #8B5CF6 0%, #6D28D9 42%, #4C1D95 78%, #6D28D9 100%);
+      border: 1px solid rgba(245, 184, 46, 0.65);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -2px 6px rgba(20, 4, 45, 0.65),
+        0 8px 24px rgba(124, 58, 237, 0.42);
+      position: relative;
+      overflow: hidden;
+    }
+    .carpaint-sheen-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -30%;
+      width: 60%;
+      height: 52%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 100%);
+      transform: skewX(-18deg);
+      pointer-events: none;
+    }
+    .carpaint-tile {
+      background: linear-gradient(165deg, rgba(36, 21, 68, 0.92) 0%, rgba(20, 11, 40, 0.96) 100%);
+      border: 1.2px solid rgba(167, 139, 250, 0.30);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 8px 20px rgba(0, 0, 0, 0.40);
+    }
+    .carpaint-nav {
+      background: linear-gradient(180deg, rgba(22, 12, 42, 0.95) 0%, rgba(11, 6, 22, 0.98) 100%);
+      border: 1.2px solid rgba(245, 184, 46, 0.38);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 12px 34px rgba(0, 0, 0, 0.65);
+    }
+    .carpaint-gold-btn {
+      background: linear-gradient(160deg, #FDE68A 0%, #F5B82E 45%, #D97706 100%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+        0 8px 22px rgba(245, 184, 46, 0.32);
+    }
+    .carpaint-emerald-btn {
+      background: linear-gradient(160deg, #10B981 0%, #059669 50%, #065F46 100%);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.32),
+        0 8px 22px rgba(16, 185, 129, 0.25);
+    }
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    select:-webkit-autofill {
+      -webkit-text-fill-color: #FFFFFF !important;
+      -webkit-box-shadow: 0 0 0px 1000px #140B29 inset !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+  
+    html.modal-open, body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none;
+    }
+    [id^="modal-"] {
+      overscroll-behavior: contain;
+    }
+
+    @keyframes waffirhaSheen { 0% { transform: translateX(130%); } 100% { transform: translateX(-130%); } }
+    .waffirha-sheen { position: relative; overflow: hidden; }
+    .waffirha-sheen::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%);
+      animation: waffirhaSheen 3.8s infinite;
+    }
+      #tracking-map .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(195deg) brightness(88%) contrast(92%);
+    }
+
+:root {
+    --wf-bg: #F6F7F9;
+    --wf-surface: #FFFFFF;
+    --wf-surface-soft: #F1F3F7;
+    --wf-text: #0F172A;
+    --wf-text-muted: #64748B;
+    --wf-border: rgba(15, 23, 42, 0.09);
+    --wf-purple: #5B21B6;
+    --wf-purple-soft: #EDE9FE;
+    --wf-emerald: #059669;
+    --wf-emerald-soft: #ECFDF5;
+    --wf-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  html.waffirha-dark {
+    --wf-bg: #0F1115;
+    --wf-surface: #181B22;
+    --wf-surface-soft: #222630;
+    --wf-text: #F1F5F9;
+    --wf-text-muted: #94A3B8;
+    --wf-border: rgba(255, 255, 255, 0.09);
+    --wf-purple: #8B5CF6;
+    --wf-purple-soft: rgba(139, 92, 246, 0.16);
+    --wf-emerald: #10B981;
+    --wf-emerald-soft: rgba(16, 185, 129, 0.16);
+    --wf-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  body.waffirha-v35 {
+    font-family: 'IBM Plex Sans Arabic', 'Cairo', 'Tajawal', 'Inter', system-ui, sans-serif !important;
+    background: var(--wf-bg) !important;
+    background-image: none !important;
+    color: var(--wf-text) !important;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html.waffirha-v35-active #main-app-header {
+    background: var(--wf-surface) !important;
+    color: var(--wf-text) !important;
+    border-bottom: 1px solid var(--wf-border) !important;
+    box-shadow: var(--wf-shadow) !important;
+  }
+  html.waffirha-v35-active #main-app-header::after { display: none !important; }
+  html.waffirha-v35-active #brand-title {
+    color: var(--wf-purple) !important;
+    font-family: 'Cairo', sans-serif !important;
+    font-weight: 900 !important;
+  }
+
+  .wf-header-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .wf-ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 9999px;
+    background: var(--wf-surface-soft);
+    color: var(--wf-text);
+    border: 1px solid var(--wf-border);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+  }
+  .wf-ctrl-btn:active { transform: scale(0.95); }
+
+  html.waffirha-v35-active .carpaint-pearl,
+  html.waffirha-v35-active .carpaint-tile,
+  html.waffirha-v35-active #hero-card,
+  html.waffirha-v35-active #catalog-order-summary {
+    background: var(--wf-surface) !important;
+    color: var(--wf-text) !important;
+    border: 1px solid var(--wf-border) !important;
+    box-shadow: var(--wf-shadow) !important;
+    backdrop-filter: none !important;
+  }
+
+  html.waffirha-v35-active .carpaint-nav {
+    background: var(--wf-surface) !important;
+    border: 1px solid var(--wf-border) !important;
+    box-shadow: 0 -2px 20px rgba(15, 23, 42, 0.10) !important;
+  }
+  html.waffirha-v35-active #mobile-bottom-nav button {
+    color: var(--wf-text-muted) !important;
+  }
+  html.waffirha-v35-active #mobile-bottom-nav #mob-nav-shop {
+    color: var(--wf-purple) !important;
+  }
+
+  html.waffirha-light .text-white,
+  html.waffirha-light #banner-title,
+  html.waffirha-light #top-price-updated-text {
+    color: #0F172A !important;
+  }
+  html.waffirha-light .text-purple-100,
+  html.waffirha-light .text-purple-200,
+  html.waffirha-light .text-purple-200\/85,
+  html.waffirha-light .text-purple-200\/80,
+  html.waffirha-light .text-purple-300\/80,
+  html.waffirha-light #banner-subtitle {
+    color: #475569 !important;
+  }
+  html.waffirha-light #banner-tag {
+    background: #EDE9FE !important;
+    color: #5B21B6 !important;
+    border-color: rgba(91, 33, 182, 0.18) !important;
+  }
+  html.waffirha-light #top-price-auto-badge {
+    background: #ECFDF5 !important;
+    color: #047857 !important;
+    border-color: rgba(5, 150, 105, 0.25) !important;
+  }
+  html.waffirha-light .bg-\[\#160C2A\],
+  html.waffirha-light .bg-\[\#160C2A\]\/85,
+  html.waffirha-light .bg-\[\#140B29\],
+  html.waffirha-light .bg-\[\#241342\],
+  html.waffirha-light .bg-\[\#241342\]\/75,
+  html.waffirha-light .bg-\[\#2D1854\] {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+  }
+  html.waffirha-light input,
+  html.waffirha-light textarea,
+  html.waffirha-light select {
+    background-color: #F1F3F7 !important;
+    color: #0F172A !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+  }
+  html.waffirha-light input::placeholder,
+  html.waffirha-light textarea::placeholder {
+    color: #64748B !important;
+  }
+  html.waffirha-light .text-\[\#FDE68A\] {
+    color: #5B21B6 !important;
+  }
+  html.waffirha-light .text-emerald-300 {
+    color: #059669 !important;
+  }
+  html.waffirha-light .carpaint-sheen-btn {
+    background: #5B21B6 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(91, 33, 182, 0.22) !important;
+  }
+  html.waffirha-light .carpaint-sheen-btn::after { display: none !important; }
+  html.waffirha-light .carpaint-emerald-btn {
+    background: #059669 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.20) !important;
+  }
+  html.waffirha-light .carpaint-gold-btn {
+    background: #5B21B6 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(91, 33, 182, 0.25) !important;
+  }
+  html.waffirha-light #floating-cart-bar {
+    background: #5B21B6 !important;
+    border: none !important;
+    color: #FFFFFF !important;
+  }
+  html.waffirha-light #floating-cart-bar .text-white,
+  html.waffirha-light #floating-cart-bar #floating-cart-summary {
+    color: #FFFFFF !important;
+  }
+  html.waffirha-light #floating-cart-bar #floating-cart-cta {
+    color: #FDE68A !important;
+  }
+
+  html.waffirha-light button.carpaint-sheen-btn,
+  html.waffirha-light button.carpaint-emerald-btn,
+  html.waffirha-light button.carpaint-gold-btn,
+  html.waffirha-light .bg-emerald-500,
+  html.waffirha-light .bg-emerald-600,
+  html.waffirha-light .bg-purple-600,
+  html.waffirha-light .bg-purple-700 {
+    color: #FFFFFF !important;
+  }
+
+  #wf-savings-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 14px;
+    background: var(--wf-emerald-soft);
+    border: 1px solid rgba(5, 150, 105, 0.20);
+    color: var(--wf-emerald);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  #wf-smart-swap-box {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--wf-surface);
+    border: 1px solid var(--wf-border);
+    box-shadow: var(--wf-shadow);
+    color: var(--wf-text);
+  }
+  .wf-wa-share-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: #16A34A;
+    color: #FFFFFF !important;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.22);
+  }
+
+html.waffirha-light [class*="from-[#"],
+  html.waffirha-light [class*="bg-[#1E"],
+  html.waffirha-light [class*="bg-[#1B"],
+  html.waffirha-light [class*="bg-[#1A"],
+  html.waffirha-light [class*="bg-[#18"],
+  html.waffirha-light [class*="bg-[#1C"],
+  html.waffirha-light [class*="bg-[#20"],
+  html.waffirha-light [class*="bg-[#21"],
+  html.waffirha-light [class*="bg-[#22"],
+  html.waffirha-light [class*="bg-[#25"],
+  html.waffirha-light [class*="bg-[#26"] {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    border-color: rgba(15, 23, 42, 0.09) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  html.waffirha-light span[class*="amber"],
+  html.waffirha-light [class*="bg-amber-"] {
+    background: #FEF3C7 !important;
+    color: #92400E !important;
+    border-color: rgba(217, 119, 6, 0.25) !important;
+  }
+  html.waffirha-light span[class*="emerald"],
+  html.waffirha-light [class*="bg-emerald-500/"] {
+    background: #ECFDF5 !important;
+    color: #047857 !important;
+    border-color: rgba(5, 150, 105, 0.22) !important;
+  }
+
+  html.waffirha-light .carpaint-purple,
+  html.waffirha-light #btn-order-now,
+  html.waffirha-light [onclick*="openCatalogPage('ALL')"].w-full,
+  html.waffirha-light button[class*="bg-gradient-to-"].w-full {
+    background: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+  }
+  html.waffirha-light .carpaint-purple .text-white,
+  html.waffirha-light .carpaint-purple .text-purple-100,
+  html.waffirha-light .carpaint-purple .text-purple-200,
+  html.waffirha-light .carpaint-purple .text-purple-200\/85,
+  html.waffirha-light .carpaint-purple span,
+  html.waffirha-light .carpaint-purple p,
+  html.waffirha-light button[class*="bg-gradient-to-"].w-full *,
+  html.waffirha-light [onclick*="openCatalogPage('ALL')"].w-full * {
+    color: #FFFFFF !important;
+  }
+  html.waffirha-light #main-app-header {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+  }
+  html.waffirha-light #main-app-header #brand-title {
+    color: #5B21B6 !important;
+  }
+
+html.waffirha-light [class*="bg-[#0" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="bg-[#1" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="bg-[#2" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="from-[#0" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="from-[#1" i]:not(.carpaint-purple):not(button),
+  html.waffirha-light [class*="from-[#2" i]:not(.carpaint-purple):not(button) {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #0F172A !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+  }
+  html.waffirha-light #btn-order-now,
+  html.waffirha-light .carpaint-purple {
+    background: linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%) !important;
+    color: #FFFFFF !important;
+  }
+  html.waffirha-light button[class*="bg-emerald"] {
+    color: #FFFFFF !important;
+  }
+
+html.waffirha-light a[href*="tiktok.com"],
+  html.waffirha-light a[href*="tiktok.com"] * {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+  }
+  html.waffirha-light #footer-legal,
+  html.waffirha-light footer p,
+  html.waffirha-light footer span,
+  html.waffirha-light [class*="text-purple-300"],
+  html.waffirha-light [class*="text-purple-200"],
+  html.waffirha-light [class*="text-slate-400"] {
+    color: #475569 !important;
+  }
+  html.waffirha-light .carpaint-purple *,
+  html.waffirha-light #btn-order-now *,
+  html.waffirha-light button[class*="bg-emerald"] * {
+    color: #FFFFFF !important;
+  }
+
+#wf-mag-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 13px 15px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #FF6B35 0%, #EA580C 52%, #C2410C 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 22px rgba(234, 88, 12, 0.28);
+    cursor: pointer;
+    border: none;
+    width: 100%;
+    text-align: start;
+  }
+  #wf-mag-banner * { color: #FFFFFF !important; }
+  #wf-mag-banner .wf-mag-title {
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  #wf-mag-banner .wf-mag-sub {
+    font-size: 11.5px;
+    opacity: 0.94;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  #wf-mag-banner .wf-mag-cta {
+    background: #FFFFFF !important;
+    color: #C2410C !important;
+    border-radius: 9999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #wf-mag-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #0F172A;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #wf-mag-overlay.open { display: flex; }
+
+  #wf-mag-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #1E1B4B;
+    color: #FFFFFF;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+  #wf-mag-topbar * { color: #FFFFFF !important; }
+  #wf-mag-close {
+    background: rgba(255,255,255,0.16);
+    border: none;
+    border-radius: 9999px;
+    padding: 6px 13px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  #wf-mag-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 9px 12px;
+    background: #1E1B4B;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  #wf-mag-tabs::-webkit-scrollbar { display: none; }
+  .wf-mag-tab {
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.08);
+    color: #FFFFFF !important;
+    border-radius: 9999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wf-mag-tab.active {
+    background: #F97316;
+    border-color: #F97316;
+    color: #FFFFFF !important;
+  }
+
+  #wf-mag-track {
+    flex: 1;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wf-mag-page {
+    min-width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    overflow-y: auto;
+    padding: 14px 14px 90px;
+    box-sizing: border-box;
+    background: #F6F7F9;
+    color: #0F172A;
+  }
+  html.waffirha-dark .wf-mag-page {
+    background: #0F1115;
+    color: #F1F5F9;
+  }
+
+  .wf-mag-cover {
+    background: linear-gradient(155deg, #5B21B6 0%, #312E81 55%, #EA580C 100%);
+    color: #FFFFFF !important;
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(49, 46, 129, 0.35);
+    margin-bottom: 14px;
+  }
+  .wf-mag-cover * { color: #FFFFFF !important; }
+  .wf-mag-store-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%);
+    color: #FFFFFF !important;
+    padding: 14px 16px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+  }
+  .wf-mag-store-hdr * { color: #FFFFFF !important; }
+
+  .wf-mag-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+  }
+  html.waffirha-dark .wf-mag-card {
+    background: #181B22;
+    color: #F1F5F9;
+    border-color: rgba(255,255,255,0.09);
+  }
+  .wf-mag-badge {
+    display: inline-block;
+    background: #ECFDF5;
+    color: #047857 !important;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    margin-bottom: 4px;
+  }
+  .wf-mag-add {
+    background: #059669 !important;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .wf-mag-add.in-cart {
+    background: #5B21B6 !important;
+  }
+
+html.waffirha-light #wf-lang-visible-btn,
+  html.waffirha-light #wf-lang-visible-btn * {
+    color: #0F172A !important;
+    background: #F1F3F7 !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+  }
+  html.waffirha-dark #wf-lang-visible-btn,
+  html.waffirha-dark #wf-lang-visible-btn * {
+    color: #F1F5F9 !important;
+    background: #222630 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+
+html.waffirha-light span[class*="bg-purple-"],
+  html.waffirha-light span[class*="bg-violet-"],
+  html.waffirha-light div[class*="bg-purple-"].rounded-full,
+  html.waffirha-light div[class*="bg-violet-"].rounded-full {
+    background: #EDE9FE !important;
+    color: #5B21B6 !important;
+    border-color: rgba(91, 33, 182, 0.22) !important;
+  }
+
+.wf-mag-search {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #FFFFFF;
+    color: #0F172A;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+    outline: none;
+  }
+  html.waffirha-dark .wf-mag-search {
+    background: #181B22;
+    color: #F1F5F9;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .wf-mag-more-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    border: none;
+    background: #5B21B6 !important;
+    color: #FFFFFF !important;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(91, 33, 182, 0.25);
+  }
+  .wf-mag-count-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #475569;
+    margin: 2px 2px 10px;
+  }
+  html.waffirha-dark .wf-mag-count-pill { color: #94A3B8; }
+
+/* v36.6-browse-light-fix */
+html.waffirha-light button[class*="bg-[#2A1748]"],
+html.waffirha-light button[class*="bg-[#241342]"],
+html.waffirha-light button[class*="bg-[#1C1033]"] {
+  background: #EDE9FE !important;
+  color: #5B21B6 !important;
+  border-color: rgba(91, 33, 182, 0.28) !important;
+}
+html.waffirha-light button[onclick*="toggleFavorite"] {
+  background: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #475569 !important;
+  opacity: 1 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+/* Variant qty & active row polish */
+html.waffirha-light .wf-var-active { background: #ECFDF5 !important; border-color: #34D399 !important; }
+html.waffirha-dark .wf-var-active { background: rgba(16, 185, 129, 0.14) !important; border-color: rgba(52, 211, 153, 0.55) !important; }
+.wf-var-qty button { color: #FFFFFF !important; }
