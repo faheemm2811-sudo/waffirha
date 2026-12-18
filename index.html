@@ -7801,8 +7801,21 @@
     renderVerItems(idx);
   };
 
+  async function waitForFullCatalog() {
+    const start = Date.now();
+    let notified = false;
+    while (typeof state !== 'undefined' && Array.isArray(state.products) && state.products.length < 500 && (Date.now() - start) < 6000) {
+      if (!notified && typeof showToast === 'function') {
+        showToast(isEn() ? 'Loading all verified deals...' : 'جاري تحميل كل العروض المؤكدة...');
+        notified = true;
+      }
+      await new Promise(r => setTimeout(r, 150));
+    }
+  }
+
   window.wfMagOpen = async function () {
     await ensureVerified();
+    await waitForFullCatalog();
     let ov = document.getElementById('wf-mag-overlay');
     if (!ov) {
       ov = document.createElement('div');
