@@ -7309,7 +7309,7 @@
     btn.innerHTML = `
       <div style="min-width:0;flex:1;">
         <div class="wf-mag-title">📖 ${en ? 'Weekly Offers Magazine' : 'مجلة عروض الأسبوع'}</div>
-        <div class="wf-mag-sub">${total ? (en ? `${total} live deals · Swipe & add to basket` : `${total} عرضاً حقيقياً · اسحب وأضف لسلتك`) : (en ? 'Swipe store deals & add to basket' : 'تصفّح عروض المتاجر وأضف لسلتك')}</div>
+        <div class="wf-mag-sub">${en ? 'Swipe verified deals & add to basket' : 'تصفّح العروض المؤكدة ✓ وأضف لسلتك'}</div>
       </div>
       <span class="wf-mag-cta">${en ? 'Open →' : 'افتح ←'}</span>`;
     anchor.insertAdjacentElement('afterend', btn);
@@ -7900,6 +7900,8 @@
   }
   bindAndSync();
   setTimeout(bindAndSync, 1300);
+  setTimeout(bindAndSync, 2800);
+  setTimeout(bindAndSync, 4500);
 })();
 </script>
 <!-- === END V36.5 === -->
