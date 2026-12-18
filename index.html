@@ -7632,6 +7632,20 @@
 })();
 </script>
 <!-- === END V36.3 === -->
+<!-- === V36.4 REBIND MAGAZINE BANNER === -->
+<script>
+  (function () {
+    function rebind() {
+      const b = document.getElementById('wf-mag-banner');
+      if (b && typeof window.wfMagOpen === 'function') {
+        b.onclick = function () { window.wfMagOpen(); };
+      }
+    }
+    rebind();
+    setTimeout(rebind, 1200);
+  })();
+</script>
+<!-- === END V36.4 === -->
 
 </body>
 </html>
