@@ -7862,6 +7862,62 @@
 })();
 </script>
 <!-- === END V36.5 === -->
+<!-- === V36.6 MAX 35% CREDIBILITY CAP === -->
+<script>
+(function () {
+  var MAX_PCT = 35;
+
+  function getPct(txt) {
+    if (!txt) return null;
+    var m = txt.match(/أرخص\s*(\d+)\s*%/) || txt.match(/(\d+)\s*%\s*(?:cheaper|off|less)/i);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function findCard(el) {
+    var cur = el;
+    for (var i = 0; i < 6 && cur && cur !== document.body; i++) {
+      if (cur.id === 'wf-mag-overlay' || cur.id === 'wf-mag-track') break;
+      var t = cur.textContent || '';
+      if (t.indexOf('أقوى عروض اليوم') !== -1 || t.indexOf('Today') !== -1) break;
+      var r = cur.getBoundingClientRect();
+      var hasBtn = !!cur.querySelector('button');
+      if (hasBtn && r.height >= 70 && r.height <= 380 && cur.parentElement && cur.parentElement.children.length >= 2) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function filterOverCap() {
+    var nodes = document.querySelectorAll('span, div');
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.children.length > 0) continue;
+      var pct = getPct((n.textContent || '').trim());
+      if (pct !== null && pct > MAX_PCT) {
+        var card = findCard(n);
+        if (card) card.style.display = 'none';
+      }
+    }
+
+    var ov = document.getElementById('wf-mag-overlay');
+    if (ov) {
+      var allText = ov.querySelectorAll('p, div, span');
+      for (var j = 0; j < allText.length; j++) {
+        var e = allText[j];
+        if (e.children.length === 0 && /10%[–-]60%/.test(e.textContent || '')) {
+          e.textContent = e.textContent.replace(/10%[–-]60%/g, '10%–' + MAX_PCT + '%');
+        }
+      }
+    }
+  }
+
+  filterOverCap();
+  setInterval(filterOverCap, 1500);
+})();
+</script>
+<!-- === END V36.6 === -->
 
 </body>
 </html>
