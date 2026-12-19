@@ -6780,5 +6780,91 @@
 </style>
 <!-- === WF_POLISH_FINAL_END === -->
 
+
+<!-- === WF_CLEANUP_V3_START === -->
+<style id="waffirha-cleanup-v3-style">
+  /* 1) Soft mint card for added items inside bulletin instead of muddy gray */
+  html:not(.waffirha-dark) #bulletin-list > div[class*="bg-emerald-950"] {
+    background: #ECFDF5 !important;
+    border: 1.5px solid #34D399 !important;
+  }
+  /* 2) Bold dark readable quantity number between + and - */
+  html:not(.waffirha-dark) #bulletin-list button[onclick*="adjBulletinCartQty"] + span {
+    color: #064E3B !important;
+    font-weight: 900 !important;
+    font-size: 15px !important;
+  }
+  /* 3) High-contrast lavender note box inside checkout summary */
+  html:not(.waffirha-dark) #checkout-store-summary div[class*="bg-purple-950"] {
+    background: #F3E8FF !important;
+    color: #3B0764 !important;
+    border-color: #D8B4FE !important;
+    font-weight: 700 !important;
+  }
+  html.waffirha-dark #checkout-store-summary div[class*="bg-purple-950"] {
+    color: #F3E8FF !important;
+  }
+</style>
+<script id="waffirha-cleanup-v3-script">
+(function () {
+  function fixCheckoutDropdownAndLabels() {
+    var sel = document.getElementById('chk-store-select');
+    if (sel && Array.isArray(window._waffirhaCheckoutTotals)) {
+      var en = (typeof state !== 'undefined' && state.lang === 'en');
+      // Only include stores with complete non-zero positive totals
+      var valid = window._waffirhaCheckoutTotals.filter(function (item) {
+        return item && Number(item.total) > 0.0005;
+      });
+      if (valid.length > 0) {
+        valid.sort(function (a, b) { return a.total - b.total; });
+        window._waffirhaCheckoutTotals = valid;
+        sel.innerHTML = valid.map(function (item, idx) {
+          var sName = (typeof getStoreName === 'function') ? getStoreName(item.store) : (en ? (item.store.nameEn || item.store.name) : item.store.name);
+          var tag = idx === 0 ? (en ? ' ⭐ (Cheapest)' : ' ⭐ (الأرخص · ترشيح)') : '';
+          return '<option value="' + item.store.id + '">' + sName + ' — ' + Number(item.total).toFixed(3) + (en ? ' BHD' : ' د.ب') + tag + '</option>';
+        }).join('');
+        var pickId = (typeof state !== 'undefined' && state.selectedStoreId && valid.some(function (x) { return x.store.id === state.selectedStoreId; }))
+          ? state.selectedStoreId
+          : valid[0].store.id;
+        sel.value = pickId;
+        if (typeof window.renderCheckoutStoreSummary === 'function') {
+          window.renderCheckoutStoreSummary(pickId);
+        }
+      }
+    }
+
+    // Clearer self-shopping button wording (so nobody thinks the store packs bags)
+    var subBtn = document.getElementById('btn-submit-checkout');
+    if (subBtn && window._waffirhaCheckoutMode === 'self') {
+      var isEn = (typeof state !== 'undefined' && state.lang === 'en');
+      subBtn.textContent = isEn ? '📲 Save List & Map to WhatsApp' : '📲 حفظ القائمة والموقع على واتساب';
+    }
+  }
+
+  var chkBtn = document.getElementById('btn-open-checkout');
+  if (chkBtn) {
+    chkBtn.addEventListener('click', function () {
+      setTimeout(fixCheckoutDropdownAndLabels, 60);
+    });
+  }
+
+  // Also update button wording whenever switching between delivery / self mode
+  var selfBtn = document.getElementById('btn-mode-self');
+  if (selfBtn) {
+    selfBtn.addEventListener('click', function () {
+      setTimeout(fixCheckoutDropdownAndLabels, 30);
+    });
+  }
+  var origSetMode = window.setCheckoutMode;
+  if (typeof origSetMode === 'function') {
+    window.setCheckoutMode = function (mode) {
+      origSetMode.apply(this, arguments);
+      setTimeout(fixCheckoutDropdownAndLabels, 10);
+    };
+  }
+})();
+</script>
+<!-- === WF_CLEANUP_V3_END === -->
+
 </body>
 </html>
