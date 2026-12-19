@@ -158,7 +158,7 @@
           <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center text-lg shrink-0">⚡</span>
           <div class="min-w-0">
             <div data-ar="قارن الإلكترونيات" data-en="Compare Electronics" class="text-sm sm:text-base font-black text-white leading-tight">قارن الإلكترونيات</div>
-            <div data-ar="لولو × شرف دي جي — وفّر لين 150 د.ب" data-en="LuLu × Sharaf DG — save up to 105 BHD" class="text-[11px] font-bold text-emerald-300 truncate">لولو × شرف دي جي — وفّر لين 150 د.ب</div>
+            <div data-ar="لولو × شرف دي جي — وفّر لين 150 د.ب" data-en="LuLu × Sharaf DG — save up to 150 BHD" class="text-[11px] font-bold text-emerald-300 truncate">لولو × شرف دي جي — وفّر لين 150 د.ب</div>
           </div>
         </div>
         <span data-ar="←" data-en="→" class="text-base font-black text-emerald-300 shrink-0">←</span>
@@ -1218,7 +1218,6 @@
       try {
         localStorage.setItem('waffirha_public_v2', JSON.stringify({
           lang: state.lang,
-          products: state.products,
           drivers: state.drivers,
           cart: state.cart,
           orders: state.orders,
@@ -3596,8 +3595,8 @@
     function addFromBulletin(pid) {
       state.cart[pid] = (state.cart[pid] || 0) + 1;
       saveState();
-      renderAll();
       renderBulletin();
+      if (typeof renderCart === 'function') renderCart();
       const p = state.products.find(x => x.id === pid);
       if (p) showToast((state.lang === 'en' ? 'Added: ' : 'تمت الإضافة: ') + getProductName(p));
     }
@@ -3607,8 +3606,8 @@
       if (next <= 0) delete state.cart[pid];
       else state.cart[pid] = next;
       saveState();
-      renderAll();
       renderBulletin();
+      if (typeof renderCart === 'function') renderCart();
     }
 
     function renderBulletinCartSummary() {
@@ -3652,6 +3651,11 @@
     }
     function setBulletinStore(storeName) {
       state.bulletinStore = storeName;
+      state._bulletinLimit = 36;
+      renderBulletin();
+    }
+    function loadMoreBulletin() {
+      state._bulletinLimit = (state._bulletinLimit || 36) + 36;
       renderBulletin();
     }
 
@@ -3704,7 +3708,13 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map(it => {
+      const _bLimit = state._bulletinLimit || 36;
+      const _bSlice = filtered.slice(0, _bLimit);
+      const _bRemain = Math.max(0, filtered.length - _bSlice.length);
+      const _bMoreBtn = _bRemain > 0
+        ? `<div class="pt-2"><button type="button" onclick="loadMoreBulletin()" class="w-full py-3 px-4 rounded-2xl bg-[#241342] hover:bg-[#321B59] border border-purple-400/35 text-[#FDE68A] text-sm font-black transition">${isEn ? `Show more deals (${_bRemain} left) ▾` : `عرض المزيد من العروض (${_bRemain} متبقي) ▾`}</button></div>`
+        : '';
+      listEl.innerHTML = _bSlice.map(it => {
         const p = it.product;
         const stObj = storeObjByAr[it.storeName];
         const stLabel = stObj ? getStoreName(stObj) : it.storeName;
@@ -3735,7 +3745,7 @@
             ${actionHtml}
           </div>
         </div>`;
-      }).join('');
+      }).join('') + _bMoreBtn;
     }
 
     function addFromHomeDeal(pid) {
@@ -6387,7 +6397,7 @@
     let bestDiff = 0.050;
     for (const c of state.products) {
       if (c.id === p.id || (c.category || '') !== pCat) continue;
-      const cSize = extractSizeKey(c.nameEn || c.name);
+      const cSize = c._wfSizeKey !== undefined ? c._wfSizeKey : (c._wfSizeKey = extractSizeKey(c.nameEn || c.name));
       if (cSize !== pSize) continue;
       const cVals = Object.values(c.prices || {}).map(Number).filter(v => v > 0);
       if (!cVals.length) continue;
