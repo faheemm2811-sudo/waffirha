@@ -1,0 +1,36 @@
+name: Waffirha Electronics Daily Sync
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-electronics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run electronics price updater
+        run: python3 scripts/update_electronics.py
+
+      - name: Commit updated electronics prices
+        run: |
+          if [ -n "$(git status --porcelain electronics.json)" ]; then
+            git config user.name "waffirha-bot"
+            git config user.email "waffirha-bot@users.noreply.github.com"
+            git add electronics.json
+            git commit -m "chore: auto-update electronics prices"
+            git push
+          else
+            echo "No changes to commit."
+          fi
