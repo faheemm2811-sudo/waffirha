@@ -811,3 +811,132 @@ html.waffirha-dark body div.wf-var-qty > button:last-of-type {
   -webkit-text-fill-color: #6EE7B7 !important;
   border: none !important;
 }
+
+
+/* === wf-unified-light-polish-v2 === */
+
+/* 1. Smart Cart purple winner card (#best-store-card): crisp white text on purple */
+html.waffirha-light #best-store-card h4,
+html.waffirha-light #best-store-card div.text-xl,
+html.waffirha-light #best-store-card div.text-\[11px\] {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: transparent !important;
+}
+html.waffirha-light #best-store-card div.text-\[10px\] {
+  color: #FDE68A !important;
+  -webkit-text-fill-color: #FDE68A !important;
+  background: transparent !important;
+}
+html.waffirha-light #best-store-card span.text-amber-200 {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #FDE68A !important;
+  -webkit-text-fill-color: #FDE68A !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+}
+html.waffirha-light #best-store-card span.bg-\[\#F5B82E\] {
+  background: #F5B82E !important;
+  color: #1E1B4B !important;
+  -webkit-text-fill-color: #1E1B4B !important;
+}
+html.waffirha-light #best-store-card span.bg-emerald-400 {
+  background: #FFFFFF !important;
+  color: #065F46 !important;
+  -webkit-text-fill-color: #065F46 !important;
+}
+
+/* 2. Crisp white text on ALL solid purple buttons (#6D28D9 / #5B21B6) in Light Mode */
+html.waffirha-light button[class*="bg-[#6D28D9]"],
+html.waffirha-light button[class*="bg-[#5B21B6]"] {
+  background: #5B21B6 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* 3. Clean soft-rose clear buttons (instead of muddy brown/maroon) in Light Mode */
+html.waffirha-light button[class*="bg-rose-950"] {
+  background: #FEE2E2 !important;
+  color: #BE123C !important;
+  -webkit-text-fill-color: #BE123C !important;
+  border: 1px solid #FECDD3 !important;
+}
+
+/* 4. Unify Browse inline stepper (div.carpaint-sheen-btn) to Option 1 modern mint pill */
+html.waffirha-light div.carpaint-sheen-btn {
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12) !important;
+  padding: 3px 5px !important;
+  gap: 6px !important;
+}
+html.waffirha-light div.carpaint-sheen-btn::after,
+html.waffirha-dark div.carpaint-sheen-btn::after {
+  display: none !important;
+}
+html.waffirha-light div.carpaint-sheen-btn > span {
+  color: #065F46 !important;
+  -webkit-text-fill-color: #065F46 !important;
+  font-weight: 900 !important;
+}
+html.waffirha-light div.carpaint-sheen-btn > button.inc-btn {
+  background: #059669 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.30) !important;
+}
+html.waffirha-light div.carpaint-sheen-btn > button.dec-btn {
+  background: transparent !important;
+  color: #059669 !important;
+  -webkit-text-fill-color: #059669 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Dark mode matching for Browse inline stepper */
+html.waffirha-dark div.carpaint-sheen-btn {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border: 1px solid rgba(52, 211, 153, 0.45) !important;
+  box-shadow: none !important;
+  padding: 3px 5px !important;
+  gap: 6px !important;
+}
+html.waffirha-dark div.carpaint-sheen-btn > span {
+  color: #ECFDF5 !important;
+  -webkit-text-fill-color: #ECFDF5 !important;
+  font-weight: 900 !important;
+}
+html.waffirha-dark div.carpaint-sheen-btn > button.inc-btn {
+  background: #10B981 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: none !important;
+}
+html.waffirha-dark div.carpaint-sheen-btn > button.dec-btn {
+  background: transparent !important;
+  color: #6EE7B7 !important;
+  -webkit-text-fill-color: #6EE7B7 !important;
+  border: none !important;
+}
+
+/* 5. Unify Smart Cart item stepper (#cart-items-container) to Option 1 modern mint */
+html.waffirha-light #cart-items-container button.inc-btn {
+  background: #059669 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border-radius: 999px !important;
+  border: none !important;
+}
+html.waffirha-light #cart-items-container button.dec-btn {
+  background: #ECFDF5 !important;
+  color: #059669 !important;
+  -webkit-text-fill-color: #059669 !important;
+  border-radius: 999px !important;
+  border: 1px solid #A7F3D0 !important;
+}
+html.waffirha-light #cart-items-container button.inc-btn + span {
+  color: #065F46 !important;
+  -webkit-text-fill-color: #065F46 !important;
+  font-weight: 900 !important;
+}
