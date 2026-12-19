@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
-"""Daily multi-store safe price updater for Waffirha Electronics Bahrain (v4).
+"""Daily multi-store safe price updater for Waffirha Electronics Bahrain (v5).
 
-Updates all verified OPEN Bahrain electronics stores automatically via curl_cffi
-(with graceful urllib fallback):
-- lulu     (LuLu Hypermarket Bahrain)
-- extra    (eXtra Bahrain)
-- binhindi (Bin Hindi Informatics / Official Samsung Bahrain)
-- ansar    (Ansar Gallery Bahrain)
+1) Updates all verified OPEN Bahrain electronics stores automatically via curl_cffi
+   (with graceful urllib fallback):
+   - lulu (LuLu Hypermarket Bahrain)
+   - extra (eXtra Bahrain)
+   - binhindi (Bin Hindi Informatics / Official Samsung Bahrain)
+   - ansar (Ansar Gallery Bahrain)
 
-Keeps existing sharaf (Sharaf DG Bahrain) prices safely untouched because
-bahrain.sharafdg.com serves a Cloudflare challenge (HTTP 403, cf=1) to GitHub
-Actions IPs.
+2) Optionally updates sharaf (Sharaf DG Bahrain) via Google-indexed search results
+   from HasData Google SERP Light API (5 credits/call, 1,000 free credits/month)
+   when the HASDATA_API_KEY secret is configured in GitHub Secrets.
+   By default, rotates through up to 5 Sharaf DG devices per day (~750 credits/month),
+   keeping 250 free credits of monthly headroom. Every price is strictly sanity-checked
+   before updating so accessories or installment amounts never overwrite device prices.
 """
 from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import pathlib
 import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 try:
@@ -35,6 +40,9 @@ DATA_FILE = ROOT / "electronics.json"
 
 ACTIVE_STORES = ("lulu", "extra", "binhindi", "ansar")
 MAX_BLOCKED_PER_STORE = 4
+
+HASDATA_ENDPOINT = "https://api.hasdata.com/scrape/google-light/serp"
+SHARAF_DEFAULT_BATCH = 5
 
 HEADERS = {
     "User-Agent": (
@@ -61,6 +69,26 @@ GENERIC_MARKERS = (
     "/4-Days-Mega-Offer/",
     "/en/electronics",
 )
+
+INSTALLMENT_WORDS = ("/mo", "per month", "monthly", "installment", "emi", "month")
+
+# Explicit tight Google queries for Sharaf DG Bahrain matching each device ID
+SHARAF_QUERIES = {
+    "samsung-s25-ultra-256": 'site:bahrain.sharafdg.com "S25 Ultra" 256GB BHD',
+    "samsung-a56-256": 'site:bahrain.sharafdg.com "Galaxy A56" 256GB BHD',
+    "samsung-s25-fe-256": 'site:bahrain.sharafdg.com "S25 FE" 256GB BHD',
+    "iphone-17-256": 'site:bahrain.sharafdg.com "iPhone 17" 256GB BHD',
+    "iphone-17-pro-max-256": 'site:bahrain.sharafdg.com "iPhone 17 Pro Max" 256GB BHD',
+    "iphone-16-128": 'site:bahrain.sharafdg.com "iPhone 16" 128GB BHD',
+    "airpods-4-anc": 'site:bahrain.sharafdg.com "AirPods 4" ANC BHD',
+    "airpods-pro-3": 'site:bahrain.sharafdg.com "AirPods Pro 3" BHD',
+    "ipad-11-a16-256": 'site:bahrain.sharafdg.com "iPad" A16 256GB BHD',
+    "hp-15-fc0065ne": 'site:bahrain.sharafdg.com "15-fc0065ne" BHD',
+    "hp-ai-15-fd2038ne": 'site:bahrain.sharafdg.com "15-fd2038ne" BHD',
+    "hp-15-fc0070ne": 'site:bahrain.sharafdg.com "15-fc0070ne" BHD',
+    "asus-go-15": 'site:bahrain.sharafdg.com "E1504TA" OR "Vivobook Go 15" N150 BHD',
+    "lenovo-slim3-15abr8": 'site:bahrain.sharafdg.com "82XM0188AX" OR "IdeaPad Slim 3" 5825U BHD',
+}
 
 
 def is_product_url(url: str) -> bool:
@@ -175,6 +203,194 @@ def sane_price(new_price: float, old_price: float) -> bool:
     return (old_price * 0.30) <= new_price <= (old_price * 2.50)
 
 
+def sharaf_sane_price(new_price: float, old_price: float) -> bool:
+    if old_price <= 0:
+        return 15.0 <= new_price <= 1500.0
+    # Tighter bounds for search-snippet extraction so accessories/installments never slip in
+    return (old_price * 0.55) <= new_price <= (old_price * 1.80)
+
+
+def extract_price_from_text(text: str, old_price: float) -> float | None:
+    if not text:
+        return None
+    patterns = (
+        r"\b(?:BHD|BD)\s*([\d,]+\.\d{2,3})\b",
+        r"\b([\d,]+\.\d{2,3})\s*(?:BHD|BD)\b",
+        r"([\d,]+\.\d{2,3})\s*د\.ب",
+    )
+    candidates: list[float] = []
+    for pat in patterns:
+        for m in re.finditer(pat, text, flags=re.IGNORECASE):
+            after = text[m.end(): m.end() + 18].lower()
+            if any(w in after for w in INSTALLMENT_WORDS):
+                continue
+            p = _to_float(m.group(1))
+            if p and sharaf_sane_price(p, old_price):
+                candidates.append(p)
+    if not candidates:
+        return None
+    # Prefer the lowest valid in-range price (usually sale price vs crossed-out MSRP)
+    return min(candidates)
+
+
+def query_hasdata_serp(api_key: str, query: str, timeout: int = 35) -> dict | None:
+    params = urllib.parse.urlencode(
+        {
+            "q": query,
+            "gl": "bh",
+            "hl": "en",
+            "num": 5,
+        }
+    )
+    url = f"{HASDATA_ENDPOINT}?{params}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Content-Type": "application/json",
+            "x-api-key": api_key,
+            "Accept": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="ignore")
+            data = json.loads(raw)
+            return data if isinstance(data, dict) else None
+    except urllib.error.HTTPError as exc:
+        print(f"HASDATA_HTTP {exc.code} for query={query}")
+        return None
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        print(f"HASDATA_ERR {exc} for query={query}")
+        return None
+
+
+def pick_sharaf_result(
+    data: dict, old_price: float
+) -> tuple[float | None, str | None]:
+    results = data.get("organicResults") or []
+    if not isinstance(results, list):
+        return None, None
+
+    # Sort /product/ pages first so exact product listings beat category pages
+    ordered = sorted(
+        [r for r in results if isinstance(r, dict)],
+        key=lambda r: 0 if "/product/" in str(r.get("link", "")) else 1,
+    )
+
+    for res in ordered:
+        link = str(res.get("link") or "")
+        if "bahrain.sharafdg.com" not in link:
+            continue
+
+        # 1) Structured rich snippet / extensions / price field if HasData parsed it
+        chunks = [
+            str(res.get("title") or ""),
+            str(res.get("snippet") or ""),
+        ]
+        rich = res.get("richSnippet")
+        if rich:
+            chunks.append(json.dumps(rich, ensure_ascii=False))
+        exts = res.get("extensions")
+        if exts:
+            chunks.append(" ".join(str(e) for e in exts))
+        if res.get("price"):
+            p = _to_float(res.get("price"))
+            if p and sharaf_sane_price(p, old_price):
+                return p, link
+
+        combined = " | ".join(chunks)
+        p = extract_price_from_text(combined, old_price)
+        if p is not None:
+            return p, link
+
+    return None, None
+
+
+def run_sharaf_hasdata(items: list[dict]) -> tuple[int, int, int, int]:
+    api_key = (os.environ.get("HASDATA_API_KEY") or "").strip()
+    if not api_key:
+        print("SHARAF_DISABLED (no HASDATA_API_KEY secret)")
+        return 0, 0, 0, 0
+
+    sharaf_items = [
+        it for it in items if isinstance(it.get("sharaf"), dict) and it.get("id")
+    ]
+    if not sharaf_items:
+        return 0, 0, 0, 0
+
+    force_all = os.environ.get("SHARAF_FORCE_ALL", "").strip() == "1"
+    try:
+        batch_size = int(os.environ.get("SHARAF_BATCH_SIZE", str(SHARAF_DEFAULT_BATCH)))
+    except ValueError:
+        batch_size = SHARAF_DEFAULT_BATCH
+    batch_size = max(1, min(batch_size, len(sharaf_items)))
+
+    if force_all:
+        selected = sharaf_items
+    else:
+        day_num = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).timetuple().tm_yday
+        start = (day_num * batch_size) % len(sharaf_items)
+        selected = [
+            sharaf_items[(start + i) % len(sharaf_items)] for i in range(batch_size)
+        ]
+
+    print(
+        f"SHARAF_HASDATA checking {len(selected)}/{len(sharaf_items)} devices"
+        + (" (force_all)" if force_all else " (rotating batch)")
+    )
+
+    updated = 0
+    same = 0
+    skipped = 0
+    errors = 0
+
+    for item in selected:
+        item_id = item["id"]
+        slot = item["sharaf"]
+        old_price = float(slot.get("price") or 0)
+        query = SHARAF_QUERIES.get(
+            item_id,
+            f'site:bahrain.sharafdg.com "{item.get("titleEn", item_id)}" BHD',
+        )
+
+        data = query_hasdata_serp(api_key, query)
+        time.sleep(1.2)
+        if not data:
+            errors += 1
+            if errors >= 2:
+                print("SHARAF_ABORT (too many API errors, stopping to save credits)")
+                break
+            continue
+
+        meta_status = str((data.get("requestMetadata") or {}).get("status", "")).lower()
+        if meta_status and meta_status != "ok":
+            print(f"SHARAF_META_FAIL {item_id} status={meta_status}")
+            errors += 1
+            continue
+
+        new_price, found_url = pick_sharaf_result(data, old_price)
+        if new_price is None:
+            print(f"SHARAF_NOMATCH {item_id} old={old_price:.3f}")
+            skipped += 1
+            continue
+
+        if found_url and "/product/" in found_url and not is_product_url(slot.get("url", "")):
+            print(f"SHARAF_URL_UPGRADE {item_id} -> {found_url}")
+            slot["url"] = found_url
+
+        if abs(new_price - old_price) >= 0.05:
+            print(f"UPDATED {item_id} [sharaf] {old_price:.3f} -> {new_price:.3f}")
+            slot["price"] = new_price
+            if old_price > new_price and not slot.get("was"):
+                slot["was"] = old_price
+            updated += 1
+        else:
+            print(f"SAME {item_id} [sharaf] {old_price:.3f}")
+            same += 1
+
+    return updated, same, skipped, errors
+
+
 def main() -> int:
     engine = "curl_cffi" if HAS_CFFI else "urllib"
     print(f"ENGINE {engine}")
@@ -232,7 +448,9 @@ def main() -> int:
                 print(f"SAME {item_id} [{store_key}] {old_price:.3f}")
                 same += 1
 
-    if updated > 0 or same > 0:
+    s_upd, s_same, s_skip, s_err = run_sharaf_hasdata(items)
+
+    if updated > 0 or same > 0 or s_upd > 0 or s_same > 0:
         today = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%Y-%m-%d")
         payload["updatedAt"] = today
         DATA_FILE.write_text(
@@ -242,7 +460,9 @@ def main() -> int:
 
     print(
         f"SUMMARY engine={engine} updated={updated} same={same} "
-        f"skipped={skipped} blocked={blocked_by_store} total={len(items)}"
+        f"skipped={skipped} blocked={blocked_by_store} "
+        f"sharaf={{'updated': {s_upd}, 'same': {s_same}, 'skipped': {s_skip}, 'errors': {s_err}}} "
+        f"total={len(items)}"
     )
     return 0
 
