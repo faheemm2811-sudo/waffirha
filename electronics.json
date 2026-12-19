@@ -1,0 +1,237 @@
+{
+  "updatedAt": "2026-12-19",
+  "source": "LuLu Hypermarket Bahrain & Sharaf DG Bahrain",
+  "items": [
+    {
+      "id": "samsung-s25-ultra-256",
+      "cat": "phone",
+      "brand": "samsung",
+      "titleAr": "سامسونج جالاكسي S25 Ultra",
+      "model": "12GB · 256GB · 5G",
+      "titleEn": "Samsung Galaxy S25 Ultra",
+      "specs": "12GB RAM · 256GB · 5G · Middle East Version",
+      "img": "https://media.extra.com/s/aurora/100392608_800/SAMSUNG-Galaxy-S25-Ultra%2C-5G%2C-256-GB%2C-Titanium-Gray?locale=en-GB,en-*,*",
+      "fallback": "📱",
+      "lulu": {
+        "price": 470.500,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
+      },
+      "sharaf": {
+        "price": 319.990,
+        "was": 552.000,
+        "url": "https://bahrain.sharafdg.com/?q=samsung%20S25&post_type=product"
+      }
+    },
+    {
+      "id": "samsung-a56-256",
+      "cat": "phone",
+      "brand": "samsung",
+      "titleAr": "سامسونج جالاكسي A56",
+      "model": "8GB · 256GB · 5G",
+      "titleEn": "Samsung Galaxy A56 5G",
+      "specs": "8GB RAM · 256GB · 6.7\" Super AMOLED · 5000mAh",
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/09/353644/ca010a98-f18d-4f75-b1f6-75ee835298a6_size1920x1920.jpg",
+      "fallback": "📱",
+      "lulu": {
+        "price": 188.000,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a56-5g-smartphone-8-ram-awesome-graphite/p/2452049/"
+      },
+      "sharaf": {
+        "price": 154.490,
+        "was": 200.000,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a56-5g-256gb-8gb-ram-awesome-graphite-smartphone/"
+      }
+    },
+    {
+      "id": "samsung-s25-fe-256",
+      "cat": "phone",
+      "brand": "samsung",
+      "titleAr": "سامسونج جالاكسي S25 FE",
+      "model": "8GB · 256GB · 5G",
+      "titleEn": "Samsung Galaxy S25 FE 5G",
+      "specs": "8GB RAM · 256GB · 6.7\" AMOLED · IP68",
+      "img": "https://shop.samsung.com/ie/images/products/30318/36921/2000x2000/SM-S731BZWGEUB.webp",
+      "fallback": "📱",
+      "lulu": {
+        "price": 199.990,
+        "was": 287.000,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25fe-5g-smartphone-8-ram-white/p/2562995/"
+      },
+      "sharaf": {
+        "price": 219.900,
+        "was": 285.000,
+        "url": "https://bahrain.sharafdg.com/?q=s25%20&post_type=product"
+      }
+    },
+    {
+      "id": "iphone-17-256",
+      "cat": "phone",
+      "brand": "apple",
+      "titleAr": "آيفون 17",
+      "model": "256GB · 5G",
+      "titleEn": "Apple iPhone 17",
+      "specs": "256GB · 6.3\" ProMotion 120Hz · 48MP Dual Fusion",
+      "img": "https://media.extra.com/s/aurora/100460151_800/Apple-iPhone-17%2C-5G%2C-6-3-inch-256GB%2C-Black?locale=en-GB,en-*,*",
+      "fallback": "📱",
+      "lulu": {
+        "price": 384.900,
+        "was": 433.990,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
+      },
+      "sharaf": {
+        "price": 399.990,
+        "was": 439.989,
+        "url": "https://bahrain.sharafdg.com/apple-iphone-17/"
+      }
+    },
+    {
+      "id": "iphone-17-pro-max-256",
+      "cat": "phone",
+      "brand": "apple",
+      "titleAr": "آيفون 17 برو ماكس",
+      "model": "256GB · 5G",
+      "titleEn": "Apple iPhone 17 Pro Max",
+      "specs": "256GB · 6.9\" ProMotion · Triple 48MP · A19 Pro",
+      "img": "https://media.extra.com/s/aurora/100462499_800/Apple-iPhone-17-Pro-Max%2C-5G%2C-6-9-inch-256GB%2C-Deep-Blue?locale=en-GB,en-*,*",
+      "fallback": "📱",
+      "lulu": {
+        "price": 464.900,
+        "was": 579.990,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
+      },
+      "sharaf": {
+        "price": 469.990,
+        "was": 579.986,
+        "url": "https://bahrain.sharafdg.com/product/apple-iphone-17-pro-max-256gb-deep-blue-middle-east-version-with-facetime/"
+      }
+    },
+    {
+      "id": "iphone-16-128",
+      "cat": "phone",
+      "brand": "apple",
+      "titleAr": "آيفون 16",
+      "model": "128GB · 5G",
+      "titleEn": "Apple iPhone 16",
+      "specs": "128GB · 6.1\" Super Retina XDR · 5G",
+      "img": "https://pimcdn.sharafdg.com/images/iphone_16_ultramarine_1?1775467568",
+      "fallback": "📱",
+      "lulu": {
+        "price": 299.900,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
+      },
+      "sharaf": {
+        "price": 299.990,
+        "was": 386.991,
+        "url": "https://bahrain.sharafdg.com/mobiles-iphone/"
+      }
+    },
+    {
+      "id": "hp-15-fc0065ne",
+      "cat": "laptop",
+      "brand": "hp",
+      "titleAr": "لابتوب HP 15",
+      "model": "15-fc0065ne",
+      "titleEn": "HP 15 Laptop",
+      "specs": "AMD Ryzen 7 · 16GB RAM · 512GB SSD · 15.6\" · Windows 11",
+      "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656",
+      "fallback": "💻",
+      "lulu": {
+        "price": 329.900,
+        "was": 435.000,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
+      },
+      "sharaf": {
+        "price": 434.899,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
+      }
+    },
+    {
+      "id": "hp-ai-15-fd2038ne",
+      "cat": "laptop",
+      "brand": "hp",
+      "titleAr": "لابتوب HP AI 15",
+      "model": "15-fd2038ne",
+      "titleEn": "HP AI 15 Laptop",
+      "specs": "Intel Core Ultra 5 · 8GB RAM · 512GB SSD · 15.6\" FHD",
+      "img": "https://hp.widen.net/content/zhe78h7as0/png/zhe78h7as0.png?w=800&h=600&dpi=72&color=ffffff00",
+      "fallback": "💻",
+      "lulu": {
+        "price": 249.900,
+        "was": 345.000,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
+      },
+      "sharaf": {
+        "price": 344.900,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
+      }
+    },
+    {
+      "id": "hp-15-fc0070ne",
+      "cat": "laptop",
+      "brand": "hp",
+      "titleAr": "لابتوب HP 15",
+      "model": "15-fc0070ne",
+      "titleEn": "HP 15 Laptop",
+      "specs": "AMD Ryzen 5-7530U · 8GB RAM · 512GB SSD · 15.6\" FHD",
+      "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656",
+      "fallback": "💻",
+      "lulu": {
+        "price": 229.500,
+        "was": 312.990,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
+      },
+      "sharaf": {
+        "price": 312.901,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
+      }
+    },
+    {
+      "id": "asus-go-15",
+      "cat": "laptop",
+      "brand": "asus",
+      "titleAr": "لابتوب Asus Vivobook Go 15",
+      "model": "E1504TA-BQ225WS",
+      "titleEn": "Asus Vivobook Go 15",
+      "specs": "Intel N150 · 8GB RAM · 128GB · 15.6\" · Windows 11",
+      "img": "https://pimcdn.sharafdg.com/images/S600972515_1?1790855655",
+      "fallback": "💻",
+      "lulu": {
+        "price": 149.990,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
+      },
+      "sharaf": {
+        "price": 219.900,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
+      }
+    },
+    {
+      "id": "lenovo-slim3-15abr8",
+      "cat": "laptop",
+      "brand": "lenovo",
+      "titleAr": "لابتوب Lenovo IdeaPad Slim 3",
+      "model": "82XM0188AX",
+      "titleEn": "Lenovo IdeaPad Slim 3 15ABR8",
+      "specs": "AMD Ryzen 7-5825U · 16GB RAM · 512GB SSD · Windows 11",
+      "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600976310_1?1790855690",
+      "fallback": "💻",
+      "lulu": {
+        "price": 299.990,
+        "was": 329.990,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
+      },
+      "sharaf": {
+        "price": 309.900,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
+      }
+    }
+  ]
+}
