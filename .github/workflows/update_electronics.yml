@@ -20,6 +20,10 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install curl_cffi
+        continue-on-error: true
+        run: pip install --quiet curl_cffi
+
       - name: Run electronics price updater
         run: python3 scripts/update_electronics.py
 
