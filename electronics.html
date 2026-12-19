@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>وَفّرها إلكترونيات | لولو × شرف دي جي البحرين</title>
+  <title>وَفّرها إلكترونيات | مقارنة متاجر البحرين</title>
   <style>
     :root {
       --bg: #f4f7f5;
@@ -46,7 +46,7 @@
     }
     .brand { display: flex; flex-direction: column; }
     .brand strong { font-size: 17px; color: var(--brand-dark); line-height: 1.2; }
-    .brand span { font-size: 12px; color: var(--muted); }
+    .brand span { font-size: 11.5px; color: var(--muted); }
     .hdr-actions { display: flex; gap: 8px; align-items: center; }
     .pill-link, .lang-btn {
       text-decoration: none;
@@ -74,7 +74,7 @@
       box-shadow: 0 10px 24px rgba(5, 150, 105, 0.16);
     }
     .hero h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
-    .hero p { margin: 0; font-size: 13.5px; opacity: 0.92; }
+    .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -162,7 +162,7 @@
       flex-wrap: wrap;
     }
     .item-title { font-size: 14.5px; font-weight: 800; margin: 0; line-height: 1.4; }
-    .model-tag { display: inline-block; direction: ltr; unicode-bidi: isolate; font-weight: 700; color: #334155; font-size: 12.5px; }
+    .model-tag { display: inline-block; direction: ltr; unicode-bidi: isolate; font-weight: 700; color: #334155; font-size: 12px; }
     .badge {
       background: var(--mint);
       color: var(--brand-dark);
@@ -186,7 +186,7 @@
     }
     .store-box.win { background: var(--mint); border-color: var(--mint-border); }
     .store-name {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--muted);
       display: flex;
@@ -195,10 +195,10 @@
       gap: 4px;
     }
     .store-box.win .store-name { color: var(--brand-dark); }
-    .price { font-size: 17px; font-weight: 900; color: var(--ink); }
+    .price { font-size: 16.5px; font-weight: 900; color: var(--ink); }
     .store-box.win .price { color: var(--brand-dark); }
-    .was { font-size: 11.5px; color: #94a3b8; text-decoration: line-through; }
-    .go { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--brand-dark); text-decoration: none; }
+    .was { font-size: 11px; color: #94a3b8; text-decoration: line-through; }
+    .go { margin-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--brand-dark); text-decoration: none; }
     .note {
       margin-top: 18px;
       background: var(--warn-bg);
@@ -206,7 +206,7 @@
       border: 1px solid #fed7aa;
       border-radius: 14px;
       padding: 12px 14px;
-      font-size: 12.5px;
+      font-size: 12px;
     }
   </style>
 </head>
@@ -215,7 +215,7 @@
     <div class="hdr-inner">
       <div class="brand">
         <strong id="brandTitle">وَفّرها · إلكترونيات</strong>
-        <span id="brandSub">لولو البحرين × شرف دي جي</span>
+        <span id="brandSub">لولو × إكسترا × بن هندي × شرف دي جي</span>
       </div>
       <div class="hdr-actions">
         <a class="pill-link" href="./" id="backLink">🛒 البقالة</a>
@@ -227,12 +227,12 @@
   <main>
     <section class="hero">
       <h1 id="heroTitle">وفّر لين 150 دينار في الجهاز الواحد ⚡</h1>
-      <p id="heroSub">مقارنة مباشرة للجوالات واللابتوبات بين لولو هايبرماركت وشرف دي جي البحرين — آخر تحديث: 2026-12-19.</p>
+      <p id="heroSub">مقارنة مباشرة بين متاجر البحرين (لولو، إكسترا، بن هندي، أنصار غاليري، شرف دي جي) — آخر تحديث: 2026-12-20.</p>
     </section>
 
     <section class="stats">
       <div class="stat">
-        <strong id="statCount">11</strong>
+        <strong id="statCount">14</strong>
         <span id="statCountLbl">جهاز متطابق</span>
       </div>
       <div class="stat">
@@ -240,8 +240,8 @@
         <span id="statMaxLbl">أعلى فرق سعر</span>
       </div>
       <div class="stat">
-        <strong>2</strong>
-        <span id="statStoresLbl">متجرين بالبحرين</span>
+        <strong id="statStores">4</strong>
+        <span id="statStoresLbl">متاجر بالبحرين</span>
       </div>
     </section>
 
@@ -251,6 +251,8 @@
         <button class="chip active" data-filter="all" type="button" id="chipAll">الكل</button>
         <button class="chip" data-filter="phone" type="button" id="chipPhone">📱 جوالات</button>
         <button class="chip" data-filter="laptop" type="button" id="chipLaptop">💻 لابتوبات</button>
+        <button class="chip" data-filter="audio" type="button" id="chipAudio">🎧 سماعات</button>
+        <button class="chip" data-filter="tablet" type="button" id="chipTablet">📲 آيباد</button>
         <button class="chip" data-filter="big" type="button" id="chipBig">فرق 50+ د.ب</button>
         <button class="chip" data-filter="apple" type="button">Apple</button>
         <button class="chip" data-filter="samsung" type="button">Samsung</button>
@@ -263,40 +265,58 @@
     <section class="list" id="cardsList"></section>
 
     <div class="note" id="noteBox">
-      ملاحظة أمانة: الأسعار معروضة كما رُصدت من لولو البحرين وشرف دي جي البحرين (آخر تحديث: 2026-12-19) وتتحدّث تلقائياً من ملف electronics.json عند توفرها المباشر. اضغط رابط المتجر للتأكد من السعر النهائي قبل الشراء.
+      ملاحظة أمانة: الأسعار تتحدّث تلقائياً من لولو وإكسترا وبن هندي (وأنصار غاليري عند توفر المطابقة)، وأسعار شرف دي جي محفوظة كمرجع إضافي. اضغط رابط المتجر للتأكد من السعر النهائي قبل الشراء.
     </div>
   </main>
 
   <script>
-    const FALLBACK_DATA = {
-      updatedAt: '2026-12-19',
-      items: [
-        { id: 'samsung-s25-ultra-256', cat: 'phone', brand: 'samsung', titleAr: 'سامسونج جالاكسي S25 Ultra', model: '12GB · 256GB · 5G', titleEn: 'Samsung Galaxy S25 Ultra', specs: '12GB RAM · 256GB · 5G · Middle East Version', img: 'https://media.extra.com/s/aurora/100392608_800/SAMSUNG-Galaxy-S25-Ultra%2C-5G%2C-256-GB%2C-Titanium-Gray?locale=en-GB,en-*,*', fallback: '📱', lulu: { price: 470.500, was: null, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/' }, sharaf: { price: 319.990, was: 552.000, url: 'https://bahrain.sharafdg.com/?q=samsung%20S25&post_type=product' } },
-        { id: 'samsung-a56-256', cat: 'phone', brand: 'samsung', titleAr: 'سامسونج جالاكسي A56', model: '8GB · 256GB · 5G', titleEn: 'Samsung Galaxy A56 5G', specs: '8GB RAM · 256GB · 6.7" Super AMOLED · 5000mAh', img: 'https://bf1af2.akinoncloudcdn.com/products/2026/06/09/353644/ca010a98-f18d-4f75-b1f6-75ee835298a6_size1920x1920.jpg', fallback: '📱', lulu: { price: 188.000, was: null, url: 'https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a56-5g-smartphone-8-ram-awesome-graphite/p/2452049/' }, sharaf: { price: 154.490, was: 200.000, url: 'https://bahrain.sharafdg.com/product/samsung-galaxy-a56-5g-256gb-8gb-ram-awesome-graphite-smartphone/' } },
-        { id: 'samsung-s25-fe-256', cat: 'phone', brand: 'samsung', titleAr: 'سامسونج جالاكسي S25 FE', model: '8GB · 256GB · 5G', titleEn: 'Samsung Galaxy S25 FE 5G', specs: '8GB RAM · 256GB · 6.7" AMOLED · IP68', img: 'https://shop.samsung.com/ie/images/products/30318/36921/2000x2000/SM-S731BZWGEUB.webp', fallback: '📱', lulu: { price: 199.990, was: 287.000, url: 'https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25fe-5g-smartphone-8-ram-white/p/2562995/' }, sharaf: { price: 219.900, was: 285.000, url: 'https://bahrain.sharafdg.com/?q=s25%20&post_type=product' } },
-        { id: 'iphone-17-256', cat: 'phone', brand: 'apple', titleAr: 'آيفون 17', model: '256GB · 5G', titleEn: 'Apple iPhone 17', specs: '256GB · 6.3" ProMotion 120Hz · 48MP Dual Fusion', img: 'https://media.extra.com/s/aurora/100460151_800/Apple-iPhone-17%2C-5G%2C-6-3-inch-256GB%2C-Black?locale=en-GB,en-*,*', fallback: '📱', lulu: { price: 384.900, was: 433.990, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/' }, sharaf: { price: 399.990, was: 439.989, url: 'https://bahrain.sharafdg.com/apple-iphone-17/' } },
-        { id: 'iphone-17-pro-max-256', cat: 'phone', brand: 'apple', titleAr: 'آيفون 17 برو ماكس', model: '256GB · 5G', titleEn: 'Apple iPhone 17 Pro Max', specs: '256GB · 6.9" ProMotion · Triple 48MP · A19 Pro', img: 'https://media.extra.com/s/aurora/100462499_800/Apple-iPhone-17-Pro-Max%2C-5G%2C-6-9-inch-256GB%2C-Deep-Blue?locale=en-GB,en-*,*', fallback: '📱', lulu: { price: 464.900, was: 579.990, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/' }, sharaf: { price: 469.990, was: 579.986, url: 'https://bahrain.sharafdg.com/product/apple-iphone-17-pro-max-256gb-deep-blue-middle-east-version-with-facetime/' } },
-        { id: 'iphone-16-128', cat: 'phone', brand: 'apple', titleAr: 'آيفون 16', model: '128GB · 5G', titleEn: 'Apple iPhone 16', specs: '128GB · 6.1" Super Retina XDR · 5G', img: 'https://pimcdn.sharafdg.com/images/iphone_16_ultramarine_1?1775467568', fallback: '📱', lulu: { price: 299.900, was: null, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/' }, sharaf: { price: 299.990, was: 386.991, url: 'https://bahrain.sharafdg.com/mobiles-iphone/' } },
-        { id: 'hp-15-fc0065ne', cat: 'laptop', brand: 'hp', titleAr: 'لابتوب HP 15', model: '15-fc0065ne', titleEn: 'HP 15 Laptop', specs: 'AMD Ryzen 7 · 16GB RAM · 512GB SSD · 15.6" · Windows 11', img: 'https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656', fallback: '💻', lulu: { price: 329.900, was: 435.000, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' }, sharaf: { price: 434.899, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' } },
-        { id: 'hp-ai-15-fd2038ne', cat: 'laptop', brand: 'hp', titleAr: 'لابتوب HP AI 15', model: '15-fd2038ne', titleEn: 'HP AI 15 Laptop', specs: 'Intel Core Ultra 5 · 8GB RAM · 512GB SSD · 15.6" FHD', img: 'https://hp.widen.net/content/zhe78h7as0/png/zhe78h7as0.png?w=800&h=600&dpi=72&color=ffffff00', fallback: '💻', lulu: { price: 249.900, was: 345.000, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' }, sharaf: { price: 344.900, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' } },
-        { id: 'hp-15-fc0070ne', cat: 'laptop', brand: 'hp', titleAr: 'لابتوب HP 15', model: '15-fc0070ne', titleEn: 'HP 15 Laptop', specs: 'AMD Ryzen 5-7530U · 8GB RAM · 512GB SSD · 15.6" FHD', img: 'https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656', fallback: '💻', lulu: { price: 229.500, was: 312.990, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' }, sharaf: { price: 312.901, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' } },
-        { id: 'asus-go-15', cat: 'laptop', brand: 'asus', titleAr: 'لابتوب Asus Vivobook Go 15', model: 'E1504TA-BQ225WS', titleEn: 'Asus Vivobook Go 15', specs: 'Intel N150 · 8GB RAM · 128GB · 15.6" · Windows 11', img: 'https://pimcdn.sharafdg.com/images/S600972515_1?1790855655', fallback: '💻', lulu: { price: 149.990, was: null, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' }, sharaf: { price: 219.900, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' } },
-        { id: 'lenovo-slim3-15abr8', cat: 'laptop', brand: 'lenovo', titleAr: 'لابتوب Lenovo IdeaPad Slim 3', model: '82XM0188AX', titleEn: 'Lenovo IdeaPad Slim 3 15ABR8', specs: 'AMD Ryzen 7-5825U · 16GB RAM · 512GB SSD · Windows 11', img: 'https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600976310_1?1790855690', fallback: '💻', lulu: { price: 299.990, was: 329.990, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' }, sharaf: { price: 309.900, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' } }
-      ]
+    const STORE_META = {
+      lulu: { ar: 'لولو البحرين', en: 'LuLu Bahrain' },
+      extra: { ar: 'إكسترا البحرين', en: 'eXtra Bahrain' },
+      binhindi: { ar: 'بن هندي (سامسونج)', en: 'Bin Hindi Samsung' },
+      ansar: { ar: 'أنصار غاليري', en: 'Ansar Gallery' },
+      sharaf: { ar: 'شرف دي جي', en: 'Sharaf DG' }
     };
+    const STORE_ORDER = ['lulu', 'extra', 'binhindi', 'ansar', 'sharaf'];
 
-    let ITEMS = FALLBACK_DATA.items;
-    let updatedAt = FALLBACK_DATA.updatedAt;
+    let ITEMS = [];
+    let updatedAt = '2026-12-20';
     let lang = 'ar';
     let filter = 'all';
 
     function fmt(n) {
-      return n.toFixed(3) + (lang === 'ar' ? ' د.ب' : ' BHD');
+      return Number(n).toFixed(3) + (lang === 'ar' ? ' د.ب' : ' BHD');
+    }
+
+    function getOffers(it) {
+      const out = [];
+      for (const key of STORE_ORDER) {
+        const slot = it[key];
+        if (slot && Number(slot.price) > 0) {
+          out.push({ key, price: Number(slot.price), was: slot.was ? Number(slot.was) : null, url: slot.url || '#' });
+        }
+      }
+      out.sort((a, b) => a.price - b.price);
+      return out;
+    }
+
+    function calcStats(it) {
+      const offers = getOffers(it);
+      if (offers.length === 0) return { offers, min: 0, max: 0, diff: 0 };
+      const min = offers[0].price;
+      const max = offers[offers.length - 1].price;
+      return { offers, min, max, diff: Math.max(0, max - min) };
+    }
+
+    function activeStoreCount() {
+      const set = new Set();
+      ITEMS.forEach(it => getOffers(it).forEach(o => set.add(o.key)));
+      return set.size || 4;
     }
 
     function maxSavings() {
       if (!ITEMS.length) return 0;
-      return Math.max(...ITEMS.map(it => Math.abs(it.sharaf.price - it.lulu.price)));
+      return Math.max(...ITEMS.map(it => calcStats(it).diff));
     }
 
     function render() {
@@ -304,44 +324,54 @@
       const top = maxSavings();
       const topShort = top.toFixed(1);
       const topFloor = Math.floor(top);
+      const storesCount = activeStoreCount();
 
       document.documentElement.lang = lang;
       document.documentElement.dir = isAr ? 'rtl' : 'ltr';
       document.getElementById('langBtn').textContent = isAr ? 'EN' : 'عربي';
       document.getElementById('brandTitle').textContent = isAr ? 'وَفّرها · إلكترونيات' : 'Waffirha · Electronics';
-      document.getElementById('brandSub').textContent = isAr ? 'لولو البحرين × شرف دي جي' : 'LuLu Bahrain × Sharaf DG';
+      document.getElementById('brandSub').textContent = isAr
+        ? 'لولو × إكسترا × بن هندي × شرف دي جي'
+        : 'LuLu × eXtra × Bin Hindi × Sharaf DG';
       document.getElementById('backLink').textContent = isAr ? '🛒 البقالة' : '🛒 Groceries';
-      document.getElementById('heroTitle').textContent = isAr ? `وفّر لين ${topFloor} دينار في الجهاز الواحد ⚡` : `Save up to ${topFloor} BHD on the exact same device ⚡`;
+      document.getElementById('heroTitle').textContent = isAr
+        ? `وفّر لين ${topFloor} دينار في الجهاز الواحد ⚡`
+        : `Save up to ${topFloor} BHD on the exact same device ⚡`;
       document.getElementById('heroSub').textContent = isAr
-        ? `مقارنة مباشرة للجوالات واللابتوبات بين لولو هايبرماركت وشرف دي جي البحرين — آخر تحديث: ${updatedAt}.`
-        : `Side-by-side comparison for phones & laptops at LuLu Bahrain and Sharaf DG — updated ${updatedAt}.`;
+        ? `مقارنة مباشرة بين متاجر البحرين (لولو، إكسترا، بن هندي، أنصار غاليري، شرف دي جي) — آخر تحديث: ${updatedAt}.`
+        : `Side-by-side comparison across Bahrain stores (LuLu, eXtra, Bin Hindi, Ansar Gallery, Sharaf DG) — updated ${updatedAt}.`;
       document.getElementById('statCountLbl').textContent = isAr ? 'جهاز متطابق' : 'Matched devices';
       document.getElementById('statMax').textContent = isAr ? `${topShort} د.ب` : `${topShort} BHD`;
       document.getElementById('statMaxLbl').textContent = isAr ? 'أعلى فرق سعر' : 'Top savings';
-      document.getElementById('statStoresLbl').textContent = isAr ? 'متجرين بالبحرين' : 'Bahrain stores';
+      document.getElementById('statStores').textContent = storesCount;
+      document.getElementById('statStoresLbl').textContent = isAr ? 'متاجر بالبحرين' : 'Bahrain stores';
       document.getElementById('chipAll').textContent = isAr ? 'الكل' : 'All';
       document.getElementById('chipPhone').textContent = isAr ? '📱 جوالات' : '📱 Phones';
       document.getElementById('chipLaptop').textContent = isAr ? '💻 لابتوبات' : '💻 Laptops';
+      document.getElementById('chipAudio').textContent = isAr ? '🎧 سماعات' : '🎧 Audio';
+      document.getElementById('chipTablet').textContent = isAr ? '📲 آيباد' : '📲 Tablets';
       document.getElementById('chipBig').textContent = isAr ? 'فرق 50+ د.ب' : 'Save 50+ BHD';
       document.getElementById('searchInput').placeholder = isAr
         ? 'ابحث باسم الجهاز أو الماركة (iPhone, Samsung, HP...)'
         : 'Search by device or brand (iPhone, Samsung, HP...)';
       document.getElementById('noteBox').textContent = isAr
-        ? `ملاحظة أمانة: الأسعار معروضة كما رُصدت من لولو البحرين وشرف دي جي البحرين (آخر تحديث: ${updatedAt}) وتتحدّث تلقائياً من ملف electronics.json عند توفرها المباشر. اضغط رابط المتجر للتأكد من السعر النهائي قبل الشراء.`
-        : `Transparency note: Prices reflect listings captured from LuLu Bahrain and Sharaf DG Bahrain (updated ${updatedAt}) and refresh automatically via electronics.json when live pages allow. Tap the store link to verify before buying.`;
+        ? `ملاحظة أمانة: الأسعار تتحدّث تلقائياً من لولو وإكسترا وبن هندي (وأنصار غاليري عند توفر المطابقة)، وأسعار شرف دي جي محفوظة كمرجع إضافي (آخر تحديث: ${updatedAt}). اضغط رابط المتجر للتأكد من السعر النهائي قبل الشراء.`
+        : `Transparency note: Prices auto-refresh from LuLu, eXtra, and Bin Hindi (plus Ansar Gallery when matched). Sharaf DG prices are kept as an extra reference (updated ${updatedAt}). Tap any store link to verify before buying.`;
 
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const filtered = ITEMS
-        .map(it => ({ ...it, diff: Math.abs(it.sharaf.price - it.lulu.price), win: it.lulu.price <= it.sharaf.price ? 'lulu' : 'sharaf' }))
+        .map(it => ({ ...it, stats: calcStats(it) }))
         .filter(it => {
           if (filter === 'phone' && it.cat !== 'phone') return false;
           if (filter === 'laptop' && it.cat !== 'laptop') return false;
-          if (filter === 'big' && it.diff < 50) return false;
+          if (filter === 'audio' && it.cat !== 'audio') return false;
+          if (filter === 'tablet' && it.cat !== 'tablet') return false;
+          if (filter === 'big' && it.stats.diff < 50) return false;
           if (['apple', 'samsung', 'hp', 'lenovo', 'asus'].includes(filter) && it.brand !== filter) return false;
           if (q && !(it.titleAr + ' ' + it.titleEn + ' ' + it.model + ' ' + it.specs).toLowerCase().includes(q)) return false;
           return true;
         })
-        .sort((a, b) => b.diff - a.diff);
+        .sort((a, b) => b.stats.diff - a.stats.diff);
 
       document.getElementById('statCount').textContent = filtered.length;
       const listEl = document.getElementById('cardsList');
@@ -349,16 +379,32 @@
         const title = isAr
           ? `${it.titleAr} <span class="model-tag">(${it.model})</span>`
           : `${it.titleEn} <span class="model-tag">(${it.model})</span>`;
-        const badgeText = it.diff < 0.5
+        const diff = it.stats.diff;
+        const badgeText = diff < 0.5
           ? (isAr ? 'نفس السعر تقريباً' : 'Nearly same')
-          : (isAr ? `وفر ${fmt(it.diff)}` : `Save ${fmt(it.diff)}`);
-        const lWin = it.win === 'lulu';
-        const sWin = it.win === 'sharaf';
+          : (isAr ? `وفر ${fmt(diff)}` : `Save ${fmt(diff)}`);
+        const minPrice = it.stats.min;
+        const boxesHtml = it.stats.offers.map(o => {
+          const isWin = Math.abs(o.price - minPrice) < 0.005;
+          const label = STORE_META[o.key] ? STORE_META[o.key][isAr ? 'ar' : 'en'] : o.key;
+          return `
+            <div class="store-box ${isWin ? 'win' : ''}">
+              <div class="store-name">
+                <span>${label}</span>
+                ${isWin ? `<span>${isAr ? 'الأرخص ✓' : 'Cheapest ✓'}</span>` : ''}
+              </div>
+              <div class="price">${fmt(o.price)}</div>
+              ${o.was && o.was > o.price ? `<div class="was">${fmt(o.was)}</div>` : ''}
+              <a class="go" href="${o.url}" target="_blank" rel="noopener noreferrer">${isAr ? 'عرض في المتجر ↗' : 'View store ↗'}</a>
+            </div>
+          `;
+        }).join('');
+
         return `
           <article class="item">
             <div class="item-head">
               <div class="thumb">
-                <img src="${it.img}" alt="${it.titleEn}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML='${it.fallback}'" />
+                <img src="${it.img}" alt="${it.titleEn}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML='${it.fallback || '📦'}'" />
               </div>
               <div class="head-info">
                 <div class="item-top">
@@ -368,26 +414,7 @@
                 <p class="specs" dir="ltr" style="text-align:${isAr ? 'right' : 'left'}">${it.specs}</p>
               </div>
             </div>
-            <div class="compare">
-              <div class="store-box ${lWin ? 'win' : ''}">
-                <div class="store-name">
-                  <span>${isAr ? 'لولو البحرين' : 'LuLu Bahrain'}</span>
-                  ${lWin ? `<span>${isAr ? 'الأرخص ✓' : 'Cheapest ✓'}</span>` : ''}
-                </div>
-                <div class="price">${fmt(it.lulu.price)}</div>
-                ${it.lulu.was ? `<div class="was">${fmt(it.lulu.was)}</div>` : ''}
-                <a class="go" href="${it.lulu.url}" target="_blank" rel="noopener noreferrer">${isAr ? 'عرض في المتجر ↗' : 'View store ↗'}</a>
-              </div>
-              <div class="store-box ${sWin ? 'win' : ''}">
-                <div class="store-name">
-                  <span>${isAr ? 'شرف دي جي' : 'Sharaf DG'}</span>
-                  ${sWin ? `<span>${isAr ? 'الأرخص ✓' : 'Cheapest ✓'}</span>` : ''}
-                </div>
-                <div class="price">${fmt(it.sharaf.price)}</div>
-                ${it.sharaf.was ? `<div class="was">${fmt(it.sharaf.was)}</div>` : ''}
-                <a class="go" href="${it.sharaf.url}" target="_blank" rel="noopener noreferrer">${isAr ? 'عرض في المتجر ↗' : 'View store ↗'}</a>
-              </div>
-            </div>
+            <div class="compare">${boxesHtml}</div>
           </article>
         `;
       }).join('');
@@ -420,7 +447,6 @@
       });
     });
 
-    render();
     loadLive();
   </script>
 </body>

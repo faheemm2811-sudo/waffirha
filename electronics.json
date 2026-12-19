@@ -1,6 +1,13 @@
 {
   "updatedAt": "2026-12-20",
-  "source": "LuLu Hypermarket Bahrain & Sharaf DG Bahrain",
+  "source": "LuLu BH, eXtra BH, Bin Hindi Samsung BH & Sharaf DG BH",
+  "stores": {
+    "lulu": { "ar": "لولو البحرين", "en": "LuLu Bahrain" },
+    "extra": { "ar": "إكسترا البحرين", "en": "eXtra Bahrain" },
+    "binhindi": { "ar": "بن هندي (سامسونج)", "en": "Bin Hindi Samsung" },
+    "ansar": { "ar": "أنصار غاليري", "en": "Ansar Gallery" },
+    "sharaf": { "ar": "شرف دي جي", "en": "Sharaf DG" }
+  },
   "items": [
     {
       "id": "samsung-s25-ultra-256",
@@ -13,13 +20,23 @@
       "img": "https://media.extra.com/s/aurora/100392608_800/SAMSUNG-Galaxy-S25-Ultra%2C-5G%2C-256-GB%2C-Titanium-Gray?locale=en-GB,en-*,*",
       "fallback": "📱",
       "lulu": {
-        "price": 470.5,
+        "price": 470.500,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
       },
+      "extra": {
+        "price": 324.000,
+        "was": 552.000,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s25-ultra-5g-256-gb-titanium-whitesilver/p/100392612"
+      },
+      "binhindi": {
+        "price": 339.000,
+        "was": 552.000,
+        "url": "https://www.bheshop.com/ar/Products/ProductDetails/839"
+      },
       "sharaf": {
-        "price": 319.99,
-        "was": 552.0,
+        "price": 319.990,
+        "was": 552.000,
         "url": "https://bahrain.sharafdg.com/?q=samsung%20S25&post_type=product"
       }
     },
@@ -34,13 +51,13 @@
       "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/09/353644/ca010a98-f18d-4f75-b1f6-75ee835298a6_size1920x1920.jpg",
       "fallback": "📱",
       "lulu": {
-        "price": 188.0,
+        "price": 188.000,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a56-5g-smartphone-8-ram-awesome-graphite/p/2452049/"
       },
       "sharaf": {
-        "price": 154.49,
-        "was": 200.0,
+        "price": 154.490,
+        "was": 200.000,
         "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a56-5g-256gb-8gb-ram-awesome-graphite-smartphone/"
       }
     },
@@ -55,13 +72,18 @@
       "img": "https://shop.samsung.com/ie/images/products/30318/36921/2000x2000/SM-S731BZWGEUB.webp",
       "fallback": "📱",
       "lulu": {
-        "price": 249.99,
-        "was": 287.0,
+        "price": 249.990,
+        "was": 287.000,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25fe-5g-smartphone-8-ram-white/p/2562995/"
       },
+      "binhindi": {
+        "price": 267.000,
+        "was": null,
+        "url": "https://www.bheshop.com/Products/ProductDetails/998"
+      },
       "sharaf": {
-        "price": 219.9,
-        "was": 285.0,
+        "price": 219.900,
+        "was": 285.000,
         "url": "https://bahrain.sharafdg.com/?q=s25%20&post_type=product"
       }
     },
@@ -76,12 +98,17 @@
       "img": "https://media.extra.com/s/aurora/100460151_800/Apple-iPhone-17%2C-5G%2C-6-3-inch-256GB%2C-Black?locale=en-GB,en-*,*",
       "fallback": "📱",
       "lulu": {
-        "price": 384.9,
-        "was": 433.99,
+        "price": 384.900,
+        "was": 433.990,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
       },
+      "extra": {
+        "price": 389.990,
+        "was": 419.990,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-256gb-sage/p/100460144"
+      },
       "sharaf": {
-        "price": 399.99,
+        "price": 399.990,
         "was": 439.989,
         "url": "https://bahrain.sharafdg.com/apple-iphone-17/"
       }
@@ -97,12 +124,17 @@
       "img": "https://media.extra.com/s/aurora/100462499_800/Apple-iPhone-17-Pro-Max%2C-5G%2C-6-9-inch-256GB%2C-Deep-Blue?locale=en-GB,en-*,*",
       "fallback": "📱",
       "lulu": {
-        "price": 464.9,
-        "was": 579.99,
+        "price": 464.900,
+        "was": 579.990,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
       },
+      "extra": {
+        "price": 473.990,
+        "was": 579.990,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-max-5g-6-9-inch-256gb-deep-blue/p/100462499"
+      },
       "sharaf": {
-        "price": 469.99,
+        "price": 469.990,
         "was": 579.986,
         "url": "https://bahrain.sharafdg.com/product/apple-iphone-17-pro-max-256gb-deep-blue-middle-east-version-with-facetime/"
       }
@@ -118,12 +150,17 @@
       "img": "https://pimcdn.sharafdg.com/images/iphone_16_ultramarine_1?1775467568",
       "fallback": "📱",
       "lulu": {
-        "price": 299.9,
+        "price": 299.900,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
       },
+      "extra": {
+        "price": 299.990,
+        "was": 386.990,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-128gb-ultramarine/p/100373238"
+      },
       "sharaf": {
-        "price": 299.99,
+        "price": 299.990,
         "was": 386.991,
         "url": "https://bahrain.sharafdg.com/mobiles-iphone/"
       }
@@ -139,12 +176,12 @@
       "img": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121204-airpods-4-anc.png",
       "fallback": "🎧",
       "lulu": {
-        "price": 79.99,
+        "price": 79.990,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/4-Days-Mega-Offer/c/CPBHN015?page=1"
       },
       "sharaf": {
-        "price": 69.99,
+        "price": 69.990,
         "was": 84.986,
         "url": "https://bahrain.sharafdg.com/c/mobiles_tablets/mobile_accessories/airpods/"
       }
@@ -160,12 +197,17 @@
       "img": "https://www.apple.com/newsroom/images/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/tile/Apple-AirPods-Pro-3-hero-250909-lp.jpg.landing-big_2x.jpg",
       "fallback": "🎧",
       "lulu": {
-        "price": 107.99,
+        "price": 107.990,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/"
       },
+      "extra": {
+        "price": 79.900,
+        "was": 107.990,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-pro-3rd-generation-with-anc-white/p/100470788"
+      },
       "sharaf": {
-        "price": 79.99,
+        "price": 79.990,
         "was": 107.987,
         "url": "https://bahrain.sharafdg.com/apple-airpods-pro-3/"
       }
@@ -179,15 +221,15 @@
       "titleEn": "Apple iPad 11-inch A16 (2025)",
       "specs": "11\" Liquid Retina · A16 Chip · 256GB · Wi-Fi 6",
       "img": "https://www.apple.com/mideast/ipad-11/d/t3/images/overview/hero/en/hero__ecv967jz1y82_large.jpg",
-      "fallback": "📱",
+      "fallback": "📲",
       "lulu": {
-        "price": 226.99,
-        "was": 263.99,
+        "price": 226.990,
+        "was": 263.990,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-11-inch-wi-fi-ipad-a16-bionic-chipset-256-gb-storage-pink-md4p4ab-a/p/2453798/"
       },
       "sharaf": {
-        "price": 224.99,
-        "was": 263.99,
+        "price": 224.990,
+        "was": 263.990,
         "url": "https://bahrain.sharafdg.com/?q=iPad&post_type=product"
       }
     },
@@ -202,8 +244,8 @@
       "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656",
       "fallback": "💻",
       "lulu": {
-        "price": 329.9,
-        "was": 435.0,
+        "price": 329.900,
+        "was": 435.000,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
       },
       "sharaf": {
@@ -223,12 +265,12 @@
       "img": "https://hp.widen.net/content/zhe78h7as0/png/zhe78h7as0.png?w=800&h=600&dpi=72&color=ffffff00",
       "fallback": "💻",
       "lulu": {
-        "price": 249.9,
-        "was": 345.0,
+        "price": 249.900,
+        "was": 345.000,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
       },
       "sharaf": {
-        "price": 344.9,
+        "price": 344.900,
         "was": null,
         "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
       }
@@ -244,8 +286,8 @@
       "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656",
       "fallback": "💻",
       "lulu": {
-        "price": 229.5,
-        "was": 312.99,
+        "price": 229.500,
+        "was": 312.990,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
       },
       "sharaf": {
@@ -265,12 +307,12 @@
       "img": "https://pimcdn.sharafdg.com/images/S600972515_1?1790855655",
       "fallback": "💻",
       "lulu": {
-        "price": 149.99,
+        "price": 149.990,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
       },
       "sharaf": {
-        "price": 219.9,
+        "price": 219.900,
         "was": null,
         "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
       }
@@ -286,12 +328,12 @@
       "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600976310_1?1790855690",
       "fallback": "💻",
       "lulu": {
-        "price": 299.99,
-        "was": 329.99,
+        "price": 299.990,
+        "was": 329.990,
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
       },
       "sharaf": {
-        "price": 309.9,
+        "price": 309.900,
         "was": null,
         "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
       }
