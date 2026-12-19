@@ -6866,5 +6866,79 @@
 </script>
 <!-- === WF_CLEANUP_V3_END === -->
 
+
+<!-- === WF_CHK_COMPLETE_START === -->
+<script id="waffirha-chk-complete-script">
+(function () {
+  function applyCompleteStoresToCheckout() {
+    if (typeof state === 'undefined' || !Array.isArray(state.stores) || !Array.isArray(state.products)) return;
+    var sel = document.getElementById('chk-store-select');
+    if (!sel) return;
+    var keys = Object.keys(state.cart || {}).filter(function (k) { return (state.cart[k] || 0) > 0; });
+    if (!keys.length) return;
+    var en = state.lang === 'en';
+    var byId = {};
+    state.products.forEach(function (p) { if (p && p.id) byId[p.id] = p; });
+
+    var stats = state.stores.map(function (s) {
+      var total = 0;
+      var matched = 0;
+      keys.forEach(function (pid) {
+        var p = byId[pid];
+        var price = (p && p.prices) ? Number(p.prices[s.id] || 0) : 0;
+        if (price > 0) {
+          total += price * state.cart[pid];
+          matched++;
+        }
+      });
+      return { store: s, total: total, matched: matched, complete: matched === keys.length };
+    });
+
+    // Prefer stores that have EVERY item in the basket priced (> 0)
+    var complete = stats.filter(function (x) { return x.complete && x.total > 0; });
+    var chosenList = complete;
+    if (!chosenList.length) {
+      var maxMatched = stats.reduce(function (m, x) { return Math.max(m, x.matched); }, 0);
+      chosenList = stats.filter(function (x) { return x.matched === maxMatched && x.total > 0; });
+    }
+    if (!chosenList.length) return;
+
+    chosenList.sort(function (a, b) { return a.total - b.total; });
+    window._waffirhaCheckoutTotals = chosenList;
+
+    sel.innerHTML = chosenList.map(function (item, idx) {
+      var sName = (typeof getStoreName === 'function')
+        ? getStoreName(item.store)
+        : (en ? (item.store.nameEn || item.store.name) : item.store.name);
+      var tag = idx === 0
+        ? (en ? ' ⭐ (Cheapest)' : ' ⭐ (الأرخص · ترشيح)')
+        : '';
+      var partialNote = !item.complete
+        ? (en ? ' (' + item.matched + '/' + keys.length + ' items)' : ' (' + item.matched + ' من ' + keys.length + ' أغراض)')
+        : '';
+      return '<option value="' + item.store.id + '">'
+        + sName + ' — ' + Number(item.total).toFixed(3) + (en ? ' BHD' : ' د.ب')
+        + partialNote + tag + '</option>';
+    }).join('');
+
+    var pickId = (state.selectedStoreId && chosenList.some(function (x) { return x.store.id === state.selectedStoreId; }))
+      ? state.selectedStoreId
+      : chosenList[0].store.id;
+    sel.value = pickId;
+    if (typeof window.renderCheckoutStoreSummary === 'function') {
+      window.renderCheckoutStoreSummary(pickId);
+    }
+  }
+
+  var chkBtn = document.getElementById('btn-open-checkout');
+  if (chkBtn) {
+    chkBtn.addEventListener('click', function () {
+      setTimeout(applyCompleteStoresToCheckout, 120);
+    });
+  }
+})();
+</script>
+<!-- === WF_CHK_COMPLETE_END === -->
+
 </body>
 </html>
