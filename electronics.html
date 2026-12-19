@@ -17,7 +17,6 @@
       --brand-dark: #047857;
       --warn-bg: #fff7ed;
       --warn-ink: #9a3412;
-      --gold: #d97706;
     }
     * { box-sizing: border-box; }
     body {
@@ -45,24 +44,10 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
-    .brand strong {
-      font-size: 17px;
-      color: var(--brand-dark);
-      line-height: 1.2;
-    }
-    .brand span {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .hdr-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .brand { display: flex; flex-direction: column; }
+    .brand strong { font-size: 17px; color: var(--brand-dark); line-height: 1.2; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .hdr-actions { display: flex; gap: 8px; align-items: center; }
     .pill-link, .lang-btn {
       text-decoration: none;
       border: 1px solid var(--line);
@@ -79,11 +64,7 @@
       border-color: var(--mint-border);
       color: var(--brand-dark);
     }
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px 14px 0;
-    }
+    main { max-width: 720px; margin: 0 auto; padding: 16px 14px 0; }
     .hero {
       background: linear-gradient(135deg, #065f46, #059669);
       color: #fff;
@@ -92,16 +73,8 @@
       margin-bottom: 14px;
       box-shadow: 0 10px 24px rgba(5, 150, 105, 0.16);
     }
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      line-height: 1.3;
-    }
-    .hero p {
-      margin: 0;
-      font-size: 13.5px;
-      opacity: 0.92;
-    }
+    .hero h1 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; }
+    .hero p { margin: 0; font-size: 13.5px; opacity: 0.92; }
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -115,21 +88,9 @@
       padding: 10px 8px;
       text-align: center;
     }
-    .stat strong {
-      display: block;
-      font-size: 16px;
-      color: var(--brand-dark);
-    }
-    .stat span {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .stat strong { display: block; font-size: 16px; color: var(--brand-dark); }
+    .stat span { font-size: 11.5px; color: var(--muted); }
+    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .search {
       width: 100%;
       border: 1px solid var(--line);
@@ -140,15 +101,8 @@
       color: var(--ink);
       outline: none;
     }
-    .search:focus {
-      border-color: var(--brand);
-    }
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
+    .search:focus { border-color: var(--brand); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
     .chip {
       border: 1px solid var(--line);
       background: #fff;
@@ -160,16 +114,8 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .chip.active {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #fff;
-    }
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
     .item {
       background: var(--card);
       border: 1px solid var(--line);
@@ -177,39 +123,53 @@
       padding: 14px;
       box-shadow: 0 4px 16px rgba(18, 33, 26, 0.04);
     }
+    .item-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 4px;
+      font-size: 28px;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .head-info { flex: 1; min-width: 0; }
     .item-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
     }
-    .item-title {
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0;
-      line-height: 1.35;
-    }
+    .item-title { font-size: 14.5px; font-weight: 800; margin: 0; line-height: 1.35; }
     .badge {
       background: var(--mint);
       color: var(--brand-dark);
       border: 1px solid var(--mint-border);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11.5px;
+      padding: 3px 9px;
+      font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
     }
-    .specs {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin: 0 0 12px;
-    }
-    .compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .specs { font-size: 12px; color: var(--muted); margin: 0; }
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .store-box {
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -219,10 +179,7 @@
       flex-direction: column;
       gap: 3px;
     }
-    .store-box.win {
-      background: var(--mint);
-      border-color: var(--mint-border);
-    }
+    .store-box.win { background: var(--mint); border-color: var(--mint-border); }
     .store-name {
       font-size: 12px;
       font-weight: 700;
@@ -232,29 +189,11 @@
       align-items: center;
       gap: 4px;
     }
-    .store-box.win .store-name {
-      color: var(--brand-dark);
-    }
-    .price {
-      font-size: 17px;
-      font-weight: 900;
-      color: var(--ink);
-    }
-    .store-box.win .price {
-      color: var(--brand-dark);
-    }
-    .was {
-      font-size: 11.5px;
-      color: #94a3b8;
-      text-decoration: line-through;
-    }
-    .go {
-      margin-top: 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--brand-dark);
-      text-decoration: none;
-    }
+    .store-box.win .store-name { color: var(--brand-dark); }
+    .price { font-size: 17px; font-weight: 900; color: var(--ink); }
+    .store-box.win .price { color: var(--brand-dark); }
+    .was { font-size: 11.5px; color: #94a3b8; text-decoration: line-through; }
+    .go { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--brand-dark); text-decoration: none; }
     .note {
       margin-top: 18px;
       background: var(--warn-bg);
@@ -324,45 +263,55 @@
       {
         id: 'hp-15-fc0065ne',
         brand: 'hp',
-        titleAr: 'لابتوب HP 15 (موديل 15-fc0065ne)',
-        titleEn: 'HP 15 Laptop (15-fc0065ne)',
+        titleAr: 'لابتوب HP 15',
+        model: '15-fc0065ne',
+        titleEn: 'HP 15 Laptop',
         specs: 'AMD Ryzen 7 · 16GB RAM · 512GB SSD · 15.6" · Windows 11',
+        img: 'https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656',
         lulu: { price: 329.900, was: 435.000, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' },
         sharaf: { price: 434.899, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' }
       },
       {
         id: 'hp-ai-15-fd2038ne',
         brand: 'hp',
-        titleAr: 'لابتوب HP AI 15 (موديل 15-fd2038ne)',
-        titleEn: 'HP AI 15 Laptop (15-fd2038ne)',
+        titleAr: 'لابتوب HP AI 15',
+        model: '15-fd2038ne',
+        titleEn: 'HP AI 15 Laptop',
         specs: 'Intel Core Ultra 5 · 8GB RAM · 512GB SSD · 15.6" FHD',
+        img: 'https://hp.widen.net/content/zhe78h7as0/png/zhe78h7as0.png?w=800&h=600&dpi=72&color=ffffff00',
         lulu: { price: 249.900, was: 345.000, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' },
         sharaf: { price: 344.900, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' }
       },
       {
         id: 'hp-15-fc0070ne',
         brand: 'hp',
-        titleAr: 'لابتوب HP 15 (موديل 15-fc0070ne)',
-        titleEn: 'HP 15 Laptop (15-fc0070ne)',
+        titleAr: 'لابتوب HP 15',
+        model: '15-fc0070ne',
+        titleEn: 'HP 15 Laptop',
         specs: 'AMD Ryzen 5-7530U · 8GB RAM · 512GB SSD · 15.6" FHD',
+        img: 'https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656',
         lulu: { price: 229.500, was: 312.990, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' },
         sharaf: { price: 312.901, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' }
       },
       {
         id: 'asus-go-15',
         brand: 'asus',
-        titleAr: 'لابتوب Asus Vivobook Go 15 (E1504TA)',
-        titleEn: 'Asus Vivobook Go 15 (E1504TA-BQ225WS)',
+        titleAr: 'لابتوب Asus Vivobook Go 15',
+        model: 'E1504TA-BQ225WS',
+        titleEn: 'Asus Vivobook Go 15',
         specs: 'Intel N150 · 8GB RAM · 128GB · 15.6" · Windows 11',
+        img: 'https://pimcdn.sharafdg.com/images/S600972515_1?1790855655',
         lulu: { price: 149.990, was: null, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' },
         sharaf: { price: 219.900, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' }
       },
       {
         id: 'lenovo-slim3-15abr8',
         brand: 'lenovo',
-        titleAr: 'لابتوب Lenovo IdeaPad Slim 3 (82XM0188AX)',
-        titleEn: 'Lenovo IdeaPad Slim 3 15ABR8 (82XM0188AX)',
+        titleAr: 'لابتوب Lenovo IdeaPad Slim 3',
+        model: '82XM0188AX',
+        titleEn: 'Lenovo IdeaPad Slim 3 15ABR8',
         specs: 'AMD Ryzen 7-5825U · 16GB RAM · 512GB SSD · Windows 11',
+        img: 'https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600976310_1?1790855690',
         lulu: { price: 299.990, was: 329.990, url: 'https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/' },
         sharaf: { price: 309.900, was: null, url: 'https://bahrain.sharafdg.com/ar/c/computing/laptops/' }
       }
@@ -406,7 +355,7 @@
         .filter(it => {
           if (filter === 'big' && it.diff < 50) return false;
           if (['hp', 'lenovo', 'asus'].includes(filter) && it.brand !== filter) return false;
-          if (q && !(it.titleAr + ' ' + it.titleEn + ' ' + it.specs).toLowerCase().includes(q)) return false;
+          if (q && !(it.titleAr + ' ' + it.titleEn + ' ' + it.model + ' ' + it.specs).toLowerCase().includes(q)) return false;
           return true;
         })
         .sort((a, b) => b.diff - a.diff);
@@ -414,17 +363,26 @@
       document.getElementById('statCount').textContent = filtered.length;
       const listEl = document.getElementById('cardsList');
       listEl.innerHTML = filtered.map(it => {
-        const title = isAr ? it.titleAr : it.titleEn;
+        const title = isAr
+          ? `${it.titleAr} (<span dir="ltr">${it.model}</span>)`
+          : `${it.titleEn} (${it.model})`;
         const badgeText = isAr ? `وفر ${fmt(it.diff)}` : `Save ${fmt(it.diff)}`;
         const lWin = it.win === 'lulu';
         const sWin = it.win === 'sharaf';
         return `
           <article class="item">
-            <div class="item-top">
-              <h2 class="item-title">${title}</h2>
-              <span class="badge">${badgeText}</span>
+            <div class="item-head">
+              <div class="thumb">
+                <img src="${it.img}" alt="${it.titleEn}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML='💻'" />
+              </div>
+              <div class="head-info">
+                <div class="item-top">
+                  <h2 class="item-title">${title}</h2>
+                  <span class="badge">${badgeText}</span>
+                </div>
+                <p class="specs" dir="ltr" style="text-align:${isAr ? 'right' : 'left'}">${it.specs}</p>
+              </div>
             </div>
-            <p class="specs">${it.specs}</p>
             <div class="compare">
               <div class="store-box ${lWin ? 'win' : ''}">
                 <div class="store-name">
