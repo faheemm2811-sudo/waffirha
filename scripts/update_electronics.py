@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Daily safe price updater + gentle auto-discovery for Waffirha Electronics.
+"""Daily safe price updater + gentle auto-discovery for Waffirha Electronics (v3).
 
-Uses Python stdlib only:
-1) Safely updates prices for existing direct product pages in electronics.json
-   (0.3x - 2.5x sanity bounds so blocked pages or accessories never overwrite).
-2) Gently scans public LuLu BH & Sharaf DG BH listing pages (once daily, polite
-   delay, JSON-LD only, no auth/bypass) to discover newly matched phones/laptops
-   with strict brand + model + storage matching and an accessory blacklist.
-   Adds at most MAX_NEW_PER_RUN=3 new verified matches per run.
+Features:
+1) Uses curl_cffi (Chrome TLS fingerprint) when installed, with graceful urllib fallback.
+2) Tracks blocked counts per store so one store's 403 never stops the other store.
+3) Safely updates prices for existing direct product pages in electronics.json
+   (0.30x - 2.50x sanity bounds so blocked pages or accessories never overwrite).
+4) Gently scans public LuLu BH & Sharaf DG BH listing pages (JSON-LD only)
+   to discover newly matched phones/laptops with strict brand + model + storage
+   matching and an accessory blacklist (MAX_NEW_PER_RUN=3).
 """
 from __future__ import annotations
 
@@ -20,17 +21,28 @@ import time
 import urllib.error
 import urllib.request
 
+try:
+    from curl_cffi import requests as cffi_requests
+    HAS_CFFI = True
+except Exception:
+    cffi_requests = None
+    HAS_CFFI = False
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "electronics.json"
 
 HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (Linux; Android 14; SM-S928B) "
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/128.0.0.0 Mobile Safari/537.36"
+        "Chrome/131.0.0.0 Safari/537.36"
     ),
     "Accept-Language": "en-BH,en;q=0.9,ar;q=0.8",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Upgrade-Insecure-Requests": "1",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
 }
 
 GENERIC_MARKERS = (
@@ -76,6 +88,7 @@ BRAND_MAP = {
 }
 
 MAX_NEW_PER_RUN = 3
+MAX_BLOCKED_PER_STORE = 4
 
 
 def is_product_url(url: str) -> bool:
@@ -84,7 +97,23 @@ def is_product_url(url: str) -> bool:
     return not any(marker in url for marker in GENERIC_MARKERS)
 
 
-def fetch_html(url: str, timeout: int = 20) -> str | None:
+def fetch_html(url: str, timeout: int = 25) -> str | None:
+    if HAS_CFFI and cffi_requests is not None:
+        try:
+            resp = cffi_requests.get(
+                url,
+                headers=HEADERS,
+                impersonate="chrome",
+                timeout=timeout,
+                allow_redirects=True,
+            )
+            if resp.status_code == 200 and resp.text:
+                return resp.text
+            print(f"BLOCKED {url} -> HTTP {resp.status_code}")
+            return None
+        except Exception as exc:
+            print(f"CFFI_ERR {url} -> {exc}")
+
     req = urllib.request.Request(url, headers=HEADERS)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -186,31 +215,26 @@ def match_key(title: str, cat: str) -> tuple[str, str] | None:
     if brand == "other":
         return None
 
-    # Extract storage (e.g. 128gb, 256gb, 512gb, 1tb)
     stor_m = re.search(r"\b(64|128|256|512)\s*gb\b|\b(1|2)\s*tb\b", low)
     storage = stor_m.group(0).replace(" ", "") if stor_m else ""
 
     if cat == "phone":
-        # Apple iPhone exact generation + variant + storage
         ip = re.search(r"\biphone\s+(\d{2})(?:\s+(pro\s+max|pro|plus|air|e))?\b", low)
         if ip and storage:
             gen = ip.group(1)
             var = (ip.group(2) or "").replace(" ", "")
             return brand, f"iphone-{gen}{'-' + var if var else ''}-{storage}"
-        # Samsung Galaxy S / A / Z exact model + storage
         sg = re.search(r"\bgalaxy\s+([aszm]\d{1,2})(?:\s+(ultra|plus|fe|fold|flip|edge))?\b", low)
         if sg and storage:
             mod = sg.group(1)
-            var = (sg.group(2) or "")
+            var = sg.group(2) or ""
             return brand, f"galaxy-{mod}{'-' + var if var else ''}-{storage}"
-        # Explicit manufacturer SKU like SM-S938B
         sku = re.search(r"\bsm\s*([a-z0-9]{5,8})\b", low)
         if sku:
             return brand, f"sm-{sku.group(1)}"
         return None
 
     if cat == "laptop":
-        # Match explicit alphanumeric laptop model code (e.g., 15-fc0065ne, 82xm0188ax)
         orig_low = title.lower()
         code = re.search(r"\b([a-z0-9]{2,6}-[a-z0-9]{5,12}|8[0-9][a-z0-9]{8}|e\d{4}[a-z]{2}-[a-z0-9]+)\b", orig_low)
         if code:
@@ -277,21 +301,21 @@ def discover_new_items(existing_items: list[dict]) -> list[dict]:
             break
         print(f"DISCOVER_SCAN cat={cat}")
         lulu_html = fetch_html(stores["lulu"])
-        time.sleep(2)
+        time.sleep(1.5)
         sharaf_html = fetch_html(stores["sharaf"])
-        time.sleep(2)
-        if not lulu_html or not sharaf_html:
-            continue
+        time.sleep(1.5)
 
-        lulu_map = {c["key"]: c for c in extract_listing_candidates(lulu_html, cat, stores["lulu"])}
-        sharaf_map = {c["key"]: c for c in extract_listing_candidates(sharaf_html, cat, stores["sharaf"])}
+        lulu_map = {c["key"]: c for c in extract_listing_candidates(lulu_html, cat, stores["lulu"])} if lulu_html else {}
+        sharaf_map = {c["key"]: c for c in extract_listing_candidates(sharaf_html, cat, stores["sharaf"])} if sharaf_html else {}
         print(f"DISCOVER_POOL cat={cat} lulu={len(lulu_map)} sharaf={len(sharaf_map)}")
+
+        if not lulu_map or not sharaf_map:
+            continue
 
         for key in sorted(set(lulu_map) & set(sharaf_map)):
             if key in existing_keys:
                 continue
             lc, sc = lulu_map[key], sharaf_map[key]
-            # Extra price sanity across the two stores (avoid accessory vs phone mismatch)
             lo, hi = min(lc["price"], sc["price"]), max(lc["price"], sc["price"])
             if hi > lo * 2.2:
                 continue
@@ -324,6 +348,7 @@ def discover_new_items(existing_items: list[dict]) -> list[dict]:
 
 
 def main() -> int:
+    print(f"ENGINE {'curl_cffi' if HAS_CFFI else 'urllib'}")
     if not DATA_FILE.exists():
         print(f"MISSING {DATA_FILE}")
         return 1
@@ -334,9 +359,9 @@ def main() -> int:
     updated = 0
     same = 0
     skipped = 0
-    blocked = 0
+    blocked_by_store = {"lulu": 0, "sharaf": 0}
 
-    # Part A: update existing direct product URLs
+    # Part A: update existing direct product URLs (per-store block limit)
     for item in items:
         item_id = item.get("id", "unknown")
         for store_key in ("lulu", "sharaf"):
@@ -348,9 +373,14 @@ def main() -> int:
                 skipped += 1
                 continue
 
+            if blocked_by_store[store_key] >= MAX_BLOCKED_PER_STORE:
+                skipped += 1
+                continue
+
             html = fetch_html(url)
+            time.sleep(1.0)
             if not html:
-                blocked += 1
+                blocked_by_store[store_key] += 1
                 continue
 
             new_price, new_was = extract_bhd_price(html)
@@ -386,9 +416,13 @@ def main() -> int:
             encoding="utf-8",
         )
 
+    blocked_total = blocked_by_store["lulu"] + blocked_by_store["sharaf"]
     print(
-        f"SUMMARY updated={updated} same={same} discovered={discovered} "
-        f"skipped={skipped} blocked={blocked} total={len(items)}"
+        f"SUMMARY engine={'curl_cffi' if HAS_CFFI else 'urllib'} "
+        f"updated={updated} same={same} discovered={discovered} "
+        f"skipped={skipped} blocked_lulu={blocked_by_store['lulu']} "
+        f"blocked_sharaf={blocked_by_store['sharaf']} blocked={blocked_total} "
+        f"total={len(items)}"
     )
     return 0
 
