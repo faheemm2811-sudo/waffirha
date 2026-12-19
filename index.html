@@ -6525,5 +6525,228 @@
 
 
   <script src="./magazine.js?v=1"></script>
+
+<!-- === WF_CART_V2_START === -->
+<style id="waffirha-cart-v2-style">
+  #best-store-card {
+    background: #ECFDF5 !important;
+    border: 1.5px solid #6EE7B7 !important;
+    color: #0F172A !important;
+    border-radius: 18px !important;
+    padding: 14px !important;
+  }
+  #best-store-card h4 { color: #064E3B !important; }
+  html.waffirha-dark #best-store-card {
+    background: rgba(6, 78, 59, 0.35) !important;
+    border-color: rgba(52, 211, 153, 0.5) !important;
+    color: #FFFFFF !important;
+  }
+  html.waffirha-dark #best-store-card h4 { color: #FFFFFF !important; }
+  #bulletin-list button[onclick*="adjBulletinCartQty"][onclick*=", 1)"] {
+    background: #059669 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+  }
+  #floating-cart-bar {
+    background: linear-gradient(90deg, #4C1D95 0%, #6D28D9 100%) !important;
+    color: #FFFFFF !important;
+    border: 1.5px solid #F5B82E !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28) !important;
+  }
+</style>
+<script id="waffirha-cart-v2-script">
+(function () {
+  function isEnLang() {
+    return typeof state !== 'undefined' && state.lang === 'en';
+  }
+  function fmt(v) {
+    return typeof formatPrice === 'function' ? formatPrice(v) : (Number(v || 0).toFixed(3) + ' د.ب');
+  }
+  function getComp() {
+    return typeof calculateComparison === 'function' ? calculateComparison() : null;
+  }
+  function getActiveStore(comp) {
+    if (!comp || !comp.all) return comp ? comp.best : null;
+    if (typeof state !== 'undefined' && state.selectedStoreId) {
+      var found = comp.all.find(function (s) { return s.id === state.selectedStoreId; });
+      if (found) return found;
+    }
+    return comp.best;
+  }
+
+  window.selectCartStore = function (storeId) {
+    if (typeof state === 'undefined') return;
+    state.selectedStoreId = storeId || null;
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderCart === 'function') renderCart();
+    if (typeof updateFloatingCartBar === 'function') updateFloatingCartBar();
+    var sObj = storeId ? state.stores.find(function (x) { return x.id === storeId; }) : null;
+    if (typeof showToast === 'function') {
+      showToast(sObj
+        ? (isEnLang() ? ('Selected: ' + (sObj.nameEn || sObj.name)) : ('تم اختيار: ' + sObj.name + ' ✓'))
+        : (isEnLang() ? 'Switched back to cheapest store' : 'تم الرجوع لأرخص متجر ✓'));
+    }
+  };
+
+  function paintFloatingBar() {
+    var bar = document.getElementById('floating-cart-bar');
+    if (!bar || typeof state === 'undefined') return;
+    var curView = state.activeView || 'shop';
+    var hideViews = ['cart', 'checkout', 'tracking', 'driver', 'admin', 'deals'];
+    if (hideViews.indexOf(curView) !== -1) {
+      bar.classList.add('hidden');
+      return;
+    }
+    var entries = Object.entries(state.cart || {}).filter(function (kv) { return kv[1] > 0; });
+    var customQty = Array.isArray(state.customItems)
+      ? state.customItems.reduce(function (s, c) { return s + (c.qty || 1); }, 0)
+      : 0;
+    var totalQty = entries.reduce(function (s, kv) { return s + kv[1]; }, 0) + customQty;
+    if (totalQty <= 0) {
+      bar.classList.add('hidden');
+      return;
+    }
+    var cntEl = document.getElementById('floating-cart-count');
+    var sumEl = document.getElementById('floating-cart-summary');
+    var ctaEl = document.getElementById('floating-cart-cta');
+    var en = isEnLang();
+    if (cntEl) cntEl.textContent = String(totalQty);
+    if (ctaEl) ctaEl.textContent = en ? 'View Basket →' : 'عرض السلة ←';
+    var comp = entries.length ? getComp() : null;
+    var chosen = getActiveStore(comp);
+    if (sumEl) {
+      if (chosen) {
+        var stName = en ? (chosen.nameEn || chosen.name) : chosen.name;
+        sumEl.textContent = en
+          ? (fmt(chosen.total) + ' · ' + stName)
+          : ('الإجمالي: ' + fmt(chosen.total) + ' · ' + stName);
+      } else {
+        sumEl.textContent = en ? (totalQty + ' items in your basket') : ('في سلتك ' + totalQty + ' أغراض');
+      }
+    }
+    bar.classList.remove('hidden');
+  }
+  window.updateFloatingCartBar = paintFloatingBar;
+
+  function paintCartCardAndList() {
+    var comp = getComp();
+    if (!comp || !comp.best) return;
+    var en = isEnLang();
+    var isDark = document.documentElement.classList.contains('waffirha-dark');
+    var active = getActiveStore(comp);
+    var isBest = active.id === comp.best.id;
+    var saveVsWorst = Math.max(0, comp.worst.total - active.total);
+    var diffVsBest = Math.max(0, active.total - comp.best.total);
+    var card = document.getElementById('best-store-card');
+    if (card) {
+      var subCol = isDark ? '#A7F3D0' : '#047857';
+      var valCol = isDark ? '#FFFFFF' : '#0F172A';
+      var feeCol = isDark ? '#FDE68A' : '#B45309';
+      var backBtn = !isBest
+        ? '<button type="button" onclick="selectCartStore(null)" style="margin-top:6px;background:#FFFFFF;border:1px solid #10B981;color:#047857;font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;cursor:pointer;">'
+          + (en ? '↩ Switch to cheapest' : '↩ الرجوع للأرخص') + ' (' + fmt(comp.best.total) + ')</button>'
+        : '';
+      var badgeBg = isBest ? '#F5B82E' : '#5B21B6';
+      var badgeFg = isBest ? '#1E1B4B' : '#FFFFFF';
+      var badgeTxt = isBest
+        ? ('👑 ' + (en ? 'Cheapest Today' : 'الأرخص لسلتك اليوم'))
+        : (en ? '✅ Your Selected Store' : '✅ اختيارك الحر');
+      var diffPill = isBest
+        ? '<span style="background:#059669;color:#FFFFFF;font-weight:900;padding:4px 10px;border-radius:999px;font-size:11px;">▼ '
+          + (en ? ('Save ' + fmt(saveVsWorst) + ' vs ' + comp.worst.name) : ('توفر ' + fmt(saveVsWorst) + ' مقارنة بـ ' + comp.worst.name + ' (' + fmt(comp.worst.total) + ')'))
+          + '</span>'
+        : '<span style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;font-weight:800;padding:4px 10px;border-radius:999px;font-size:11px;">'
+          + (en ? ('+' + fmt(diffVsBest) + ' vs cheapest') : ('يزيد ' + fmt(diffVsBest) + ' عن الأرخص (' + comp.best.name + ')'))
+          + '</span>';
+      card.innerHTML =
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">'
+        + '<div>'
+        + '<span style="display:inline-flex;align-items:center;gap:4px;background:' + badgeBg + ';color:' + badgeFg + ';font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;margin-bottom:6px;">' + badgeTxt + '</span>'
+        + '<h4 style="margin:0;font-size:18px;font-weight:900;line-height:1.25;">' + (en ? (active.nameEn || active.name) : active.name) + '</h4>'
+        + backBtn
+        + '</div>'
+        + '<div style="text-align:' + (en ? 'right' : 'left') + ';">'
+        + '<div style="font-size:11px;font-weight:700;color:' + subCol + ';">' + (en ? 'Est. Total' : 'الإجمالي التقديري') + '</div>'
+        + '<div style="font-size:21px;font-weight:900;color:' + valCol + ';">' + fmt(active.total) + '</div>'
+        + '<div style="font-size:10.5px;font-weight:800;color:' + feeCol + ';">' + (en ? '+ 2.500 BHD est. driver fee' : '+ 2.500 د.ب أجرة المندوب التقديرية') + '</div>'
+        + '</div>'
+        + '</div>'
+        + '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #A7F3D0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">'
+        + diffPill
+        + '</div>';
+    }
+
+    var listEl = document.getElementById('other-stores-list');
+    if (listEl) {
+      var others = comp.all.filter(function (s) { return s.id !== active.id; });
+      var showAll = !!window.__showAllOtherStores;
+      var visible = showAll ? others : others.slice(0, 3);
+      var extra = Math.max(0, others.length - 3);
+      var hintCol = isDark ? '#CBD5E1' : '#475569';
+      var rowBg = isDark ? '#1E1B2E' : '#FFFFFF';
+      var rowFg = isDark ? '#F8FAFC' : '#0F172A';
+      var html = '<div style="font-size:11px;color:' + hintCol + ';margin-bottom:5px;font-weight:700;">'
+        + (en ? 'Tap any supermarket to choose it instead:' : 'اضغط على أي سوبرماركت إذا تفضّل تختاره بدل الحالي:')
+        + '</div>';
+      visible.forEach(function (s) {
+        var diff = s.total - comp.best.total;
+        var isRowBest = Math.abs(diff) < 0.001;
+        var sName = en ? (s.nameEn || s.name) : s.name;
+        html += '<button type="button" onclick="selectCartStore(\'' + s.id + '\')" style="width:100%;display:flex;align-items:center;justify-content:space-between;text-align:inherit;cursor:pointer;background:' + rowBg + ';border:1px solid ' + (isRowBest ? '#10B981' : '#CBD5E1') + ';border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:6px;color:' + rowFg + ';">'
+          + '<span style="font-weight:800;">' + sName + (isRowBest ? ' <span style="background:#FEF3C7;color:#92400E;font-size:10px;padding:1px 6px;border-radius:999px;font-weight:900;">👑 الأرخص</span>' : '') + '</span>'
+          + '<span style="display:flex;align-items:center;gap:7px;flex-shrink:0;">'
+          + '<span style="font-weight:900;">' + fmt(s.total) + '</span>'
+          + (isRowBest ? '' : '<span style="font-size:11px;font-weight:800;color:#BE123C;">+' + fmt(diff) + '</span>')
+          + '<span style="font-size:10.5px;font-weight:800;color:#5B21B6;background:#F3E8FF;padding:2px 7px;border-radius:8px;">' + (en ? 'Pick' : 'اختر') + '</span>'
+          + '</span></button>';
+      });
+      if (extra > 0) {
+        html += '<button type="button" onclick="toggleOtherStoresList()" style="width:100%;margin-top:2px;padding:9px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #CBD5E1;color:#334155;font-size:12px;font-weight:800;cursor:pointer;">'
+          + (showAll ? (en ? 'Hide extra supermarkets ▴' : 'إخفاء باقي السوبرماركتات ▴') : (en ? ('Show ' + extra + ' more supermarkets ▾') : ('عرض باقي السوبرماركتات (' + extra + ') ▾')))
+          + '</button>';
+      }
+      listEl.innerHTML = html;
+    }
+  }
+
+  window.renderOtherStoresList = paintCartCardAndList;
+
+  if (typeof window.renderCart === 'function') {
+    var origRenderCart = window.renderCart;
+    window.renderCart = function () {
+      origRenderCart.apply(this, arguments);
+      try { paintCartCardAndList(); paintFloatingBar(); } catch (e) {}
+    };
+  }
+  if (typeof window.setActiveView === 'function') {
+    var origSetView = window.setActiveView;
+    window.setActiveView = function () {
+      origSetView.apply(this, arguments);
+      try { paintFloatingBar(); } catch (e) {}
+    };
+  }
+
+  var chkBtn = document.getElementById('btn-open-checkout');
+  if (chkBtn) {
+    chkBtn.addEventListener('click', function () {
+      setTimeout(function () {
+        if (typeof state !== 'undefined' && state.selectedStoreId) {
+          var sel = document.getElementById('chk-store-select');
+          if (sel && sel.querySelector('option[value="' + state.selectedStoreId + '"]')) {
+            sel.value = state.selectedStoreId;
+            if (typeof window.renderCheckoutStoreSummary === 'function') {
+              window.renderCheckoutStoreSummary(state.selectedStoreId);
+            }
+          }
+        }
+      }, 30);
+    });
+  }
+
+  setTimeout(function () { try { paintFloatingBar(); } catch (e) {} }, 250);
+})();
+</script>
+<!-- === WF_CART_V2_END === -->
+
 </body>
 </html>
