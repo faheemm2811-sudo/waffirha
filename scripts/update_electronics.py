@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Daily safe price updater for Waffirha Electronics (LuLu BH & Sharaf DG BH).
+"""Daily safe price updater + gentle auto-discovery for Waffirha Electronics.
 
-Uses Python stdlib only. Only updates direct product pages (skips generic
-category/search pages) and only accepts sane BHD prices (0.3x - 2.5x old price)
-so blocked responses or accessories never overwrite verified prices.
+Uses Python stdlib only:
+1) Safely updates prices for existing direct product pages in electronics.json
+   (0.3x - 2.5x sanity bounds so blocked pages or accessories never overwrite).
+2) Gently scans public LuLu BH & Sharaf DG BH listing pages (once daily, polite
+   delay, JSON-LD only, no auth/bypass) to discover newly matched phones/laptops
+   with strict brand + model + storage matching and an accessory blacklist.
+   Adds at most MAX_NEW_PER_RUN=3 new verified matches per run.
 """
 from __future__ import annotations
 
@@ -12,6 +16,7 @@ import json
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -35,7 +40,42 @@ GENERIC_MARKERS = (
     "/mobiles-iphone/",
     "/c/computing/laptops/",
     "/apple-iphone-17/",
+    "/c/mobiles_tablets/",
+    "/4-Days-Mega-Offer/",
 )
+
+DISCOVERY_PAGES = {
+    "phone": {
+        "lulu": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/",
+        "sharaf": "https://bahrain.sharafdg.com/c/mobiles_tablets/mobiles/",
+    },
+    "laptop": {
+        "lulu": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/",
+        "sharaf": "https://bahrain.sharafdg.com/c/computing/laptops/",
+    },
+}
+
+ACCESSORY_WORDS = (
+    "case", "cover", "charger", "adapter", "cable", "protector", "glass",
+    "tempered", "strap", "band", "bag", "sleeve", "backpack", "stand",
+    "holder", "dock", "hub", "mouse", "keyboard", "power bank", "skin",
+    "folio", "pencil", "stylus", "cleaner", "mount", "wallet", "ring",
+)
+
+BRAND_MAP = {
+    "apple": ("iphone", "ipad", "airpods", "macbook", "apple"),
+    "samsung": ("samsung", "galaxy"),
+    "hp": ("hp ", "hewlett"),
+    "lenovo": ("lenovo", "ideapad", "thinkpad", "yoga"),
+    "asus": ("asus", "vivobook", "zenbook", "rog"),
+    "xiaomi": ("xiaomi", "redmi", "poco"),
+    "honor": ("honor",),
+    "huawei": ("huawei", "matepad"),
+    "dell": ("dell", "inspiron", "xps", "latitude"),
+    "acer": ("acer", "aspire", "nitro"),
+}
+
+MAX_NEW_PER_RUN = 3
 
 
 def is_product_url(url: str) -> bool:
@@ -76,8 +116,7 @@ def _walk_jsonld(obj):
             yield from _walk_jsonld(el)
 
 
-def extract_bhd_price(html: str) -> tuple[float | None, float | None]:
-    # 1) JSON-LD offers
+def _iter_jsonld_blocks(html: str):
     for match in re.finditer(
         r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
         html,
@@ -85,9 +124,13 @@ def extract_bhd_price(html: str) -> tuple[float | None, float | None]:
     ):
         blob = match.group(1).strip()
         try:
-            data = json.loads(blob)
+            yield json.loads(blob)
         except json.JSONDecodeError:
             continue
+
+
+def extract_bhd_price(html: str) -> tuple[float | None, float | None]:
+    for data in _iter_jsonld_blocks(html):
         for node in _walk_jsonld(data):
             if str(node.get("@type", "")).lower() in ("offer", "aggregateoffer"):
                 price = _to_float(node.get("price") or node.get("lowPrice"))
@@ -95,7 +138,6 @@ def extract_bhd_price(html: str) -> tuple[float | None, float | None]:
                     was = _to_float(node.get("highPrice"))
                     return price, was
 
-    # 2) OpenGraph / product meta tags
     meta_patterns = [
         r'<meta[^>]+property=["\']product:price:amount["\'][^>]+content=["\']([\d.,]+)["\']',
         r'<meta[^>]+content=["\']([\d.,]+)["\'][^>]+property=["\']product:price:amount["\']',
@@ -109,7 +151,6 @@ def extract_bhd_price(html: str) -> tuple[float | None, float | None]:
             if p:
                 return p, None
 
-    # 3) Explicit BHD text fallback
     m = re.search(r"\bBHD\s*([\d,]+\.\d{2,3})\b", html, flags=re.IGNORECASE)
     if m:
         p = _to_float(m.group(1))
@@ -125,6 +166,163 @@ def sane_price(new_price: float, old_price: float) -> bool:
     return (old_price * 0.30) <= new_price <= (old_price * 2.50)
 
 
+def detect_brand(title_lower: str) -> str:
+    for brand, keys in BRAND_MAP.items():
+        if any(k in title_lower for k in keys):
+            return brand
+    return "other"
+
+
+def is_accessory(title_lower: str) -> bool:
+    return any(w in title_lower for w in ACCESSORY_WORDS)
+
+
+def match_key(title: str, cat: str) -> tuple[str, str] | None:
+    """Strict canonical key to match the exact same device across two stores."""
+    low = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+    if is_accessory(low):
+        return None
+    brand = detect_brand(low)
+    if brand == "other":
+        return None
+
+    # Extract storage (e.g. 128gb, 256gb, 512gb, 1tb)
+    stor_m = re.search(r"\b(64|128|256|512)\s*gb\b|\b(1|2)\s*tb\b", low)
+    storage = stor_m.group(0).replace(" ", "") if stor_m else ""
+
+    if cat == "phone":
+        # Apple iPhone exact generation + variant + storage
+        ip = re.search(r"\biphone\s+(\d{2})(?:\s+(pro\s+max|pro|plus|air|e))?\b", low)
+        if ip and storage:
+            gen = ip.group(1)
+            var = (ip.group(2) or "").replace(" ", "")
+            return brand, f"iphone-{gen}{'-' + var if var else ''}-{storage}"
+        # Samsung Galaxy S / A / Z exact model + storage
+        sg = re.search(r"\bgalaxy\s+([aszm]\d{1,2})(?:\s+(ultra|plus|fe|fold|flip|edge))?\b", low)
+        if sg and storage:
+            mod = sg.group(1)
+            var = (sg.group(2) or "")
+            return brand, f"galaxy-{mod}{'-' + var if var else ''}-{storage}"
+        # Explicit manufacturer SKU like SM-S938B
+        sku = re.search(r"\bsm\s*([a-z0-9]{5,8})\b", low)
+        if sku:
+            return brand, f"sm-{sku.group(1)}"
+        return None
+
+    if cat == "laptop":
+        # Match explicit alphanumeric laptop model code (e.g., 15-fc0065ne, 82xm0188ax)
+        orig_low = title.lower()
+        code = re.search(r"\b([a-z0-9]{2,6}-[a-z0-9]{5,12}|8[0-9][a-z0-9]{8}|e\d{4}[a-z]{2}-[a-z0-9]+)\b", orig_low)
+        if code:
+            return brand, f"lap-{code.group(1)}"
+        return None
+
+    return None
+
+
+def extract_listing_candidates(html: str, cat: str, base_url: str) -> list[dict]:
+    """Extracts candidate products from JSON-LD ItemList / Product blocks."""
+    out = []
+    min_price = 45.0 if cat == "phone" else 95.0
+    for data in _iter_jsonld_blocks(html):
+        for node in _walk_jsonld(data):
+            if str(node.get("@type", "")).lower() != "product":
+                continue
+            name = str(node.get("name") or "").strip()
+            if not name:
+                continue
+            offers = node.get("offers")
+            offer = offers[0] if isinstance(offers, list) and offers else (offers if isinstance(offers, dict) else {})
+            price = _to_float(offer.get("price") or offer.get("lowPrice"))
+            if not price or price < min_price or price > 2000.0:
+                continue
+            url = str(node.get("url") or offer.get("url") or base_url).strip()
+            if url.startswith("/"):
+                origin = re.match(r"^(https?://[^/]+)", base_url)
+                url = (origin.group(1) + url) if origin else base_url
+            img = node.get("image")
+            if isinstance(img, list):
+                img = img[0] if img else ""
+            elif isinstance(img, dict):
+                img = img.get("url", "")
+            img = str(img or "").strip()
+
+            mk = match_key(name, cat)
+            if not mk:
+                continue
+            brand, key = mk
+            out.append({
+                "key": key,
+                "brand": brand,
+                "cat": cat,
+                "name": name,
+                "price": price,
+                "url": url,
+                "img": img,
+            })
+    return out
+
+
+def discover_new_items(existing_items: list[dict]) -> list[dict]:
+    existing_keys = set()
+    for it in existing_items:
+        existing_keys.add(it.get("id", "").lower())
+        mk = match_key(f"{it.get('titleEn', '')} {it.get('model', '')}", it.get("cat", ""))
+        if mk:
+            existing_keys.add(mk[1])
+
+    new_items = []
+    for cat, stores in DISCOVERY_PAGES.items():
+        if len(new_items) >= MAX_NEW_PER_RUN:
+            break
+        print(f"DISCOVER_SCAN cat={cat}")
+        lulu_html = fetch_html(stores["lulu"])
+        time.sleep(2)
+        sharaf_html = fetch_html(stores["sharaf"])
+        time.sleep(2)
+        if not lulu_html or not sharaf_html:
+            continue
+
+        lulu_map = {c["key"]: c for c in extract_listing_candidates(lulu_html, cat, stores["lulu"])}
+        sharaf_map = {c["key"]: c for c in extract_listing_candidates(sharaf_html, cat, stores["sharaf"])}
+        print(f"DISCOVER_POOL cat={cat} lulu={len(lulu_map)} sharaf={len(sharaf_map)}")
+
+        for key in sorted(set(lulu_map) & set(sharaf_map)):
+            if key in existing_keys:
+                continue
+            lc, sc = lulu_map[key], sharaf_map[key]
+            # Extra price sanity across the two stores (avoid accessory vs phone mismatch)
+            lo, hi = min(lc["price"], sc["price"]), max(lc["price"], sc["price"])
+            if hi > lo * 2.2:
+                continue
+
+            img = sc["img"] or lc["img"] or ""
+            if not img.startswith("http"):
+                continue
+
+            short_en = re.sub(r"\s*[-|,].*$", "", sc["name"]).strip()[:60]
+            new_item = {
+                "id": key,
+                "cat": cat,
+                "brand": lc["brand"],
+                "titleAr": short_en,
+                "model": key.upper().replace("-", " "),
+                "titleEn": short_en,
+                "specs": f"{'Smartphone' if cat == 'phone' else 'Laptop'} · Auto-matched",
+                "img": img,
+                "fallback": "📱" if cat == "phone" else "💻",
+                "lulu": {"price": lc["price"], "was": None, "url": lc["url"]},
+                "sharaf": {"price": sc["price"], "was": None, "url": sc["url"]},
+            }
+            new_items.append(new_item)
+            existing_keys.add(key)
+            print(f"DISCOVERED {key} lulu={lc['price']:.3f} sharaf={sc['price']:.3f}")
+            if len(new_items) >= MAX_NEW_PER_RUN:
+                break
+
+    return new_items
+
+
 def main() -> int:
     if not DATA_FILE.exists():
         print(f"MISSING {DATA_FILE}")
@@ -138,6 +336,7 @@ def main() -> int:
     skipped = 0
     blocked = 0
 
+    # Part A: update existing direct product URLs
     for item in items:
         item_id = item.get("id", "unknown")
         for store_key in ("lulu", "sharaf"):
@@ -172,7 +371,14 @@ def main() -> int:
                 print(f"SAME {item_id} [{store_key}] {old_price:.3f}")
                 same += 1
 
-    if updated > 0 or same > 0:
+    # Part B: gentle auto-discovery for new matched devices
+    discovered_items = discover_new_items(items)
+    discovered = len(discovered_items)
+    if discovered_items:
+        items.extend(discovered_items)
+        payload["items"] = items
+
+    if updated > 0 or same > 0 or discovered > 0:
         today = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%Y-%m-%d")
         payload["updatedAt"] = today
         DATA_FILE.write_text(
@@ -180,7 +386,10 @@ def main() -> int:
             encoding="utf-8",
         )
 
-    print(f"SUMMARY updated={updated} same={same} skipped={skipped} blocked={blocked}")
+    print(
+        f"SUMMARY updated={updated} same={same} discovered={discovered} "
+        f"skipped={skipped} blocked={blocked} total={len(items)}"
+    )
     return 0
 
 
