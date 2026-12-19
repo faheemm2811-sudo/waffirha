@@ -25,6 +25,8 @@ jobs:
         run: pip install --quiet curl_cffi
 
       - name: Run electronics price updater
+        env:
+          HASDATA_API_KEY: ${{ secrets.HASDATA_API_KEY }}
         run: python3 scripts/update_electronics.py
 
       - name: Commit updated electronics prices
