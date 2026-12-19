@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daily multi-store safe price updater for Waffirha Electronics Bahrain (v5).
+"""Daily multi-store safe price updater for Waffirha Electronics Bahrain (v5.1).
 
 1) Updates all verified OPEN Bahrain electronics stores automatically via curl_cffi
    (with graceful urllib fallback):
@@ -12,8 +12,13 @@
    from HasData Google SERP Light API (5 credits/call, 1,000 free credits/month)
    when the HASDATA_API_KEY secret is configured in GitHub Secrets.
    By default, rotates through up to 5 Sharaf DG devices per day (~750 credits/month),
-   keeping 250 free credits of monthly headroom. Every price is strictly sanity-checked
-   before updating so accessories or installment amounts never overwrite device prices.
+   keeping 250 free credits of monthly headroom.
+
+v5.1 fix:
+- Scans ALL matching bahrain.sharafdg.com search results and picks the lowest valid
+  in-range price (catching promo prices even when one snippet only shows MSRP).
+- Skips any candidate price matching the device's existing crossed-out `was` price
+  (MSRP) so a partial Google snippet never overwrites an active sale price.
 """
 from __future__ import annotations
 
@@ -72,7 +77,6 @@ GENERIC_MARKERS = (
 
 INSTALLMENT_WORDS = ("/mo", "per month", "monthly", "installment", "emi", "month")
 
-# Explicit tight Google queries for Sharaf DG Bahrain matching each device ID
 SHARAF_QUERIES = {
     "samsung-s25-ultra-256": 'site:bahrain.sharafdg.com "S25 Ultra" 256GB BHD',
     "samsung-a56-256": 'site:bahrain.sharafdg.com "Galaxy A56" 256GB BHD',
@@ -158,7 +162,6 @@ def _iter_jsonld_blocks(html: str):
 
 
 def extract_bhd_price(html: str) -> tuple[float | None, float | None]:
-    # 1) JSON-LD Offer / AggregateOffer
     for data in _iter_jsonld_blocks(html):
         for node in _walk_jsonld(data):
             if str(node.get("@type", "")).lower() in ("offer", "aggregateoffer"):
@@ -167,7 +170,6 @@ def extract_bhd_price(html: str) -> tuple[float | None, float | None]:
                     was = _to_float(node.get("highPrice"))
                     return price, was
 
-    # 2) Meta / embedded JSON price fields
     meta_patterns = [
         r'<meta[^>]+property=["\']product:price:amount["\'][^>]+content=["\']([\d.,]+)["\']',
         r'<meta[^>]+content=["\']([\d.,]+)["\'][^>]+property=["\']product:price:amount["\']',
@@ -182,7 +184,6 @@ def extract_bhd_price(html: str) -> tuple[float | None, float | None]:
             if p:
                 return p, None
 
-    # 3) Explicit BHD / د.ب text fallback (skip tiny warranty numbers < 10)
     for pat in (
         r"\bBHD\s*([\d,]+\.\d{2,3})\b",
         r"([\d,]+\.\d{3})\s*BHD\b",
@@ -206,13 +207,12 @@ def sane_price(new_price: float, old_price: float) -> bool:
 def sharaf_sane_price(new_price: float, old_price: float) -> bool:
     if old_price <= 0:
         return 15.0 <= new_price <= 1500.0
-    # Tighter bounds for search-snippet extraction so accessories/installments never slip in
     return (old_price * 0.55) <= new_price <= (old_price * 1.80)
 
 
-def extract_price_from_text(text: str, old_price: float) -> float | None:
+def extract_prices_from_text(text: str, old_price: float) -> list[float]:
     if not text:
-        return None
+        return []
     patterns = (
         r"\b(?:BHD|BD)\s*([\d,]+\.\d{2,3})\b",
         r"\b([\d,]+\.\d{2,3})\s*(?:BHD|BD)\b",
@@ -227,10 +227,7 @@ def extract_price_from_text(text: str, old_price: float) -> float | None:
             p = _to_float(m.group(1))
             if p and sharaf_sane_price(p, old_price):
                 candidates.append(p)
-    if not candidates:
-        return None
-    # Prefer the lowest valid in-range price (usually sale price vs crossed-out MSRP)
-    return min(candidates)
+    return candidates
 
 
 def query_hasdata_serp(api_key: str, query: str, timeout: int = 35) -> dict | None:
@@ -265,24 +262,25 @@ def query_hasdata_serp(api_key: str, query: str, timeout: int = 35) -> dict | No
 
 
 def pick_sharaf_result(
-    data: dict, old_price: float
+    data: dict, old_price: float, old_was: float = 0.0
 ) -> tuple[float | None, str | None]:
     results = data.get("organicResults") or []
     if not isinstance(results, list):
         return None, None
 
-    # Sort /product/ pages first so exact product listings beat category pages
-    ordered = sorted(
-        [r for r in results if isinstance(r, dict)],
-        key=lambda r: 0 if "/product/" in str(r.get("link", "")) else 1,
-    )
+    best_product_url: str | None = None
+    all_candidates: list[float] = []
 
-    for res in ordered:
+    for res in results:
+        if not isinstance(res, dict):
+            continue
         link = str(res.get("link") or "")
         if "bahrain.sharafdg.com" not in link:
             continue
 
-        # 1) Structured rich snippet / extensions / price field if HasData parsed it
+        if "/product/" in link and not best_product_url:
+            best_product_url = link
+
         chunks = [
             str(res.get("title") or ""),
             str(res.get("snippet") or ""),
@@ -296,14 +294,22 @@ def pick_sharaf_result(
         if res.get("price"):
             p = _to_float(res.get("price"))
             if p and sharaf_sane_price(p, old_price):
-                return p, link
+                all_candidates.append(p)
 
         combined = " | ".join(chunks)
-        p = extract_price_from_text(combined, old_price)
-        if p is not None:
-            return p, link
+        all_candidates.extend(extract_prices_from_text(combined, old_price))
 
-    return None, None
+    if not all_candidates:
+        return None, best_product_url
+
+    # Prefer the lowest valid in-range price (active sale price beats crossed-out MSRP)
+    chosen = min(all_candidates)
+
+    # Guard: never replace a lower sale price with the stored crossed-out `was` (MSRP)
+    if old_was > old_price and abs(chosen - old_was) <= 0.10:
+        return None, best_product_url
+
+    return chosen, best_product_url
 
 
 def run_sharaf_hasdata(items: list[dict]) -> tuple[int, int, int, int]:
@@ -348,6 +354,7 @@ def run_sharaf_hasdata(items: list[dict]) -> tuple[int, int, int, int]:
         item_id = item["id"]
         slot = item["sharaf"]
         old_price = float(slot.get("price") or 0)
+        old_was = float(slot.get("was") or 0)
         query = SHARAF_QUERIES.get(
             item_id,
             f'site:bahrain.sharafdg.com "{item.get("titleEn", item_id)}" BHD',
@@ -368,15 +375,15 @@ def run_sharaf_hasdata(items: list[dict]) -> tuple[int, int, int, int]:
             errors += 1
             continue
 
-        new_price, found_url = pick_sharaf_result(data, old_price)
-        if new_price is None:
-            print(f"SHARAF_NOMATCH {item_id} old={old_price:.3f}")
-            skipped += 1
-            continue
-
+        new_price, found_url = pick_sharaf_result(data, old_price, old_was)
         if found_url and "/product/" in found_url and not is_product_url(slot.get("url", "")):
             print(f"SHARAF_URL_UPGRADE {item_id} -> {found_url}")
             slot["url"] = found_url
+
+        if new_price is None:
+            print(f"SHARAF_SKIP_OR_MSRP {item_id} old={old_price:.3f} was={old_was:.3f}")
+            skipped += 1
+            continue
 
         if abs(new_price - old_price) >= 0.05:
             print(f"UPDATED {item_id} [sharaf] {old_price:.3f} -> {new_price:.3f}")
