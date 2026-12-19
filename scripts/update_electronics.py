@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Daily safe price updater + Bahrain store connectivity probe for Waffirha Electronics (v3.1).
+"""Daily safe price updater + Bahrain multi-store probe for Waffirha Electronics (v3.2).
 
 1) Uses curl_cffi (Chrome TLS fingerprint) when installed, with graceful urllib fallback.
-2) Tracks blocked counts per store so one store's 403 never stops the other store.
-3) Safely updates prices for existing direct product pages in electronics.json
-   (0.30x - 2.50x sanity bounds).
-4) Runs a lightweight one-shot PROBE on public Bahrain electronics homepages
-   (eXtra BH, Ashrafs BH, Sharaf DG BH) and checks LuLu listing HTML structure
-   so we know immediately which stores work automatically from GitHub Actions.
+2) Keeps LuLu BH direct product URLs updating safely (0.30x - 2.50x sanity bounds).
+3) Probes verified Bahrain electronics storefronts:
+   - eXtra BH (mobiles & laptops exact category pages)
+   - Ansar Gallery BH (electronics)
+   - Ishop BH (mobiles)
+   - Bin Hindi / Samsung BH (bheshop.com)
+4) Prints structured PROBE lines (http, len, bhd, ld, cf, next, links) so we can
+   wire LuLu + eXtra (+ any other open store) into full daily auto-sync.
 """
 from __future__ import annotations
 
@@ -56,13 +58,11 @@ GENERIC_MARKERS = (
 )
 
 PROBE_URLS = (
-    ("extra_home", "https://www.extra.com/en-bh"),
-    ("ashrafs_home", "https://ashrafsbh.com/"),
-    ("ashrafs_elec", "https://ashrafsbh.com/our-divisions/consumer-electronics/"),
-    ("lulu_phones", "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"),
-    ("lulu_laptops", "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"),
-    ("sharaf_home", "https://bahrain.sharafdg.com/"),
-    ("sharaf_robots", "https://bahrain.sharafdg.com/robots.txt"),
+    ("extra_mobiles", "https://www.extra.com/en-bh/mobiles-tablets/mobiles/c/2-212"),
+    ("extra_laptops", "https://www.extra.com/en-bh/computer/laptops/c/3-303"),
+    ("ansar_elec", "https://www.ansargallery.bh/en/electronics"),
+    ("ishop_mobiles", "https://ishopbahrain.com/shop/categories/mobiles/"),
+    ("bheshop_home", "https://www.bheshop.com/"),
 )
 
 MAX_BLOCKED_PER_STORE = 4
@@ -75,7 +75,6 @@ def is_product_url(url: str) -> bool:
 
 
 def fetch_raw(url: str, timeout: int = 25) -> tuple[int, str, str]:
-    """Returns (status_code, html_text, note)."""
     if HAS_CFFI and cffi_requests is not None:
         try:
             resp = cffi_requests.get(
@@ -179,18 +178,30 @@ def sane_price(new_price: float, old_price: float) -> bool:
     return (old_price * 0.30) <= new_price <= (old_price * 2.50)
 
 
+def count_jsonld_products(html: str) -> int:
+    total = 0
+    for data in _iter_jsonld_blocks(html):
+        for node in _walk_jsonld(data):
+            if str(node.get("@type", "")).lower() == "product":
+                total += 1
+    return total
+
+
 def run_probes() -> None:
     print("PROBE_START")
     for label, url in PROBE_URLS:
-        code, text, note = fetch_raw(url, timeout=20)
+        code, text, note = fetch_raw(url, timeout=25)
         bhd_hits = len(re.findall(r"\bBHD\b", text, flags=re.IGNORECASE)) if text else 0
         ld_hits = len(re.findall(r"application/ld\+json", text, flags=re.IGNORECASE)) if text else 0
+        ld_prods = count_jsonld_products(text) if text else 0
         p_links = len(re.findall(r"/p/\d+", text)) if text else 0
         next_data = 1 if (text and "__NEXT_DATA__" in text) else 0
         cf_flag = 1 if (text and ("cf-challenge" in text.lower() or "just a moment" in text.lower())) else 0
+        iphone_hits = len(re.findall(r"iphone\s*1[5678]", text, flags=re.IGNORECASE)) if text else 0
         print(
             f"PROBE {label} http={code} {note} "
-            f"bhd={bhd_hits} ld={ld_hits} p_links={p_links} next={next_data} cf={cf_flag}"
+            f"bhd={bhd_hits} ld={ld_hits} ld_prod={ld_prods} "
+            f"p_links={p_links} iphone={iphone_hits} next={next_data} cf={cf_flag}"
         )
         time.sleep(1.0)
     print("PROBE_END")
@@ -208,47 +219,46 @@ def main() -> int:
     updated = 0
     same = 0
     skipped = 0
-    blocked_by_store = {"lulu": 0, "sharaf": 0}
+    blocked_by_store = {"lulu": 0}
 
-    # Part A: update existing direct product URLs (per-store block limit)
+    # Part A: update existing LuLu direct product URLs (keep Sharaf DG untouched)
     for item in items:
         item_id = item.get("id", "unknown")
-        for store_key in ("lulu", "sharaf"):
-            slot = item.get(store_key) or {}
-            url = slot.get("url", "")
-            old_price = float(slot.get("price") or 0)
+        slot = item.get("lulu") or {}
+        url = slot.get("url", "")
+        old_price = float(slot.get("price") or 0)
 
-            if not is_product_url(url):
-                skipped += 1
-                continue
+        if not is_product_url(url):
+            skipped += 1
+            continue
 
-            if blocked_by_store[store_key] >= MAX_BLOCKED_PER_STORE:
-                skipped += 1
-                continue
+        if blocked_by_store["lulu"] >= MAX_BLOCKED_PER_STORE:
+            skipped += 1
+            continue
 
-            html = fetch_html(url)
-            time.sleep(1.0)
-            if not html:
-                blocked_by_store[store_key] += 1
-                continue
+        html = fetch_html(url)
+        time.sleep(1.0)
+        if not html:
+            blocked_by_store["lulu"] += 1
+            continue
 
-            new_price, new_was = extract_bhd_price(html)
-            if new_price is None or not sane_price(new_price, old_price):
-                print(f"SKIP_BAD {item_id} [{store_key}] old={old_price:.3f} got={new_price}")
-                skipped += 1
-                continue
+        new_price, new_was = extract_bhd_price(html)
+        if new_price is None or not sane_price(new_price, old_price):
+            print(f"SKIP_BAD {item_id} [lulu] old={old_price:.3f} got={new_price}")
+            skipped += 1
+            continue
 
-            if abs(new_price - old_price) >= 0.05:
-                print(f"UPDATED {item_id} [{store_key}] {old_price:.3f} -> {new_price:.3f}")
-                slot["price"] = new_price
-                if new_was and new_was > new_price:
-                    slot["was"] = new_was
-                elif old_price > new_price and not slot.get("was"):
-                    slot["was"] = old_price
-                updated += 1
-            else:
-                print(f"SAME {item_id} [{store_key}] {old_price:.3f}")
-                same += 1
+        if abs(new_price - old_price) >= 0.05:
+            print(f"UPDATED {item_id} [lulu] {old_price:.3f} -> {new_price:.3f}")
+            slot["price"] = new_price
+            if new_was and new_was > new_price:
+                slot["was"] = new_was
+            elif old_price > new_price and not slot.get("was"):
+                slot["was"] = old_price
+            updated += 1
+        else:
+            print(f"SAME {item_id} [lulu] {old_price:.3f}")
+            same += 1
 
     if updated > 0 or same > 0:
         today = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%Y-%m-%d")
@@ -258,16 +268,13 @@ def main() -> int:
             encoding="utf-8",
         )
 
-    # Part B: one-shot diagnostic probe for Bahrain electronics stores
+    # Part B: probe Bahrain electronics stores (eXtra, Ansar, Ishop, Bin Hindi)
     run_probes()
 
-    blocked_total = blocked_by_store["lulu"] + blocked_by_store["sharaf"]
     print(
         f"SUMMARY engine={'curl_cffi' if HAS_CFFI else 'urllib'} "
-        f"updated={updated} same={same} "
-        f"skipped={skipped} blocked_lulu={blocked_by_store['lulu']} "
-        f"blocked_sharaf={blocked_by_store['sharaf']} blocked={blocked_total} "
-        f"total={len(items)}"
+        f"updated={updated} same={same} skipped={skipped} "
+        f"blocked_lulu={blocked_by_store['lulu']} total={len(items)}"
     )
     return 0
 
