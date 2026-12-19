@@ -135,6 +135,7 @@ HYPERMAX_URLS = [
 
 EXTRA_WEB_STORES = [
     ("أنصار جاليري", "https://www.ansargallery.bh/en"),
+    ("أسواق المنتزه", "https://shop.muntazah.com/"),
     ("سوبرماركت الساتر", "https://alsater.com/"),
     ("سوبرماركت العادل", "https://bh.adilstore.com/"),
 ]
@@ -221,6 +222,12 @@ JAZIRA_EXTRA_URLS = [
 ]
 
 FLYER_SOURCES = [
+    ("أنصار جاليري", "https://d4donline.com/en/bahrain/bahrain/offers/ansar-gallery-27"),
+    ("أنصار جاليري", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/ansar-gallery-1087"),
+    ("طلال ماركت", "https://d4donline.com/en/bahrain/bahrain/offers/url-fragment-2791"),
+    ("طلال ماركت", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/talal-markets-2443"),
+    ("داي تو داي", "https://d4donline.com/en/bahrain/bahrain/offers/day-to-day-discount-center-3901"),
+    ("داي تو داي", "https://clicflyer.com/shoppers/ar/bahrain/bahrain/retailers/day-to-day-3072"),
     ("أسواق العوافي", "https://d4donline.com/en/bahrain/bahrain/offers/al-awafi-markets-2915"),
     ("سوبرماركت جواد", "https://d4donline.com/en/bahrain/bahrain/offers/jawad-super-markets-12"),
     ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
@@ -634,7 +641,7 @@ def main():
         fields = list(rows[0].keys()) if rows else []
 
     by_id = {r['id']: r for r in rows}
-    NEW_STORES = ["أنصار جاليري", "أسواق العوافي", "سوبرماركت جواد"]
+    NEW_STORES = ["أنصار جاليري", "أسواق العوافي", "سوبرماركت جواد", "طلال ماركت", "داي تو داي", "أسواق المنتزه"]
     added_cols = False
     for ns in NEW_STORES:
         if ns not in fields:
