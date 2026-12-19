@@ -475,7 +475,7 @@
           <button type="button" onclick="setActiveView('cart')" data-ar="سلتك ←" data-en="Your Basket →" class="carpaint-gold-btn text-[#120924] px-3.5 py-2 rounded-xl text-xs font-black transition">سلتك ←</button>
         </div>
 
-        <div id="bulletin-honesty-note" class="bg-purple-950/75 border border-purple-400/25 rounded-xl px-3.5 py-2.5 text-xs text-purple-100/95 leading-relaxed">
+        <div id="bulletin-honesty-note" style="color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;" class="bg-purple-950/75 border border-purple-400/25 rounded-xl px-3.5 py-2.5 text-xs text-purple-100/95 leading-relaxed">
           أسعار العروض المؤكدة اليوم — اختر أي غرض وسيظهر فوق مع السعر الإجمالي للطلب مباشرة.
         </div>
 
@@ -2930,8 +2930,9 @@
             .filter(([s, v]) => s !== stId && s !== storeName && Number(v) > 0)
             .map(([, v]) => Number(v));
           const avgOther = others.length ? others.reduce((a, b) => a + b, 0) / others.length : storePrice;
-          const savePct = avgOther > storePrice ? Math.round(((avgOther - storePrice) / avgOther) * 100) : 0;
-          items.push({ product: p, storeName, storeId: stId, storePrice, avgOther, savePct });
+          const rawSavePct = avgOther > storePrice ? Math.round(((avgOther - storePrice) / avgOther) * 100) : 0;
+          const savePct = rawSavePct <= 35 ? rawSavePct : 0;
+          items.push({ product: p, storeName, storeId: stId, storePrice, avgOther: savePct > 0 ? avgOther : storePrice, savePct });
         });
       });
       items.sort((a, b) => (b.savePct - a.savePct) || (a.storePrice - b.storePrice));
