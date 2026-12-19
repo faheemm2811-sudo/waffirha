@@ -940,3 +940,39 @@ html.waffirha-light #cart-items-container button.inc-btn + span {
   -webkit-text-fill-color: #065F46 !important;
   font-weight: 900 !important;
 }
+
+/* === Waffirha Fast Zero-Lag Tap & Deals Fix === */
+/* 1. Instant tap & zero stuck grey flash on Android */
+button, a, [role="button"], .btn, .qty-btn, .add-btn, .deal-card, .product-card, .card, .bulletin-card, .mag-card {
+  -webkit-tap-highlight-color: transparent !important;
+  touch-action: manipulation !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button, .btn, .qty-btn, .add-btn {
+  transition: transform 60ms ease, opacity 60ms ease !important;
+}
+button:active, .btn:active, .qty-btn:active, .add-btn:active {
+  transform: scale(0.96) !important;
+  transition: none !important;
+}
+/* Crisp visible + button on stepper */
+.qty-btn + span + .qty-btn,
+.qty-stepper button:last-child,
+button[aria-label*="زيادة"],
+button[aria-label*="Add"],
+button[data-action="inc"] {
+  background: #059669 !important;
+  color: #ffffff !important;
+  border-color: #059669 !important;
+  opacity: 1 !important;
+}
+.deal-card:active, .product-card:active, .bulletin-card:active, .mag-card:active, .card:active {
+  background-color: #ffffff !important;
+  filter: none !important;
+}
+/* 2. Fast open & smooth scroll for long deal/product lists */
+.deal-card, .product-card, .bulletin-card, .deal-row, .bulletin-row, .item-card, .p-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 112px;
+}
