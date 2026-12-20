@@ -2514,31 +2514,30 @@
               </div>`;
 
         const cheapestPill = '';
-        const verifiedTiny = minVerified ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded-md">${state.lang === 'ar' ? 'عرض 🔥' : 'Offer 🔥'}</span>` : '';
+        const verifiedTiny = minVerified ? `<span class="wf4-offer">${state.lang === 'ar' ? 'عرض 🔥' : 'Offer 🔥'}</span>` : '';
+        const wfIco = (window.wfPickIcon ? window.wfPickIcon(p) : { emoji: p.emoji || '🛒', bg: '#F1F5F9' });
 
         return `
-          <div class="bg-[#160C2A]/95 ${qty > 0 ? 'ring-2 ring-[#F5B82E]/70' : 'border border-purple-400/25'} rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5 transition">
+          <div class="wf4-card ${qty > 0 ? 'wf4-in-cart' : ''} flex items-center justify-between gap-2 transition">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <div class="w-11 h-11 rounded-xl bg-white border border-purple-100 flex items-center justify-center shrink-0 overflow-hidden">
-                ${catImg
-                  ? `<img src="${catImg}" alt="${getProductName(p).replace(/"/g, '&quot;')}" class="w-full h-full object-cover" />`
-                  : `<span class="text-2xl">${p.emoji || '🛒'}</span>`}
+              <div class="wf4-ico" style="background:${wfIco.bg}">
+                <span>${wfIco.emoji}</span>
               </div>
-              <div class="min-w-0 flex-1 space-y-1">
+              <div class="min-w-0 flex-1 space-y-0.5">
                 ${variants.length > 1
-                  ? `<h4 onclick="openVariantsModal('${grp.key}')" class="cursor-pointer font-bold text-[13px] sm:text-sm text-white leading-snug line-clamp-1 hover:text-[#FDE68A] transition">${groupTitle}</h4>
-                     <div class="text-[11px] text-purple-200/75 truncate">${getProductName(p)}</div>`
-                  : `<h4 class="font-bold text-[13px] sm:text-sm text-white leading-snug line-clamp-2">${getProductName(p)}</h4>`}
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span class="font-black text-[#FDE68A]">${formatPrice(minPrice)}</span>
-                  <span class="text-purple-200/80">${minStore ? getStoreName(minStore) : ''}</span>
-                  ${variants.length > 1 ? `<button type="button" onclick="openVariantsModal('${grp.key}')" class="shrink-0 text-[10px] font-extrabold text-purple-200 bg-[#2A1748] border border-purple-400/35 px-1.5 py-0.5 rounded-md hover:bg-[#3A2064] transition">${variants.length} ▾</button>` : ''}
+                  ? `<div onclick="openVariantsModal('${grp.key}')" class="wf4-cat truncate">${groupTitle}</div>
+                     <h4 class="wf4-name line-clamp-2">${getProductName(p)}</h4>`
+                  : `<h4 class="wf4-name line-clamp-2">${getProductName(p)}</h4>`}
+                <div class="wf4-meta">
+                  <span class="wf4-price">${formatPrice(minPrice)}</span>
+                  <span class="wf4-store">${minStore ? getStoreName(minStore) : ''}</span>
+                  ${variants.length > 1 ? `<button type="button" onclick="openVariantsModal('${grp.key}')" class="wf4-varbtn">${variants.length} ▾</button>` : ''}
                   ${cheapestPill}
                   ${verifiedTiny}
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="event.stopPropagation(); toggleFavorite('${p.id}')" aria-label="${state.lang === 'ar' ? 'المفضلة' : 'Favorite'}"
                 class="w-7 h-7 rounded-full flex items-center justify-center text-base leading-none active:scale-90 transition ${state.favorites.includes(p.id) ? 'opacity-100 scale-110' : 'opacity-45 hover:opacity-90'}">
                 ${state.favorites.includes(p.id) ? '❤️' : '♡'}
@@ -6942,107 +6941,121 @@
 
 
 
-<!-- === WF_CARD_REDESIGN_V2_START === -->
-<style id="waffirha-card-redesign-v2-css">
-  .wf-v2-card {
-    border-radius: 18px !important;
+
+
+
+<!-- === WF_CARD_V4_START === -->
+<style id="waffirha-card-v4-css">
+  .wf4-card {
+    border-radius: 16px !important;
+    padding: 9px 10px !important;
     border: 1px solid #E5E7EB !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
-    padding: 11px 12px !important;
-    margin-bottom: 9px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    background: #FFFFFF !important;
   }
-  html.waffirha-dark .wf-v2-card {
-    border-color: rgba(148, 163, 184, 0.18) !important;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25) !important;
+  .wf4-card.wf4-in-cart {
+    border-color: #F5B82E !important;
+    box-shadow: 0 0 0 2px rgba(245, 184, 46, 0.45) !important;
   }
-  .wf-v2-ico {
-    width: 48px !important;
-    height: 48px !important;
-    min-width: 48px !important;
-    min-height: 48px !important;
+  html.waffirha-dark .wf4-card {
+    background: rgba(22, 12, 42, 0.95) !important;
+    border-color: rgba(167, 139, 250, 0.25) !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+  }
+  .wf4-ico {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
     border-radius: 14px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     font-size: 24px !important;
     line-height: 1 !important;
-    border: 1px solid rgba(15, 23, 42, 0.06) !important;
-    overflow: hidden !important;
     flex-shrink: 0 !important;
-    position: relative !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
   }
-  .wf-v2-ico img,
-  .wf-v2-ico svg {
-    display: none !important;
-    opacity: 0 !important;
-    width: 0 !important;
-    height: 0 !important;
-  }
-  .wf-v2-ico::after {
-    content: attr(data-wf-emoji);
-    display: block !important;
-    font-size: 24px !important;
-    line-height: 1 !important;
-  }
-  .wf-v2-mid {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 2px !important;
-    min-width: 0 !important;
-  }
-  .wf-v2-cat {
+  .wf4-cat {
     font-size: 10.5px !important;
     font-weight: 600 !important;
     color: #64748B !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
+    cursor: pointer;
     margin: 0 !important;
-    opacity: 0.92 !important;
-    order: 1 !important;
   }
-  html.waffirha-dark .wf-v2-cat { color: #94A3B8 !important; }
-  .wf-v2-name {
-    font-size: 14px !important;
+  html.waffirha-dark .wf4-cat { color: #A78BFA !important; }
+  .wf4-name {
+    font-size: 13.5px !important;
     font-weight: 800 !important;
     color: #0F172A !important;
-    line-height: 1.38 !important;
-    margin: 0 0 2px 0 !important;
-    order: 2 !important;
+    line-height: 1.32 !important;
+    margin: 0 !important;
   }
-  html.waffirha-dark .wf-v2-name { color: #F8FAFC !important; }
-  .wf-v2-price-row {
-    order: 3 !important;
+  html.waffirha-dark .wf4-name { color: #FFFFFF !important; }
+  .wf4-meta {
     display: flex !important;
-    align-items: center !important;
     flex-wrap: wrap !important;
-    gap: 4px 6px !important;
+    align-items: center !important;
+    gap: 3px 5px !important;
+    font-size: 11px !important;
     margin-top: 2px !important;
   }
-  .wf-v2-offer {
+  .wf4-price {
+    font-weight: 900 !important;
+    color: #5B21B6 !important;
+    white-space: nowrap !important;
+  }
+  html.waffirha-dark .wf4-price { color: #FDE68A !important; }
+  .wf4-store {
+    color: #475569 !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 115px !important;
+  }
+  html.waffirha-dark .wf4-store { color: rgba(233, 213, 255, 0.85) !important; }
+  .wf4-varbtn {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    color: #5B21B6 !important;
+    background: #F3E8FF !important;
+    border: 1px solid #DDD6FE !important;
+    border-radius: 999px !important;
+    padding: 1px 6px !important;
+    line-height: 1.35 !important;
+    white-space: nowrap !important;
+    cursor: pointer;
+  }
+  html.waffirha-dark .wf4-varbtn {
+    color: #E9D5FF !important;
+    background: #2A1748 !important;
+    border-color: rgba(167, 139, 250, 0.35) !important;
+  }
+  .wf4-offer {
     display: inline-flex !important;
     align-items: center !important;
     gap: 2px !important;
-    padding: 1.5px 7px !important;
-    border-radius: 999px !important;
     font-size: 10px !important;
     font-weight: 800 !important;
     line-height: 1.35 !important;
+    padding: 1px 6px !important;
+    border-radius: 999px !important;
     background: #FEF3C7 !important;
     color: #92400E !important;
     border: 1px solid #FDE68A !important;
-    margin: 0 !important;
-    width: auto !important;
     white-space: nowrap !important;
   }
-  html.waffirha-dark .wf-v2-offer {
-    background: rgba(245, 158, 11, 0.2) !important;
+  html.waffirha-dark .wf4-offer {
+    background: rgba(245, 158, 11, 0.22) !important;
     color: #FCD34D !important;
-    border-color: rgba(245, 158, 11, 0.38) !important;
+    border-color: rgba(245, 158, 11, 0.4) !important;
   }
-  .wf-v2-hide { display: none !important; }
 </style>
-<script id="waffirha-card-redesign-v2-js">
-(function () {
-  var ICON_RULES = [
+<script id="waffirha-card-v4-js">
+window.wfPickIcon = function (p) {
+  var text = ((p && p.name) ? p.name : '') + ' ' + ((p && p.nameEn) ? p.nameEn : '') + ' ' + ((p && p.category) ? p.category : '');
+  var rules = [
     [/رز|أرز|ارز|بسمتي|rice|basmati|sunwhite|tilda/i, '🍚', '#FEF3C7'],
     [/زيت زيتون|olive oil/i, '🫒', '#ECFCCB'],
     [/زيت|oil|عافية|afia|نور|noor|dalla|mazola/i, '🫙', '#FEF9C3'],
@@ -7068,152 +7081,13 @@
     [/فول|حمص|صلصة|كاتشب|مايونيز|شوربة|ماجي|sauce|ketchup|mayo|maggi|heinz|hellmann|مخلل/i, '🥫', '#FEE2E2'],
     [/شوفان|كورن|فليكس|حبوب|oats|quaker|kellogg|cereal/i, '🥣', '#FEF3C7']
   ];
-
-  function pickIcon(text) {
-    for (var i = 0; i < ICON_RULES.length; i++) {
-      if (ICON_RULES[i][0].test(text)) {
-        return { emoji: ICON_RULES[i][1], bg: ICON_RULES[i][2] };
-      }
-    }
-    return { emoji: '🛍️', bg: '#F1F5F9' };
+  for (var i = 0; i < rules.length; i++) {
+    if (rules[i][0].test(text)) return { emoji: rules[i][1], bg: rules[i][2] };
   }
-
-  function findCardFromButton(btn) {
-    var cur = btn.parentElement;
-    for (var depth = 0; depth < 7 && cur && cur !== document.body; depth++) {
-      var t = cur.textContent || '';
-      if (/(د\.ب|BHD)/.test(t) && t.length >= 18 && t.length <= 420) {
-        if (!cur.closest('#bulletin-list, #checkout-store-summary, #best-store-card, header, nav, footer')) {
-          return cur;
-        }
-      }
-      cur = cur.parentElement;
-    }
-    return null;
-  }
-
-  function collectCards() {
-    var btns = document.querySelectorAll('button');
-    var seen = [];
-    var cards = [];
-    for (var i = 0; i < btns.length; i++) {
-      var bt = (btns[i].textContent || '').trim();
-      if (!/(أضف|اضف|Add)/i.test(bt) || bt.length > 20) continue;
-      var card = findCardFromButton(btns[i]);
-      if (card && seen.indexOf(card) === -1) {
-        seen.push(card);
-        cards.push(card);
-      }
-    }
-    return cards;
-  }
-
-  function styleAll() {
-    var cards = collectCards();
-    if (!cards.length) return;
-
-    var srcCounts = {};
-    for (var c = 0; c < cards.length; c++) {
-      var im = cards[c].querySelector('img');
-      if (im) {
-        var s = im.getAttribute('src') || '';
-        if (s) srcCounts[s] = (srcCounts[s] || 0) + 1;
-      }
-    }
-
-    for (var i = 0; i < cards.length; i++) {
-      var card = cards[i];
-      if (card.dataset.wfV2 === '1') continue;
-      card.dataset.wfV2 = '1';
-      card.classList.add('wf-v2-card');
-
-      var textLines = [];
-      var els = card.querySelectorAll('h1, h2, h3, h4, p, div, span');
-      var catEl = null;
-      var nameEl = null;
-      var priceEl = null;
-      var offerEl = null;
-
-      for (var j = 0; j < els.length; j++) {
-        var el = els[j];
-        if (el.tagName === 'BUTTON' || el.closest('button')) continue;
-        if (el.children.length > 0) continue;
-        var tx = (el.textContent || '').trim();
-        if (!tx) continue;
-        if (!priceEl && /\d+\.\d{2,3}\s*(د\.ب|BHD)/.test(tx)) {
-          priceEl = el;
-        } else if (!offerEl && (/^(عرض|Offer|Deal)\s*(🔥)?$/i.test(tx) || (tx.indexOf('عرض') === 0 && tx.length <= 10))) {
-          offerEl = el;
-        } else if (tx.length >= 4 && tx.length <= 65 && !/^\d+$/.test(tx) && !/[▾▼+]/.test(tx)) {
-          textLines.push({ el: el, tx: tx });
-        }
-      }
-
-      if (textLines.length >= 2) {
-        catEl = textLines[0].el;
-        nameEl = textLines[1].el;
-        if (catEl.parentElement && catEl.parentElement === nameEl.parentElement) {
-          catEl.parentElement.classList.add('wf-v2-mid');
-          catEl.classList.add('wf-v2-cat');
-          nameEl.classList.add('wf-v2-name');
-        } else {
-          catEl.classList.add('wf-v2-cat');
-          nameEl.classList.add('wf-v2-name');
-        }
-      }
-
-      if (priceEl && priceEl.parentElement && priceEl.parentElement !== card) {
-        var prRow = priceEl.parentElement;
-        prRow.classList.add('wf-v2-price-row');
-        if (offerEl && offerEl.parentElement !== prRow) {
-          var oldP = offerEl.parentElement;
-          offerEl.classList.add('wf-v2-offer');
-          prRow.appendChild(offerEl);
-          if (oldP && oldP !== card && (oldP.textContent || '').trim() === '') {
-            oldP.classList.add('wf-v2-hide');
-          }
-        }
-      }
-
-      var img = card.querySelector('img');
-      if (img && img.parentElement && img.parentElement !== card) {
-        var src = img.getAttribute('src') || '';
-        var isRepeated = !src || (srcCounts[src] >= 2) || /placeholder|category|default|grocer|svg|data:image/i.test(src);
-        if (isRepeated) {
-          var picked = pickIcon((nameEl ? nameEl.textContent : '') + ' ' + (card.textContent || ''));
-          var box = img.parentElement;
-          box.classList.add('wf-v2-ico');
-          box.setAttribute('data-wf-emoji', picked.emoji);
-          box.style.background = picked.bg;
-        }
-      }
-    }
-  }
-
-  var pending = false;
-  function queue() {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(function () {
-      pending = false;
-      styleAll();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', queue);
-  } else {
-    queue();
-  }
-  setTimeout(queue, 300);
-  setTimeout(queue, 900);
-  setTimeout(queue, 2000);
-
-  var obs = new MutationObserver(queue);
-  obs.observe(document.body, { childList: true, subtree: true });
-})();
+  return { emoji: (p && p.emoji) ? p.emoji : '🛍️', bg: '#F1F5F9' };
+};
 </script>
-<!-- === WF_CARD_REDESIGN_V2_END === -->
+<!-- === WF_CARD_V4_END === -->
 
 </body>
 </html>
