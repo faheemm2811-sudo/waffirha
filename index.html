@@ -28,6 +28,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <link rel="stylesheet" href="./styles.css?v=1" />
 
+
+
 <!-- === WF_FLAGSHIP_FONT_START === -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7096,6 +7098,9 @@ window.wfPickIcon = function (p) {
 <!-- === WF_CARD_V4_END === -->
 
 
+
+
+
 <!-- === WF_FLAGSHIP_V6_START === -->
 <style id="waffirha-flagship-v6-css">
   :root {
@@ -7169,6 +7174,7 @@ window.wfPickIcon = function (p) {
     font-weight: 800 !important;
     color: var(--wf6-ink) !important;
     font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
   }
   .wf4-store {
     font-size: 11px !important;
@@ -7202,8 +7208,53 @@ window.wfPickIcon = function (p) {
     box-shadow: none !important;
     font-weight: 700 !important;
     font-size: 11.5px !important;
+    white-space: nowrap !important;
   }
-  /* Clean search input */
+  /* Single-line controls & crisp high-contrast stepper buttons */
+  .wf6-nowrap-btn {
+    white-space: nowrap !important;
+    padding: 7px 11px !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    border-radius: 12px !important;
+    flex-shrink: 0 !important;
+  }
+  .wf6-back-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 6px 12px !important;
+    font-size: 11.5px !important;
+  }
+  .wf6-qty-plus {
+    background: #047857 !important;
+    color: #FFFFFF !important;
+    border: 0 !important;
+    font-weight: 800 !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    opacity: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .wf6-qty-minus {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    border: 1px solid #D4D4D8 !important;
+    font-weight: 800 !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    opacity: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .wf6-price-nowrap {
+    white-space: nowrap !important;
+    font-size: 12.5px !important;
+    font-variant-numeric: tabular-nums !important;
+    line-height: 1.25 !important;
+  }
   input[type="search"], input[placeholder*="ابحث"] {
     border: 0 !important;
     border-radius: 16px !important;
@@ -7212,11 +7263,9 @@ window.wfPickIcon = function (p) {
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04) !important;
     font-weight: 500 !important;
   }
-  /* Calm bottom navigation bar */
   nav, [class*="bottom-0"] {
     backdrop-filter: blur(14px);
   }
-  /* Clean tabular prices everywhere */
   .tabular-nums, [class*="price"] {
     font-variant-numeric: tabular-nums !important;
   }
@@ -7224,17 +7273,36 @@ window.wfPickIcon = function (p) {
 <script id="waffirha-flagship-v6-js">
 (function () {
   var MAP = [
-    ['رجوع للرئيسية', 'الرئيسية'],
+    ['← رجوع للمتجر', 'العودة للمتجر'],
+    ['رجوع للمتجر', 'العودة للمتجر'],
     ['← رجوع للرئيسية', 'الرئيسية'],
+    ['رجوع للرئيسية', 'الرئيسية'],
     ['سلّتك ←', 'السلة'],
     ['سلتك ←', 'السلة'],
     ['سلّتك', 'السلة'],
     ['سلتك', 'السلة'],
     ['عرض الكل', 'الكل'],
-    ['المندوب', 'الطلب'],
     ['عرض 🔥', 'عرض'],
-    ['+ أضف', '+ إضافة'],
+    ['+ إضافة', 'إضافة'],
+    ['+ أضف', 'إضافة'],
     ['أضف للسلة', 'إضافة'],
+    ['اسحب وأضف للسلة', 'اسحب وأضف إلى السلة'],
+    ['وفّر لين 150 د.ب', 'وفّر حتى 150 د.ب'],
+    ['اعرف أرخص سوبرماركت وكم وفّرت بضغطة زر', 'اعرف أقل سعر ومقدار توفيرك بضغطة زر'],
+    ['أجرة التوصيل التقديرية (للمندوب):', 'رسوم التوصيل التقديرية:'],
+    ['أجرة التوصيل التقديرية (للمندوب)', 'رسوم التوصيل التقديرية'],
+    ['دمج مع سلتي الحالية', 'دمج مع السلة الحالية'],
+    ['تقدر تضيف أغراض من المتجر أو تضغط «+ إضافة أغراض أساسية مقترحة» فوق.', 'يمكنك إضافة المنتجات من المتجر أو الضغط على «+ منتجات أساسية مقترحة» أعلاه.'],
+    ['تقدر تضيف أغراض من المتجر أو تضغط «+ أغراض مقترحة» فوق.', 'يمكنك إضافة المنتجات من المتجر أو الضغط على «+ منتجات مقترحة» أعلاه.'],
+    ['سلتك فارغة حالياً', 'السلة فارغة حالياً'],
+    ['كم ميزانيتك المطلوبة؟ (د.ب)', 'الميزانية المطلوبة (د.ب)'],
+    ['حدّد مبلغ الميزانية فوق لمتابعة الصرف والمتبقي مباشرة.', 'حدّد مبلغ الميزانية أعلاه لمتابعة الإنفاق والمتبقي مباشرةً.'],
+    ['الأصناف الحالية في السلة (تعديل مباشر):', 'المنتجات الحالية في السلة:'],
+    ['الأصناف الحالية في السلة', 'المنتجات الحالية في السلة'],
+    ['+ أغراض مقترحة', '+ منتجات مقترحة'],
+    ['أغراض السلة العائلية', 'محتويات السلة العائلية'],
+    ['0 أصناف', '0 منتجات'],
+    ['أضف أغراضك من المتجر أو حمّل المقترحات وعدّلها بحرية بدون أي أصناف مفروضة', 'أضف منتجاتك من المتجر أو حمّل المقترحات وعدّلها بحرية دون أي منتجات مفروضة'],
     ['سلعة', 'منتج'],
     ['صنف', 'منتج']
   ];
@@ -7254,10 +7322,12 @@ window.wfPickIcon = function (p) {
     var node;
     while ((node = walker.nextNode())) {
       var val = node.nodeValue;
-      if (!val || val.length > 60) continue;
-      var trimmed = val.trim();
-      if (!trimmed) continue;
+      if (!val || val.length > 140) continue;
+      if (!val.trim()) continue;
       var updated = val;
+      if (updated.indexOf('➕') !== -1 && node.parentElement && node.parentElement.closest('button')) {
+        updated = updated.split('➕').join('+');
+      }
       for (var i = 0; i < MAP.length; i++) {
         var from = MAP[i][0];
         var to = MAP[i][1];
@@ -7272,13 +7342,40 @@ window.wfPickIcon = function (p) {
       if (updated !== val) node.nodeValue = updated;
     }
   }
+  function polishButtonsAndPrices(root) {
+    if (!root) return;
+    var btns = root.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var t = (b.textContent || '').trim();
+      if (t === 'إضافة' || t === '+ إضافة' || t === '+ أضف') {
+        if (!b.classList.contains('wf6-nowrap-btn')) b.classList.add('wf6-nowrap-btn');
+      } else if (t === 'العودة للمتجر') {
+        if (!b.classList.contains('wf6-back-btn')) b.classList.add('wf6-back-btn');
+      } else if (t === '+' && !b.closest('.wf4-card')) {
+        if (!b.classList.contains('wf6-qty-plus')) b.classList.add('wf6-qty-plus');
+      } else if ((t === '-' || t === '−') && !b.closest('.wf4-card')) {
+        if (!b.classList.contains('wf6-qty-minus')) b.classList.add('wf6-qty-minus');
+      }
+    }
+    var spans = root.querySelectorAll('span, div');
+    for (var j = 0; j < spans.length; j++) {
+      var el = spans[j];
+      if (el.children.length > 0) continue;
+      var txt = (el.textContent || '').trim();
+      if (txt.length <= 12 && /^\d+\.\d{2,3}\s*د\.ب$/.test(txt)) {
+        if (!el.classList.contains('wf6-price-nowrap')) el.classList.add('wf6-price-nowrap');
+      }
+    }
+  }
   var timer = null;
   function schedule() {
     if (timer) return;
     timer = setTimeout(function () {
       timer = null;
       normalizeText(document.body);
-    }, 60);
+      polishButtonsAndPrices(document.body);
+    }, 50);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', schedule);
