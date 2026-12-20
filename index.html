@@ -7394,9 +7394,11 @@ window.wfPickIcon = function (p) {
 
 
 
+
+
+
 <!-- === WF_FINAL_V8_START === -->
 <style id="waffirha-final-v8-css">
-  /* Real photo frame inside main catalog cards */
   .wf4-ico.wf8-has-img {
     background: #FFFFFF !important;
     padding: 2px !important;
@@ -7411,7 +7413,6 @@ window.wfPickIcon = function (p) {
     display: block !important;
     background: #FFFFFF !important;
   }
-  /* Real photo frame injected inside inner variants list (#variants-modal-list) */
   .wf8-var-thumb {
     width: 48px !important;
     height: 48px !important;
@@ -7437,7 +7438,6 @@ window.wfPickIcon = function (p) {
     align-items: center !important;
     gap: 10px !important;
   }
-  /* Real photo inside Bulletin & Home Hot Deals rows */
   .wf8-deal-thumb {
     width: 44px !important;
     height: 44px !important;
@@ -7459,7 +7459,6 @@ window.wfPickIcon = function (p) {
     object-fit: contain !important;
     display: block !important;
   }
-  /* Fix pale + qty stepper buttons in Home Hot Deals & Bulletin permanently */
   button[onclick*="adjHomeDealQty"][onclick*=", 1)"],
   button[onclick*="adjHomeDealQty"][onclick*=",1)"],
   button[onclick*="adjBulletinCartQty"][onclick*=", 1)"],
@@ -7493,7 +7492,6 @@ window.wfPickIcon = function (p) {
   var failedUrls = Object.create(null);
   var rafId = 0;
 
-  // 1) Fix blank search results: keep #catalog-curtain-body visible when searching
   function patchSearchSummary() {
     if (typeof window.renderCatalogOrderSummary !== 'function') return;
     if (window.renderCatalogOrderSummary._wf8Patched) return;
@@ -7544,7 +7542,6 @@ window.wfPickIcon = function (p) {
     return '';
   }
 
-  // 2) Apply real official product photos in main catalog cards (.wf4-card)
   function applyCatalogImages() {
     var cards = document.querySelectorAll('.wf4-card');
     for (var i = 0; i < cards.length; i++) {
@@ -7576,7 +7573,6 @@ window.wfPickIcon = function (p) {
     }
   }
 
-  // 3) Apply real official product photos in inner variants list (#variants-modal-list)
   function applyVariantsImages() {
     var listEl = document.getElementById('variants-modal-list');
     if (!listEl) return;
@@ -7594,7 +7590,6 @@ window.wfPickIcon = function (p) {
       var old = btn.querySelector('.wf8-var-thumb');
       if (old) old.remove();
 
-      var textWrap = btn.firstElementChild;
       if (!btn.querySelector('.wf8-var-text')) {
         var wrapDiv = document.createElement('div');
         wrapDiv.className = 'wf8-var-text min-w-0 flex-1';
@@ -7617,28 +7612,26 @@ window.wfPickIcon = function (p) {
     }
   }
 
-  // 4) Apply real official photos in Home Hot Deals & Bulletin
   function applyDealImages() {
     var strip = document.getElementById('home-hot-deals-strip');
-    if (strip) {
-      var cards = strip.children;
-      for (var i = 0; i < cards.length; i++) {
-        var c = cards[i];
-        var ab = c.querySelector('button[onclick*="addFromHomeDeal("], button[onclick*="adjHomeDealQty("]');
-        if (!ab) continue;
-        var m = (ab.getAttribute('onclick') || '').match(/\(\s*['"]([^'"]+)['"]/);
-        if (!m || !m[1]) continue;
-        var pid = m[1];
-        var url = imgMap[pid];
-        if (!url || failedUrls[url]) continue;
-        if (c.querySelector('.wf8-deal-thumb img')) continue;
-        var thumb = document.createElement('div');
-        thumb.className = 'wf8-deal-thumb';
-        (function (th, srcUrl) {
-          th.appendChild(makeImg(srcUrl, function () { th.remove(); }));
-        })(thumb, url);
-        c.insertBefore(thumb, c.firstChild);
-      }
+    if (!strip) return;
+    var cards = strip.children;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var ab = c.querySelector('button[onclick*="addFromHomeDeal("], button[onclick*="adjHomeDealQty("]');
+      if (!ab) continue;
+      var m = (ab.getAttribute('onclick') || '').match(/\(\s*['"]([^'"]+)['"]/);
+      if (!m || !m[1]) continue;
+      var pid = m[1];
+      var url = imgMap[pid];
+      if (!url || failedUrls[url]) continue;
+      if (c.querySelector('.wf8-deal-thumb img')) continue;
+      var thumb = document.createElement('div');
+      thumb.className = 'wf8-deal-thumb';
+      (function (th, srcUrl) {
+        th.appendChild(makeImg(srcUrl, function () { th.remove(); }));
+      })(thumb, url);
+      c.insertBefore(thumb, c.firstChild);
     }
   }
 
@@ -7659,7 +7652,7 @@ window.wfPickIcon = function (p) {
   }
 
   function loadImages() {
-    var urls = ['/images.json', './images.json'];
+    var urls = ['./images.json', '/images.json'];
     function attempt(i) {
       if (i >= urls.length) return;
       fetch(urls[i], { cache: 'no-cache' })
@@ -7668,8 +7661,9 @@ window.wfPickIcon = function (p) {
           return r.json();
         })
         .then(function (data) {
-          if (data && typeof data === 'object') {
-            imgMap = data;
+          var map = (data && data.images && typeof data.images === 'object') ? data.images : data;
+          if (map && typeof map === 'object') {
+            imgMap = map;
             scheduleRun();
           }
         })
