@@ -482,6 +482,27 @@ def extract_size_sig(text):
     return None
 
 
+def _is_teabag_count_equiv(single_sig, multi_sig, text_a, text_b):
+    if not single_sig or not multi_sig:
+        return False
+    if single_sig[0] != "single" or multi_sig[0] != "multi":
+        return False
+    _, s_val, s_unit = single_sig
+    _, m_cnt, m_bval, m_bunit = multi_sig
+    if s_unit != "pcs" or m_bunit != "g":
+        return False
+    try:
+        if abs(float(s_val) - float(m_cnt)) > 0.01:
+            return False
+        per_bag = float(m_bval)
+    except Exception:
+        return False
+    if not (0.5 <= per_bag <= 5.0):
+        return False
+    combined = f"{text_a} {text_b}".lower()
+    return bool(rx_search(r'\b(tea|teabags?|bags?|lipton|brooke|red\s*label|rabea)\b', combined))
+
+
 def build_catalog_matchers(rows):
     matchers = []
     for r in rows:
@@ -495,14 +516,16 @@ def build_catalog_matchers(rows):
     return matchers
 
 
-def sizes_match(sig, chunk):
+def sizes_match(sig, chunk, ref_text=""):
     if not sig:
         return True
     c_sig = extract_size_sig(chunk)
     if sig[0] == "multi":
         _, cnt, bval, bunit = sig
-        if not c_sig or c_sig[0] != "multi":
+        if not c_sig:
             return False
+        if c_sig[0] != "multi":
+            return _is_teabag_count_equiv(c_sig, sig, chunk, ref_text)
         _, c_cnt, c_bval, c_bunit = c_sig
         if c_cnt != cnt:
             return False
@@ -515,7 +538,7 @@ def sizes_match(sig, chunk):
     _, bval, bunit = sig
     if c_sig:
         if c_sig[0] == "multi":
-            return False
+            return _is_teabag_count_equiv(sig, c_sig, ref_text, chunk)
         if c_sig[2] != bunit:
             return False
         try:
@@ -541,7 +564,7 @@ def verify_flyer_match(item_row, seen_text, store, pid):
         if seen_sig is None:
             print(f"SKIP_NO_SIZE {pid} {store}: cat={cat_sig} seen={seen!r}")
             return False
-        if not sizes_match(cat_sig, seen_norm):
+        if not sizes_match(cat_sig, seen_norm, ref_text=cat_name):
             print(f"SKIP_SIZE {pid} {store}: cat={cat_sig} seen_sig={seen_sig} seen={seen!r}")
             return False
 
@@ -573,7 +596,7 @@ def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map
         for pid, req_tokens, size_sig, variants in matchers:
             if (store, pid) in seen:
                 continue
-            if not sizes_match(size_sig, title_chunk):
+            if not sizes_match(size_sig, title_chunk, ref_text=" ".join(req_tokens)):
                 continue
             if variants != chunk_variants and (variants or chunk_variants):
                 if (variants - chunk_variants) or (chunk_variants - variants):
@@ -831,17 +854,25 @@ def main():
 
             for store_name, url in EXTRA_WEB_STORES:
                 if any(store_name in r for r in rows[:1]):
+                    ext_page = None
                     try:
-                        page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        page.wait_for_timeout(2500)
+                        ext_page = context.new_page()
+                        ext_page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                        ext_page.wait_for_timeout(2500)
                         for _ in range(4):
-                            page.evaluate("window.scrollBy(0, 1200)")
-                            page.wait_for_timeout(700)
-                        body_text = page.inner_text('body')
+                            ext_page.evaluate("window.scrollBy(0, 1200)")
+                            ext_page.wait_for_timeout(700)
+                        body_text = ext_page.inner_text('body')
                         if body_text and len(body_text) >= 200:
                             auto_match_text(body_text, store_name, matchers, by_id, stats, seen, verified_map)
                     except Exception as exc:
                         print(f"EXTRA_STORE_ERR {store_name} {url}: {exc}")
+                    finally:
+                        if ext_page is not None:
+                            try:
+                                ext_page.close()
+                            except Exception:
+                                pass
 
             if api_key:
                 quota_streak = 0
