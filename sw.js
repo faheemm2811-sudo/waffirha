@@ -1,27 +1,17 @@
-const CACHE_NAME = 'waffirha-v37-auto-update';
-const STATIC_ASSETS = [
-  './logo.jpg',
-  './manifest.json'
-];
+// Waffirha Bahrain — Network-First Service Worker (v8.3)
+// Always loads the latest index.html, images.json, prices.csv, and electronics.json when online,
+// with safe offline fallback so the app never gets stuck on an old cached version.
+const CACHE_NAME = 'waffirha-v83';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch(() => {});
-    })
-  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
 });
 
@@ -30,25 +20,17 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Let external requests (Firebase, CDNs, fonts, APIs) go straight to network
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML, JS, CSS, CSV, and JSON so users always get fresh code & prices
   event.respondWith(
-    fetch(req, { cache: 'no-store' })
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
-        if (res && res.ok) {
+        if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
         }
         return res;
       })
-      .catch(() => {
-        return caches.match(req).then((cached) => {
-          if (cached) return cached;
-          if (req.mode === 'navigate') return caches.match('./index.html');
-          return new Response('', { status: 503, statusText: 'Offline' });
-        });
-      })
+      .catch(() => caches.match(req))
   );
 });
