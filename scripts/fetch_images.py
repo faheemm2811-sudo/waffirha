@@ -11,15 +11,20 @@ ROOT_DIR = os.path.join(os.path.dirname(__file__), '..')
 CSV_PATH = os.path.join(ROOT_DIR, 'prices.csv')
 IMAGES_PATH = os.path.join(ROOT_DIR, 'images.json')
 
+MAX_RUNTIME_SEC = 480
+START_TIME = time.time()
+
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
     'Accept-Language': 'en-BH,en;q=0.9',
 }
 
-# Open Bahrain grocery category pages (fast, $0, zero Playwright)
+# Expanded open Bahrain grocery category pages (fast, $0, zero Playwright)
 LULU_URLS = [
     "https://gcc.luluhypermarket.com/en-bh/grocery/",
     "https://gcc.luluhypermarket.com/en-bh/fresh-food/",
+    "https://gcc.luluhypermarket.com/en-bh/fresh-food-dairy-eggs/",
+    "https://gcc.luluhypermarket.com/en-bh/fresh-food-fruits-vegetables/",
     "https://gcc.luluhypermarket.com/en-bh/fresh-food-fresh-meat-poultry-fresh-chicken/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-rice-pasta-noodles/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-cooking-ingredients/",
@@ -27,6 +32,8 @@ LULU_URLS = [
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-beverage/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-breakfast-spreads/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-canned-foods/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-biscuits-confectionery/",
+    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-snacks/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-frozen-food-ready-meals-snacks/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-household-laundry-essentials/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-household-cleaning-essentials/",
@@ -34,26 +41,23 @@ LULU_URLS = [
     "https://gcc.luluhypermarket.com/en-bh/grocery-health-beauty-hair-care/",
 ]
 
-ALOSRA_URLS = [
-    "https://www.alosraonline.com/food-cupboard.html",
-    "https://www.alosraonline.com/food-cupboard.html?p=2",
-    "https://www.alosraonline.com/food-cupboard.html?p=3",
-    "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html",
-    "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html?p=2",
-    "https://www.alosraonline.com/beverages.html",
-    "https://www.alosraonline.com/beverages.html?p=2",
-    "https://www.alosraonline.com/household.html",
-    "https://www.alosraonline.com/household.html?p=2",
-    "https://www.alosraonline.com/frozen-food.html",
-    "https://www.alosraonline.com/vegetables.html",
-    "https://www.alosraonline.com/fruits.html",
-    "https://www.alosraonline.com/bakery.html",
-    "https://www.alosraonline.com/health-beauty.html",
-    "https://www.alosraonline.com/baby-care.html",
-    "https://www.alosraonline.com/deals.html",
+# Alosra Online categories (removed 404 health-beauty.html & deals.html, expanded pagination)
+ALOSRA_BASES = [
+    ("https://www.alosraonline.com/food-cupboard.html", 6),
+    ("https://www.alosraonline.com/fresh-chilled/dairy-eggs.html", 5),
+    ("https://www.alosraonline.com/beverages.html", 5),
+    ("https://www.alosraonline.com/household.html", 4),
+    ("https://www.alosraonline.com/frozen-food.html", 4),
+    ("https://www.alosraonline.com/vegetables.html", 3),
+    ("https://www.alosraonline.com/fruits.html", 3),
+    ("https://www.alosraonline.com/bakery.html", 3),
+    ("https://www.alosraonline.com/fresh-chilled.html", 3),
+    ("https://www.alosraonline.com/snacks-confectionery.html", 3),
+    ("https://www.alosraonline.com/meat-poultry.html", 2),
+    ("https://www.alosraonline.com/baby-care.html", 2),
 ]
 
-STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and", "for", "of", "in"}
+STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and", "for", "of", "in", "available"}
 VARIANT_TOKENS = {
     "zero", "diet", "light", "low", "skimmed", "full",
     "chocolate", "strawberry", "mango", "mint", "lemon", "orange", "apple",
@@ -77,6 +81,12 @@ UNIT_GROUPS = {
     "oz": ("oz",),
     "pcs": ("pcs", "pc", "s", "pack", "packs", "bags", "bag", "rolls", "roll", "teabags", "count", "sticks", "cubes"),
 }
+
+BAD_IMG_RE = re.compile(r'(?:placeholder|default|banner|promo|collage|lifestyle|family[_-]?pack[_-]?banner)', re.IGNORECASE)
+
+
+def time_left():
+    return MAX_RUNTIME_SEC - (time.time() - START_TIME)
 
 
 def normalize_text(text):
@@ -113,7 +123,7 @@ def to_base(num_str, unit):
 
 def extract_size_sig(text):
     t = normalize_text(text)
-    m = re.search(r'\b(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|g|gm|gms|ml|mls|l|ltr|ltrs|litre|litres|liter|liters|oz|pcs|s)?\b', t)
+    m = re.search(r'\b(\d+)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|g|gm|gms|ml|mls|l|ltr|ltrs|litre|litres|liter|liters|oz|pcs|s)?\b', t)
     if m:
         unit = norm_unit(m.group(3) or "")
         bv, bu = to_base(m.group(2), unit) if unit else (m.group(2), "")
@@ -131,7 +141,11 @@ def sizes_match(sig, cand_sig):
     if not cand_sig or sig[0] != cand_sig[0]:
         return False
     if sig[0] == "multi":
-        return sig[1] == cand_sig[1] and (not sig[3] or not cand_sig[3] or sig[3] == cand_sig[3]) and abs(float(sig[2]) - float(cand_sig[2])) < 0.5
+        return (
+            sig[1] == cand_sig[1]
+            and (not sig[3] or not cand_sig[3] or sig[3] == cand_sig[3])
+            and abs(float(sig[2]) - float(cand_sig[2])) < 0.5
+        )
     return sig[2] == cand_sig[2] and abs(float(sig[1]) - float(cand_sig[1])) < 0.5
 
 
@@ -163,18 +177,35 @@ def extract_lulu_images(raw_html):
     if not raw_html:
         return results
     unesc = raw_html.replace('\\"', '"').replace('\\/', '/')
-    # Match each product object containing absolute_url and an akinoncloudcdn image URL
     for m in re.finditer(r'"absolute_url"\s*:\s*"/([^/"]+)/p/[^"]*"', unesc):
         slug = m.group(1)
         start = max(0, m.start() - 650)
         end = min(len(unesc), m.end() + 650)
         chunk = unesc[start:end]
-        img_m = re.search(r'(https://bf1af2\.akinoncloudcdn\.com/products/[^"\s\\]+?\.(?:jpg|jpeg|png|webp))', chunk, flags=re.IGNORECASE)
+        img_m = re.search(
+            r'(https://bf1af2\.akinoncloudcdn\.com/products/[^"\s\\]+?\.(?:jpg|jpeg|png|webp))',
+            chunk,
+            flags=re.IGNORECASE,
+        )
         if img_m:
+            img_url = img_m.group(1)
+            if BAD_IMG_RE.search(img_url):
+                continue
             title = slug.replace('-', ' ').strip()
             if len(title) >= 5:
-                results.append((title, img_m.group(1)))
+                results.append((title, img_url))
     return results
+
+
+def alosra_url_score(url):
+    u = url.lower()
+    if '_0_f.' in u or '_f.' in u:
+        return 0
+    if '_0_n.' in u or '_n.' in u:
+        return 1
+    if '_b.' in u:
+        return 3
+    return 2
 
 
 def extract_alosra_images(raw_html):
@@ -193,10 +224,12 @@ def extract_alosra_images(raw_html):
                 img_url = 'https:' + img_url
             elif img_url.startswith('/'):
                 img_url = 'https://www.alosraonline.com' + img_url
-            title = unescape(alt_m.group(1)).strip()
-            if 'placeholder' in img_url.lower():
+            if BAD_IMG_RE.search(img_url):
                 continue
+            title = unescape(alt_m.group(1)).strip()
             results.append((title, img_url))
+    # Prefer clean front studio shots (_0_F / _F) before side/back shots
+    results.sort(key=lambda pair: alosra_url_score(pair[1]))
     return results
 
 
@@ -240,9 +273,13 @@ def main():
     matchers = build_matchers(rows, images_map)
     print(f"START cached={before} missing={len(matchers)}")
 
-    # 1. LuLu Bahrain (crisp Akinon CDN white-background images)
+    # 1. LuLu Bahrain (pages 1..6, crisp Akinon CDN white-background studio photos)
     for base in LULU_URLS:
-        for pg in (1, 2, 3):
+        if time_left() < 20:
+            break
+        for pg in range(1, 7):
+            if time_left() < 20:
+                break
             url = base if pg == 1 else f"{base}?page={pg}"
             try:
                 raw = fetch_html(url)
@@ -250,20 +287,29 @@ def main():
                 if not cands:
                     break
                 match_candidates(cands, matchers, images_map)
-                time.sleep(random.uniform(0.4, 0.8))
+                time.sleep(random.uniform(0.35, 0.7))
             except Exception as exc:
                 print(f"LULU_IMG_ERR {url}: {exc}")
                 break
 
-    # 2. Alosra Online (crisp Magento studio images)
-    for url in ALOSRA_URLS:
-        try:
-            raw = fetch_html(url)
-            cands = extract_alosra_images(raw)
-            match_candidates(cands, matchers, images_map)
-            time.sleep(random.uniform(0.4, 0.8))
-        except Exception as exc:
-            print(f"ALOSRA_IMG_ERR {url}: {exc}")
+    # 2. Alosra Online (expanded pages, preferring clean front shots _0_F)
+    for base, max_pg in ALOSRA_BASES:
+        if time_left() < 15:
+            break
+        for pg in range(1, max_pg + 1):
+            if time_left() < 15:
+                break
+            url = base if pg == 1 else f"{base}?p={pg}"
+            try:
+                raw = fetch_html(url)
+                cands = extract_alosra_images(raw)
+                if not cands:
+                    break
+                match_candidates(cands, matchers, images_map)
+                time.sleep(random.uniform(0.35, 0.7))
+            except Exception as exc:
+                print(f"ALOSRA_IMG_ERR {url}: {exc}")
+                break
 
     after = len(images_map)
     new_found = after - before
@@ -275,7 +321,7 @@ def main():
     with open(IMAGES_PATH, 'w', encoding='utf-8') as jf:
         json.dump(out, jf, ensure_ascii=False, indent=2)
 
-    print(f"SUMMARY total_cached={after} new_found={new_found}")
+    print(f"SUMMARY total_cached={after} new_found={new_found} elapsed={int(time.time() - START_TIME)}s")
 
 
 if __name__ == '__main__':
