@@ -1,8 +1,10 @@
 import base64
 import csv
+from datetime import datetime, timedelta, timezone
 import json
 import os
 import random
+import statistics
 import time
 from re import DOTALL, IGNORECASE, findall as rx_findall, search as rx_search, sub as rx_sub
 from urllib.error import HTTPError
@@ -10,6 +12,14 @@ from urllib.request import Request, urlopen
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), '..', 'prices.csv')
 VERIFIED_PATH = os.path.join(os.path.dirname(__file__), '..', 'verified.json')
+
+# Honesty guards (aligned with scripts/check_prices.py & scripts/clean_outliers.py)
+OUTLIER_LOW_RATIO = 0.55
+OUTLIER_HIGH_RATIO = 2.10
+MIN_OUTLIER_PEERS = 3
+FRESH_DAYS = 7
+
+META_COLS = {"id", "name_ar", "name_en", "category"}
 
 HTML_SOURCES = [
     ("p1", "أسواق الأسرة", "https://www.alosraonline.com/", r"Tilda.{0,220}?(\d+\.\d{2,3})"),
@@ -373,7 +383,26 @@ def is_sane_price(old_val, new_val, multipack=False):
     return True
 
 
-def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_map):
+def peer_median_price(row, exclude_store, store_cols):
+    vals = []
+    for st in store_cols:
+        if st == exclude_store:
+            continue
+        raw = (row.get(st) or "").strip()
+        if not raw:
+            continue
+        try:
+            v = float(raw)
+        except Exception:
+            continue
+        if v > 0:
+            vals.append(v)
+    if len(vals) < MIN_OUTLIER_PEERS:
+        return None
+    return statistics.median(vals)
+
+
+def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_map, store_cols, verified_dates, today_str):
     if pid not in by_id or store not in by_id[pid]:
         return
     if (store, pid) in seen:
@@ -385,9 +414,16 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_ma
         old_val = 0.0
     mp = is_multipack_name(by_id[pid].get('name_en', ''))
     if not is_sane_price(old_val, new_val, multipack=mp):
+        stats['skip_sanity'] += 1
         print(f"SKIP_SANITY {pid} {store}: old={old_val:.3f} new={new_val:.3f} mp={mp}")
         return
+    med = peer_median_price(by_id[pid], store, store_cols)
+    if med is not None and (new_val < med * OUTLIER_LOW_RATIO or new_val > med * OUTLIER_HIGH_RATIO):
+        stats['skip_outlier'] += 1
+        print(f"SKIP_OUTLIER [{source_tag}] {pid} {store}: new={new_val:.3f} peer_median={med:.3f} ratio={new_val / med:.2f}")
+        return
     verified_map.setdefault(store, set()).add(pid)
+    verified_dates.setdefault(store, {})[pid] = today_str
     if abs(old_val - new_val) > 0.0005:
         by_id[pid][store] = f"{new_val:.3f}"
         stats['updated'] += 1
@@ -578,7 +614,7 @@ def verify_flyer_match(item_row, seen_text, store, pid):
     return True
 
 
-def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map):
+def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str):
     if not page_text:
         return
     pat_a = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(?:BHD|BD)\s*(\d+\.\d{3})\b', page_text, flags=IGNORECASE)
@@ -603,7 +639,7 @@ def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map
                     continue
             hits = sum(1 for tok in req_tokens if tok in chunk_words)
             if hits >= min(3, len(req_tokens)) or (len(req_tokens) == 2 and hits == 2):
-                apply_price(by_id, pid, store, price_val, 'AUTO', stats, seen, verified_map)
+                apply_price(by_id, pid, store, price_val, 'AUTO', stats, seen, verified_map, store_cols, verified_dates, today_str)
                 break
 
 
@@ -614,7 +650,7 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
         "Match ONLY when BOTH the exact brand/product variant AND the exact pack size/weight/count clearly match an item in this list:\n"
         + catalog_text
         + "\nReturn ONLY a valid JSON array of objects with exact fields: "
-        "[{\"id\":\"p1\",\"price\":4.990,\"seen_text\":\"Tilda Basmati Rice 5kg\"}]. "
+        '[{"id":"p1","price":4.990,"seen_text":"Tilda Basmati Rice 5kg"}]. '
         "seen_text MUST copy the exact product name, variant, and pack size/weight/count printed on the flyer in English. "
         "If the pack size, weight, count, or variant is missing or unclear in the image, skip it. "
         "If nothing matches with 100% confidence, return []."
@@ -637,10 +673,10 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
             try:
                 with urlopen(req, timeout=60) as resp:
                     raw = getattr(resp, 'read')().decode('utf-8', errors='ignore')
-                data = json.loads(raw)
-                txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
-                m = rx_search(r'\[.*\]', txt, DOTALL)
-                return (json.loads(m[0]) if m else []), False
+                    data = json.loads(raw)
+                    txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
+                    m = rx_search(r'\[.*\]', txt, DOTALL)
+                    return (json.loads(m[0]) if m else []), False
             except HTTPError as he:
                 last_err = f"{model_name}: HTTP Error {he.code}: {he.reason}"
                 if he.code == 429:
@@ -661,7 +697,7 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
 def main():
     with open(CSV_PATH, 'r', encoding='utf-8-sig', newline='') as f:
         rows = list(csv.DictReader(f))
-        fields = list(rows[0].keys()) if rows else []
+    fields = list(rows[0].keys()) if rows else []
 
     by_id = {r['id']: r for r in rows}
     NEW_STORES = ["أنصار جاليري", "أسواق العوافي", "سوبرماركت جواد", "طلال ماركت", "داي تو داي", "أسواق المنتزه"]
@@ -672,18 +708,43 @@ def main():
             for r in rows:
                 r[ns] = ""
             added_cols = True
+
+    store_cols = [c for c in fields if c not in META_COLS]
     matchers = build_catalog_matchers(rows)
     catalog_text = "\n".join(f"{r['id']}: {r['name_en']}" for r in rows)
     cache = {}
-    stats = {'updated': 0, 'same': 0, 'miss': 0}
+    stats = {'updated': 0, 'same': 0, 'miss': 0, 'skip_outlier': 0, 'skip_sanity': 0}
     seen = set()
+
+    today_dt = datetime.now(timezone.utc)
+    today_str = today_dt.strftime("%Y-%m-%d")
+    cutoff_str = (today_dt - timedelta(days=FRESH_DAYS)).strftime("%Y-%m-%d")
+
     verified_map = {}
+    verified_dates = {}
     if os.path.exists(VERIFIED_PATH):
         try:
             with open(VERIFIED_PATH, 'r', encoding='utf-8') as vf:
-                old_ver = json.load(vf).get('verified', {})
-            for st_name, pid_list in old_ver.items():
-                verified_map[st_name] = {pid for pid in pid_list if pid in by_id}
+                old_data = json.load(vf)
+            old_dates = old_data.get('verified_dates')
+            if isinstance(old_dates, dict):
+                for st_name, pid_map in old_dates.items():
+                    if not isinstance(pid_map, dict):
+                        continue
+                    for pid, dstr in pid_map.items():
+                        if pid in by_id and isinstance(dstr, str) and dstr >= cutoff_str:
+                            verified_dates.setdefault(st_name, {})[pid] = dstr
+                            verified_map.setdefault(st_name, set()).add(pid)
+            else:
+                # Legacy verified.json without per-item timestamps: treat as dated by updated_at
+                legacy_date = str(old_data.get('updated_at') or '')
+                if legacy_date >= cutoff_str:
+                    old_ver = old_data.get('verified', {})
+                    for st_name, pid_list in old_ver.items():
+                        for pid in pid_list:
+                            if pid in by_id:
+                                verified_dates.setdefault(st_name, {})[pid] = legacy_date
+                                verified_map.setdefault(st_name, set()).add(pid)
         except Exception as exc:
             print(f"VERIFIED_LOAD_ERR: {exc}")
 
@@ -702,7 +763,7 @@ def main():
         m = rx_search(pattern, txt, IGNORECASE | DOTALL)
         if m:
             try:
-                apply_price(by_id, pid, store, float(m[1]), 'HTML', stats, seen, verified_map)
+                apply_price(by_id, pid, store, float(m[1]), 'HTML', stats, seen, verified_map, store_cols, verified_dates, today_str)
             except Exception:
                 stats['miss'] += 1
         else:
@@ -717,7 +778,7 @@ def main():
             except Exception as exc:
                 print(f"ALOSRA_CAT_ERR {url}: {exc}")
                 cache[url] = ''
-        auto_match_text(cache[url], "أسواق الأسرة", matchers, by_id, stats, seen, verified_map)
+        auto_match_text(cache[url], "أسواق الأسرة", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
 
     for base_url in LULU_CATEGORY_URLS:
         for pg in (1, 2, 3, 4, 5):
@@ -732,7 +793,7 @@ def main():
                     cache[url] = ''
             if not cache[url]:
                 break
-            auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, seen, verified_map)
+            auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
 
     for pg in range(1, MEGAMART_PAGES + 1):
         url = f"https://megamart.bh/en/catalogue/?page={pg}"
@@ -746,7 +807,7 @@ def main():
                 cache[url] = ''
         if not cache[url]:
             break
-        auto_match_text(cache[url], "ميغامارت", matchers, by_id, stats, seen, verified_map)
+        auto_match_text(cache[url], "ميغامارت", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
 
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
 
@@ -768,10 +829,10 @@ def main():
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
                         if m:
-                            apply_price(by_id, pid, store, float(m[1]), 'PW', stats, seen, verified_map)
+                            apply_price(by_id, pid, store, float(m[1]), 'PW', stats, seen, verified_map, store_cols, verified_dates, today_str)
                         else:
                             stats['miss'] += 1
-                    auto_match_text(body_text, store, matchers, by_id, stats, seen, verified_map)
+                    auto_match_text(body_text, store, matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
                 except Exception as exc:
                     print(f"PW_ERR {url}: {exc}")
 
@@ -780,7 +841,7 @@ def main():
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
                     page.wait_for_timeout(random.randint(1800, 2600))
                     body_text = page.inner_text('body')
-                    auto_match_text(body_text, "سوبرماركت الجزيرة", matchers, by_id, stats, seen, verified_map)
+                    auto_match_text(body_text, "سوبرماركت الجزيرة", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
                 except Exception as exc:
                     print(f"JAZIRA_EXTRA_ERR {url}: {exc}")
 
@@ -808,7 +869,7 @@ def main():
                         if not body_text or 'BHD' not in body_text.upper():
                             break
                         bp_lines = extract_bahrain_pride_text(body_text)
-                        auto_match_text(bp_lines or body_text, "بحرين برايد", matchers, by_id, stats, seen, verified_map)
+                        auto_match_text(bp_lines or body_text, "بحرين برايد", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
                     except Exception as exc:
                         print(f"BP_ERR {url}: {exc}")
                         break
@@ -822,7 +883,7 @@ def main():
                         page.wait_for_timeout(800)
                     body_text = page.inner_text('body')
                     if body_text and len(body_text) >= 200:
-                        auto_match_text(body_text, "رامز هايبرماركت", matchers, by_id, stats, seen, verified_map)
+                        auto_match_text(body_text, "رامز هايبرماركت", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
                 except Exception as exc:
                     print(f"RAMEZ_SHOP_ERR {url}: {exc}")
 
@@ -838,7 +899,7 @@ def main():
                         if hm_pg == 0 and total_pages > 0:
                             max_pg = min(total_pages, HYPERMAX_MAX_PAGES)
                         if item_count > 0:
-                            auto_match_text(hm_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
+                            auto_match_text(hm_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
                         else:
                             for _ in range(4):
                                 page.evaluate("window.scrollBy(0, 1400)")
@@ -846,7 +907,7 @@ def main():
                             body_text = page.inner_text('body')
                             if not body_text or len(body_text) < 200:
                                 break
-                            auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map)
+                            auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
                     except Exception as exc:
                         print(f"HYPERMAX_ERR {url}: {exc}")
                         break
@@ -864,7 +925,7 @@ def main():
                             ext_page.wait_for_timeout(700)
                         body_text = ext_page.inner_text('body')
                         if body_text and len(body_text) >= 200:
-                            auto_match_text(body_text, store_name, matchers, by_id, stats, seen, verified_map)
+                            auto_match_text(body_text, store_name, matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
                     except Exception as exc:
                         print(f"EXTRA_STORE_ERR {store_name} {url}: {exc}")
                     finally:
@@ -912,8 +973,8 @@ def main():
                                 if src not in seen_imgs:
                                     seen_imgs.add(src)
                                     store_imgs.append(src)
-                            if len(store_imgs) >= FLYER_MAX_IMGS:
-                                break
+                                if len(store_imgs) >= FLYER_MAX_IMGS:
+                                    break
                         unique_imgs = store_imgs[:FLYER_MAX_IMGS]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)} pages={len(target_pages)}")
                         for img_url in unique_imgs:
@@ -939,7 +1000,7 @@ def main():
                                 seen_text = str(item.get('seen_text', '') or '')
                                 if not verify_flyer_match(by_id.get(pid), seen_text, store, pid):
                                     continue
-                                apply_price(by_id, pid, store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map)
+                                apply_price(by_id, pid, store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map, store_cols, verified_dates, today_str)
                             time.sleep(1.5)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
@@ -959,11 +1020,23 @@ def main():
             writer = csv.DictWriter(f, fieldnames=fields)
             writer.writeheader()
             writer.writerows(rows)
-    if verified_map:
-        v_out = {"updated_at": time.strftime("%Y-%m-%d"), "verified": {k: sorted(v) for k, v in verified_map.items()}}
+
+    fresh_total = sum(len(v) for v in verified_map.values())
+    if verified_map or verified_dates:
+        v_out = {
+            "updated_at": today_str,
+            "fresh_days": FRESH_DAYS,
+            "verified": {k: sorted(v) for k, v in verified_map.items() if v},
+            "verified_dates": {k: dict(sorted(v.items())) for k, v in verified_dates.items() if v},
+        }
         with open(VERIFIED_PATH, 'w', encoding='utf-8') as vf:
             json.dump(v_out, vf, ensure_ascii=False, indent=2)
-    print(f"SUMMARY updated={stats['updated']} same={stats['same']} miss={stats['miss']}")
+
+    print(
+        f"SUMMARY updated={stats['updated']} same={stats['same']} miss={stats['miss']} "
+        f"skip_outlier={stats['skip_outlier']} skip_sanity={stats['skip_sanity']} "
+        f"fresh_verified={fresh_total}"
+    )
 
 
 if __name__ == '__main__':
