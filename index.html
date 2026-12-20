@@ -27,6 +27,12 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <link rel="stylesheet" href="./styles.css?v=1" />
+
+<!-- === WF_FLAGSHIP_FONT_START === -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- === WF_FLAGSHIP_FONT_END === -->
 </head>
 <body class="text-slate-100 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#090512] via-[#120924] to-[#080410] pb-32 sm:pb-0">
 
@@ -7088,6 +7094,204 @@ window.wfPickIcon = function (p) {
 };
 </script>
 <!-- === WF_CARD_V4_END === -->
+
+
+<!-- === WF_FLAGSHIP_V6_START === -->
+<style id="waffirha-flagship-v6-css">
+  :root {
+    --wf6-bg: #F6F6F4;
+    --wf6-surface: #FFFFFF;
+    --wf6-ink: #111111;
+    --wf6-muted: #6B6B68;
+    --wf6-line: rgba(17, 17, 17, 0.08);
+    --wf6-save: #047857;
+    --wf6-save-bg: #E7F6F0;
+    --wf6-btn: #111111;
+    --wf6-btn-ink: #FFFFFF;
+  }
+  html.waffirha-dark {
+    --wf6-bg: #0A0A0B;
+    --wf6-surface: #151517;
+    --wf6-ink: #F5F5F4;
+    --wf6-muted: #A1A1AA;
+    --wf6-line: rgba(255, 255, 255, 0.09);
+    --wf6-save: #34D399;
+    --wf6-save-bg: rgba(52, 211, 153, 0.14);
+    --wf6-btn: #F5F5F4;
+    --wf6-btn-ink: #0A0A0B;
+  }
+  html, body, button, input, select, textarea, h1, h2, h3, h4, p, span, div, a {
+    font-family: "Alexandria", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif !important;
+  }
+  body {
+    background: var(--wf6-bg) !important;
+    color: var(--wf6-ink) !important;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Calm borderless cards */
+  .wf4-card {
+    background: var(--wf6-surface) !important;
+    border: 0 !important;
+    border-radius: 20px !important;
+    padding: 11px 12px !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03) !important;
+    gap: 10px !important;
+  }
+  .wf4-card.wf4-in-cart {
+    box-shadow: 0 0 0 1.5px var(--wf6-save) !important;
+  }
+  html.waffirha-dark .wf4-card {
+    background: var(--wf6-surface) !important;
+    border: 1px solid var(--wf6-line) !important;
+    box-shadow: none !important;
+  }
+  .wf4-ico {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    border-radius: 15px !important;
+    border: 0 !important;
+  }
+  .wf4-cat {
+    font-size: 10.5px !important;
+    font-weight: 500 !important;
+    color: var(--wf6-muted) !important;
+  }
+  .wf4-name {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: var(--wf6-ink) !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1.38 !important;
+  }
+  .wf4-price {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: var(--wf6-ink) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .wf4-store {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    color: var(--wf6-muted) !important;
+  }
+  .wf4-varbtn {
+    background: var(--wf6-bg) !important;
+    color: var(--wf6-muted) !important;
+    border: 0 !important;
+    font-weight: 600 !important;
+    font-size: 10px !important;
+    padding: 2px 7px !important;
+  }
+  .wf4-offer {
+    background: var(--wf6-save-bg) !important;
+    color: var(--wf6-save) !important;
+    border: 0 !important;
+    font-weight: 700 !important;
+    font-size: 10px !important;
+    padding: 2px 8px !important;
+  }
+  /* Crisp obsidian primary buttons inside product cards */
+  .wf4-card button[onclick*="addToCart"],
+  .wf4-card button[onclick*="changeQty"],
+  .wf4-card button[onclick*="incQty"] {
+    background: var(--wf6-btn) !important;
+    color: var(--wf6-btn-ink) !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+    font-size: 11.5px !important;
+  }
+  /* Clean search input */
+  input[type="search"], input[placeholder*="ابحث"] {
+    border: 0 !important;
+    border-radius: 16px !important;
+    background: var(--wf6-surface) !important;
+    color: var(--wf6-ink) !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04) !important;
+    font-weight: 500 !important;
+  }
+  /* Calm bottom navigation bar */
+  nav, [class*="bottom-0"] {
+    backdrop-filter: blur(14px);
+  }
+  /* Clean tabular prices everywhere */
+  .tabular-nums, [class*="price"] {
+    font-variant-numeric: tabular-nums !important;
+  }
+</style>
+<script id="waffirha-flagship-v6-js">
+(function () {
+  var MAP = [
+    ['رجوع للرئيسية', 'الرئيسية'],
+    ['← رجوع للرئيسية', 'الرئيسية'],
+    ['سلّتك ←', 'السلة'],
+    ['سلتك ←', 'السلة'],
+    ['سلّتك', 'السلة'],
+    ['سلتك', 'السلة'],
+    ['عرض الكل', 'الكل'],
+    ['المندوب', 'الطلب'],
+    ['عرض 🔥', 'عرض'],
+    ['+ أضف', '+ إضافة'],
+    ['أضف للسلة', 'إضافة'],
+    ['سلعة', 'منتج'],
+    ['صنف', 'منتج']
+  ];
+  function normalizeText(root) {
+    if (!root || !document.createTreeWalker) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        var tag = p.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'CODE') {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while ((node = walker.nextNode())) {
+      var val = node.nodeValue;
+      if (!val || val.length > 60) continue;
+      var trimmed = val.trim();
+      if (!trimmed) continue;
+      var updated = val;
+      for (var i = 0; i < MAP.length; i++) {
+        var from = MAP[i][0];
+        var to = MAP[i][1];
+        if (updated.indexOf(from) !== -1) {
+          if (from === 'سلعة' || from === 'صنف') {
+            updated = updated.replace(new RegExp(from, 'g'), to);
+          } else {
+            updated = updated.split(from).join(to);
+          }
+        }
+      }
+      if (updated !== val) node.nodeValue = updated;
+    }
+  }
+  var timer = null;
+  function schedule() {
+    if (timer) return;
+    timer = setTimeout(function () {
+      timer = null;
+      normalizeText(document.body);
+    }, 60);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', schedule);
+  } else {
+    schedule();
+  }
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(schedule);
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
+</script>
+<!-- === WF_FLAGSHIP_V6_END === -->
 
 </body>
 </html>
