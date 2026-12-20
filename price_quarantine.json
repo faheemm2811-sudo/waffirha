@@ -1,0 +1,1242 @@
+{
+  "updated_at": "2026-12-20 18:10 UTC",
+  "last_run_removed": 123,
+  "total_quarantined": 123,
+  "thresholds": {
+    "low_ratio": 0.55,
+    "high_ratio": 2.1,
+    "min_peers": 3
+  },
+  "items": [
+    {
+      "product_id": "p4",
+      "product_name": "Afia Corn Oil 1.5L",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 4.575,
+      "peer_median": 1.704,
+      "ratio": 2.685,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p5",
+      "product_name": "Noor Sunflower Oil 1.5L",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 4.9,
+      "peer_median": 1.644,
+      "ratio": 2.981,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p18",
+      "product_name": "California Garden Fava Beans 400g",
+      "store": "طلال ماركت",
+      "removed_price": 0.89,
+      "peer_median": 0.414,
+      "ratio": 2.15,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p23",
+      "product_name": "Goody Light Meat Tuna (3×185g)",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.99,
+      "peer_median": 1.942,
+      "ratio": 0.51,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p30",
+      "product_name": "Hellmann's Mayonnaise 400g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.8,
+      "peer_median": 1.308,
+      "ratio": 2.14,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p31",
+      "product_name": "Heinz Tomato Ketchup 570g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 3.25,
+      "peer_median": 1.09,
+      "ratio": 2.982,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p36",
+      "product_name": "Almarai UHT Milk (12×1L)",
+      "store": "طلال ماركت",
+      "removed_price": 1.595,
+      "peer_median": 5.258,
+      "ratio": 0.303,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p44",
+      "product_name": "Kraft Cheddar Slices 200g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.39,
+      "peer_median": 1.083,
+      "ratio": 0.36,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p68",
+      "product_name": "Asmak White Fish Fillet 1kg",
+      "store": "نستو هايبرماركت",
+      "removed_price": 1.15,
+      "peer_median": 2.581,
+      "ratio": 0.446,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p73",
+      "product_name": "Al Ain Water (6×1.5L)",
+      "store": "طلال ماركت",
+      "removed_price": 0.495,
+      "peer_median": 0.927,
+      "ratio": 0.534,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p74",
+      "product_name": "Lipton Yellow Label Tea (100 Bags)",
+      "store": "رامز هايبرماركت",
+      "removed_price": 0.79,
+      "peer_median": 1.543,
+      "ratio": 0.512,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p74",
+      "product_name": "Lipton Yellow Label Tea (100 Bags)",
+      "store": "طلال ماركت",
+      "removed_price": 0.79,
+      "peer_median": 1.543,
+      "ratio": 0.512,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p85",
+      "product_name": "Perrier Sparkling Water (6×330ml)",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.85,
+      "peer_median": 2.274,
+      "ratio": 0.374,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p86",
+      "product_name": "Tide Laundry Powder 3kg",
+      "store": "لولو هايبرماركت",
+      "removed_price": 5.74,
+      "peer_median": 2.691,
+      "ratio": 2.133,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p86",
+      "product_name": "Tide Laundry Powder 3kg",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 8.99,
+      "peer_median": 2.691,
+      "ratio": 3.341,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p86",
+      "product_name": "Tide Laundry Powder 3kg",
+      "store": "طلال ماركت",
+      "removed_price": 0.995,
+      "peer_median": 2.691,
+      "ratio": 0.37,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p88",
+      "product_name": "Downy Fabric Softener 2L",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.99,
+      "peer_median": 1.893,
+      "ratio": 0.523,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p88",
+      "product_name": "Downy Fabric Softener 2L",
+      "store": "أسواق الأسرة",
+      "removed_price": 3.99,
+      "peer_median": 1.893,
+      "ratio": 2.107,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p89",
+      "product_name": "Fairy Dishwashing Liquid 1L",
+      "store": "طلال ماركت",
+      "removed_price": 0.499,
+      "peer_median": 1.028,
+      "ratio": 0.485,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p93",
+      "product_name": "Kleenex Facial Tissues (5 Boxes)",
+      "store": "طلال ماركت",
+      "removed_price": 0.85,
+      "peer_median": 1.61,
+      "ratio": 0.528,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p103",
+      "product_name": "Fresh Potatoes (1kg)",
+      "store": "طلال ماركت",
+      "removed_price": 0.19,
+      "peer_median": 0.426,
+      "ratio": 0.446,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p111",
+      "product_name": "White Cabbage (1kg)",
+      "store": "رامز هايبرماركت",
+      "removed_price": 0.15,
+      "peer_median": 0.339,
+      "ratio": 0.443,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p111",
+      "product_name": "White Cabbage (1kg)",
+      "store": "سوبرماركت ميدوي",
+      "removed_price": 0.175,
+      "peer_median": 0.339,
+      "ratio": 0.517,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p116",
+      "product_name": "Fresh Coriander & Parsley (2 Bunches)",
+      "store": "طلال ماركت",
+      "removed_price": 0.999,
+      "peer_median": 0.249,
+      "ratio": 4.012,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p127",
+      "product_name": "Fresh Strawberry (250g)",
+      "store": "ميغامارت",
+      "removed_price": 0.295,
+      "peer_median": 0.782,
+      "ratio": 0.377,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p127",
+      "product_name": "Fresh Strawberry (250g)",
+      "store": "طلال ماركت",
+      "removed_price": 0.399,
+      "peer_median": 0.782,
+      "ratio": 0.51,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p170",
+      "product_name": "Rabea Lemon Mint Juice 1L",
+      "store": "طلال ماركت",
+      "removed_price": 0.399,
+      "peer_median": 0.775,
+      "ratio": 0.515,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p191",
+      "product_name": "Pampers Size 4 Diapers (52 pcs)",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 10.375,
+      "peer_median": 4.896,
+      "ratio": 2.119,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p193",
+      "product_name": "Head & Shoulders Shampoo 400ml",
+      "store": "رامز هايبرماركت",
+      "removed_price": 0.99,
+      "peer_median": 1.829,
+      "ratio": 0.541,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p246",
+      "product_name": "Persil Power Gel 3L",
+      "store": "لولو هايبرماركت",
+      "removed_price": 8.145,
+      "peer_median": 3.468,
+      "ratio": 2.349,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p251",
+      "product_name": "Sensodyne Toothpaste 75ml",
+      "store": "هايبر ماكس",
+      "removed_price": 0.79,
+      "peer_median": 1.625,
+      "ratio": 0.486,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p278",
+      "product_name": "Fine Semolina 1kg",
+      "store": "طلال ماركت",
+      "removed_price": 0.29,
+      "peer_median": 0.561,
+      "ratio": 0.517,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p289",
+      "product_name": "Barilla Penne Pasta 500g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.595,
+      "peer_median": 0.653,
+      "ratio": 2.443,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p289",
+      "product_name": "Barilla Penne Pasta 500g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.65,
+      "peer_median": 0.653,
+      "ratio": 2.527,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p290",
+      "product_name": "Barilla Fusilli Pasta 500g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.595,
+      "peer_median": 0.653,
+      "ratio": 2.443,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p290",
+      "product_name": "Barilla Fusilli Pasta 500g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.65,
+      "peer_median": 0.653,
+      "ratio": 2.527,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p303",
+      "product_name": "Heinz Tomato Ketchup 570g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 3.25,
+      "peer_median": 1.179,
+      "ratio": 2.758,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p371",
+      "product_name": "Persil Laundry Powder 3kg",
+      "store": "لولو هايبرماركت",
+      "removed_price": 6.995,
+      "peer_median": 3.229,
+      "ratio": 2.167,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p566",
+      "product_name": "Ariel Laundry Powder 3kg",
+      "store": "لولو هايبرماركت",
+      "removed_price": 6.79,
+      "peer_median": 3.229,
+      "ratio": 2.103,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p579",
+      "product_name": "Dettol Surface Wipes (40 pcs)",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.08,
+      "peer_median": 1.457,
+      "ratio": 2.114,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p632",
+      "product_name": "Noor Sunflower Oil 5L",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.89,
+      "peer_median": 4.678,
+      "ratio": 0.404,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p638",
+      "product_name": "Goody Distilled White Vinegar 473ml",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.225,
+      "peer_median": 0.453,
+      "ratio": 2.707,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p814",
+      "product_name": "Fresh Sweet Basil Pack",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.15,
+      "peer_median": 0.444,
+      "ratio": 0.338,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p967",
+      "product_name": "WaterWipes Baby Wipes (4×60 pcs)",
+      "store": "لولو هايبرماركت",
+      "removed_price": 9.725,
+      "peer_median": 4.472,
+      "ratio": 2.175,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p976",
+      "product_name": "Garnier Ultra Doux Honey 400ml",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.8,
+      "peer_median": 1.658,
+      "ratio": 2.292,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1003",
+      "product_name": "Colgate Kids Strawberry Toothpaste",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.675,
+      "peer_median": 0.855,
+      "ratio": 3.13,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1049",
+      "product_name": "Johnsons Baby Wipes 3 Pack",
+      "store": "لولو هايبرماركت",
+      "removed_price": 4.11,
+      "peer_median": 1.923,
+      "ratio": 2.137,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1051",
+      "product_name": "Johnsons Baby Shampoo 500ml",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.49,
+      "peer_median": 1.619,
+      "ratio": 2.156,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1052",
+      "product_name": "Johnsons Baby Lotion 500ml",
+      "store": "لولو هايبرماركت",
+      "removed_price": 4.11,
+      "peer_median": 1.752,
+      "ratio": 2.347,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1053",
+      "product_name": "Johnsons Baby Oil 300ml",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.49,
+      "peer_median": 1.531,
+      "ratio": 2.279,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1054",
+      "product_name": "Johnsons Baby Powder 200g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 2.15,
+      "peer_median": 0.975,
+      "ratio": 2.205,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1077",
+      "product_name": "Heinz Tomato Ketchup 570g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 3.25,
+      "peer_median": 1.121,
+      "ratio": 2.899,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1095",
+      "product_name": "Rio Mare Tuna Olive Oil 3 Pack",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.105,
+      "peer_median": 2.583,
+      "ratio": 0.428,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1170",
+      "product_name": "Almarai Full Cream Laban",
+      "store": "أسواق الأسرة",
+      "removed_price": 0.7,
+      "peer_median": 1.74,
+      "ratio": 0.402,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1193",
+      "product_name": "Pantene Milky Damage Repair Shampoo",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.33,
+      "peer_median": 2.882,
+      "ratio": 0.461,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1200",
+      "product_name": "Sunwhite Calrose Rice 5kg",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.75,
+      "peer_median": 3.99,
+      "ratio": 0.439,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1208",
+      "product_name": "Lulu White Oats 1kg",
+      "store": "طلال ماركت",
+      "removed_price": 0.29,
+      "peer_median": 1.651,
+      "ratio": 0.176,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1264",
+      "product_name": "Almarai Full Fat Fresh Milk 1L",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.75,
+      "peer_median": 0.615,
+      "ratio": 2.846,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1279",
+      "product_name": "Lulu Creamy Peanut Butter 340 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.65,
+      "peer_median": 0.976,
+      "ratio": 2.715,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1296",
+      "product_name": "Heinz Beans Baked Beans In Tomato Sauce 200 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.15,
+      "peer_median": 0.474,
+      "ratio": 2.426,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1314",
+      "product_name": "Al Alali Skipjack Tuna In Sunflower Oil 3 170 G",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.11,
+      "peer_median": 2.335,
+      "ratio": 0.475,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1324",
+      "product_name": "Sadia Chicken Franks Hot Spicy 340 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.0,
+      "peer_median": 0.772,
+      "ratio": 2.591,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1405",
+      "product_name": "Stardrops The Pink Stuff The Miracle Window Glass Cleaner With Rose",
+      "store": "لولو هايبرماركت",
+      "removed_price": 2.69,
+      "peer_median": 1.15,
+      "ratio": 2.339,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1417",
+      "product_name": "Himalaya Head To Toe Gentle Wash Baby Hair Body Wash 400 Ml",
+      "store": "لولو هايبرماركت",
+      "removed_price": 6.48,
+      "peer_median": 2.976,
+      "ratio": 2.177,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1419",
+      "product_name": "Himalaya Head To Toe Gentle Wash Baby Hair Body Wash With Olive Oil Macadamia 200 Ml",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.905,
+      "peer_median": 1.581,
+      "ratio": 2.471,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1511",
+      "product_name": "Alyoum Fresh Whole Chicken 2 1 Kg",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.25,
+      "peer_median": 4.171,
+      "ratio": 0.539,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1552",
+      "product_name": "Maggi 2 Minute Masala Flavour Instant Noodles 280 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.275,
+      "peer_median": 0.665,
+      "ratio": 0.413,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1583",
+      "product_name": "Nezo Fine Iodized Table Salt 600 G",
+      "store": "هايبر ماكس",
+      "removed_price": 1.35,
+      "peer_median": 0.546,
+      "ratio": 2.473,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1619",
+      "product_name": "Maggi Coconut Milk Powder 725 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.4,
+      "peer_median": 3.979,
+      "ratio": 0.352,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1654",
+      "product_name": "Al Safi Uht Milk Full Fat 4 1 Litre",
+      "store": "أسواق الأسرة",
+      "removed_price": 0.7,
+      "peer_median": 1.657,
+      "ratio": 0.422,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1764",
+      "product_name": "Emborg Hot & Spicy Chicken Franks 340g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.0,
+      "peer_median": 0.662,
+      "ratio": 3.021,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1807",
+      "product_name": "Almarai Shredded Mozzarella Cheese Value Pack 2 180 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.99,
+      "peer_median": 1.128,
+      "ratio": 2.651,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1870",
+      "product_name": "Lulu Red Kidney Beans 400 G",
+      "store": "لولو هايبرماركت",
+      "removed_price": 0.92,
+      "peer_median": 0.42,
+      "ratio": 2.188,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p1892",
+      "product_name": "Pinar Borek Rolls Minced Meat Potatoes 2 500 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.65,
+      "peer_median": 4.447,
+      "ratio": 0.371,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2039",
+      "product_name": "Nada 0 Fat Plain Greek Yoghurt Value Pack 3 X 160 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.525,
+      "peer_median": 0.971,
+      "ratio": 0.541,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2080",
+      "product_name": "Cabbage White",
+      "store": "نستو هايبرماركت",
+      "removed_price": 0.1,
+      "peer_median": 0.333,
+      "ratio": 0.301,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2081",
+      "product_name": "Fresh Ginger",
+      "store": "بحرين برايد",
+      "removed_price": 0.65,
+      "peer_median": 2.01,
+      "ratio": 0.323,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2083",
+      "product_name": "Cauliflower",
+      "store": "بحرين برايد",
+      "removed_price": 0.575,
+      "peer_median": 1.087,
+      "ratio": 0.529,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2091",
+      "product_name": "New Zealand Minced Beef",
+      "store": "لولو هايبرماركت",
+      "removed_price": 2.905,
+      "peer_median": 8.503,
+      "ratio": 0.342,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2100",
+      "product_name": "Beef Burger",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 3.19,
+      "peer_median": 7.697,
+      "ratio": 0.414,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2131",
+      "product_name": "SuperValu Fragranced Cotton Soft Baby Wipes 64 Sheets",
+      "store": "لولو هايبرماركت",
+      "removed_price": 2.565,
+      "peer_median": 0.909,
+      "ratio": 2.82,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2186",
+      "product_name": "La Molisana Gluten Free Fusilli Pasta 400g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.39,
+      "peer_median": 3.578,
+      "ratio": 0.389,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2187",
+      "product_name": "La Molisana Gluten Free Spaghetti Pasta 400g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.39,
+      "peer_median": 3.578,
+      "ratio": 0.389,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2190",
+      "product_name": "La Molisana Whole Wheat Penne Rigate Pasta 500g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.225,
+      "peer_median": 2.925,
+      "ratio": 0.419,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2191",
+      "product_name": "La Molisana Whole Wheat Spaghetti Pasta 500g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.33,
+      "peer_median": 2.933,
+      "ratio": 0.454,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2202",
+      "product_name": "Al Alali Yellow Fin Tuna In Olive Oil 170g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 2.465,
+      "peer_median": 1.142,
+      "ratio": 2.158,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2305",
+      "product_name": "Afia Sunflower Oil 1.5ltr Pack of 2",
+      "store": "طلال ماركت",
+      "removed_price": 1.295,
+      "peer_median": 4.513,
+      "ratio": 0.287,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2361",
+      "product_name": "Afia Olive Oil Extra Virgin 250ml",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.895,
+      "peer_median": 1.044,
+      "ratio": 2.772,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2405",
+      "product_name": "Nadec Natural Butter Unsalted 1kg",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.495,
+      "peer_median": 4.032,
+      "ratio": 0.371,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2444",
+      "product_name": "Nadec Cream 170g Pack of 6 5 + 1",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.85,
+      "peer_median": 1.956,
+      "ratio": 0.435,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2504",
+      "product_name": "Nada Greek Yoghurt B/Berry R/Berry Drink 330",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.39,
+      "peer_median": 0.573,
+      "ratio": 2.424,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2512",
+      "product_name": "Dove Nutritive Solutions Daily Care Shampoo 400ml",
+      "store": "رامز هايبرماركت",
+      "removed_price": 0.99,
+      "peer_median": 2.494,
+      "ratio": 0.397,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2575",
+      "product_name": "Afia Light Meat Tuna Solid In Sun Flower Oil 160g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.68,
+      "peer_median": 0.749,
+      "ratio": 2.243,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2654",
+      "product_name": "Sunsilk Shampoo Soft and Smooth 400ml + 200 ml",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.535,
+      "peer_median": 3.139,
+      "ratio": 0.489,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2677",
+      "product_name": "Fine Toilet Tissue Comfort 250 Sheet 2Ply",
+      "store": "لولو هايبرماركت",
+      "removed_price": 2.255,
+      "peer_median": 4.231,
+      "ratio": 0.533,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2844",
+      "product_name": "Beef Kebab",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.5,
+      "peer_median": 7.697,
+      "ratio": 0.325,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2914",
+      "product_name": "Chicken Franks 340g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.745,
+      "peer_median": 0.423,
+      "ratio": 4.12,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2926",
+      "product_name": "Maggi Cream Of Mushroom Soup 68 G 3 1",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.725,
+      "peer_median": 2.05,
+      "ratio": 0.354,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p2943",
+      "product_name": "Indomie Noodles Assorted 20 X 70 G",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.19,
+      "peer_median": 2.817,
+      "ratio": 0.422,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3002",
+      "product_name": "Rio Mare Light Meat Tuna In Olive Oil 160 G",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.41,
+      "peer_median": 1.623,
+      "ratio": 2.1,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3042",
+      "product_name": "Lulu Detergent Powder Automatic 15 Kg",
+      "store": "لولو هايبرماركت",
+      "removed_price": 2.89,
+      "peer_median": 8.515,
+      "ratio": 0.339,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3148",
+      "product_name": "To Go Fresh Orange Juice 1L",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.99,
+      "peer_median": 2.837,
+      "ratio": 0.349,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3161",
+      "product_name": "Downy Floral Breeze Fabric Softener 1L",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.89,
+      "peer_median": 1.371,
+      "ratio": 2.109,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3210",
+      "product_name": "Pringles Potato Chips Sour Cream Onion 70g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.75,
+      "peer_median": 0.739,
+      "ratio": 2.368,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3267",
+      "product_name": "Dettol Multi Purpose Cleaner Pine 3l+900ml Free",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.59,
+      "peer_median": 6.543,
+      "ratio": 0.549,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3305",
+      "product_name": "Fabion Smooth Strawberry Ice Cream 1ltr",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.22,
+      "peer_median": 1.084,
+      "ratio": 2.97,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3403",
+      "product_name": "Al Kabeer Hot And Spicy Chicken Fillet 330g Pack of 2",
+      "store": "لولو هايبرماركت",
+      "removed_price": 1.125,
+      "peer_median": 2.271,
+      "ratio": 0.495,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3455",
+      "product_name": "Puck Cream Cheese Square 6 Portions 108g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.975,
+      "peer_median": 0.454,
+      "ratio": 2.15,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3590",
+      "product_name": "Pinar Shredded Mozzarella Cheese 200g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.85,
+      "peer_median": 0.995,
+      "ratio": 2.864,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3595",
+      "product_name": "Johnson & Johnson Ph5.5 Soft Cream 200g",
+      "store": "طلال ماركت",
+      "removed_price": 0.495,
+      "peer_median": 1.602,
+      "ratio": 0.309,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3740",
+      "product_name": "Puck Cream Cheese Spread Glass 140g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 2.15,
+      "peer_median": 0.7,
+      "ratio": 3.074,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3749",
+      "product_name": "Pinar Shredded Mozzarella 1kg",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.99,
+      "peer_median": 4.824,
+      "ratio": 0.413,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3760",
+      "product_name": "Heinz Tomato Ketchup Squeeze 910g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 1.65,
+      "peer_median": 3.525,
+      "ratio": 0.468,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3767",
+      "product_name": "Quaker Whole Oats Pet Jar 900g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 4.0,
+      "peer_median": 1.488,
+      "ratio": 2.688,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3768",
+      "product_name": "Sunwhite Calrose Rice 2Kg",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.9,
+      "peer_median": 1.724,
+      "ratio": 0.522,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3815",
+      "product_name": "Sadia Smoked Chicken Frank 340g Pack of 3",
+      "store": "لولو هايبرماركت",
+      "removed_price": 0.8,
+      "peer_median": 1.567,
+      "ratio": 0.51,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3860",
+      "product_name": "Nescafe Gold Coffee Jar 95g",
+      "store": "لولو هايبرماركت",
+      "removed_price": 4.455,
+      "peer_median": 1.946,
+      "ratio": 2.289,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3862",
+      "product_name": "Nada Greek Yoghurt Multi Pack 3X160g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.525,
+      "peer_median": 1.058,
+      "ratio": 0.496,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3888",
+      "product_name": "Nivea Baby Shampoo and Bath Head To Toe 50",
+      "store": "لولو هايبرماركت",
+      "removed_price": 5.965,
+      "peer_median": 2.754,
+      "ratio": 2.166,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p3924",
+      "product_name": "Dove Bar Beauty Cream 4x125g",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.87,
+      "peer_median": 1.734,
+      "ratio": 0.502,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p4065",
+      "product_name": "Fabion Ice Cream Cookies And Cream 1ltr",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.22,
+      "peer_median": 1.475,
+      "ratio": 2.183,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p4107",
+      "product_name": "Clorox Bleach Floral Fresh Scent 0.5 Gallon",
+      "store": "لولو هايبرماركت",
+      "removed_price": 3.285,
+      "peer_median": 1.158,
+      "ratio": 2.837,
+      "reason": "high_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    },
+    {
+      "product_id": "p4153",
+      "product_name": "Sanita Bouquet Perfumed Toilet Paper 4roll 200sheet",
+      "store": "سوبرماركت الجزيرة",
+      "removed_price": 0.7,
+      "peer_median": 1.473,
+      "ratio": 0.475,
+      "reason": "low_outlier",
+      "quarantined_at": "2026-12-20 18:10 UTC"
+    }
+  ]
+}
