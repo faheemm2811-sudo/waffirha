@@ -7696,5 +7696,82 @@ window.wfPickIcon = function (p) {
 </script>
 <!-- === WF_FINAL_V8_END === -->
 
+
+<!-- === WF_VARBTN_V82_START === -->
+<style id="waffirha-varbtn-v82-css">
+  .wf4-varbtn {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #4C1D95 !important;
+    background: #F3E8FF !important;
+    border: 1px solid #DDD6FE !important;
+    border-radius: 999px !important;
+    padding: 3px 10px !important;
+    min-height: 24px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .wf4-varbtn:active {
+    transform: scale(0.95);
+    background: #E9D5FF !important;
+  }
+  html.waffirha-dark .wf4-varbtn {
+    color: #EDE9FE !important;
+    background: rgba(139, 92, 246, 0.25) !important;
+    border-color: rgba(167, 139, 250, 0.45) !important;
+  }
+</style>
+<script id="waffirha-varbtn-v82-js">
+(function () {
+  var rafId = 0;
+  function isEn() {
+    return (typeof state !== 'undefined' && state.lang === 'en') || document.documentElement.lang === 'en';
+  }
+  function updateVariantButtons() {
+    var btns = document.querySelectorAll('.wf4-varbtn');
+    var en = isEn();
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var txt = (b.textContent || '').trim();
+      var m = txt.match(/(\d+)/);
+      if (!m) continue;
+      var num = m[1];
+      var want = en ? (num + ' types ▾') : (num + ' نوع ▾');
+      if (txt !== want) {
+        b.textContent = want;
+      }
+    }
+  }
+  function schedule() {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(function () {
+      rafId = 0;
+      updateVariantButtons();
+    });
+  }
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(schedule);
+    if (document.body) {
+      obs.observe(document.body, { childList: true, subtree: true });
+    } else {
+      document.addEventListener('DOMContentLoaded', function () {
+        obs.observe(document.body, { childList: true, subtree: true });
+      });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateVariantButtons);
+  } else {
+    updateVariantButtons();
+  }
+})();
+</script>
+<!-- === WF_VARBTN_V82_END === -->
+
 </body>
 </html>
