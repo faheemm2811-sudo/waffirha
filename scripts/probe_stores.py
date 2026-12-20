@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast probe to check which Bahrain grocery sites expose live prices/JSON directly from GitHub Actions."""
+"""Probe v2: Test Lulu BH sitemap/product, Alosra BH, Ramez BH, and HyperMax product page."""
 import re
 import ssl
 import time
@@ -7,14 +7,14 @@ import urllib.error
 import urllib.request
 
 TARGETS = [
-    ("Lulu_BH_Home", "https://gcc.luluhypermarket.com/en-bh/"),
-    ("Lulu_BH_Grocery", "https://gcc.luluhypermarket.com/en-bh/grocery/"),
-    ("Lulu_BH_Robots", "https://gcc.luluhypermarket.com/robots.txt"),
-    ("HyperMax_BH", "https://www.hypermax.com.bh/mafbhr/en"),
-    ("HyperMax_Robots", "https://www.hypermax.com.bh/robots.txt"),
-    ("MegaMart_BH", "https://megamartbahrain.com/"),
-    ("MegaMart_Robots", "https://megamartbahrain.com/robots.txt"),
-    ("AlJazira_BH", "https://www.aljaziragroup.com.bh/"),
+    ("Lulu_BH_Sitemap", "https://gcc.luluhypermarket.com/en-bh/sitemap.xml"),
+    ("Lulu_AE_Sitemap", "https://gcc.luluhypermarket.com/en-ae/sitemap.xml"),
+    ("Alosra_Home", "https://www.alosraonline.com/"),
+    ("Alosra_Savers", "https://www.alosraonline.com/alosra-savers.html"),
+    ("Alosra_Robots", "https://www.alosraonline.com/robots.txt"),
+    ("Ramez_BH", "https://ramezshopping.com/bh"),
+    ("Ramez_Robots", "https://ramezshopping.com/robots.txt"),
+    ("HyperMax_Item", "https://www.hypermax.com.bh/mafbhr/en/indian-food/awal-kari-kari-chips-22gr/p/636357"),
 ]
 
 HEADERS = {
@@ -64,67 +64,57 @@ def fetch(url, timeout=15):
         return 0, url, {}, "", elapsed, f"{type(e).__name__}: {str(e)[:80]}"
 
 
-def analyze_html(name, status, final_url, headers, body, elapsed, err):
-    lower = body.lower()
-    if err and status == 0:
-        print(f"PROBE {name} | FAIL | {elapsed:.1f}s | {err}")
-        return "FAIL"
-
-    blocks = [m for m in BLOCK_MARKERS if m in lower]
-    cf_mit = headers.get("cf-mitigated") or headers.get("Cf-Mitigated") or ""
-    if cf_mit:
-        blocks.append(f"cf-mitigated:{cf_mit}")
-
-    if name.endswith("_Robots"):
-        sitemaps = re.findall(r"(?i)sitemap:\s*(\S+)", body)
-        print(
-            f"PROBE {name} | HTTP {status} | {len(body)}B | {elapsed:.1f}s | "
-            f"sitemaps={len(sitemaps)} {sitemaps[:2]}"
-        )
-        return "OK" if status == 200 else f"HTTP_{status}"
-
-    has_next = "__NEXT_DATA__" in body
-    ld_json = len(re.findall(r'type=["\']application/ld\+json["\']', body, re.I))
-    has_algolia = "algolia" in lower
-    has_magento = "mage/" in lower or "x-magento" in lower
-    has_shopify = "cdn.shopify.com" in lower
-    price_hits = len(re.findall(r"(?:\bBHD\b|\bBD\b)\s*\d+(?:\.\d{1,3})?|\d+\.\d{3}\s*(?:BHD|BD)", body, re.I))
-    title_m = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
-    title = re.sub(r"\s+", " ", title_m.group(1)).strip()[:55] if title_m else "-"
-
-    flags = []
-    if has_next:
-        flags.append("NEXT_DATA")
-    if ld_json:
-        flags.append(f"LD_JSON({ld_json})")
-    if has_algolia:
-        flags.append("ALGOLIA")
-    if has_magento:
-        flags.append("MAGENTO")
-    if has_shopify:
-        flags.append("SHOPIFY")
-
-    verdict = "BLOCKED" if (blocks or status in (403, 429, 503)) else ("OPEN" if status == 200 else f"HTTP_{status}")
-    print(
-        f"PROBE {name} | {verdict} | HTTP {status} | {len(body)}B | {elapsed:.1f}s | "
-        f"prices={price_hits} | flags={','.join(flags) or 'none'} | "
-        f"blocks={','.join(blocks[:3]) or 'none'} | title={title}"
-    )
-    return verdict
-
-
 def main():
-    print("=== WAFFIRHA LIVE STORE PROBE ===")
-    summary = {}
+    print("=== WAFFIRHA PROBE V2 ===")
     for name, url in TARGETS:
         status, final_url, headers, body, elapsed, err = fetch(url)
-        summary[name] = analyze_html(name, status, final_url, headers, body, elapsed, err)
-        time.sleep(0.5)
+        if err and status == 0:
+            print(f"PROBE {name} | FAIL | {elapsed:.1f}s | {err}")
+            continue
 
-    open_sites = [k for k, v in summary.items() if v == "OPEN"]
-    blocked_sites = [k for k, v in summary.items() if v == "BLOCKED"]
-    failed_sites = [k for k, v in summary.items() if v not in ("OPEN", "BLOCKED", "OK")]
-    print(f"PROBE_SUMMARY open={len(open_sites)} {open_sites} blocked={len(blocked_sites)} {blocked_sites} other={failed_sites}")
+        lower = body.lower()
+        blocks = [m for m in BLOCK_MARKERS if m in lower]
+        cf_mit = headers.get("cf-mitigated") or headers.get("Cf-Mitigated") or ""
+        if cf_mit:
+            blocks.append(f"cf-mitigated:{cf_mit}")
+
+        if name.endswith("_Robots"):
+            sitemaps = re.findall(r"(?i)sitemap:\s*(\S+)", body)
+            print(f"PROBE {name} | HTTP {status} | {len(body)}B | {elapsed:.1f}s | sitemaps={len(sitemaps)} {sitemaps[:2]}")
+            continue
+
+        if name.endswith("_Sitemap"):
+            locs = re.findall(r"<loc>(.*?)</loc>", body)
+            prod_locs = [u for u in locs if "/p/" in u or "product" in u.lower()]
+            print(f"PROBE {name} | HTTP {status} | {len(body)}B | {elapsed:.1f}s | locs={len(locs)} | sample={prod_locs[:2] or locs[:2]}")
+            continue
+
+        has_next = "__NEXT_DATA__" in body
+        ld_json = len(re.findall(r'type=["\']application/ld\+json["\']', body, re.I))
+        has_magento = "mage/" in lower or "x-magento" in lower or "magento" in lower
+        has_graphql = "graphql" in lower
+        price_hits = len(re.findall(r"(?:\bBHD\b|\bBD\b)\s*\d+(?:\.\d{1,3})?|\d+\.\d{3}\s*(?:BHD|BD)", body, re.I))
+        raw_dec3 = len(re.findall(r"[\"']price[\"']\s*:\s*[\"']?\d+(?:\.\d{1,3})?", body, re.I))
+        title_m = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
+        title = re.sub(r"\s+", " ", title_m.group(1)).strip()[:55] if title_m else "-"
+
+        flags = []
+        if has_next:
+            flags.append("NEXT_DATA")
+        if ld_json:
+            flags.append(f"LD_JSON({ld_json})")
+        if has_magento:
+            flags.append("MAGENTO")
+        if has_graphql:
+            flags.append("GRAPHQL")
+
+        verdict = "BLOCKED" if (blocks or status in (403, 429, 503)) else ("OPEN" if status == 200 else f"HTTP_{status}")
+        print(
+            f"PROBE {name} | {verdict} | HTTP {status} | {len(body)}B | {elapsed:.1f}s | "
+            f"bd={price_hits} json_price={raw_dec3} | flags={','.join(flags) or 'none'} | "
+            f"blocks={','.join(blocks[:3]) or 'none'} | title={title}"
+        )
+        time.sleep(0.4)
 
 
 if __name__ == "__main__":
