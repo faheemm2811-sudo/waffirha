@@ -17,6 +17,7 @@
       --brand-dark: #047857;
       --warn-bg: #fff7ed;
       --warn-ink: #9a3412;
+      --warn-border: #fed7aa;
     }
     * { box-sizing: border-box; }
     body {
@@ -198,12 +199,25 @@
     .price { font-size: 16.5px; font-weight: 900; color: var(--ink); }
     .store-box.win .price { color: var(--brand-dark); }
     .was { font-size: 11px; color: #94a3b8; text-decoration: line-through; }
+    .ref-tag {
+      display: inline-block;
+      align-self: flex-start;
+      margin-top: 2px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10.2px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
     .go { margin-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--brand-dark); text-decoration: none; }
     .note {
       margin-top: 18px;
       background: var(--warn-bg);
       color: var(--warn-ink);
-      border: 1px solid #fed7aa;
+      border: 1px solid var(--warn-border);
       border-radius: 14px;
       padding: 12px 14px;
       font-size: 12px;
@@ -265,7 +279,7 @@
     <section class="list" id="cardsList"></section>
 
     <div class="note" id="noteBox">
-      ملاحظة أمانة: الأسعار تتحدّث تلقائياً من لولو وإكسترا وبن هندي (وأنصار غاليري عند توفر المطابقة)، وأسعار شرف دي جي محفوظة كمرجع إضافي. اضغط رابط المتجر للتأكد من السعر النهائي قبل الشراء.
+      ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج تتحدّث يومياً مباشرة من صفحة المنتج، أما شرف دي جي فيُحدّث مرجعياً عبر بحث جوجل. اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.
     </div>
   </main>
 
@@ -355,8 +369,8 @@
         ? 'ابحث باسم الجهاز أو الماركة (iPhone, Samsung, HP...)'
         : 'Search by device or brand (iPhone, Samsung, HP...)';
       document.getElementById('noteBox').textContent = isAr
-        ? `ملاحظة أمانة: الأسعار تتحدّث تلقائياً من لولو وإكسترا وبن هندي (وأنصار غاليري عند توفر المطابقة)، وأسعار شرف دي جي محفوظة كمرجع إضافي (آخر تحديث: ${updatedAt}). اضغط رابط المتجر للتأكد من السعر النهائي قبل الشراء.`
-        : `Transparency note: Prices auto-refresh from LuLu, eXtra, and Bin Hindi (plus Ansar Gallery when matched). Sharaf DG prices are kept as an extra reference (updated ${updatedAt}). Tap any store link to verify before buying.`;
+        ? `ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج تتحدّث يومياً مباشرة من صفحة المنتج، أما شرف دي جي فيُحدّث مرجعياً عبر بحث جوجل (آخر تحديث: ${updatedAt}). اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.`
+        : `Transparency note: LuLu, eXtra, and Bin Hindi Samsung prices refresh daily directly from each product page. Sharaf DG prices are Google-indexed references (updated ${updatedAt}). Tap any store link to verify final price and stock before buying.`;
 
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const filtered = ITEMS
@@ -387,6 +401,9 @@
         const boxesHtml = it.stats.offers.map(o => {
           const isWin = Math.abs(o.price - minPrice) < 0.005;
           const label = STORE_META[o.key] ? STORE_META[o.key][isAr ? 'ar' : 'en'] : o.key;
+          const refBadge = o.key === 'sharaf'
+            ? `<span class="ref-tag">${isAr ? 'مرجعي من جوجل — تأكد بالمتجر' : 'Google ref — verify in store'}</span>`
+            : '';
           return `
             <div class="store-box ${isWin ? 'win' : ''}">
               <div class="store-name">
@@ -395,6 +412,7 @@
               </div>
               <div class="price">${fmt(o.price)}</div>
               ${o.was && o.was > o.price ? `<div class="was">${fmt(o.was)}</div>` : ''}
+              ${refBadge}
               <a class="go" href="${o.url}" target="_blank" rel="noopener noreferrer">${isAr ? 'عرض في المتجر ↗' : 'View store ↗'}</a>
             </div>
           `;
