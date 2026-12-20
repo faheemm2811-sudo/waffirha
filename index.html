@@ -6055,7 +6055,7 @@
         return;
       }
       if (catsSec) catsSec.classList.add('hidden');
-      if (curtainBody) curtainBody.classList.add('hidden');
+      if (curtainBody && !(state.searchQuery && String(state.searchQuery).trim())) curtainBody.classList.add('hidden');
       if (stickyBar) stickyBar.classList.add('hidden');
       box.classList.remove('hidden');
       const comp = calculateComparison();
@@ -7391,15 +7391,19 @@ window.wfPickIcon = function (p) {
 <!-- === WF_FLAGSHIP_V6_END === -->
 
 
-<!-- === WF_IMAGES_V7_START === -->
-<style id="waffirha-images-v7-css">
-  .wf4-ico.wf7-has-img {
+
+
+
+<!-- === WF_FINAL_V8_START === -->
+<style id="waffirha-final-v8-css">
+  /* Real photo frame inside main catalog cards */
+  .wf4-ico.wf8-has-img {
     background: #FFFFFF !important;
     padding: 2px !important;
     overflow: hidden !important;
-    box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.06) !important;
+    box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.08) !important;
   }
-  .wf4-ico.wf7-has-img img.wf7-img {
+  .wf4-ico.wf8-has-img img.wf8-img {
     width: 100% !important;
     height: 100% !important;
     object-fit: contain !important;
@@ -7407,129 +7411,258 @@ window.wfPickIcon = function (p) {
     display: block !important;
     background: #FFFFFF !important;
   }
-  .wf7-deal-plus {
+  /* Real photo frame injected inside inner variants list (#variants-modal-list) */
+  .wf8-var-thumb {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    border-radius: 12px !important;
+    background: #FFFFFF !important;
+    padding: 2px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), inset 0 0 0 1px rgba(17, 17, 17, 0.08) !important;
+  }
+  .wf8-var-thumb img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+  .wf8-var-btn-wrap {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  /* Real photo inside Bulletin & Home Hot Deals rows */
+  .wf8-deal-thumb {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 11px !important;
+    background: #FFFFFF !important;
+    padding: 2px !important;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.08) !important;
+    margin-bottom: 4px !important;
+  }
+  .wf8-deal-thumb img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+  /* Fix pale + qty stepper buttons in Home Hot Deals & Bulletin permanently */
+  button[onclick*="adjHomeDealQty"][onclick*=", 1)"],
+  button[onclick*="adjHomeDealQty"][onclick*=",1)"],
+  button[onclick*="adjBulletinCartQty"][onclick*=", 1)"],
+  button[onclick*="adjBulletinCartQty"][onclick*=",1)"] {
     background: #047857 !important;
     color: #FFFFFF !important;
     border: 0 !important;
     opacity: 1 !important;
     font-weight: 800 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
     min-width: 28px !important;
     min-height: 28px !important;
-    box-shadow: 0 1px 3px rgba(4, 120, 87, 0.25) !important;
+    border-radius: 10px !important;
   }
-  .wf7-deal-plus svg,
-  .wf7-deal-plus path,
-  .wf7-deal-plus line {
-    stroke: #FFFFFF !important;
-    color: #FFFFFF !important;
+  button[onclick*="adjHomeDealQty"][onclick*=", -1)"],
+  button[onclick*="adjHomeDealQty"][onclick*=",-1)"],
+  button[onclick*="adjBulletinCartQty"][onclick*=", -1)"],
+  button[onclick*="adjBulletinCartQty"][onclick*=",-1)"] {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    border: 1px solid #D4D4D8 !important;
+    opacity: 1 !important;
+    font-weight: 800 !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    border-radius: 10px !important;
   }
 </style>
-<script id="waffirha-images-v7-js">
+<script id="waffirha-final-v8-js">
 (function () {
   var imgMap = null;
   var failedUrls = Object.create(null);
   var rafId = 0;
 
-  function getPidFromCard(card) {
+  // 1) Fix blank search results: keep #catalog-curtain-body visible when searching
+  function patchSearchSummary() {
+    if (typeof window.renderCatalogOrderSummary !== 'function') return;
+    if (window.renderCatalogOrderSummary._wf8Patched) return;
+    var origSummary = window.renderCatalogOrderSummary;
+    var wrapped = function () {
+      origSummary.apply(this, arguments);
+      try {
+        var hasQuery = (typeof state !== 'undefined' && state.searchQuery && String(state.searchQuery).trim().length > 0);
+        if (hasQuery) {
+          var curtainBody = document.getElementById('catalog-curtain-body');
+          if (curtainBody) curtainBody.classList.remove('hidden');
+        }
+      } catch (e) {}
+    };
+    wrapped._wf8Patched = true;
+    window.renderCatalogOrderSummary = wrapped;
+    if (typeof renderCatalogOrderSummary === 'function') {
+      try { renderCatalogOrderSummary = wrapped; } catch (e) {}
+    }
+  }
+
+  function makeImg(srcUrl, onErr) {
+    var img = document.createElement('img');
+    img.className = 'wf8-img';
+    img.src = srcUrl;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.onerror = function () {
+      failedUrls[srcUrl] = true;
+      if (onErr) onErr();
+    };
+    return img;
+  }
+
+  function extractPidFromCatalogCard(card) {
     var fav = card.querySelector('button[onclick*="toggleFavorite("]');
     if (fav) {
-      var oc = fav.getAttribute('onclick') || '';
-      var m = oc.match(/toggleFavorite\(\s*['"]([^'"]+)['"]\s*\)/);
+      var m = (fav.getAttribute('onclick') || '').match(/toggleFavorite\(\s*['"]([^'"]+)['"]\s*\)/);
       if (m && m[1]) return m[1];
     }
-    var anyBtn = card.querySelector('[onclick*="(\'p"], [onclick*="(\\"p"]');
-    if (anyBtn) {
-      var oc2 = anyBtn.getAttribute('onclick') || '';
-      var m2 = oc2.match(/['"](p\d+)['"]/);
+    var any = card.querySelector('[onclick*="(\'p"], [onclick*="(\\"p"]');
+    if (any) {
+      var m2 = (any.getAttribute('onclick') || '').match(/['"](p\d+)['"]/);
       if (m2 && m2[1]) return m2[1];
     }
     return '';
   }
 
-  function applyImages() {
-    if (!imgMap) return;
+  // 2) Apply real official product photos in main catalog cards (.wf4-card)
+  function applyCatalogImages() {
     var cards = document.querySelectorAll('.wf4-card');
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
       var ico = card.querySelector('.wf4-ico');
       if (!ico) continue;
-      var pid = getPidFromCard(card);
+      var pid = extractPidFromCatalogCard(card);
       if (!pid) continue;
       var url = imgMap[pid];
       if (!url || failedUrls[url]) continue;
+      if (ico.getAttribute('data-wf8-pid') === pid && ico.querySelector('img.wf8-img')) continue;
 
-      if (ico.getAttribute('data-wf7-pid') === pid && ico.querySelector('img.wf7-img')) {
-        continue;
+      var fallback = ico.getAttribute('data-wf8-orig');
+      if (fallback === null) {
+        fallback = ico.innerHTML;
+        ico.setAttribute('data-wf8-orig', fallback);
       }
-
-      var origHtml = ico.getAttribute('data-wf7-orig');
-      if (origHtml === null) {
-        origHtml = ico.innerHTML;
-        ico.setAttribute('data-wf7-orig', origHtml);
-      }
-
-      (function (box, fallback, srcUrl, productId) {
-        var img = document.createElement('img');
-        img.className = 'wf7-img';
-        img.src = srcUrl;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.referrerPolicy = 'no-referrer';
-        img.onerror = function () {
-          failedUrls[srcUrl] = true;
-          box.classList.remove('wf7-has-img');
-          box.removeAttribute('data-wf7-pid');
-          box.innerHTML = fallback;
-        };
+      (function (box, fb, srcUrl, productId) {
+        var img = makeImg(srcUrl, function () {
+          box.classList.remove('wf8-has-img');
+          box.removeAttribute('data-wf8-pid');
+          box.innerHTML = fb;
+        });
         box.innerHTML = '';
         box.appendChild(img);
-        box.classList.add('wf7-has-img');
-        box.setAttribute('data-wf7-pid', productId);
-      })(ico, origHtml, url, pid);
+        box.classList.add('wf8-has-img');
+        box.setAttribute('data-wf8-pid', productId);
+      })(ico, fallback, url, pid);
     }
   }
 
-  function fixDealPlusButtons() {
-    var btns = document.querySelectorAll('button');
+  // 3) Apply real official product photos in inner variants list (#variants-modal-list)
+  function applyVariantsImages() {
+    var listEl = document.getElementById('variants-modal-list');
+    if (!listEl) return;
+    var btns = listEl.querySelectorAll('button[onclick*="selectGroupVariant("]');
     for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.classList.contains('wf7-deal-plus')) continue;
-      var txt = (b.textContent || '').replace(/\s+/g, '');
-      var oc = b.getAttribute('onclick') || '';
-      var isPlus = (txt === '+' || txt === '＋');
-      var isQtyInc = /updateQty|changeQty|incQty|adjustQty|\+1|,\s*1\s*\)/.test(oc);
-      if (!isPlus && !isQtyInc) continue;
-      if (b.closest('.wf4-card')) continue;
-      var parent = b.parentElement;
-      if (!parent) continue;
-      var pText = (parent.textContent || '').trim();
-      var hasCounter = (parent.querySelectorAll('button').length >= 2) && /\d/.test(pText);
-      if (isPlus && (hasCounter || isQtyInc)) {
-        b.classList.add('wf7-deal-plus');
-      } else if (!txt && isQtyInc && hasCounter) {
-        b.classList.add('wf7-deal-plus');
+      var btn = btns[i];
+      var m = (btn.getAttribute('onclick') || '').match(/selectGroupVariant\([^,]+,\s*['"]([^'"]+)['"]\s*\)/);
+      if (!m || !m[1]) continue;
+      var pid = m[1];
+      var url = imgMap[pid];
+      if (!url || failedUrls[url]) continue;
+      if (btn.getAttribute('data-wf8-pid') === pid && btn.querySelector('.wf8-var-thumb img')) continue;
+
+      btn.classList.add('wf8-var-btn-wrap');
+      var old = btn.querySelector('.wf8-var-thumb');
+      if (old) old.remove();
+
+      var textWrap = btn.firstElementChild;
+      if (!btn.querySelector('.wf8-var-text')) {
+        var wrapDiv = document.createElement('div');
+        wrapDiv.className = 'wf8-var-text min-w-0 flex-1';
+        while (btn.firstChild) wrapDiv.appendChild(btn.firstChild);
+        btn.appendChild(wrapDiv);
+      }
+
+      var thumb = document.createElement('div');
+      thumb.className = 'wf8-var-thumb';
+      (function (th, srcUrl, b) {
+        var img = makeImg(srcUrl, function () {
+          th.remove();
+          b.removeAttribute('data-wf8-pid');
+        });
+        th.appendChild(img);
+      })(thumb, url, btn);
+
+      btn.insertBefore(thumb, btn.firstChild);
+      btn.setAttribute('data-wf8-pid', pid);
+    }
+  }
+
+  // 4) Apply real official photos in Home Hot Deals & Bulletin
+  function applyDealImages() {
+    var strip = document.getElementById('home-hot-deals-strip');
+    if (strip) {
+      var cards = strip.children;
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var ab = c.querySelector('button[onclick*="addFromHomeDeal("], button[onclick*="adjHomeDealQty("]');
+        if (!ab) continue;
+        var m = (ab.getAttribute('onclick') || '').match(/\(\s*['"]([^'"]+)['"]/);
+        if (!m || !m[1]) continue;
+        var pid = m[1];
+        var url = imgMap[pid];
+        if (!url || failedUrls[url]) continue;
+        if (c.querySelector('.wf8-deal-thumb img')) continue;
+        var thumb = document.createElement('div');
+        thumb.className = 'wf8-deal-thumb';
+        (function (th, srcUrl) {
+          th.appendChild(makeImg(srcUrl, function () { th.remove(); }));
+        })(thumb, url);
+        c.insertBefore(thumb, c.firstChild);
       }
     }
   }
 
-  function scheduleUpdate() {
+  function runAll() {
+    patchSearchSummary();
+    if (!imgMap) return;
+    applyCatalogImages();
+    applyVariantsImages();
+    applyDealImages();
+  }
+
+  function scheduleRun() {
     if (rafId) return;
     rafId = window.requestAnimationFrame(function () {
       rafId = 0;
-      applyImages();
-      fixDealPlusButtons();
+      runAll();
     });
   }
 
-  function loadImagesJson() {
-    var candidates = ['/images.json', './images.json'];
-    function tryNext(idx) {
-      if (idx >= candidates.length) return;
-      fetch(candidates[idx], { cache: 'no-cache' })
+  function loadImages() {
+    var urls = ['/images.json', './images.json'];
+    function attempt(i) {
+      if (i >= urls.length) return;
+      fetch(urls[i], { cache: 'no-cache' })
         .then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.json();
@@ -7537,18 +7670,16 @@ window.wfPickIcon = function (p) {
         .then(function (data) {
           if (data && typeof data === 'object') {
             imgMap = data;
-            scheduleUpdate();
+            scheduleRun();
           }
         })
-        .catch(function () {
-          tryNext(idx + 1);
-        });
+        .catch(function () { attempt(i + 1); });
     }
-    tryNext(0);
+    attempt(0);
   }
 
   if (window.MutationObserver) {
-    var obs = new MutationObserver(scheduleUpdate);
+    var obs = new MutationObserver(scheduleRun);
     if (document.body) {
       obs.observe(document.body, { childList: true, subtree: true });
     } else {
@@ -7560,16 +7691,16 @@ window.wfPickIcon = function (p) {
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      loadImagesJson();
-      fixDealPlusButtons();
+      patchSearchSummary();
+      loadImages();
     });
   } else {
-    loadImagesJson();
-    fixDealPlusButtons();
+    patchSearchSummary();
+    loadImages();
   }
 })();
 </script>
-<!-- === WF_IMAGES_V7_END === -->
+<!-- === WF_FINAL_V8_END === -->
 
 </body>
 </html>
