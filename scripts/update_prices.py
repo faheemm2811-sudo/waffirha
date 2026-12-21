@@ -263,16 +263,31 @@ FLYER_SOURCES = [
 CLIC_MAX_FLYERS = 2
 FLYER_MAX_IMGS = 6
 MAX_429_STREAK = 8
+MAX_ERR_STREAK = 4
 GEMINI_PACE_SEC = 4.5
 GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
 
 
-def bump_store(store_stats, store, key):
+def detect_image_mime(img_bytes):
+    if not img_bytes or len(img_bytes) < 12:
+        return None
+    if img_bytes[:3] == b'\xff\xd8\xff':
+        return "image/jpeg"
+    if img_bytes[:8] == b'\x89PNG\r\n\x1a\n':
+        return "image/png"
+    if img_bytes[:4] == b'RIFF' and img_bytes[8:12] == b'WEBP':
+        return "image/webp"
+    if img_bytes[:4] == b'GIF8':
+        return "image/gif"
+    return None
+
+
+def bump_store(store_stats, store, key, amount=1):
     st = store_stats.setdefault(store, {
-        'updated': 0, 'same': 0, 'skip_outlier': 0, 'skip_sanity': 0,
-        'skip_variant': 0, 'skip_size': 0,
+        'raw_cands': 0, 'updated': 0, 'same': 0, 'skip_outlier': 0,
+        'skip_sanity': 0, 'skip_variant': 0, 'skip_size': 0,
     })
-    st[key] = st.get(key, 0) + 1
+    st[key] = st.get(key, 0) + amount
 
 
 def clean_html_text(html):
@@ -451,7 +466,6 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, store_stats, seen
 
 STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and", "for"}
 VARIANT_TOKENS = {
-    # Diet / fat / flavor / form
     "zero", "diet", "light", "low", "skimmed", "full",
     "chocolate", "strawberry", "mango", "mint", "lemon", "orange", "apple",
     "wings", "night", "baby", "kitten", "cat", "dog", "decaf",
@@ -459,13 +473,9 @@ VARIANT_TOKENS = {
     "spicy", "mild", "salted", "unsalted", "sugar", "free",
     "liquid", "powder", "gel", "capsules", "pods", "loose",
     "classic", "gold",
-    # Oil types (prevent olive <-> sunflower <-> corn mix-ups)
     "olive", "corn", "sunflower", "canola", "vegetable", "sesame", "coconut", "avocado",
-    # Rice / grain types (prevent basmati <-> jasmine <-> brown mix-ups)
     "basmati", "jasmine", "brown", "parboiled", "sella", "egyptian",
-    # Poultry / meat cuts (prevent whole <-> breast <-> thigh <-> fillet mix-ups)
     "whole", "breast", "thigh", "drumstick", "fillet", "minced",
-    # Preparation / state
     "frozen", "smoked", "roasted", "sliced", "shredded", "grated",
     "sparkling", "still", "organic", "canned",
 }
@@ -645,7 +655,6 @@ def verify_flyer_match(item_row, seen_text, store, pid, store_stats):
 
 
 def _extract_candidates_from_line(line):
-    # Currency-anchored ONLY (no bare decimal fallback that grabs pack weights)
     pat_a = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{8,90}?)\s+(?:BHD|BD)\s*(\d+\.\d{2,3})\b', line, flags=IGNORECASE)
     pat_b = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{8,90}?)\s+(\d+\.\d{2,3})\s*(?:BHD|BD)\b', line, flags=IGNORECASE)
     return pat_a + pat_b
@@ -654,7 +663,6 @@ def _extract_candidates_from_line(line):
 def auto_match_text(page_text, store, matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str):
     if not page_text:
         return
-    # Process line-by-line when structured lines are provided so names never bleed across products
     if "\n" in page_text:
         candidates = []
         for raw_line in page_text.splitlines():
@@ -664,6 +672,9 @@ def auto_match_text(page_text, store, matchers, by_id, stats, store_stats, seen,
             candidates.extend(_extract_candidates_from_line(line))
     else:
         candidates = _extract_candidates_from_line(page_text)
+
+    if candidates:
+        bump_store(store_stats, store, 'raw_cands', len(candidates))
 
     for title_raw, price_str in candidates:
         title_chunk = normalize_synonyms(title_raw)
@@ -676,7 +687,6 @@ def auto_match_text(page_text, store, matchers, by_id, stats, store_stats, seen,
         for pid, req_tokens, size_sig, variants in matchers:
             if (store, pid) in seen:
                 continue
-            # Require the leading brand/key token so generic words never match wrong brands
             if req_tokens[0] not in chunk_words:
                 continue
             if not sizes_match(size_sig, title_chunk, ref_text=" ".join(req_tokens)):
@@ -686,7 +696,6 @@ def auto_match_text(page_text, store, matchers, by_id, stats, store_stats, seen,
                     continue
             hits = sum(1 for tok in req_tokens if tok in chunk_words)
             n = len(req_tokens)
-            # Stricter threshold: 100% for 2-3 tokens, >= 75% (min 3) for 4+ tokens
             needed = n if n <= 3 else max(3, int((n * 3 + 3) // 4))
             if hits >= needed:
                 apply_price(by_id, pid, store, price_val, 'AUTO', stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
@@ -694,6 +703,11 @@ def auto_match_text(page_text, store, matchers, by_id, stats, store_stats, seen,
 
 
 def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
+    mime = detect_image_mime(img_bytes)
+    if not mime:
+        print(f"IMG_SKIP_NOT_IMAGE {store}: len={len(img_bytes or b'')}")
+        return [], "skip"
+
     b64 = base64.b64encode(img_bytes).decode('ascii')
     prompt = (
         "Extract grocery item prices in Bahraini Dinar (BHD) from this supermarket flyer image. "
@@ -709,7 +723,7 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
         "contents": [{
             "parts": [
                 {"text": prompt},
-                {"inline_data": {"mime_type": "image/jpeg", "data": b64}}
+                {"inline_data": {"mime_type": mime, "data": b64}}
             ]
         }]
     }).encode('utf-8')
@@ -726,9 +740,14 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
                     data = json.loads(raw)
                     txt = data['candidates'][0]['content']['parts'][0]['text'].strip()
                     m = rx_search(r'\[.*\]', txt, DOTALL)
-                    return (json.loads(m[0]) if m else []), False
+                    return (json.loads(m[0]) if m else []), "ok"
             except HTTPError as he:
-                last_err = f"{model_name}: HTTP Error {he.code}: {he.reason}"
+                err_body = ""
+                try:
+                    err_body = he.read().decode('utf-8', errors='ignore').replace('\n', ' ')[:260]
+                except Exception:
+                    pass
+                last_err = f"{model_name} ({mime}): HTTP {he.code} {he.reason} | {err_body}"
                 if he.code == 429:
                     saw_429 = True
                     retry_wait = 15 if attempt == 0 else 25
@@ -745,10 +764,10 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
                     continue
                 break
             except Exception as exc:
-                last_err = f"{model_name}: {exc}"
+                last_err = f"{model_name} ({mime}): {exc}"
                 time.sleep(4)
     print(f"GEMINI_ERR {store}: {last_err}")
-    return [], saw_429
+    return [], ("429" if saw_429 else "err")
 
 
 def main():
@@ -770,8 +789,15 @@ def main():
     matchers = build_catalog_matchers(rows)
     catalog_text = "\n".join(f"{r['id']}: {r['name_en']}" for r in rows)
     cache = {}
-    stats = {'updated': 0, 'same': 0, 'miss': 0, 'skip_outlier': 0, 'skip_sanity': 0, 'gemini_ok': 0, 'gemini_429': 0}
-    store_stats = {st: {'updated': 0, 'same': 0, 'skip_outlier': 0, 'skip_sanity': 0, 'skip_variant': 0, 'skip_size': 0} for st in store_cols}
+    stats = {
+        'updated': 0, 'same': 0, 'miss': 0,
+        'skip_outlier': 0, 'skip_sanity': 0,
+        'gemini_ok': 0, 'gemini_429': 0, 'gemini_err': 0,
+    }
+    store_stats = {
+        st: {'raw_cands': 0, 'updated': 0, 'same': 0, 'skip_outlier': 0, 'skip_sanity': 0, 'skip_variant': 0, 'skip_size': 0}
+        for st in store_cols
+    }
     seen = set()
 
     today_dt = datetime.now(timezone.utc)
@@ -997,15 +1023,15 @@ def main():
                                 pass
 
             if api_key:
-                # Fair daily rotation so every store gets equal first-priority Gemini quota
                 rot = today_dt.timetuple().tm_yday % len(FLYER_SOURCES)
                 rotated_flyers = FLYER_SOURCES[rot:] + FLYER_SOURCES[:rot]
                 print(f"FLYER_ROTATE offset={rot} first_store={rotated_flyers[0][0]}")
                 quota_streak = 0
-                quota_exhausted = False
+                err_streak = 0
+                stop_flyers = False
                 seen_img_global = set()
                 for store, url in rotated_flyers:
-                    if quota_exhausted:
+                    if stop_flyers:
                         break
                     f_page = None
                     try:
@@ -1045,24 +1071,36 @@ def main():
                         unique_imgs = store_imgs[:FLYER_MAX_IMGS]
                         print(f"FLYER_IMGS {store}: found={len(unique_imgs)} pages={len(target_pages)}")
                         for img_url in unique_imgs:
-                            if quota_exhausted:
+                            if stop_flyers:
                                 break
                             try:
                                 img_bytes = fetch_bytes(img_url)
                             except Exception as iexc:
                                 print(f"IMG_ERR {store}: {iexc}")
                                 continue
-                            matches, hit_429 = call_gemini_flyer(api_key, img_bytes, catalog_text, store)
-                            if hit_429:
+                            matches, status = call_gemini_flyer(api_key, img_bytes, catalog_text, store)
+                            if status == "skip":
+                                continue
+                            if status == "429":
                                 stats['gemini_429'] += 1
                                 quota_streak += 1
+                                err_streak = 0
                                 if quota_streak >= MAX_429_STREAK:
                                     print(f"GEMINI_QUOTA_STOP: {quota_streak} consecutive 429s — stopping flyer calls cleanly.")
-                                    quota_exhausted = True
+                                    stop_flyers = True
                                     break
-                            else:
-                                stats['gemini_ok'] += 1
-                                quota_streak = 0
+                                continue
+                            if status == "err":
+                                stats['gemini_err'] += 1
+                                err_streak += 1
+                                if err_streak >= MAX_ERR_STREAK:
+                                    print(f"GEMINI_ERR_STOP: {err_streak} consecutive non-429 errors — check GEMINI_ERR message above.")
+                                    stop_flyers = True
+                                    break
+                                continue
+                            stats['gemini_ok'] += 1
+                            quota_streak = 0
+                            err_streak = 0
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
                                 pid = str(item.get('id', ''))
@@ -1105,7 +1143,7 @@ def main():
     for st in store_cols:
         s = store_stats.get(st, {})
         print(
-            f"STORE [{st}]: updated={s.get('updated', 0)} same={s.get('same', 0)} "
+            f"STORE [{st}]: raw_cands={s.get('raw_cands', 0)} updated={s.get('updated', 0)} same={s.get('same', 0)} "
             f"skip_outlier={s.get('skip_outlier', 0)} skip_sanity={s.get('skip_sanity', 0)} "
             f"skip_variant={s.get('skip_variant', 0)} skip_size={s.get('skip_size', 0)}"
         )
@@ -1114,7 +1152,7 @@ def main():
     print(
         f"SUMMARY updated={stats['updated']} same={stats['same']} miss={stats['miss']} "
         f"skip_outlier={stats['skip_outlier']} skip_sanity={stats['skip_sanity']} "
-        f"gemini_ok={stats['gemini_ok']} gemini_429={stats['gemini_429']} "
+        f"gemini_ok={stats['gemini_ok']} gemini_429={stats['gemini_429']} gemini_err={stats['gemini_err']} "
         f"fresh_verified={fresh_total}"
     )
 
