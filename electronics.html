@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
   <title>وَفّرها إلكترونيات | مقارنة متاجر البحرين</title>
   <style>
     :root {
@@ -125,6 +126,26 @@
     }
     .chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
     .list { display: flex; flex-direction: column; gap: 12px; }
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .retry-btn {
+      margin-top: 10px;
+      border: 1px solid var(--brand);
+      background: var(--mint);
+      color: var(--brand-dark);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .item {
       background: var(--card);
       border: 1px solid var(--line);
@@ -213,6 +234,7 @@
       line-height: 1.3;
     }
     .go { margin-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--brand-dark); text-decoration: none; }
+    .go-muted { margin-top: 4px; font-size: 11px; color: var(--muted); }
     .note {
       margin-top: 18px;
       background: var(--warn-bg);
@@ -229,7 +251,7 @@
     <div class="hdr-inner">
       <div class="brand">
         <strong id="brandTitle">وَفّرها · إلكترونيات</strong>
-        <span id="brandSub">لولو × إكسترا × بن هندي × شرف دي جي</span>
+        <span id="brandSub">لولو × إكسترا × بن هندي × أنصار غاليري × شرف دي جي</span>
       </div>
       <div class="hdr-actions">
         <a class="pill-link" href="./" id="backLink">🛒 البقالة</a>
@@ -240,21 +262,21 @@
 
   <main>
     <section class="hero">
-      <h1 id="heroTitle">وفّر لين 150 دينار في الجهاز الواحد ⚡</h1>
-      <p id="heroSub">مقارنة مباشرة بين متاجر البحرين (لولو، إكسترا، بن هندي، أنصار غاليري، شرف دي جي) — آخر تحديث: 2026-12-20.</p>
+      <h1 id="heroTitle">مقارنة أسعار الإلكترونيات في البحرين ⚡</h1>
+      <p id="heroSub">جارٍ تحميل أحدث الأسعار من متاجر البحرين...</p>
     </section>
 
     <section class="stats">
       <div class="stat">
-        <strong id="statCount">14</strong>
+        <strong id="statCount">—</strong>
         <span id="statCountLbl">جهاز متطابق</span>
       </div>
       <div class="stat">
-        <strong id="statMax">150.5 د.ب</strong>
+        <strong id="statMax">—</strong>
         <span id="statMaxLbl">أعلى فرق سعر</span>
       </div>
       <div class="stat">
-        <strong id="statStores">4</strong>
+        <strong id="statStores">—</strong>
         <span id="statStoresLbl">متاجر بالبحرين</span>
       </div>
     </section>
@@ -266,7 +288,7 @@
         <button class="chip" data-filter="phone" type="button" id="chipPhone">📱 جوالات</button>
         <button class="chip" data-filter="laptop" type="button" id="chipLaptop">💻 لابتوبات</button>
         <button class="chip" data-filter="audio" type="button" id="chipAudio">🎧 سماعات</button>
-        <button class="chip" data-filter="tablet" type="button" id="chipTablet">📲 آيباد</button>
+        <button class="chip" data-filter="tablet" type="button" id="chipTablet">📲 أجهزة لوحية</button>
         <button class="chip" data-filter="big" type="button" id="chipBig">فرق 50+ د.ب</button>
         <button class="chip" data-filter="apple" type="button">Apple</button>
         <button class="chip" data-filter="samsung" type="button">Samsung</button>
@@ -279,7 +301,7 @@
     <section class="list" id="cardsList"></section>
 
     <div class="note" id="noteBox">
-      ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج تتحدّث يومياً مباشرة من صفحة المنتج، أما شرف دي جي فيُحدّث مرجعياً عبر بحث جوجل. اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.
+      ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج وأنصار غاليري تُحدَّث يومياً مباشرة من صفحة المنتج عند توفرها، أما شرف دي جي فيُحدَّث مرجعياً عبر بحث جوجل. اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.
     </div>
   </main>
 
@@ -294,9 +316,32 @@
     const STORE_ORDER = ['lulu', 'extra', 'binhindi', 'ansar', 'sharaf'];
 
     let ITEMS = [];
-    let updatedAt = '2026-12-20';
-    let lang = 'ar';
+    let updatedAt = '';
+    let loadError = false;
+    let isLoading = true;
+    let lang = (function () {
+      try {
+        const saved = localStorage.getItem('wf_lang') || localStorage.getItem('waffirha_lang');
+        return saved === 'en' ? 'en' : 'ar';
+      } catch (_) {
+        return 'ar';
+      }
+    })();
     let filter = 'all';
+
+    function escHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '';
+    }
 
     function fmt(n) {
       return Number(n).toFixed(3) + (lang === 'ar' ? ' د.ب' : ' BHD');
@@ -307,7 +352,12 @@
       for (const key of STORE_ORDER) {
         const slot = it[key];
         if (slot && Number(slot.price) > 0) {
-          out.push({ key, price: Number(slot.price), was: slot.was ? Number(slot.was) : null, url: slot.url || '#' });
+          out.push({
+            key,
+            price: Number(slot.price),
+            was: slot.was ? Number(slot.was) : null,
+            url: safeUrl(slot.url)
+          });
         }
       }
       out.sort((a, b) => a.price - b.price);
@@ -325,7 +375,7 @@
     function activeStoreCount() {
       const set = new Set();
       ITEMS.forEach(it => getOffers(it).forEach(o => set.add(o.key)));
-      return set.size || 4;
+      return set.size;
     }
 
     function maxSavings() {
@@ -342,35 +392,72 @@
 
       document.documentElement.lang = lang;
       document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.title = isAr
+        ? 'وَفّرها إلكترونيات | مقارنة متاجر البحرين'
+        : 'Waffirha Electronics | Bahrain Price Comparison';
       document.getElementById('langBtn').textContent = isAr ? 'EN' : 'عربي';
       document.getElementById('brandTitle').textContent = isAr ? 'وَفّرها · إلكترونيات' : 'Waffirha · Electronics';
       document.getElementById('brandSub').textContent = isAr
-        ? 'لولو × إكسترا × بن هندي × شرف دي جي'
-        : 'LuLu × eXtra × Bin Hindi × Sharaf DG';
+        ? 'لولو × إكسترا × بن هندي × أنصار غاليري × شرف دي جي'
+        : 'LuLu × eXtra × Bin Hindi × Ansar Gallery × Sharaf DG';
       document.getElementById('backLink').textContent = isAr ? '🛒 البقالة' : '🛒 Groceries';
-      document.getElementById('heroTitle').textContent = isAr
-        ? `وفّر لين ${topFloor} دينار في الجهاز الواحد ⚡`
-        : `Save up to ${topFloor} BHD on the exact same device ⚡`;
-      document.getElementById('heroSub').textContent = isAr
-        ? `مقارنة مباشرة بين متاجر البحرين (لولو، إكسترا، بن هندي، أنصار غاليري، شرف دي جي) — آخر تحديث: ${updatedAt}.`
-        : `Side-by-side comparison across Bahrain stores (LuLu, eXtra, Bin Hindi, Ansar Gallery, Sharaf DG) — updated ${updatedAt}.`;
+
+      if (ITEMS.length > 0) {
+        document.getElementById('heroTitle').textContent = isAr
+          ? `وفّر حتى ${topFloor} ديناراً في الجهاز الواحد ⚡`
+          : `Save up to ${topFloor} BHD on the exact same device ⚡`;
+        document.getElementById('heroSub').textContent = isAr
+          ? `مقارنة مباشرة بين متاجر البحرين (لولو، إكسترا، بن هندي، أنصار غاليري، شرف دي جي)${updatedAt ? ` — آخر تحديث: ${updatedAt}.` : '.'}`
+          : `Side-by-side comparison across Bahrain stores (LuLu, eXtra, Bin Hindi, Ansar Gallery, Sharaf DG)${updatedAt ? ` — updated ${updatedAt}.` : '.'}`;
+      } else {
+        document.getElementById('heroTitle').textContent = isAr
+          ? 'مقارنة أسعار الإلكترونيات في البحرين ⚡'
+          : 'Bahrain Electronics Price Comparison ⚡';
+        document.getElementById('heroSub').textContent = isLoading
+          ? (isAr ? 'جارٍ تحميل أحدث الأسعار من متاجر البحرين...' : 'Loading latest prices from Bahrain stores...')
+          : (isAr ? 'تعذّر تحميل بيانات الأسعار حالياً.' : 'Unable to load price data right now.');
+      }
+
       document.getElementById('statCountLbl').textContent = isAr ? 'جهاز متطابق' : 'Matched devices';
-      document.getElementById('statMax').textContent = isAr ? `${topShort} د.ب` : `${topShort} BHD`;
+      document.getElementById('statMax').textContent = ITEMS.length
+        ? (isAr ? `${topShort} د.ب` : `${topShort} BHD`)
+        : '—';
       document.getElementById('statMaxLbl').textContent = isAr ? 'أعلى فرق سعر' : 'Top savings';
-      document.getElementById('statStores').textContent = storesCount;
+      document.getElementById('statStores').textContent = ITEMS.length ? storesCount : '0';
       document.getElementById('statStoresLbl').textContent = isAr ? 'متاجر بالبحرين' : 'Bahrain stores';
       document.getElementById('chipAll').textContent = isAr ? 'الكل' : 'All';
       document.getElementById('chipPhone').textContent = isAr ? '📱 جوالات' : '📱 Phones';
       document.getElementById('chipLaptop').textContent = isAr ? '💻 لابتوبات' : '💻 Laptops';
       document.getElementById('chipAudio').textContent = isAr ? '🎧 سماعات' : '🎧 Audio';
-      document.getElementById('chipTablet').textContent = isAr ? '📲 آيباد' : '📲 Tablets';
+      document.getElementById('chipTablet').textContent = isAr ? '📲 أجهزة لوحية' : '📲 Tablets';
       document.getElementById('chipBig').textContent = isAr ? 'فرق 50+ د.ب' : 'Save 50+ BHD';
       document.getElementById('searchInput').placeholder = isAr
         ? 'ابحث باسم الجهاز أو الماركة (iPhone, Samsung, HP...)'
         : 'Search by device or brand (iPhone, Samsung, HP...)';
       document.getElementById('noteBox').textContent = isAr
-        ? `ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج تتحدّث يومياً مباشرة من صفحة المنتج، أما شرف دي جي فيُحدّث مرجعياً عبر بحث جوجل (آخر تحديث: ${updatedAt}). اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.`
-        : `Transparency note: LuLu, eXtra, and Bin Hindi Samsung prices refresh daily directly from each product page. Sharaf DG prices are Google-indexed references (updated ${updatedAt}). Tap any store link to verify final price and stock before buying.`;
+        ? `ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج وأنصار غاليري تُحدَّث يومياً مباشرة من صفحة المنتج عند توفرها، أما شرف دي جي فيُحدَّث مرجعياً عبر بحث جوجل${updatedAt ? ` (آخر تحديث: ${updatedAt})` : ''}. اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.`
+        : `Transparency note: LuLu, eXtra, Bin Hindi Samsung, and Ansar Gallery prices refresh daily from each product page when available. Sharaf DG prices are Google-indexed references${updatedAt ? ` (updated ${updatedAt})` : ''}. Tap any store link to verify final price and stock before buying.`;
+
+      const listEl = document.getElementById('cardsList');
+
+      if (loadError) {
+        document.getElementById('statCount').textContent = '0';
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div>${isAr ? 'تعذّر تحميل قائمة الأجهزة حالياً. تحقّق من الاتصال بالإنترنت وحاول مرة أخرى.' : 'Could not load devices right now. Please check your connection and try again.'}</div>
+            <button class="retry-btn" id="retryLoadBtn" type="button">${isAr ? 'إعادة المحاولة' : 'Retry'}</button>
+          </div>
+        `;
+        const btn = document.getElementById('retryLoadBtn');
+        if (btn) btn.addEventListener('click', loadLive);
+        return;
+      }
+
+      if (isLoading && ITEMS.length === 0) {
+        document.getElementById('statCount').textContent = '—';
+        listEl.innerHTML = `<div class="empty-state">${isAr ? 'جارٍ تحميل الأجهزة...' : 'Loading devices...'}</div>`;
+        return;
+      }
 
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const filtered = ITEMS
@@ -382,17 +469,23 @@
           if (filter === 'tablet' && it.cat !== 'tablet') return false;
           if (filter === 'big' && it.stats.diff < 50) return false;
           if (['apple', 'samsung', 'hp', 'lenovo', 'asus'].includes(filter) && it.brand !== filter) return false;
-          if (q && !(it.titleAr + ' ' + it.titleEn + ' ' + it.model + ' ' + it.specs).toLowerCase().includes(q)) return false;
+          const hay = [it.titleAr, it.titleEn, it.model, it.specs].map(x => String(x || '')).join(' ').toLowerCase();
+          if (q && !hay.includes(q)) return false;
           return true;
         })
         .sort((a, b) => b.stats.diff - a.stats.diff);
 
       document.getElementById('statCount').textContent = filtered.length;
-      const listEl = document.getElementById('cardsList');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${isAr ? 'لا توجد أجهزة مطابقة لبحثك أو الفلتر المختار.' : 'No devices match your search or selected filter.'}</div>`;
+        return;
+      }
+
       listEl.innerHTML = filtered.map(it => {
-        const title = isAr
-          ? `${it.titleAr} <span class="model-tag">(${it.model})</span>`
-          : `${it.titleEn} <span class="model-tag">(${it.model})</span>`;
+        const safeModel = escHtml(it.model || '');
+        const safeTitle = isAr ? escHtml(it.titleAr || it.titleEn || '') : escHtml(it.titleEn || it.titleAr || '');
+        const title = safeModel ? `${safeTitle} <span class="model-tag">(${safeModel})</span>` : safeTitle;
         const diff = it.stats.diff;
         const badgeText = diff < 0.5
           ? (isAr ? 'نفس السعر تقريباً' : 'Nearly same')
@@ -400,10 +493,13 @@
         const minPrice = it.stats.min;
         const boxesHtml = it.stats.offers.map(o => {
           const isWin = Math.abs(o.price - minPrice) < 0.005;
-          const label = STORE_META[o.key] ? STORE_META[o.key][isAr ? 'ar' : 'en'] : o.key;
+          const label = STORE_META[o.key] ? STORE_META[o.key][isAr ? 'ar' : 'en'] : escHtml(o.key);
           const refBadge = o.key === 'sharaf'
             ? `<span class="ref-tag">${isAr ? 'مرجعي من جوجل — تأكد بالمتجر' : 'Google ref — verify in store'}</span>`
             : '';
+          const linkHtml = o.url
+            ? `<a class="go" href="${escHtml(o.url)}" target="_blank" rel="noopener noreferrer">${isAr ? 'عرض في المتجر ↗' : 'View store ↗'}</a>`
+            : `<span class="go-muted">${isAr ? 'الرابط غير متوفر حالياً' : 'Link unavailable'}</span>`;
           return `
             <div class="store-box ${isWin ? 'win' : ''}">
               <div class="store-name">
@@ -413,23 +509,27 @@
               <div class="price">${fmt(o.price)}</div>
               ${o.was && o.was > o.price ? `<div class="was">${fmt(o.was)}</div>` : ''}
               ${refBadge}
-              <a class="go" href="${o.url}" target="_blank" rel="noopener noreferrer">${isAr ? 'عرض في المتجر ↗' : 'View store ↗'}</a>
+              ${linkHtml}
             </div>
           `;
         }).join('');
 
+        const fallbackEmoji = escHtml(it.fallback || '📦');
+        const imgSrc = safeUrl(it.img);
+        const imgHtml = imgSrc
+          ? `<img src="${escHtml(imgSrc)}" alt="${escHtml(it.titleEn || it.titleAr || '')}" loading="lazy" referrerpolicy="no-referrer" data-fallback="${fallbackEmoji}" onerror="this.parentElement.textContent=this.dataset.fallback||'📦'" />`
+          : fallbackEmoji;
+
         return `
           <article class="item">
             <div class="item-head">
-              <div class="thumb">
-                <img src="${it.img}" alt="${it.titleEn}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.innerHTML='${it.fallback || '📦'}'" />
-              </div>
+              <div class="thumb">${imgHtml}</div>
               <div class="head-info">
                 <div class="item-top">
                   <h2 class="item-title">${title}</h2>
                   <span class="badge">${badgeText}</span>
                 </div>
-                <p class="specs" dir="ltr" style="text-align:${isAr ? 'right' : 'left'}">${it.specs}</p>
+                <p class="specs" dir="ltr" style="text-align:${isAr ? 'right' : 'left'}">${escHtml(it.specs || '')}</p>
               </div>
             </div>
             <div class="compare">${boxesHtml}</div>
@@ -439,20 +539,31 @@
     }
 
     async function loadLive() {
+      isLoading = true;
+      loadError = false;
+      render();
       try {
         const res = await fetch(`./electronics.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (data && Array.isArray(data.items) && data.items.length > 0) {
-          ITEMS = data.items;
-          updatedAt = data.updatedAt || updatedAt;
-          render();
-        }
-      } catch (_) {}
+        if (!data || !Array.isArray(data.items)) throw new Error('Invalid JSON');
+        ITEMS = data.items;
+        updatedAt = data.updatedAt || '';
+        loadError = false;
+      } catch (_) {
+        loadError = true;
+      } finally {
+        isLoading = false;
+        render();
+      }
     }
 
     document.getElementById('langBtn').addEventListener('click', () => {
       lang = lang === 'ar' ? 'en' : 'ar';
+      try {
+        localStorage.setItem('wf_lang', lang);
+        localStorage.setItem('waffirha_lang', lang);
+      } catch (_) {}
       render();
     });
     document.getElementById('searchInput').addEventListener('input', render);
