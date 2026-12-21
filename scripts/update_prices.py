@@ -19,6 +19,10 @@ OUTLIER_HIGH_RATIO = 2.10
 MIN_OUTLIER_PEERS = 3
 FRESH_DAYS = 7
 
+# Disable loose HTML regex (which grabbed stray weights/neighbor prices within 220 chars).
+# Alosra is still fully crawled via ALOSRA_CATEGORY_URLS + strict currency-anchored auto_match_text.
+ENABLE_LOOSE_HTML_REGEX = False
+
 META_COLS = {"id", "name_ar", "name_en", "category"}
 
 HTML_SOURCES = [
@@ -263,6 +267,14 @@ GEMINI_PACE_SEC = 4.5
 GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
 
 
+def bump_store(store_stats, store, key):
+    st = store_stats.setdefault(store, {
+        'updated': 0, 'same': 0, 'skip_outlier': 0, 'skip_sanity': 0,
+        'skip_variant': 0, 'skip_size': 0,
+    })
+    st[key] = st.get(key, 0) + 1
+
+
 def clean_html_text(html):
     txt = rx_sub(r'<script[^>]*>.*?</script>', ' ', html, flags=IGNORECASE | DOTALL)
     txt = rx_sub(r'<style[^>]*>.*?</style>', ' ', txt, flags=IGNORECASE | DOTALL)
@@ -403,7 +415,7 @@ def peer_median_price(row, exclude_store, store_cols):
     return statistics.median(vals)
 
 
-def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_map, store_cols, verified_dates, today_str):
+def apply_price(by_id, pid, store, new_val, source_tag, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str):
     if pid not in by_id or store not in by_id[pid]:
         return
     if (store, pid) in seen:
@@ -416,11 +428,13 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_ma
     mp = is_multipack_name(by_id[pid].get('name_en', ''))
     if not is_sane_price(old_val, new_val, multipack=mp):
         stats['skip_sanity'] += 1
+        bump_store(store_stats, store, 'skip_sanity')
         print(f"SKIP_SANITY {pid} {store}: old={old_val:.3f} new={new_val:.3f} mp={mp}")
         return
     med = peer_median_price(by_id[pid], store, store_cols)
     if med is not None and (new_val < med * OUTLIER_LOW_RATIO or new_val > med * OUTLIER_HIGH_RATIO):
         stats['skip_outlier'] += 1
+        bump_store(store_stats, store, 'skip_outlier')
         print(f"SKIP_OUTLIER [{source_tag}] {pid} {store}: new={new_val:.3f} peer_median={med:.3f} ratio={new_val / med:.2f}")
         return
     verified_map.setdefault(store, set()).add(pid)
@@ -428,20 +442,32 @@ def apply_price(by_id, pid, store, new_val, source_tag, stats, seen, verified_ma
     if abs(old_val - new_val) > 0.0005:
         by_id[pid][store] = f"{new_val:.3f}"
         stats['updated'] += 1
+        bump_store(store_stats, store, 'updated')
         print(f"UPDATED [{source_tag}] {pid} {store}: {old_val:.3f} -> {new_val:.3f}")
     else:
         stats['same'] += 1
+        bump_store(store_stats, store, 'same')
 
 
 STOP_WORDS = {"with", "pack", "pcs", "bags", "size", "fresh", "pure", "original", "family", "bahrain", "local", "the", "and", "for"}
 VARIANT_TOKENS = {
+    # Diet / fat / flavor / form
     "zero", "diet", "light", "low", "skimmed", "full",
     "chocolate", "strawberry", "mango", "mint", "lemon", "orange", "apple",
     "wings", "night", "baby", "kitten", "cat", "dog", "decaf",
     "chicken", "beef", "lamb", "tuna", "salmon", "shrimp",
-    "spicy", "salted", "unsalted", "sugar", "free",
+    "spicy", "mild", "salted", "unsalted", "sugar", "free",
     "liquid", "powder", "gel", "capsules", "pods", "loose",
     "classic", "gold",
+    # Oil types (prevent olive <-> sunflower <-> corn mix-ups)
+    "olive", "corn", "sunflower", "canola", "vegetable", "sesame", "coconut", "avocado",
+    # Rice / grain types (prevent basmati <-> jasmine <-> brown mix-ups)
+    "basmati", "jasmine", "brown", "parboiled", "sella", "egyptian",
+    # Poultry / meat cuts (prevent whole <-> breast <-> thigh <-> fillet mix-ups)
+    "whole", "breast", "thigh", "drumstick", "fillet", "minced",
+    # Preparation / state
+    "frozen", "smoked", "roasted", "sliced", "shredded", "grated",
+    "sparkling", "still", "organic", "canned",
 }
 TOKEN_SYNONYMS = {
     "yoghurt": "yogurt",
@@ -585,7 +611,7 @@ def sizes_match(sig, chunk, ref_text=""):
     return False
 
 
-def verify_flyer_match(item_row, seen_text, store, pid):
+def verify_flyer_match(item_row, seen_text, store, pid, store_stats):
     if not item_row:
         return False
     seen = (seen_text or "").strip()
@@ -599,9 +625,11 @@ def verify_flyer_match(item_row, seen_text, store, pid):
     seen_sig = extract_size_sig(seen_norm)
     if cat_sig is not None:
         if seen_sig is None:
+            bump_store(store_stats, store, 'skip_size')
             print(f"SKIP_NO_SIZE {pid} {store}: cat={cat_sig} seen={seen!r}")
             return False
         if not sizes_match(cat_sig, seen_norm, ref_text=cat_name):
+            bump_store(store_stats, store, 'skip_size')
             print(f"SKIP_SIZE {pid} {store}: cat={cat_sig} seen_sig={seen_sig} seen={seen!r}")
             return False
 
@@ -610,18 +638,33 @@ def verify_flyer_match(item_row, seen_text, store, pid):
     cat_vars = cat_words & VARIANT_TOKENS
     seen_vars = seen_words & VARIANT_TOKENS
     if cat_vars != seen_vars:
+        bump_store(store_stats, store, 'skip_variant')
         print(f"SKIP_VARIANT {pid} {store}: cat={sorted(cat_vars)} seen={sorted(seen_vars)} text={seen!r}")
         return False
     return True
 
 
-def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str):
+def _extract_candidates_from_line(line):
+    # Currency-anchored ONLY (no bare decimal fallback that grabs pack weights)
+    pat_a = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{8,90}?)\s+(?:BHD|BD)\s*(\d+\.\d{2,3})\b', line, flags=IGNORECASE)
+    pat_b = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{8,90}?)\s+(\d+\.\d{2,3})\s*(?:BHD|BD)\b', line, flags=IGNORECASE)
+    return pat_a + pat_b
+
+
+def auto_match_text(page_text, store, matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str):
     if not page_text:
         return
-    pat_a = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(?:BHD|BD)\s*(\d+\.\d{3})\b', page_text, flags=IGNORECASE)
-    pat_b = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(\d+\.\d{3})\s*(?:BHD|BD)\b', page_text, flags=IGNORECASE)
-    pat_c = rx_findall(r'([A-Za-z0-9\s\-\.\(\)\/&]{12,90}?)\s+(\d+\.\d{3})\b', page_text, flags=IGNORECASE)
-    candidates = pat_a + pat_b + (pat_c if not (pat_a or pat_b) else [])
+    # Process line-by-line when structured lines are provided so names never bleed across products
+    if "\n" in page_text:
+        candidates = []
+        for raw_line in page_text.splitlines():
+            line = raw_line.strip()
+            if len(line) < 10:
+                continue
+            candidates.extend(_extract_candidates_from_line(line))
+    else:
+        candidates = _extract_candidates_from_line(page_text)
+
     for title_raw, price_str in candidates:
         title_chunk = normalize_synonyms(title_raw)
         try:
@@ -633,14 +676,20 @@ def auto_match_text(page_text, store, matchers, by_id, stats, seen, verified_map
         for pid, req_tokens, size_sig, variants in matchers:
             if (store, pid) in seen:
                 continue
+            # Require the leading brand/key token so generic words never match wrong brands
+            if req_tokens[0] not in chunk_words:
+                continue
             if not sizes_match(size_sig, title_chunk, ref_text=" ".join(req_tokens)):
                 continue
             if variants != chunk_variants and (variants or chunk_variants):
                 if (variants - chunk_variants) or (chunk_variants - variants):
                     continue
             hits = sum(1 for tok in req_tokens if tok in chunk_words)
-            if hits >= min(3, len(req_tokens)) or (len(req_tokens) == 2 and hits == 2):
-                apply_price(by_id, pid, store, price_val, 'AUTO', stats, seen, verified_map, store_cols, verified_dates, today_str)
+            n = len(req_tokens)
+            # Stricter threshold: 100% for 2-3 tokens, >= 75% (min 3) for 4+ tokens
+            needed = n if n <= 3 else max(3, int((n * 3 + 3) // 4))
+            if hits >= needed:
+                apply_price(by_id, pid, store, price_val, 'AUTO', stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                 break
 
 
@@ -722,6 +771,7 @@ def main():
     catalog_text = "\n".join(f"{r['id']}: {r['name_en']}" for r in rows)
     cache = {}
     stats = {'updated': 0, 'same': 0, 'miss': 0, 'skip_outlier': 0, 'skip_sanity': 0, 'gemini_ok': 0, 'gemini_429': 0}
+    store_stats = {st: {'updated': 0, 'same': 0, 'skip_outlier': 0, 'skip_sanity': 0, 'skip_variant': 0, 'skip_size': 0} for st in store_cols}
     seen = set()
 
     today_dt = datetime.now(timezone.utc)
@@ -755,26 +805,29 @@ def main():
         except Exception as exc:
             print(f"VERIFIED_LOAD_ERR: {exc}")
 
-    for pid, store, url, pattern in HTML_SOURCES:
-        if url not in cache:
-            try:
-                raw = fetch_bytes(url).decode('utf-8', errors='ignore')
-                cache[url] = clean_html_text(raw)
-                time.sleep(random.uniform(0.5, 1.0))
-            except Exception as exc:
-                print(f"HTML_ERR {url}: {exc}")
-                cache[url] = ''
-        txt = cache[url]
-        if not txt:
-            continue
-        m = rx_search(pattern, txt, IGNORECASE | DOTALL)
-        if m:
-            try:
-                apply_price(by_id, pid, store, float(m[1]), 'HTML', stats, seen, verified_map, store_cols, verified_dates, today_str)
-            except Exception:
+    if ENABLE_LOOSE_HTML_REGEX:
+        for pid, store, url, pattern in HTML_SOURCES:
+            if url not in cache:
+                try:
+                    raw = fetch_bytes(url).decode('utf-8', errors='ignore')
+                    cache[url] = clean_html_text(raw)
+                    time.sleep(random.uniform(0.5, 1.0))
+                except Exception as exc:
+                    print(f"HTML_ERR {url}: {exc}")
+                    cache[url] = ''
+            txt = cache[url]
+            if not txt:
+                continue
+            m = rx_search(pattern, txt, IGNORECASE | DOTALL)
+            if m:
+                try:
+                    apply_price(by_id, pid, store, float(m[1]), 'HTML', stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
+                except Exception:
+                    stats['miss'] += 1
+            else:
                 stats['miss'] += 1
-        else:
-            stats['miss'] += 1
+    else:
+        print("HTML_SOURCES_SKIPPED: loose decimal regex disabled for price accuracy")
 
     for url in ALOSRA_CATEGORY_URLS:
         if url not in cache:
@@ -785,7 +838,7 @@ def main():
             except Exception as exc:
                 print(f"ALOSRA_CAT_ERR {url}: {exc}")
                 cache[url] = ''
-        auto_match_text(cache[url], "أسواق الأسرة", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+        auto_match_text(cache[url], "أسواق الأسرة", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
 
     for base_url in LULU_CATEGORY_URLS:
         for pg in (1, 2, 3, 4, 5):
@@ -800,7 +853,7 @@ def main():
                     cache[url] = ''
             if not cache[url]:
                 break
-            auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+            auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
 
     for pg in range(1, MEGAMART_PAGES + 1):
         url = f"https://megamart.bh/en/catalogue/?page={pg}"
@@ -814,7 +867,7 @@ def main():
                 cache[url] = ''
         if not cache[url]:
             break
-        auto_match_text(cache[url], "ميغامارت", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+        auto_match_text(cache[url], "ميغامارت", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
 
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
 
@@ -833,13 +886,14 @@ def main():
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
                     page.wait_for_timeout(random.randint(1200, 1800))
                     body_text = page.inner_text('body')
-                    for pid, pat in items:
-                        m = rx_search(pat, body_text, IGNORECASE | DOTALL)
-                        if m:
-                            apply_price(by_id, pid, store, float(m[1]), 'PW', stats, seen, verified_map, store_cols, verified_dates, today_str)
-                        else:
-                            stats['miss'] += 1
-                    auto_match_text(body_text, store, matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+                    if ENABLE_LOOSE_HTML_REGEX:
+                        for pid, pat in items:
+                            m = rx_search(pat, body_text, IGNORECASE | DOTALL)
+                            if m:
+                                apply_price(by_id, pid, store, float(m[1]), 'PW', stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
+                            else:
+                                stats['miss'] += 1
+                    auto_match_text(body_text, store, matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                 except Exception as exc:
                     print(f"PW_ERR {url}: {exc}")
 
@@ -848,7 +902,7 @@ def main():
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
                     page.wait_for_timeout(random.randint(1000, 1600))
                     body_text = page.inner_text('body')
-                    auto_match_text(body_text, "سوبرماركت الجزيرة", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+                    auto_match_text(body_text, "سوبرماركت الجزيرة", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                 except Exception as exc:
                     print(f"JAZIRA_EXTRA_ERR {url}: {exc}")
 
@@ -876,7 +930,7 @@ def main():
                         if not body_text or 'BHD' not in body_text.upper():
                             break
                         bp_lines = extract_bahrain_pride_text(body_text)
-                        auto_match_text(bp_lines or body_text, "بحرين برايد", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+                        auto_match_text(bp_lines or body_text, "بحرين برايد", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                     except Exception as exc:
                         print(f"BP_ERR {url}: {exc}")
                         break
@@ -890,7 +944,7 @@ def main():
                         page.wait_for_timeout(700)
                     body_text = page.inner_text('body')
                     if body_text and len(body_text) >= 200:
-                        auto_match_text(body_text, "رامز هايبرماركت", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+                        auto_match_text(body_text, "رامز هايبرماركت", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                 except Exception as exc:
                     print(f"RAMEZ_SHOP_ERR {url}: {exc}")
 
@@ -906,7 +960,7 @@ def main():
                         if hm_pg == 0 and total_pages > 0:
                             max_pg = min(total_pages, HYPERMAX_MAX_PAGES)
                         if item_count > 0:
-                            auto_match_text(hm_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+                            auto_match_text(hm_text, "هايبر ماكس", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                         else:
                             for _ in range(4):
                                 page.evaluate("window.scrollBy(0, 1400)")
@@ -914,7 +968,7 @@ def main():
                             body_text = page.inner_text('body')
                             if not body_text or len(body_text) < 200:
                                 break
-                            auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+                            auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                     except Exception as exc:
                         print(f"HYPERMAX_ERR {url}: {exc}")
                         break
@@ -932,7 +986,7 @@ def main():
                             ext_page.wait_for_timeout(600)
                         body_text = ext_page.inner_text('body')
                         if body_text and len(body_text) >= 200:
-                            auto_match_text(body_text, store_name, matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
+                            auto_match_text(body_text, store_name, matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                     except Exception as exc:
                         print(f"EXTRA_STORE_ERR {store_name} {url}: {exc}")
                     finally:
@@ -1013,9 +1067,9 @@ def main():
                             for item in matches:
                                 pid = str(item.get('id', ''))
                                 seen_text = str(item.get('seen_text', '') or '')
-                                if not verify_flyer_match(by_id.get(pid), seen_text, store, pid):
+                                if not verify_flyer_match(by_id.get(pid), seen_text, store, pid, store_stats):
                                     continue
-                                apply_price(by_id, pid, store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map, store_cols, verified_dates, today_str)
+                                apply_price(by_id, pid, store, float(item.get('price', 0)), 'GEMINI', stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                             time.sleep(GEMINI_PACE_SEC)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
@@ -1046,6 +1100,16 @@ def main():
         }
         with open(VERIFIED_PATH, 'w', encoding='utf-8') as vf:
             json.dump(v_out, vf, ensure_ascii=False, indent=2)
+
+    print("=== PER-STORE AUDIT ===")
+    for st in store_cols:
+        s = store_stats.get(st, {})
+        print(
+            f"STORE [{st}]: updated={s.get('updated', 0)} same={s.get('same', 0)} "
+            f"skip_outlier={s.get('skip_outlier', 0)} skip_sanity={s.get('skip_sanity', 0)} "
+            f"skip_variant={s.get('skip_variant', 0)} skip_size={s.get('skip_size', 0)}"
+        )
+    print("=== END PER-STORE AUDIT ===")
 
     print(
         f"SUMMARY updated={stats['updated']} same={stats['same']} miss={stats['miss']} "
