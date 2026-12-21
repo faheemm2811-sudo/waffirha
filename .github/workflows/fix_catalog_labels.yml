@@ -1,0 +1,37 @@
+name: Fix Catalog Labels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run catalog label & category cleanup
+        run: python3 scripts/fix_catalog_labels.py
+
+      - name: Show diff summary
+        run: git diff --stat
+
+      - name: Commit cleaned prices.csv
+        run: |
+          if git diff --quiet prices.csv; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.csv
+          git commit -m "chore: fix catalog Arabic labels, units & shared categories (0 prices touched)"
+          git push
