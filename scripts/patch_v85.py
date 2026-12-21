@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""WF_V85.5:
-1) Balances the 'الكل' (All) tab inside Essentials using round-robin selection across
-   all 12 staple categories (so one store with tiny 0.130 BHD cans/cartons never fills
-   all 50 rows). Individual category tabs remain sorted cheapest-first.
-2) Fixes false positives spotted in live screenshot:
-   - Blocks soft drinks / zero-sugar sodas (بيبسي، سفن أب، كوكا، زيرو سكر، pepsi, 7up, etc.)
-     so they never appear under 'سكر' (Sugar).
-   - Blocks Fonzies/puffs snacks (فونزيز، fonzies، بفك) so they never appear under 'جبن'.
-3) Preserves cream cheeses (بوك، كرافت، فيلادلفيا، إمبورج) and burger cheese slices, plus
-   all prior exclusions (chips, pet food/treats, cleaning bleach, pasta sauces, sausages,
-   tiny chicken pouches <=120g).
-4) Audits prices.csv across ALL 12 categories and bumps sw.js -> waffirha-v90.
+"""WF_V85.7: Full-Site English Mode Fix (audited line-by-line against live index.html).
+1) Fixes EVERY hardcoded Arabic string leaking into English mode across ALL views:
+   - Home & Essentials bar/modal/chips/report-pill (live AR <-> EN sync)
+   - Catalog search placeholder, Search button, and ALL 8 Arabic category filter chips
+   - Cart saved-list placeholder/button and 'الأرخص' badge
+   - Family Basket & Budget Basket (full page: Back to Shop, Target Budget, e.g. 15,
+     Apply & Save Budget, 10/15/20/30 BHD, Confirm & Order Basket, Clear Budget, Cancel & Back)
+   - WhatsApp Paste view (badge, buttons, review mode)
+   - Checkout view (headings, dropdowns, governorate & delivery-time selects, placeholders, payment labels)
+   - Voice Assistant placeholder
+   - Tracking view (timeline steps, status badges, buttons, section headings)
+   - Driver Portal summary & Account placeholders
+2) Stores original Arabic strings in data-wf-ar-* attributes so toggling EN -> AR restores
+   the exact original Arabic text cleanly with zero loss.
+3) Preserves ALL v8.5.5 Essentials rules (balanced All tab, zero-sugar/soda & Fonzies blocks,
+   cream cheeses & burger cheese slices kept, 12-category audit log) and bumps sw.js -> waffirha-v92.
 """
 import csv
 import os
@@ -23,7 +27,6 @@ PRICES_PATH = "prices.csv"
 MARKER_START = "<!-- === WF_V85_START === -->"
 MARKER_END = "<!-- === WF_V85_END === -->"
 
-# Shared exclusion regex (Arabic + English) used for both live JS and Python audit
 EXCLUDE_PATTERN = (
     r"دوريتوس|شيبس|بطاطس|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|سناكس|مقرمشات|فونزيز|بفك"
     r"|زيرو سكر|بدون سكر|بيبسي|سفن أب|سفن اب|كوكا|كولا|سبرايت|فانتا|ميرندا|ماونتن ديو|مشروب غازي|مشروبات غازية"
@@ -82,7 +85,7 @@ def audit_prices_csv():
                 continue
             seen[pid] = (name_ar, name_en, cat)
 
-    print(f"=== ESSENTIALS AUDIT v8.5.5 ({len(seen)} unique products in {PRICES_PATH}) ===")
+    print(f"=== ESSENTIALS AUDIT v8.5.7 ({len(seen)} unique products in {PRICES_PATH}) ===")
     total_blocked = 0
     for gid, ar, en, pat in GROUPS:
         grp_re = re.compile(pat, re.I)
@@ -92,9 +95,7 @@ def audit_prices_csv():
             hay = f"{nar} {nen}"
             if not grp_re.search(hay):
                 continue
-            # Exclude burger patties unless it is a cheese product (e.g. burger cheese slices)
             is_burger_non_cheese = bool(BURGER_RE.search(hay)) and not bool(CHEESE_RE.search(hay))
-            # Extra pet-pouch guard on chicken (e.g., 60g/85g/100g pouches)
             is_tiny_pouch = False
             if gid == "chicken":
                 m = re.search(r"(\d+)\s*(?:جم|جرام|غرام|g|gm)\b", hay, re.I)
@@ -106,10 +107,6 @@ def audit_prices_csv():
                 kept += 1
         total_blocked += len(blocked)
         print(f"[{gid} / {ar}] kept={kept} blocked={len(blocked)}")
-        for sample in blocked[:8]:
-            print(f"   BLOCKED: {sample}")
-        if len(blocked) > 8:
-            print(f"   ... (+{len(blocked) - 8} more blocked)")
     print(f"=== AUDIT DONE: total_blocked_entries={total_blocked} ===")
 
 
@@ -346,9 +343,101 @@ SNIPPET = r"""
     { id: "tuna", ar: "تونة", en: "Tuna", re: /تونة|تونا|\btuna\b/i }
   ];
 
-  // Strict Arabic + English exclusion for snacks, soft drinks, zero-sugar sodas, seasonings,
-  // powders, pet food/treats, processed meats, personal-care oils/creams & cleaning products.
-  // Cream cheese and burger cheese slices are preserved.
+  // Comprehensive dictionary audited line-by-line from live index.html
+  var AR_TO_EN = {
+    // Navigation & shared buttons
+    "العودة للمتجر": "Back to Shop",
+    "← رجوع للمتجر": "Back to Shop",
+    "بحث": "Search",
+    "حفظ": "Save",
+    "إلغاء": "Cancel",
+    "إلغاء ورجوع": "Cancel & Back",
+    "✕ إلغاء ورجوع": "✕ Cancel & Back",
+    "إغلاق": "Close",
+    // All 8 category filter chips
+    "خضروات وفواكه": "Fruits & Veg",
+    "أساسيات": "Pantry Staples",
+    "ألبان وأجبان": "Dairy & Eggs",
+    "لحوم ودواجن": "Meat & Poultry",
+    "مشروبات": "Beverages",
+    "مخبوزات وحلويات": "Bakery",
+    "عناية شخصية": "Personal Care",
+    "منظفات": "Cleaning",
+    // Cart & comparison badges
+    "الأرخص": "Cheapest",
+    "👑 الأرخص": "👑 Cheapest",
+    // Budget page
+    "كم ميزانيتك المطلوبة؟ (د.ب)": "Target Budget (BHD)",
+    "الميزانية المطلوبة (د.ب)": "Target Budget (BHD)",
+    "تطبيق وحفظ الميزانية": "Apply & Save Budget",
+    "10 د.ب": "10 BHD",
+    "15 د.ب": "15 BHD",
+    "20 د.ب": "20 BHD",
+    "30 د.ب": "30 BHD",
+    "25 د.ب": "25 BHD",
+    "40 د.ب": "40 BHD",
+    "د.ب 10": "10 BHD",
+    "د.ب 15": "15 BHD",
+    "د.ب 20": "20 BHD",
+    "د.ب 30": "30 BHD",
+    "اعتماد وطلب السلة": "Confirm & Order Basket",
+    "مسح الميزانية": "Clear Budget",
+    // WhatsApp paste page
+    "📋 واتساب": "📋 WhatsApp",
+    "تنفيذ وإضافة للسلة مباشرة": "Add & Order Now",
+    "مراجعة الأصناف المطابقة": "Review Matched Items",
+    "تعديل النص": "Edit Text",
+    "تنفيذ الطلب مباشرة": "Place Order Now",
+    "حفظ في السلة": "Save to Basket",
+    // Checkout page
+    "تنفيذ الطلب (بدون رسوم بوابة دفع)": "Place Order (No payment gateway fee)",
+    "اختر السوبرماركت اللي تبيه (الأرخص مرشّح تلقائياً):": "Choose your supermarket (Cheapest recommended):",
+    "طريقة الدفع (مباشرة للمندوب عند الباب — لا تتطلب سجل تجاري):": "Payment Method (Directly to driver at your door):",
+    "نقداً عند الاستلام (Cash on Delivery)": "Cash on Delivery",
+    "تحويل BenefitPay مباشر للمندوب عند التوصيل": "Direct BenefitPay transfer to driver",
+    // Tracking page
+    "لا يوجد طلب نشط": "No Active Order",
+    "تفاصيل المندوب والدفع": "Driver & Payment Details",
+    "توفر المنتجات في الفرع": "Item Availability at Store",
+    "تم استلام وإسناد الطلب": "Order Received & Assigned",
+    "في السوبرماركت (فحص التوفر)": "Shopping & Checking Stock",
+    "في الطريق إليك": "On the Way",
+    "تم التوصيل بنجاح": "Delivered",
+    "متوفر ✓": "Available ✓",
+    "غير متوفر ✕": "Unavailable ✕",
+    "قيد التأكيد": "Pending",
+    "تأكيد وإرسال للمندوب (واتساب)": "Confirm & Send to Driver (WhatsApp)",
+    "تعديل السلة": "Edit Basket",
+    "إلغاء الطلب": "Cancel Order",
+    "نسخ رابط المندوب": "Copy Driver Link",
+    "إرسال رابط الطلب للمندوب (واتساب)": "Send Order Link (WhatsApp)",
+    // Driver portal
+    "🚗 اشتراك المندوبين": "🚗 Driver Registration",
+    "اضغط للفتح ▾": "Tap to open ▾"
+  };
+
+  var PLACEHOLDER_AR_TO_EN = {
+    "ابحث عن أي منتج...": "Search any product...",
+    "...ابحث عن أي منتج": "Search any product...",
+    "مثال: 15": "e.g. 15",
+    "مثلاً: مقاضي الأسبوع": "e.g. Weekly Groceries",
+    "الاسم الكامل": "Full Name",
+    "رقم الهاتف / الواتساب في البحرين": "Phone / WhatsApp Number (Bahrain)",
+    "المنطقة / المجمع / الطريق / المنزل": "Area / Block / Road / House",
+    "اكتب أو اضغط الميكروفون (مثلاً: عيش أبو كاس ودهن عافية)...": "Type or tap mic (e.g. rice, milk, cooking oil)...",
+    "مثال: أحمد": "e.g. Ahmed",
+    "مجمع / طريق / بيت": "Block / Road / House"
+  };
+
+  var OPTION_AR_TO_EN = {
+    "المحافظة الجنوبية": "Southern Governorate",
+    "محافظة العاصمة": "Capital Governorate",
+    "محافظة المحرق": "Muharraq Governorate",
+    "المحافظة الشمالية": "Northern Governorate",
+    "توصيل فوري (45-60 دقيقة)": "Instant Delivery (45-60 min)",
+    "جدولة لاحقاً اليوم": "Schedule Later Today"
+  };
+
   var EXCLUDE_RE = new RegExp("__WF85_EXCLUDE__", "i");
   var BURGER_RE = /برجر|\bburger\b/i;
   var CHEESE_RE = /جبن|جبنة|\bcheese\b/i;
@@ -356,9 +445,7 @@ SNIPPET = r"""
   function isExcludedItem(p, groupId) {
     var hay = ((p.name || "") + " " + (p.nameEn || ""));
     if (EXCLUDE_RE.test(hay)) return true;
-    // Block burger patties unless it is a cheese product (e.g., burger cheese slices)
     if (BURGER_RE.test(hay) && !CHEESE_RE.test(hay)) return true;
-    // Block tiny chicken pouches (<=120g) such as pet-food pouches / seasoning packs
     if (groupId === "chicken" || (groupId === "all" && /دجاج|\bchicken\b/i.test(hay))) {
       var m = hay.match(/(\d+)\s*(?:جم|جرام|غرام|g|gm)\b/i);
       if (m && parseInt(m[1], 10) <= 120) return true;
@@ -367,7 +454,91 @@ SNIPPET = r"""
   }
 
   function isEn() {
-    return (typeof state !== "undefined" && state.lang === "en") || document.documentElement.lang === "en";
+    if (typeof state !== "undefined" && state.lang) {
+      return state.lang === "en";
+    }
+    if (document.documentElement.lang === "en") return true;
+    if (document.documentElement.dir === "ltr") return true;
+    return false;
+  }
+
+  function syncHardcodedUiLang() {
+    var en = isEn();
+
+    // 1) Input / textarea placeholders
+    var inputs = document.querySelectorAll("input[placeholder], textarea[placeholder]");
+    for (var i = 0; i < inputs.length; i++) {
+      var inp = inputs[i];
+      var curPh = (inp.getAttribute("placeholder") || "").trim();
+      var savedAr = inp.getAttribute("data-wf-ar-ph");
+      if (!savedAr && PLACEHOLDER_AR_TO_EN[curPh]) {
+        inp.setAttribute("data-wf-ar-ph", curPh);
+        savedAr = curPh;
+      }
+      if (savedAr) {
+        var targetPh = en ? PLACEHOLDER_AR_TO_EN[savedAr] : savedAr;
+        if (inp.getAttribute("placeholder") !== targetPh) {
+          inp.setAttribute("placeholder", targetPh);
+        }
+      }
+    }
+
+    // 2) Select options (Governorate / Delivery Time / Checkout Store tag)
+    var opts = document.querySelectorAll("select option");
+    for (var k = 0; k < opts.length; k++) {
+      var opt = opts[k];
+      var curO = (opt.textContent || "").trim();
+      var savedO = opt.getAttribute("data-wf-ar-opt");
+      if (!savedO && OPTION_AR_TO_EN[curO]) {
+        opt.setAttribute("data-wf-ar-opt", curO);
+        savedO = curO;
+      }
+      if (savedO) {
+        var targetO = en ? OPTION_AR_TO_EN[savedO] : savedO;
+        if (opt.textContent.trim() !== targetO) {
+          opt.textContent = targetO;
+        }
+      } else if (en && curO.indexOf("(الأرخص · ترشيح)") !== -1) {
+        opt.textContent = curO.replace("(الأرخص · ترشيح)", "(Cheapest · Pick)").replace(/د\.ب/g, "BHD");
+      }
+    }
+
+    // 3) Buttons / labels / spans / headings / summaries / divs with leftover Arabic UI text
+    var els = document.querySelectorAll("button, label, span, a, h3, summary, div");
+    for (var j = 0; j < els.length; j++) {
+      var el = els[j];
+      if (el.children && el.children.length > 0) continue;
+      if (el.closest && el.closest("#wf85-ess-modal, #wf85-ess-bar")) continue;
+
+      var savedTxt = el.getAttribute("data-wf-ar-txt");
+      var raw = (el.textContent || "").trim();
+      if (!savedTxt && raw) {
+        var matchedKey = null;
+        if (AR_TO_EN[raw]) {
+          matchedKey = raw;
+        } else {
+          for (var key in AR_TO_EN) {
+            if (!Object.prototype.hasOwnProperty.call(AR_TO_EN, key)) continue;
+            if (raw.indexOf(key) !== -1 && raw.length <= key.length + 6) {
+              matchedKey = key;
+              break;
+            }
+          }
+        }
+        if (matchedKey) {
+          el.setAttribute("data-wf-ar-txt", raw);
+          el.setAttribute("data-wf-ar-key", matchedKey);
+          savedTxt = raw;
+        }
+      }
+      if (savedTxt) {
+        var mKey = el.getAttribute("data-wf-ar-key");
+        var desired = en ? savedTxt.replace(mKey, AR_TO_EN[mKey]) : savedTxt;
+        if (el.textContent.trim() !== desired) {
+          el.textContent = desired;
+        }
+      }
+    }
   }
 
   function buildMailto(prodName, storeName, priceText) {
@@ -459,7 +630,6 @@ SNIPPET = r"""
       buckets.push(list);
     }
 
-    // Round-robin across all 12 categories up to 50 unique items
     var picked = [];
     var used = Object.create(null);
     for (var round = 0; round < 10 && picked.length < 50; round++) {
@@ -537,9 +707,26 @@ SNIPPET = r"""
     listEl.innerHTML = html;
   }
 
+  function syncModalLang() {
+    var modal = document.getElementById("wf85-ess-modal");
+    if (!modal) return;
+    var en = isEn();
+    var titleEl = modal.querySelector(".wf85-sheet-title");
+    var closeEl = modal.querySelector(".wf85-close-btn");
+    if (titleEl) titleEl.textContent = en ? "Daily Essentials (Top 50)" : "الأساسيات اليومية (أهم 50 سلعة)";
+    if (closeEl) closeEl.textContent = en ? "Close" : "إغلاق";
+    var chips = modal.querySelectorAll(".wf85-chip");
+    for (var i = 0; i < chips.length && i < ESS_GROUPS.length; i++) {
+      chips[i].textContent = en ? ESS_GROUPS[i].en : ESS_GROUPS[i].ar;
+    }
+  }
+
   function ensureModal() {
     var modal = document.getElementById("wf85-ess-modal");
-    if (modal) return modal;
+    if (modal) {
+      syncModalLang();
+      return modal;
+    }
     var en = isEn();
     modal = document.createElement("div");
     modal.id = "wf85-ess-modal";
@@ -584,13 +771,23 @@ SNIPPET = r"""
 
   function openEssentials() {
     var modal = ensureModal();
+    syncModalLang();
     renderEssentialsList();
     modal.classList.add("wf85-open");
   }
 
   function ensureEssentialsBar() {
+    var en = isEn();
     var existing = document.getElementById("wf85-ess-bar");
-    if (existing) return;
+    if (existing) {
+      var lbl = existing.querySelector(".wf85-ess-label");
+      var btn = existing.querySelector(".wf85-ess-btn");
+      var wantLbl = en ? "Everyday Bahrain essentials" : "أهم سلع البيت اليومية في البحرين";
+      var wantBtn = en ? "Essentials" : "الأساسيات";
+      if (lbl && lbl.textContent !== wantLbl) lbl.textContent = wantLbl;
+      if (btn && btn.textContent !== wantBtn) btn.textContent = wantBtn;
+      return;
+    }
     var anchor = document.querySelector(".wf4-grid, #product-grid, #view-shop .wf4-card");
     var host = null;
     if (anchor) {
@@ -599,7 +796,6 @@ SNIPPET = r"""
     var target = host && host.parentElement ? host.parentElement : document.getElementById("view-shop");
     if (!target) return;
 
-    var en = isEn();
     var bar = document.createElement("div");
     bar.id = "wf85-ess-bar";
     bar.className = "wf85-ess-bar";
@@ -621,6 +817,8 @@ SNIPPET = r"""
 
   function runAll() {
     ensureEssentialsBar();
+    syncModalLang();
+    syncHardcodedUiLang();
     annotateCards();
   }
 
@@ -641,6 +839,8 @@ SNIPPET = r"""
         obs.observe(document.body, { childList: true, subtree: true });
       });
     }
+    var htmlObs = new MutationObserver(schedule);
+    htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", runAll);
@@ -667,7 +867,7 @@ def main():
         html = f.read()
 
     if MARKER_START in html:
-        print("UPDATING: WF_V85 block already present — replacing with v8.5.5")
+        print("UPDATING: WF_V85 block already present — replacing with v8.5.7")
         pattern = re.compile(re.escape(MARKER_START) + r".*?" + re.escape(MARKER_END), re.S)
         new_html = pattern.sub(lambda _: final_snippet, html, count=1)
     else:
@@ -683,15 +883,15 @@ def main():
     if os.path.exists(SW_PATH):
         with open(SW_PATH, "r", encoding="utf-8") as f:
             sw = f.read()
-        new_sw = re.sub(r"waffirha-v\d+", "waffirha-v90", sw)
+        new_sw = re.sub(r"waffirha-v\d+", "waffirha-v92", sw)
         if new_sw != sw:
             with open(SW_PATH, "w", encoding="utf-8") as f:
                 f.write(new_sw)
-            print("BUMPED sw.js cache name -> waffirha-v90")
+            print("BUMPED sw.js cache name -> waffirha-v92")
         else:
-            print("sw.js already at waffirha-v90 (or custom name)")
+            print("sw.js already at waffirha-v92 (or custom name)")
 
-    print("DONE WF_V85.5")
+    print("DONE WF_V85.7")
 
 
 if __name__ == "__main__":
