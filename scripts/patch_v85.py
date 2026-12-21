@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Safely inject WF_V85 (Daily Essentials modal + Report Different Price mailto button)
 into index.html and bump sw.js cache version -> waffirha-v86.
-v8.5.1 fixes:
-  1) flex-shrink:0 on modal header & filter chips bar so chips never clip.
-  2) Exclude snacks/bouillon/seasonings so Essentials shows true household staples only.
+v8.5.2 fixes:
+  1) Use lambda replacement in re.sub so JS regex escapes (\s, \b, \n) are preserved verbatim.
+  2) flex-shrink:0 on modal header & filter chips bar so chips never clip.
+  3) Exclude snacks/bouillon/seasonings so Essentials shows true household staples only.
 Idempotent and zero-risk to base64 assets.
 """
 import os
@@ -506,9 +507,9 @@ def main():
         html = f.read()
 
     if MARKER_START in html:
-        print("UPDATING: WF_V85 block already present — replacing with v8.5.1")
+        print("UPDATING: WF_V85 block already present — replacing with v8.5.2")
         pattern = re.compile(re.escape(MARKER_START) + r".*?" + re.escape(MARKER_END), re.S)
-        new_html = pattern.sub(SNIPPET.strip(), html, count=1)
+        new_html = pattern.sub(lambda _: SNIPPET.strip(), html, count=1)
     else:
         if "</body>" not in html:
             print("ERROR: </body> not found in index.html", file=sys.stderr)
@@ -530,7 +531,7 @@ def main():
         else:
             print("sw.js already at waffirha-v86 (or custom name)")
 
-    print("DONE WF_V85.1")
+    print("DONE WF_V85.2")
 
 
 if __name__ == "__main__":
