@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""WF_V85.4:
-1) Fixes false positives spotted in the v8.5.3 audit log:
-   - Replaces bare 'كريم' / 'cream' with specific personal-care cream phrases
-     so real cream cheeses (بوك، كرافت كاسات، فيلادلفيا، إمبورج) stay visible.
-   - Moves 'برجر' / 'burger' out of the global blocklist so burger cheese slices
-     (جبنة شرائح برجر المراعي) stay visible while actual burgers stay blocked.
-2) Keeps all strict exclusions (chips/snacks, pet food/treats, powders/seasonings,
-   cleaning bleach, pasta sauces, sausages, tiny chicken pouches <=120g).
-3) Audits prices.csv across ALL 12 Essentials categories and bumps sw.js -> waffirha-v88.
+"""WF_V85.5:
+1) Balances the 'الكل' (All) tab inside Essentials using round-robin selection across
+   all 12 staple categories (so one store with tiny 0.130 BHD cans/cartons never fills
+   all 50 rows). Individual category tabs remain sorted cheapest-first.
+2) Fixes false positives spotted in live screenshot:
+   - Blocks soft drinks / zero-sugar sodas (بيبسي، سفن أب، كوكا، زيرو سكر، pepsi, 7up, etc.)
+     so they never appear under 'سكر' (Sugar).
+   - Blocks Fonzies/puffs snacks (فونزيز، fonzies، بفك) so they never appear under 'جبن'.
+3) Preserves cream cheeses (بوك، كرافت، فيلادلفيا، إمبورج) and burger cheese slices, plus
+   all prior exclusions (chips, pet food/treats, cleaning bleach, pasta sauces, sausages,
+   tiny chicken pouches <=120g).
+4) Audits prices.csv across ALL 12 categories and bumps sw.js -> waffirha-v90.
 """
 import csv
 import os
@@ -22,7 +25,8 @@ MARKER_END = "<!-- === WF_V85_END === -->"
 
 # Shared exclusion regex (Arabic + English) used for both live JS and Python audit
 EXCLUDE_PATTERN = (
-    r"دوريتوس|شيبس|بطاطس|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|سناكس|مقرمشات"
+    r"دوريتوس|شيبس|بطاطس|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|سناكس|مقرمشات|فونزيز|بفك"
+    r"|زيرو سكر|بدون سكر|بيبسي|سفن أب|سفن اب|كوكا|كولا|سبرايت|فانتا|ميرندا|ماونتن ديو|مشروب غازي|مشروبات غازية"
     r"|ماجي|مرق|مكعبات|نودلز|اندومي|إندومي|كورن فليكس|كرك|3\s*في\s*1|2\s*في\s*1"
     r"|بودرة|بهارات|تتبيلة|مسحوق|خلطة|نكهة|صوص|صلصة|كاتشب|مايونيز"
     r"|قطط|كلاب|مكافآت|طعام حيوان|حيوانات|دريميز|ويسكاس|فريسكيس|بيديغري"
@@ -30,7 +34,8 @@ EXCLUDE_PATTERN = (
     r"|شامبو|صابون|لوشن|كريم وجه|كريم جسم|كريم يد|كريم شعر|كريم مرطب|كريم للبشرة|كريم أساس"
     r"|زيت شعر|زيت جسم|زيت مساج|زيت أطفال|زيت اطفال|عطر|معطر|مزيل|معجون أسنان|مناديل|فوط|حفاضات|منظف"
     r"|لحم بقري|ناجتس|فيليه مقلي|سمبوسة|سبرينج رول|بيتزا|باي|ساندويتش"
-    r"|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|snack"
+    r"|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|snack|fonzies|puff"
+    r"|zero sugar|sugar free|no sugar|pepsi|7up|7 up|coca|cola|sprite|fanta|mirinda|mountain dew|soda|soft drink"
     r"|maggi|knorr|bouillon|stock|cube|noodle|indomie|seasoning|flavor|flavour|spice|powder|mix|sauce|ketchup|mayo"
     r"|3\s*in\s*1|2\s*in\s*1|karak"
     r"|cat food|dog food|pet|treat|dreamies|whiskas|friskies|felix|pedigree|sheba|beef"
@@ -77,7 +82,7 @@ def audit_prices_csv():
                 continue
             seen[pid] = (name_ar, name_en, cat)
 
-    print(f"=== ESSENTIALS AUDIT v8.5.4 ({len(seen)} unique products in {PRICES_PATH}) ===")
+    print(f"=== ESSENTIALS AUDIT v8.5.5 ({len(seen)} unique products in {PRICES_PATH}) ===")
     total_blocked = 0
     for gid, ar, en, pat in GROUPS:
         grp_re = re.compile(pat, re.I)
@@ -101,10 +106,10 @@ def audit_prices_csv():
                 kept += 1
         total_blocked += len(blocked)
         print(f"[{gid} / {ar}] kept={kept} blocked={len(blocked)}")
-        for sample in blocked[:12]:
+        for sample in blocked[:8]:
             print(f"   BLOCKED: {sample}")
-        if len(blocked) > 12:
-            print(f"   ... (+{len(blocked) - 12} more blocked)")
+        if len(blocked) > 8:
+            print(f"   ... (+{len(blocked) - 8} more blocked)")
     print(f"=== AUDIT DONE: total_blocked_entries={total_blocked} ===")
 
 
@@ -341,17 +346,12 @@ SNIPPET = r"""
     { id: "tuna", ar: "تونة", en: "Tuna", re: /تونة|تونا|\btuna\b/i }
   ];
 
-  // Strict Arabic + English exclusion for snacks, seasonings, powders, pet food/treats,
-  // processed meats, personal-care oils/creams, cleaning products & non-staples.
+  // Strict Arabic + English exclusion for snacks, soft drinks, zero-sugar sodas, seasonings,
+  // powders, pet food/treats, processed meats, personal-care oils/creams & cleaning products.
   // Cream cheese and burger cheese slices are preserved.
   var EXCLUDE_RE = new RegExp("__WF85_EXCLUDE__", "i");
   var BURGER_RE = /برجر|\bburger\b/i;
   var CHEESE_RE = /جبن|جبنة|\bcheese\b/i;
-
-  var ANY_ESS_RE = new RegExp(
-    ESS_GROUPS.slice(1).map(function (g) { return g.re.source; }).join("|"),
-    "i"
-  );
 
   function isExcludedItem(p, groupId) {
     var hay = ((p.name || "") + " " + (p.nameEn || ""));
@@ -440,6 +440,47 @@ SNIPPET = r"""
     return { price: bestPrice, storeId: bestStore, storeName: getStoreNameById(bestStore) };
   }
 
+  function collectBalancedAll(prods) {
+    var buckets = [];
+    var realGroups = ESS_GROUPS.slice(1);
+    for (var g = 0; g < realGroups.length; g++) {
+      var grp = realGroups[g];
+      var list = [];
+      for (var i = 0; i < prods.length; i++) {
+        var p = prods[i];
+        var hay = (p.name || "") + " " + (p.nameEn || "");
+        if (!grp.re.test(hay)) continue;
+        if (isExcludedItem(p, grp.id)) continue;
+        var best = getCheapestEntry(p);
+        if (!best) continue;
+        list.push({ p: p, best: best, grpId: grp.id });
+      }
+      list.sort(function (a, b) { return a.best.price - b.best.price; });
+      buckets.push(list);
+    }
+
+    // Round-robin across all 12 categories up to 50 unique items
+    var picked = [];
+    var used = Object.create(null);
+    for (var round = 0; round < 10 && picked.length < 50; round++) {
+      for (var b = 0; b < buckets.length && picked.length < 50; b++) {
+        var blist = buckets[b];
+        var idx = round;
+        while (idx < blist.length) {
+          var cand = blist[idx];
+          var key = String(cand.p.id || cand.p.name || "");
+          if (!used[key]) {
+            used[key] = true;
+            picked.push(cand);
+            break;
+          }
+          idx++;
+        }
+      }
+    }
+    return picked;
+  }
+
   function renderEssentialsList() {
     var modal = document.getElementById("wf85-ess-modal");
     if (!modal) return;
@@ -448,21 +489,26 @@ SNIPPET = r"""
     if (!listEl) return;
 
     var prods = (typeof state !== "undefined" && Array.isArray(state.products)) ? state.products : [];
-    var grp = ESS_GROUPS.find(function (g) { return g.id === activeGroup; }) || ESS_GROUPS[0];
-    var rx = grp.re || ANY_ESS_RE;
-
     var matches = [];
-    for (var i = 0; i < prods.length; i++) {
-      var p = prods[i];
-      var hay = (p.name || "") + " " + (p.nameEn || "");
-      if (!rx.test(hay)) continue;
-      if (isExcludedItem(p, activeGroup)) continue;
-      var best = getCheapestEntry(p);
-      if (!best) continue;
-      matches.push({ p: p, best: best });
+
+    if (activeGroup === "all") {
+      matches = collectBalancedAll(prods);
+    } else {
+      var grp = ESS_GROUPS.find(function (g) { return g.id === activeGroup; });
+      if (grp && grp.re) {
+        for (var i = 0; i < prods.length; i++) {
+          var p = prods[i];
+          var hay = (p.name || "") + " " + (p.nameEn || "");
+          if (!grp.re.test(hay)) continue;
+          if (isExcludedItem(p, activeGroup)) continue;
+          var best = getCheapestEntry(p);
+          if (!best) continue;
+          matches.push({ p: p, best: best });
+        }
+        matches.sort(function (a, b) { return a.best.price - b.best.price; });
+        if (matches.length > 50) matches = matches.slice(0, 50);
+      }
     }
-    matches.sort(function (a, b) { return a.best.price - b.best.price; });
-    if (matches.length > 50) matches = matches.slice(0, 50);
 
     if (!matches.length) {
       listEl.innerHTML = '<div style="text-align:center;padding:24px;font-size:13px;opacity:0.7;">' +
@@ -621,7 +667,7 @@ def main():
         html = f.read()
 
     if MARKER_START in html:
-        print("UPDATING: WF_V85 block already present — replacing with v8.5.4")
+        print("UPDATING: WF_V85 block already present — replacing with v8.5.5")
         pattern = re.compile(re.escape(MARKER_START) + r".*?" + re.escape(MARKER_END), re.S)
         new_html = pattern.sub(lambda _: final_snippet, html, count=1)
     else:
@@ -637,15 +683,15 @@ def main():
     if os.path.exists(SW_PATH):
         with open(SW_PATH, "r", encoding="utf-8") as f:
             sw = f.read()
-        new_sw = re.sub(r"waffirha-v\d+", "waffirha-v88", sw)
+        new_sw = re.sub(r"waffirha-v\d+", "waffirha-v90", sw)
         if new_sw != sw:
             with open(SW_PATH, "w", encoding="utf-8") as f:
                 f.write(new_sw)
-            print("BUMPED sw.js cache name -> waffirha-v88")
+            print("BUMPED sw.js cache name -> waffirha-v90")
         else:
-            print("sw.js already at waffirha-v88 (or custom name)")
+            print("sw.js already at waffirha-v90 (or custom name)")
 
-    print("DONE WF_V85.4")
+    print("DONE WF_V85.5")
 
 
 if __name__ == "__main__":
