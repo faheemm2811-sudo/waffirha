@@ -18,8 +18,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Inject Daily Essentials and Report Price (v8.5)
-        run: python3 scripts/patch_v85.py
+      - name: Inject Daily Essentials and Report Price (v8.5.3)
+        run: |
+          TARGET=$(ls -S scripts/*patch_v85*.py | head -n 1)
+          echo "Running: $TARGET"
+          python3 "$TARGET"
 
       - name: Commit updated index.html and sw.js
         run: |
@@ -29,6 +32,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "feat: add daily essentials modal and email price report button (v8.5)"
+            git commit -m "feat: audit essentials across all 12 categories and filter non-staples (v8.5.3)"
             git push
           fi
