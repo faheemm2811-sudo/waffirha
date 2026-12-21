@@ -1,0 +1,34 @@
+name: Apply Essentials & Report v8.5
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-v85:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Inject Daily Essentials and Report Price (v8.5)
+        run: python3 scripts/patch_v85.py
+
+      - name: Commit updated index.html and sw.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "feat: add daily essentials modal and email price report button (v8.5)"
+            git push
+          fi
