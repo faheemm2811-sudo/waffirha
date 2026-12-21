@@ -8176,17 +8176,12 @@ window.wfPickIcon = function (p) {
     { id: "tuna", ar: "تونة", en: "Tuna", re: /تونة|تونا|\btuna\b/i }
   ];
 
-  // Strict Arabic + English exclusion for snacks, seasonings, powders, pet food/treats,
-  // processed meats, personal-care oils/creams, cleaning products & non-staples.
+  // Strict Arabic + English exclusion for snacks, soft drinks, zero-sugar sodas, seasonings,
+  // powders, pet food/treats, processed meats, personal-care oils/creams & cleaning products.
   // Cream cheese and burger cheese slices are preserved.
-  var EXCLUDE_RE = new RegExp("دوريتوس|شيبس|بطاطس|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|سناكس|مقرمشات|ماجي|مرق|مكعبات|نودلز|اندومي|إندومي|كورن فليكس|كرك|3\\s*في\\s*1|2\\s*في\\s*1|بودرة|بهارات|تتبيلة|مسحوق|خلطة|نكهة|صوص|صلصة|كاتشب|مايونيز|قطط|كلاب|مكافآت|طعام حيوان|حيوانات|دريميز|ويسكاس|فريسكيس|بيديغري|نقانق|سجق|مرتديلا|هوت دوج|لانشون|بسطرمة|سلامي|شامبو|صابون|لوشن|كريم وجه|كريم جسم|كريم يد|كريم شعر|كريم مرطب|كريم للبشرة|كريم أساس|زيت شعر|زيت جسم|زيت مساج|زيت أطفال|زيت اطفال|عطر|معطر|مزيل|معجون أسنان|مناديل|فوط|حفاضات|منظف|لحم بقري|ناجتس|فيليه مقلي|سمبوسة|سبرينج رول|بيتزا|باي|ساندويتش|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|snack|maggi|knorr|bouillon|stock|cube|noodle|indomie|seasoning|flavor|flavour|spice|powder|mix|sauce|ketchup|mayo|3\\s*in\\s*1|2\\s*in\\s*1|karak|cat food|dog food|pet|treat|dreamies|whiskas|friskies|felix|pedigree|sheba|beef|sausage|frank|mortadella|hot\\s*dog|luncheon|salami|nugget|pizza|samosa|hair oil|body oil|baby oil|massage oil|shampoo|soap|lotion|face cream|body cream|hand cream|hair cream|skin cream|day cream|night cream|bb cream|cc cream|perfume|deodorant|tissue|wipe|diaper|detergent|bleach|rice cake|milk chocolate|cheese puff|cheese ball|tea bag holder|egg tray", "i");
+  var EXCLUDE_RE = new RegExp("دوريتوس|شيبس|بطاطس|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|سناكس|مقرمشات|فونزيز|بفك|زيرو سكر|بدون سكر|بيبسي|سفن أب|سفن اب|كوكا|كولا|سبرايت|فانتا|ميرندا|ماونتن ديو|مشروب غازي|مشروبات غازية|ماجي|مرق|مكعبات|نودلز|اندومي|إندومي|كورن فليكس|كرك|3\\s*في\\s*1|2\\s*في\\s*1|بودرة|بهارات|تتبيلة|مسحوق|خلطة|نكهة|صوص|صلصة|كاتشب|مايونيز|قطط|كلاب|مكافآت|طعام حيوان|حيوانات|دريميز|ويسكاس|فريسكيس|بيديغري|نقانق|سجق|مرتديلا|هوت دوج|لانشون|بسطرمة|سلامي|شامبو|صابون|لوشن|كريم وجه|كريم جسم|كريم يد|كريم شعر|كريم مرطب|كريم للبشرة|كريم أساس|زيت شعر|زيت جسم|زيت مساج|زيت أطفال|زيت اطفال|عطر|معطر|مزيل|معجون أسنان|مناديل|فوط|حفاضات|منظف|لحم بقري|ناجتس|فيليه مقلي|سمبوسة|سبرينج رول|بيتزا|باي|ساندويتش|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|snack|fonzies|puff|zero sugar|sugar free|no sugar|pepsi|7up|7 up|coca|cola|sprite|fanta|mirinda|mountain dew|soda|soft drink|maggi|knorr|bouillon|stock|cube|noodle|indomie|seasoning|flavor|flavour|spice|powder|mix|sauce|ketchup|mayo|3\\s*in\\s*1|2\\s*in\\s*1|karak|cat food|dog food|pet|treat|dreamies|whiskas|friskies|felix|pedigree|sheba|beef|sausage|frank|mortadella|hot\\s*dog|luncheon|salami|nugget|pizza|samosa|hair oil|body oil|baby oil|massage oil|shampoo|soap|lotion|face cream|body cream|hand cream|hair cream|skin cream|day cream|night cream|bb cream|cc cream|perfume|deodorant|tissue|wipe|diaper|detergent|bleach|rice cake|milk chocolate|cheese puff|cheese ball|tea bag holder|egg tray", "i");
   var BURGER_RE = /برجر|\bburger\b/i;
   var CHEESE_RE = /جبن|جبنة|\bcheese\b/i;
-
-  var ANY_ESS_RE = new RegExp(
-    ESS_GROUPS.slice(1).map(function (g) { return g.re.source; }).join("|"),
-    "i"
-  );
 
   function isExcludedItem(p, groupId) {
     var hay = ((p.name || "") + " " + (p.nameEn || ""));
@@ -8275,6 +8270,47 @@ window.wfPickIcon = function (p) {
     return { price: bestPrice, storeId: bestStore, storeName: getStoreNameById(bestStore) };
   }
 
+  function collectBalancedAll(prods) {
+    var buckets = [];
+    var realGroups = ESS_GROUPS.slice(1);
+    for (var g = 0; g < realGroups.length; g++) {
+      var grp = realGroups[g];
+      var list = [];
+      for (var i = 0; i < prods.length; i++) {
+        var p = prods[i];
+        var hay = (p.name || "") + " " + (p.nameEn || "");
+        if (!grp.re.test(hay)) continue;
+        if (isExcludedItem(p, grp.id)) continue;
+        var best = getCheapestEntry(p);
+        if (!best) continue;
+        list.push({ p: p, best: best, grpId: grp.id });
+      }
+      list.sort(function (a, b) { return a.best.price - b.best.price; });
+      buckets.push(list);
+    }
+
+    // Round-robin across all 12 categories up to 50 unique items
+    var picked = [];
+    var used = Object.create(null);
+    for (var round = 0; round < 10 && picked.length < 50; round++) {
+      for (var b = 0; b < buckets.length && picked.length < 50; b++) {
+        var blist = buckets[b];
+        var idx = round;
+        while (idx < blist.length) {
+          var cand = blist[idx];
+          var key = String(cand.p.id || cand.p.name || "");
+          if (!used[key]) {
+            used[key] = true;
+            picked.push(cand);
+            break;
+          }
+          idx++;
+        }
+      }
+    }
+    return picked;
+  }
+
   function renderEssentialsList() {
     var modal = document.getElementById("wf85-ess-modal");
     if (!modal) return;
@@ -8283,21 +8319,26 @@ window.wfPickIcon = function (p) {
     if (!listEl) return;
 
     var prods = (typeof state !== "undefined" && Array.isArray(state.products)) ? state.products : [];
-    var grp = ESS_GROUPS.find(function (g) { return g.id === activeGroup; }) || ESS_GROUPS[0];
-    var rx = grp.re || ANY_ESS_RE;
-
     var matches = [];
-    for (var i = 0; i < prods.length; i++) {
-      var p = prods[i];
-      var hay = (p.name || "") + " " + (p.nameEn || "");
-      if (!rx.test(hay)) continue;
-      if (isExcludedItem(p, activeGroup)) continue;
-      var best = getCheapestEntry(p);
-      if (!best) continue;
-      matches.push({ p: p, best: best });
+
+    if (activeGroup === "all") {
+      matches = collectBalancedAll(prods);
+    } else {
+      var grp = ESS_GROUPS.find(function (g) { return g.id === activeGroup; });
+      if (grp && grp.re) {
+        for (var i = 0; i < prods.length; i++) {
+          var p = prods[i];
+          var hay = (p.name || "") + " " + (p.nameEn || "");
+          if (!grp.re.test(hay)) continue;
+          if (isExcludedItem(p, activeGroup)) continue;
+          var best = getCheapestEntry(p);
+          if (!best) continue;
+          matches.push({ p: p, best: best });
+        }
+        matches.sort(function (a, b) { return a.best.price - b.best.price; });
+        if (matches.length > 50) matches = matches.slice(0, 50);
+      }
     }
-    matches.sort(function (a, b) { return a.best.price - b.best.price; });
-    if (matches.length > 50) matches = matches.slice(0, 50);
 
     if (!matches.length) {
       listEl.innerHTML = '<div style="text-align:center;padding:24px;font-size:13px;opacity:0.7;">' +
