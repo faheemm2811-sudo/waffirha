@@ -8163,7 +8163,7 @@ window.wfPickIcon = function (p) {
   var ESS_GROUPS = [
     { id: "all", ar: "الكل", en: "All", re: null },
     { id: "rice", ar: "أرز", en: "Rice", re: /أرز|ارز|عيش|بسمتي|basmati|\brice\b/i },
-    { id: "oil", ar: "زيت", en: "Oil", re: /زيت|sunflower|corn oil|cooking oil|olive oil|زيتون/i },
+    { id: "oil", ar: "زيت", en: "Oil", re: /زيت|sunflower|corn oil|cooking oil|olive oil|زيتون|canola|vegetable oil/i },
     { id: "water", ar: "ماء", en: "Water", re: /مياه|ماء|\bwater\b/i },
     { id: "milk", ar: "حليب", en: "Milk", re: /حليب|\bmilk\b/i },
     { id: "sugar", ar: "سكر", en: "Sugar", re: /سكر|\bsugar\b/i },
@@ -8172,17 +8172,29 @@ window.wfPickIcon = function (p) {
     { id: "tea", ar: "شاي وقهوة", en: "Tea & Coffee", re: /شاي|قهوة|نسكافيه|ليبتون|\btea\b|\bcoffee\b|\bnescafe\b/i },
     { id: "cheese", ar: "جبن", en: "Cheese", re: /جبن|جبنة|\bcheese\b/i },
     { id: "flour", ar: "طحين", en: "Flour", re: /طحين|دقيق|\bflour\b/i },
-    { id: "pasta", ar: "معكرونة", en: "Pasta", re: /معكرونة|مكرونة|\bpasta\b|\bspaghetti\b/i },
+    { id: "pasta", ar: "معكرونة", en: "Pasta", re: /معكرونة|مكرونة|\bpasta\b|\bspaghetti\b|\bmacaroni\b/i },
     { id: "tuna", ar: "تونة", en: "Tuna", re: /تونة|تونا|\btuna\b/i }
   ];
 
-  // Exclude snacks, crisps, biscuits, bouillon cubes, instant noodles & flavored sachets
-  var EXCLUDE_RE = /دوريتوس|شيبس|بطاطس مقلي|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|ماجي|مرق|مكعبات|نودلز|اندومي|إندومي|كورن فليكس|كرك|3\s*في\s*1|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|maggi|knorr|bouillon|stock|cube|noodle|indomie|seasoning|flavor|flavour|3\s*in\s*1|2\s*in\s*1|karak|cat food|dog food|pet|شامبو|صابون|لوشن|كريم|زيت شعر|hair oil|shampoo|soap|lotion/i;
+  // Strict Arabic + English exclusion for snacks, seasonings, powders, pet food/treats,
+  // processed meats, personal-care oils, cleaning products & non-staples.
+  var EXCLUDE_RE = new RegExp("دوريتوس|شيبس|بطاطس|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|سناكس|مقرمشات|ماجي|مرق|مكعبات|نودلز|اندومي|إندومي|كورن فليكس|كرك|3\\s*في\\s*1|2\\s*في\\s*1|بودرة|بهارات|تتبيلة|مسحوق|خلطة|نكهة|صوص|صلصة|كاتشب|مايونيز|قطط|كلاب|مكافآت|طعام حيوان|حيوانات|دريميز|ويسكاس|فريسكيس|بيديغري|نقانق|سجق|مرتديلا|هوت دوج|لانشون|بسطرمة|سلامي|شامبو|صابون|لوشن|كريم|زيت شعر|زيت جسم|زيت مساج|زيت أطفال|زيت اطفال|عطر|معطر|مزيل|معجون أسنان|مناديل|فوط|حفاضات|منظف|لحم بقري|برجر|ناجتس|فيليه مقلي|سمبوسة|سبرينج رول|بيتزا|باي|ساندويتش|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|snack|maggi|knorr|bouillon|stock|cube|noodle|indomie|seasoning|flavor|flavour|spice|powder|mix|sauce|ketchup|mayo|3\\s*in\\s*1|2\\s*in\\s*1|karak|cat food|dog food|pet|treat|dreamies|whiskas|friskies|felix|pedigree|sheba|beef|sausage|frank|mortadella|hot\\s*dog|luncheon|salami|nugget|burger|pizza|samosa|hair oil|body oil|baby oil|massage oil|shampoo|soap|lotion|cream|perfume|deodorant|tissue|wipe|diaper|detergent|bleach|rice cake|milk chocolate|cheese puff|cheese ball|tea bag holder|egg tray", "i");
 
   var ANY_ESS_RE = new RegExp(
     ESS_GROUPS.slice(1).map(function (g) { return g.re.source; }).join("|"),
     "i"
   );
+
+  function isExcludedItem(p, groupId) {
+    var hay = ((p.name || "") + " " + (p.nameEn || ""));
+    if (EXCLUDE_RE.test(hay)) return true;
+    // Block tiny chicken pouches (<=120g) such as pet-food pouches / seasoning packs
+    if (groupId === "chicken" || (groupId === "all" && /دجاج|\bchicken\b/i.test(hay))) {
+      var m = hay.match(/(\d+)\s*(?:جم|جرام|غرام|g|gm)\b/i);
+      if (m && parseInt(m[1], 10) <= 120) return true;
+    }
+    return false;
+  }
 
   function isEn() {
     return (typeof state !== "undefined" && state.lang === "en") || document.documentElement.lang === "en";
@@ -8273,8 +8285,8 @@ window.wfPickIcon = function (p) {
     for (var i = 0; i < prods.length; i++) {
       var p = prods[i];
       var hay = (p.name || "") + " " + (p.nameEn || "");
-      if (EXCLUDE_RE.test(hay)) continue;
       if (!rx.test(hay)) continue;
+      if (isExcludedItem(p, activeGroup)) continue;
       var best = getCheapestEntry(p);
       if (!best) continue;
       matches.push({ p: p, best: best });
