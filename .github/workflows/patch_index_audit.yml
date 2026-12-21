@@ -1,0 +1,37 @@
+name: Patch Index Audit Fixes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run index.html audit patch
+        run: python3 scripts/patch_index_audit.py
+
+      - name: Show git diff summary
+        run: git diff --stat
+
+      - name: Commit patched index.html and sw.js
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "Fix 6 audited bugs in index.html and bump sw.js cache"
+          git push
