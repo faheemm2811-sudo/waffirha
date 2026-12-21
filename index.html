@@ -8177,8 +8177,11 @@ window.wfPickIcon = function (p) {
   ];
 
   // Strict Arabic + English exclusion for snacks, seasonings, powders, pet food/treats,
-  // processed meats, personal-care oils, cleaning products & non-staples.
-  var EXCLUDE_RE = new RegExp("دوريتوس|شيبس|بطاطس|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|سناكس|مقرمشات|ماجي|مرق|مكعبات|نودلز|اندومي|إندومي|كورن فليكس|كرك|3\\s*في\\s*1|2\\s*في\\s*1|بودرة|بهارات|تتبيلة|مسحوق|خلطة|نكهة|صوص|صلصة|كاتشب|مايونيز|قطط|كلاب|مكافآت|طعام حيوان|حيوانات|دريميز|ويسكاس|فريسكيس|بيديغري|نقانق|سجق|مرتديلا|هوت دوج|لانشون|بسطرمة|سلامي|شامبو|صابون|لوشن|كريم|زيت شعر|زيت جسم|زيت مساج|زيت أطفال|زيت اطفال|عطر|معطر|مزيل|معجون أسنان|مناديل|فوط|حفاضات|منظف|لحم بقري|برجر|ناجتس|فيليه مقلي|سمبوسة|سبرينج رول|بيتزا|باي|ساندويتش|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|snack|maggi|knorr|bouillon|stock|cube|noodle|indomie|seasoning|flavor|flavour|spice|powder|mix|sauce|ketchup|mayo|3\\s*in\\s*1|2\\s*in\\s*1|karak|cat food|dog food|pet|treat|dreamies|whiskas|friskies|felix|pedigree|sheba|beef|sausage|frank|mortadella|hot\\s*dog|luncheon|salami|nugget|burger|pizza|samosa|hair oil|body oil|baby oil|massage oil|shampoo|soap|lotion|cream|perfume|deodorant|tissue|wipe|diaper|detergent|bleach|rice cake|milk chocolate|cheese puff|cheese ball|tea bag holder|egg tray", "i");
+  // processed meats, personal-care oils/creams, cleaning products & non-staples.
+  // Cream cheese and burger cheese slices are preserved.
+  var EXCLUDE_RE = new RegExp("دوريتوس|شيبس|بطاطس|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|سناكس|مقرمشات|ماجي|مرق|مكعبات|نودلز|اندومي|إندومي|كورن فليكس|كرك|3\\s*في\\s*1|2\\s*في\\s*1|بودرة|بهارات|تتبيلة|مسحوق|خلطة|نكهة|صوص|صلصة|كاتشب|مايونيز|قطط|كلاب|مكافآت|طعام حيوان|حيوانات|دريميز|ويسكاس|فريسكيس|بيديغري|نقانق|سجق|مرتديلا|هوت دوج|لانشون|بسطرمة|سلامي|شامبو|صابون|لوشن|كريم وجه|كريم جسم|كريم يد|كريم شعر|كريم مرطب|كريم للبشرة|كريم أساس|زيت شعر|زيت جسم|زيت مساج|زيت أطفال|زيت اطفال|عطر|معطر|مزيل|معجون أسنان|مناديل|فوط|حفاضات|منظف|لحم بقري|ناجتس|فيليه مقلي|سمبوسة|سبرينج رول|بيتزا|باي|ساندويتش|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|snack|maggi|knorr|bouillon|stock|cube|noodle|indomie|seasoning|flavor|flavour|spice|powder|mix|sauce|ketchup|mayo|3\\s*in\\s*1|2\\s*in\\s*1|karak|cat food|dog food|pet|treat|dreamies|whiskas|friskies|felix|pedigree|sheba|beef|sausage|frank|mortadella|hot\\s*dog|luncheon|salami|nugget|pizza|samosa|hair oil|body oil|baby oil|massage oil|shampoo|soap|lotion|face cream|body cream|hand cream|hair cream|skin cream|day cream|night cream|bb cream|cc cream|perfume|deodorant|tissue|wipe|diaper|detergent|bleach|rice cake|milk chocolate|cheese puff|cheese ball|tea bag holder|egg tray", "i");
+  var BURGER_RE = /برجر|\bburger\b/i;
+  var CHEESE_RE = /جبن|جبنة|\bcheese\b/i;
 
   var ANY_ESS_RE = new RegExp(
     ESS_GROUPS.slice(1).map(function (g) { return g.re.source; }).join("|"),
@@ -8188,6 +8191,8 @@ window.wfPickIcon = function (p) {
   function isExcludedItem(p, groupId) {
     var hay = ((p.name || "") + " " + (p.nameEn || ""));
     if (EXCLUDE_RE.test(hay)) return true;
+    // Block burger patties unless it is a cheese product (e.g., burger cheese slices)
+    if (BURGER_RE.test(hay) && !CHEESE_RE.test(hay)) return true;
     // Block tiny chicken pouches (<=120g) such as pet-food pouches / seasoning packs
     if (groupId === "chicken" || (groupId === "all" && /دجاج|\bchicken\b/i.test(hay))) {
       var m = hay.match(/(\d+)\s*(?:جم|جرام|غرام|g|gm)\b/i);
