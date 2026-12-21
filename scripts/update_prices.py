@@ -258,7 +258,8 @@ FLYER_SOURCES = [
 
 CLIC_MAX_FLYERS = 2
 FLYER_MAX_IMGS = 6
-MAX_429_STREAK = 5
+MAX_429_STREAK = 8
+GEMINI_PACE_SEC = 4.5
 GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
 
 
@@ -338,7 +339,7 @@ def extract_bahrain_pride_text(body_text):
     return "\n".join(lines)
 
 
-MEGAMART_PAGES = 20
+MEGAMART_PAGES = 3
 
 
 def extract_megamart_text(raw_html):
@@ -681,7 +682,14 @@ def call_gemini_flyer(api_key, img_bytes, catalog_text, store):
                 last_err = f"{model_name}: HTTP Error {he.code}: {he.reason}"
                 if he.code == 429:
                     saw_429 = True
-                    time.sleep(6 if attempt == 0 else 3)
+                    retry_wait = 15 if attempt == 0 else 25
+                    ra = he.headers.get('Retry-After') if he.headers else None
+                    if ra:
+                        try:
+                            retry_wait = max(5, min(45, int(float(ra))))
+                        except Exception:
+                            pass
+                    time.sleep(retry_wait)
                     continue
                 if he.code in (500, 502, 503, 504):
                     time.sleep(5)
@@ -713,7 +721,7 @@ def main():
     matchers = build_catalog_matchers(rows)
     catalog_text = "\n".join(f"{r['id']}: {r['name_en']}" for r in rows)
     cache = {}
-    stats = {'updated': 0, 'same': 0, 'miss': 0, 'skip_outlier': 0, 'skip_sanity': 0}
+    stats = {'updated': 0, 'same': 0, 'miss': 0, 'skip_outlier': 0, 'skip_sanity': 0, 'gemini_ok': 0, 'gemini_429': 0}
     seen = set()
 
     today_dt = datetime.now(timezone.utc)
@@ -736,7 +744,6 @@ def main():
                             verified_dates.setdefault(st_name, {})[pid] = dstr
                             verified_map.setdefault(st_name, set()).add(pid)
             else:
-                # Legacy verified.json without per-item timestamps: treat as dated by updated_at
                 legacy_date = str(old_data.get('updated_at') or '')
                 if legacy_date >= cutoff_str:
                     old_ver = old_data.get('verified', {})
@@ -753,7 +760,7 @@ def main():
             try:
                 raw = fetch_bytes(url).decode('utf-8', errors='ignore')
                 cache[url] = clean_html_text(raw)
-                time.sleep(random.uniform(0.8, 1.5))
+                time.sleep(random.uniform(0.5, 1.0))
             except Exception as exc:
                 print(f"HTML_ERR {url}: {exc}")
                 cache[url] = ''
@@ -774,7 +781,7 @@ def main():
             try:
                 raw = fetch_bytes(url).decode('utf-8', errors='ignore')
                 cache[url] = clean_html_text(raw)
-                time.sleep(random.uniform(0.6, 1.2))
+                time.sleep(random.uniform(0.4, 0.9))
             except Exception as exc:
                 print(f"ALOSRA_CAT_ERR {url}: {exc}")
                 cache[url] = ''
@@ -787,7 +794,7 @@ def main():
                 try:
                     raw = fetch_bytes(url).decode('utf-8', errors='ignore')
                     cache[url] = extract_lulu_text(raw)
-                    time.sleep(random.uniform(0.5, 1.0))
+                    time.sleep(random.uniform(0.4, 0.8))
                 except Exception as exc:
                     print(f"LULU_ERR {url}: {exc}")
                     cache[url] = ''
@@ -801,7 +808,7 @@ def main():
             try:
                 raw = fetch_bytes(url).decode('utf-8', errors='ignore')
                 cache[url] = extract_megamart_text(raw)
-                time.sleep(random.uniform(0.8, 1.5))
+                time.sleep(random.uniform(0.5, 1.0))
             except Exception as exc:
                 print(f"MEGAMART_ERR {url}: {exc}")
                 cache[url] = ''
@@ -824,7 +831,7 @@ def main():
             for store, url, items in PW_SOURCES:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(random.randint(2000, 3000))
+                    page.wait_for_timeout(random.randint(1200, 1800))
                     body_text = page.inner_text('body')
                     for pid, pat in items:
                         m = rx_search(pat, body_text, IGNORECASE | DOTALL)
@@ -839,7 +846,7 @@ def main():
             for url in JAZIRA_EXTRA_URLS:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(random.randint(1800, 2600))
+                    page.wait_for_timeout(random.randint(1000, 1600))
                     body_text = page.inner_text('body')
                     auto_match_text(body_text, "سوبرماركت الجزيرة", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
                 except Exception as exc:
@@ -848,7 +855,7 @@ def main():
             bp_urls = list(BAHRAIN_PRIDE_URLS)
             try:
                 page.goto("https://bahrainpride.com/", wait_until='domcontentloaded', timeout=25000)
-                page.wait_for_timeout(2000)
+                page.wait_for_timeout(1500)
                 found_bp = page.eval_on_selector_all(
                     'a[href]',
                     "els => els.map(e => e.href).filter(h => /bahrainpride\\.com\\/(c|d)\\/\\d+/.test(h))"
@@ -864,7 +871,7 @@ def main():
                     url = base_bp if bp_pg == 1 else f"{base_bp}?page={bp_pg}"
                     try:
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        page.wait_for_timeout(random.randint(1200, 1800))
+                        page.wait_for_timeout(random.randint(1000, 1500))
                         body_text = page.inner_text('body')
                         if not body_text or 'BHD' not in body_text.upper():
                             break
@@ -877,10 +884,10 @@ def main():
             for url in RAMEZ_SHOP_URLS:
                 try:
                     page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                    page.wait_for_timeout(2500)
+                    page.wait_for_timeout(2000)
                     for _ in range(5):
                         page.evaluate("window.scrollBy(0, 1400)")
-                        page.wait_for_timeout(800)
+                        page.wait_for_timeout(700)
                     body_text = page.inner_text('body')
                     if body_text and len(body_text) >= 200:
                         auto_match_text(body_text, "رامز هايبرماركت", matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
@@ -894,7 +901,7 @@ def main():
                     url = base_hm if hm_pg == 0 else f"{base_hm}?currentPage={hm_pg}"
                     try:
                         page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        page.wait_for_timeout(random.randint(1500, 2200))
+                        page.wait_for_timeout(random.randint(1200, 1800))
                         hm_text, total_pages, item_count = extract_hypermax_text(page.content())
                         if hm_pg == 0 and total_pages > 0:
                             max_pg = min(total_pages, HYPERMAX_MAX_PAGES)
@@ -903,7 +910,7 @@ def main():
                         else:
                             for _ in range(4):
                                 page.evaluate("window.scrollBy(0, 1400)")
-                                page.wait_for_timeout(800)
+                                page.wait_for_timeout(700)
                             body_text = page.inner_text('body')
                             if not body_text or len(body_text) < 200:
                                 break
@@ -919,10 +926,10 @@ def main():
                     try:
                         ext_page = context.new_page()
                         ext_page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        ext_page.wait_for_timeout(2500)
+                        ext_page.wait_for_timeout(2000)
                         for _ in range(4):
                             ext_page.evaluate("window.scrollBy(0, 1200)")
-                            ext_page.wait_for_timeout(700)
+                            ext_page.wait_for_timeout(600)
                         body_text = ext_page.inner_text('body')
                         if body_text and len(body_text) >= 200:
                             auto_match_text(body_text, store_name, matchers, by_id, stats, seen, verified_map, store_cols, verified_dates, today_str)
@@ -936,9 +943,14 @@ def main():
                                 pass
 
             if api_key:
+                # Fair daily rotation so every store gets equal first-priority Gemini quota
+                rot = today_dt.timetuple().tm_yday % len(FLYER_SOURCES)
+                rotated_flyers = FLYER_SOURCES[rot:] + FLYER_SOURCES[:rot]
+                print(f"FLYER_ROTATE offset={rot} first_store={rotated_flyers[0][0]}")
                 quota_streak = 0
                 quota_exhausted = False
-                for store, url in FLYER_SOURCES:
+                seen_img_global = set()
+                for store, url in rotated_flyers:
                     if quota_exhausted:
                         break
                     f_page = None
@@ -946,7 +958,7 @@ def main():
                         f_page = context.new_page()
                         target_pages = [url]
                         f_page.goto(url, wait_until='domcontentloaded', timeout=25000)
-                        f_page.wait_for_timeout(3500)
+                        f_page.wait_for_timeout(3000)
                         if 'clicflyer.com' in url:
                             flyer_links = f_page.eval_on_selector_all(
                                 'a[href]',
@@ -961,17 +973,18 @@ def main():
                             if tp != url:
                                 print(f"CLIC_OPEN {store}: {tp}")
                                 f_page.goto(tp, wait_until='domcontentloaded', timeout=25000)
-                                f_page.wait_for_timeout(3000)
+                                f_page.wait_for_timeout(2500)
                             for _ in range(5):
                                 f_page.evaluate("window.scrollBy(0, 1800)")
-                                f_page.wait_for_timeout(800)
+                                f_page.wait_for_timeout(700)
                             imgs = f_page.eval_on_selector_all(
                                 'img',
                                 "els => els.map(e => ({src: e.currentSrc || e.src || '', w: e.naturalWidth || 0})).filter(x => x.w >= 350 && x.src.startsWith('http')).map(x => x.src)"
                             )
                             for src in imgs:
-                                if src not in seen_imgs:
+                                if src not in seen_imgs and src not in seen_img_global:
                                     seen_imgs.add(src)
+                                    seen_img_global.add(src)
                                     store_imgs.append(src)
                                 if len(store_imgs) >= FLYER_MAX_IMGS:
                                     break
@@ -987,12 +1000,14 @@ def main():
                                 continue
                             matches, hit_429 = call_gemini_flyer(api_key, img_bytes, catalog_text, store)
                             if hit_429:
+                                stats['gemini_429'] += 1
                                 quota_streak += 1
                                 if quota_streak >= MAX_429_STREAK:
                                     print(f"GEMINI_QUOTA_STOP: {quota_streak} consecutive 429s — stopping flyer calls cleanly.")
                                     quota_exhausted = True
                                     break
                             else:
+                                stats['gemini_ok'] += 1
                                 quota_streak = 0
                             print(f"GEMINI_MATCH {store}: count={len(matches)}")
                             for item in matches:
@@ -1001,7 +1016,7 @@ def main():
                                 if not verify_flyer_match(by_id.get(pid), seen_text, store, pid):
                                     continue
                                 apply_price(by_id, pid, store, float(item.get('price', 0)), 'GEMINI', stats, seen, verified_map, store_cols, verified_dates, today_str)
-                            time.sleep(1.5)
+                            time.sleep(GEMINI_PACE_SEC)
                     except Exception as exc:
                         print(f"FLYER_ERR {url}: {exc}")
                     finally:
@@ -1035,6 +1050,7 @@ def main():
     print(
         f"SUMMARY updated={stats['updated']} same={stats['same']} miss={stats['miss']} "
         f"skip_outlier={stats['skip_outlier']} skip_sanity={stats['skip_sanity']} "
+        f"gemini_ok={stats['gemini_ok']} gemini_429={stats['gemini_429']} "
         f"fresh_verified={fresh_total}"
     )
 
