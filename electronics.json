@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "source": "LuLu BH, eXtra BH, Bin Hindi Samsung BH & Sharaf DG BH",
   "stores": {
     "lulu": {
@@ -52,7 +52,7 @@
       "sharaf": {
         "price": 319.99,
         "was": 552.0,
-        "url": "https://bahrain.sharafdg.com/?q=samsung%20S25&post_type=product"
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-s25-ultra-5g-256gb-12gb-ram-titanium-black-ai-smartphone-middle-east-version/?srsltid=AY6E961STMHZGtLZvc2FQE4hRgkrInMxSY2BJcmdE88hqemrOIDeBER3"
       }
     },
     {
@@ -306,9 +306,9 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
       },
       "sharaf": {
-        "price": 312.901,
-        "was": null,
-        "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
+        "price": 229.99,
+        "was": 312.901,
+        "url": "https://bahrain.sharafdg.com/product/hp-15fc0070ne-r5-7-8-512-15-6-slv/?srsltid=AY6E960ZCvLYF2DCWPAKZFfeTcOG6zC1hr2jSyz00KHMzXYSWzFf1WPz"
       }
     },
     {
@@ -327,9 +327,9 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
       },
       "sharaf": {
-        "price": 219.9,
-        "was": null,
-        "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
+        "price": 139.99,
+        "was": 219.9,
+        "url": "https://bahrain.sharafdg.com/product/asus-vivobook-go-15-2026-intel-processor-n150-15-6inch-fhd-128gb-8gb-ram-shared-intel-uhd-graphics-windows-11-home-english-arabic-keyboard-mixed-black-middle-east-version-e1/?srsltid=AY6E961W7B1uMJXC2BbNkmNBdfIpHfekPJBOi2i8AL96TO89wwN_LRIi"
       }
     },
     {
@@ -348,9 +348,9 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
       },
       "sharaf": {
-        "price": 309.9,
-        "was": null,
-        "url": "https://bahrain.sharafdg.com/ar/c/computing/laptops/"
+        "price": 179.99,
+        "was": 309.9,
+        "url": "https://bahrain.sharafdg.com/product/lenovo-ideapad-slim-3-15abr8-2026-laptop-amd-ryzen-7-5825u-15-6inch-fhd-512gb-ssd-16gb-ram-shared-amd-radeon-graphics-windows-11-home-english-arabic-keyboard-arctic-grey-middle-e/?srsltid=AY6E960bLP-ANznPVD_iIbEPVkyspjuyLC2JsoOm771pvkpl8mGUzK5v"
       }
     }
   ]
