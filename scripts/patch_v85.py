@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Safely inject WF_V85 (Daily Essentials modal + Report Different Price mailto button)
-into index.html and bump sw.js cache version from waffirha-v84 -> waffirha-v85.
+into index.html and bump sw.js cache version -> waffirha-v86.
+v8.5.1 fixes:
+  1) flex-shrink:0 on modal header & filter chips bar so chips never clip.
+  2) Exclude snacks/bouillon/seasonings so Essentials shows true household staples only.
 Idempotent and zero-risk to base64 assets.
 """
 import os
@@ -11,7 +14,6 @@ INDEX_PATH = "index.html"
 SW_PATH = "sw.js"
 MARKER_START = "<!-- === WF_V85_START === -->"
 MARKER_END = "<!-- === WF_V85_END === -->"
-REPORT_EMAIL = "wwaffirha@gmail.com"
 
 SNIPPET = r"""
 <!-- === WF_V85_START === -->
@@ -87,6 +89,7 @@ SNIPPET = r"""
   .wf85-sheet {
     width: 100% !important;
     max-width: 560px !important;
+    height: 86vh !important;
     max-height: 86vh !important;
     background: #FFFFFF !important;
     color: #0F172A !important;
@@ -101,6 +104,8 @@ SNIPPET = r"""
     color: #F8FAFC !important;
   }
   .wf85-sheet-head {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -124,26 +129,41 @@ SNIPPET = r"""
     cursor: pointer !important;
   }
   .wf85-chips {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
     display: flex !important;
+    align-items: center !important;
     gap: 6px !important;
+    min-height: 48px !important;
     overflow-x: auto !important;
-    padding: 10px 14px !important;
+    overflow-y: hidden !important;
+    padding: 9px 14px !important;
     border-bottom: 1px solid #E2E8F0 !important;
+    background: #FFFFFF !important;
     -webkit-overflow-scrolling: touch !important;
   }
   html.waffirha-dark .wf85-chips {
+    background: #0F172A !important;
     border-color: #334155 !important;
   }
   .wf85-chip {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
     border: 1px solid #CBD5E1 !important;
     background: #FFFFFF !important;
     color: #334155 !important;
     border-radius: 999px !important;
-    padding: 5px 11px !important;
-    font-size: 11.5px !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
     font-weight: 700 !important;
+    line-height: 1.2 !important;
     white-space: nowrap !important;
     cursor: pointer !important;
+  }
+  html.waffirha-dark .wf85-chip {
+    background: #1E293B !important;
+    border-color: #475569 !important;
+    color: #E2E8F0 !important;
   }
   .wf85-chip.active {
     background: #6D28D9 !important;
@@ -151,6 +171,8 @@ SNIPPET = r"""
     color: #FFFFFF !important;
   }
   .wf85-list {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
     padding: 12px 14px 28px !important;
     overflow-y: auto !important;
     display: flex !important;
@@ -158,6 +180,7 @@ SNIPPET = r"""
     gap: 8px !important;
   }
   .wf85-row {
+    flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -211,19 +234,22 @@ SNIPPET = r"""
 
   var ESS_GROUPS = [
     { id: "all", ar: "الكل", en: "All", re: null },
-    { id: "rice", ar: "أرز", en: "Rice", re: /أرز|ارز|عيش|بسمتي|basmati|rice/i },
+    { id: "rice", ar: "أرز", en: "Rice", re: /أرز|ارز|عيش|بسمتي|basmati|\brice\b/i },
     { id: "oil", ar: "زيت", en: "Oil", re: /زيت|sunflower|corn oil|cooking oil|olive oil|زيتون/i },
-    { id: "water", ar: "ماء", en: "Water", re: /مياه|ماء|water/i },
-    { id: "milk", ar: "حليب", en: "Milk", re: /حليب|milk/i },
-    { id: "sugar", ar: "سكر", en: "Sugar", re: /سكر|sugar/i },
-    { id: "chicken", ar: "دجاج", en: "Chicken", re: /دجاج|chicken/i },
-    { id: "eggs", ar: "بيض", en: "Eggs", re: /بيض|eggs?\b/i },
-    { id: "tea", ar: "شاي وقهوة", en: "Tea & Coffee", re: /شاي|قهوة|نسكافيه|ليبتون|tea|coffee|nescafe/i },
-    { id: "cheese", ar: "جبن", en: "Cheese", re: /جبن|جبنة|cheese/i },
-    { id: "flour", ar: "طحين", en: "Flour", re: /طحين|دقيق|flour/i },
-    { id: "pasta", ar: "معكرونة", en: "Pasta", re: /معكرونة|مكرونة|pasta|spaghetti/i },
-    { id: "tuna", ar: "تونة", en: "Tuna", re: /تونة|تونا|tuna/i }
+    { id: "water", ar: "ماء", en: "Water", re: /مياه|ماء|\bwater\b/i },
+    { id: "milk", ar: "حليب", en: "Milk", re: /حليب|\bmilk\b/i },
+    { id: "sugar", ar: "سكر", en: "Sugar", re: /سكر|\bsugar\b/i },
+    { id: "chicken", ar: "دجاج", en: "Chicken", re: /دجاج|\bchicken\b/i },
+    { id: "eggs", ar: "بيض", en: "Eggs", re: /بيض|\beggs?\b/i },
+    { id: "tea", ar: "شاي وقهوة", en: "Tea & Coffee", re: /شاي|قهوة|نسكافيه|ليبتون|\btea\b|\bcoffee\b|\bnescafe\b/i },
+    { id: "cheese", ar: "جبن", en: "Cheese", re: /جبن|جبنة|\bcheese\b/i },
+    { id: "flour", ar: "طحين", en: "Flour", re: /طحين|دقيق|\bflour\b/i },
+    { id: "pasta", ar: "معكرونة", en: "Pasta", re: /معكرونة|مكرونة|\bpasta\b|\bspaghetti\b/i },
+    { id: "tuna", ar: "تونة", en: "Tuna", re: /تونة|تونا|\btuna\b/i }
   ];
+
+  // Exclude snacks, crisps, biscuits, bouillon cubes, instant noodles & flavored sachets
+  var EXCLUDE_RE = /دوريتوس|شيبس|بطاطس مقلي|بسكويت|كوكيز|ويفر|كيك|شوكولاتة|حلوى|ماجي|مرق|مكعبات|نودلز|اندومي|إندومي|كورن فليكس|كرك|3\s*في\s*1|doritos|lays|cheetos|pringles|chips|crisps|biscuit|wafer|cookie|cake|chocolate|candy|maggi|knorr|bouillon|stock|cube|noodle|indomie|seasoning|flavor|flavour|3\s*in\s*1|2\s*in\s*1|karak|cat food|dog food|pet|شامبو|صابون|لوشن|كريم|زيت شعر|hair oil|shampoo|soap|lotion/i;
 
   var ANY_ESS_RE = new RegExp(
     ESS_GROUPS.slice(1).map(function (g) { return g.re.source; }).join("|"),
@@ -240,8 +266,8 @@ SNIPPET = r"""
       ? "Price correction report - Waffirha"
       : "بلاغ سعر مختلف — وفّرها";
     var body = en
-      ? ("Product: " + prodName + "\nStore: " + (storeName || "-") + "\nPrice shown in app: " + (priceText || "-") + "\nActual shelf price (BHD): ")
-      : ("المنتج: " + prodName + "\nالمتجر: " + (storeName || "-") + "\nالسعر المعروض في التطبيق: " + (priceText || "-") + "\nالسعر الفعلي على الرف (د.ب): ");
+      ? ("Product: " + prodName + "\nStore: " + (storeName || "-") + "\nPrice shown in app: " + (priceText || "-") + "\nActual shelf price (BHD): \n\n(You can attach a shelf or receipt photo before sending)")
+      : ("المنتج: " + prodName + "\nالمتجر: " + (storeName || "-") + "\nالسعر المعروض في التطبيق: " + (priceText || "-") + "\nالسعر الفعلي على الرف (د.ب): \n\n(تقدر ترفق صورة الرف أو الفاتورة قبل الإرسال)");
     return "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
   }
 
@@ -319,6 +345,7 @@ SNIPPET = r"""
     for (var i = 0; i < prods.length; i++) {
       var p = prods[i];
       var hay = (p.name || "") + " " + (p.nameEn || "");
+      if (EXCLUDE_RE.test(hay)) continue;
       if (!rx.test(hay)) continue;
       var best = getCheapestEntry(p);
       if (!best) continue;
@@ -479,7 +506,7 @@ def main():
         html = f.read()
 
     if MARKER_START in html:
-        print("ALREADY_PATCHED: WF_V85 already present in index.html — updating block")
+        print("UPDATING: WF_V85 block already present — replacing with v8.5.1")
         pattern = re.compile(re.escape(MARKER_START) + r".*?" + re.escape(MARKER_END), re.S)
         new_html = pattern.sub(SNIPPET.strip(), html, count=1)
     else:
@@ -495,15 +522,15 @@ def main():
     if os.path.exists(SW_PATH):
         with open(SW_PATH, "r", encoding="utf-8") as f:
             sw = f.read()
-        new_sw = re.sub(r"waffirha-v\d+", "waffirha-v85", sw)
+        new_sw = re.sub(r"waffirha-v\d+", "waffirha-v86", sw)
         if new_sw != sw:
             with open(SW_PATH, "w", encoding="utf-8") as f:
                 f.write(new_sw)
-            print("BUMPED sw.js cache name -> waffirha-v85")
+            print("BUMPED sw.js cache name -> waffirha-v86")
         else:
-            print("sw.js already at waffirha-v85 (or custom name)")
+            print("sw.js already at waffirha-v86 (or custom name)")
 
-    print("DONE WF_V85")
+    print("DONE WF_V85.1")
 
 
 if __name__ == "__main__":
