@@ -1,20 +1,12 @@
 #!/usr/bin/env python3
-"""WF_V85.7: Full-Site English Mode Fix (audited line-by-line against live index.html).
-1) Fixes EVERY hardcoded Arabic string leaking into English mode across ALL views:
-   - Home & Essentials bar/modal/chips/report-pill (live AR <-> EN sync)
-   - Catalog search placeholder, Search button, and ALL 8 Arabic category filter chips
-   - Cart saved-list placeholder/button and 'الأرخص' badge
-   - Family Basket & Budget Basket (full page: Back to Shop, Target Budget, e.g. 15,
-     Apply & Save Budget, 10/15/20/30 BHD, Confirm & Order Basket, Clear Budget, Cancel & Back)
-   - WhatsApp Paste view (badge, buttons, review mode)
-   - Checkout view (headings, dropdowns, governorate & delivery-time selects, placeholders, payment labels)
-   - Voice Assistant placeholder
-   - Tracking view (timeline steps, status badges, buttons, section headings)
-   - Driver Portal summary & Account placeholders
-2) Stores original Arabic strings in data-wf-ar-* attributes so toggling EN -> AR restores
-   the exact original Arabic text cleanly with zero loss.
+"""WF_V85.8: Sort by Cheapest per kg / per L + Full-Site EN Fix + Essentials.
+1) Adds one-tap 'Cheapest / kg or L' ('الأرخص للكيلو / اللتر') sorting:
+   - Directly above product cards in Catalog / Categories / Shop views (toggle back to Default anytime)
+   - Inside the Daily Essentials (Top 50) modal across all 12 categories (shows real unit price badge too)
+   - Reads verified unit-price pills first; falls back to explicit weight/volume in product name (incl. multipacks like 6x170g, 2x1.5L); never guesses unknown sizes (places them at bottom).
+2) Preserves ALL WF_V85.7 full-site English mode fixes (data-wf-ar-* rollback on AR <-> EN toggle).
 3) Preserves ALL v8.5.5 Essentials rules (balanced All tab, zero-sugar/soda & Fonzies blocks,
-   cream cheeses & burger cheese slices kept, 12-category audit log) and bumps sw.js -> waffirha-v92.
+   cream cheeses & burger cheese slices kept, 12-category audit log) and bumps sw.js -> waffirha-v93.
 """
 import csv
 import os
@@ -85,7 +77,7 @@ def audit_prices_csv():
                 continue
             seen[pid] = (name_ar, name_en, cat)
 
-    print(f"=== ESSENTIALS AUDIT v8.5.7 ({len(seen)} unique products in {PRICES_PATH}) ===")
+    print(f"=== ESSENTIALS AUDIT v8.5.8 ({len(seen)} unique products in {PRICES_PATH}) ===")
     total_blocked = 0
     for gid, ar, en, pat in GROUPS:
         grp_re = re.compile(pat, re.I)
@@ -133,6 +125,93 @@ SNIPPET = r"""
     background: rgba(249, 115, 22, 0.18) !important;
     color: #FDBA74 !important;
     border-color: rgba(251, 146, 60, 0.35) !important;
+  }
+  .wf88-unit-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    background: #EFF6FF !important;
+    color: #1D4ED8 !important;
+    border: 1px solid #BFDBFE !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  html.waffirha-dark .wf88-unit-pill {
+    background: rgba(59, 130, 246, 0.18) !important;
+    color: #93C5FD !important;
+    border-color: rgba(96, 165, 250, 0.35) !important;
+  }
+  .wf88-sort-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin: 6px 0 8px !important;
+    padding: 6px 10px !important;
+    border-radius: 12px !important;
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    flex-wrap: wrap !important;
+  }
+  html.waffirha-dark .wf88-sort-bar {
+    background: #1E293B !important;
+    border-color: #334155 !important;
+  }
+  .wf88-sort-label {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    white-space: nowrap !important;
+  }
+  html.waffirha-dark .wf88-sort-label {
+    color: #CBD5E1 !important;
+  }
+  .wf88-sort-btns {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  .wf88-sort-btn {
+    border: 1px solid #CBD5E1 !important;
+    background: #FFFFFF !important;
+    color: #334155 !important;
+    border-radius: 999px !important;
+    padding: 5px 11px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+  }
+  html.waffirha-dark .wf88-sort-btn {
+    background: #0F172A !important;
+    border-color: #475569 !important;
+    color: #E2E8F0 !important;
+  }
+  .wf88-sort-btn.active {
+    background: #1D4ED8 !important;
+    border-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+  }
+  .wf88-modal-sort-row {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 7px 14px !important;
+    background: #F8FAFC !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+  }
+  html.waffirha-dark .wf88-modal-sort-row {
+    background: #111827 !important;
+    border-color: #334155 !important;
   }
   .wf85-ess-bar {
     display: flex !important;
@@ -326,6 +405,9 @@ SNIPPET = r"""
   var EMAIL = "wwaffirha@gmail.com";
   var rafId = 0;
   var activeGroup = "all";
+  var sortMode = "default";      // "default" | "unit"
+  var modalSortMode = "default"; // "default" | "unit"
+  var isReordering = false;
 
   var ESS_GROUPS = [
     { id: "all", ar: "الكل", en: "All", re: null },
@@ -345,7 +427,6 @@ SNIPPET = r"""
 
   // Comprehensive dictionary audited line-by-line from live index.html
   var AR_TO_EN = {
-    // Navigation & shared buttons
     "العودة للمتجر": "Back to Shop",
     "← رجوع للمتجر": "Back to Shop",
     "بحث": "Search",
@@ -354,7 +435,6 @@ SNIPPET = r"""
     "إلغاء ورجوع": "Cancel & Back",
     "✕ إلغاء ورجوع": "✕ Cancel & Back",
     "إغلاق": "Close",
-    // All 8 category filter chips
     "خضروات وفواكه": "Fruits & Veg",
     "أساسيات": "Pantry Staples",
     "ألبان وأجبان": "Dairy & Eggs",
@@ -363,10 +443,8 @@ SNIPPET = r"""
     "مخبوزات وحلويات": "Bakery",
     "عناية شخصية": "Personal Care",
     "منظفات": "Cleaning",
-    // Cart & comparison badges
     "الأرخص": "Cheapest",
     "👑 الأرخص": "👑 Cheapest",
-    // Budget page
     "كم ميزانيتك المطلوبة؟ (د.ب)": "Target Budget (BHD)",
     "الميزانية المطلوبة (د.ب)": "Target Budget (BHD)",
     "تطبيق وحفظ الميزانية": "Apply & Save Budget",
@@ -382,20 +460,17 @@ SNIPPET = r"""
     "د.ب 30": "30 BHD",
     "اعتماد وطلب السلة": "Confirm & Order Basket",
     "مسح الميزانية": "Clear Budget",
-    // WhatsApp paste page
     "📋 واتساب": "📋 WhatsApp",
     "تنفيذ وإضافة للسلة مباشرة": "Add & Order Now",
     "مراجعة الأصناف المطابقة": "Review Matched Items",
     "تعديل النص": "Edit Text",
     "تنفيذ الطلب مباشرة": "Place Order Now",
     "حفظ في السلة": "Save to Basket",
-    // Checkout page
     "تنفيذ الطلب (بدون رسوم بوابة دفع)": "Place Order (No payment gateway fee)",
     "اختر السوبرماركت اللي تبيه (الأرخص مرشّح تلقائياً):": "Choose your supermarket (Cheapest recommended):",
     "طريقة الدفع (مباشرة للمندوب عند الباب — لا تتطلب سجل تجاري):": "Payment Method (Directly to driver at your door):",
     "نقداً عند الاستلام (Cash on Delivery)": "Cash on Delivery",
     "تحويل BenefitPay مباشر للمندوب عند التوصيل": "Direct BenefitPay transfer to driver",
-    // Tracking page
     "لا يوجد طلب نشط": "No Active Order",
     "تفاصيل المندوب والدفع": "Driver & Payment Details",
     "توفر المنتجات في الفرع": "Item Availability at Store",
@@ -411,7 +486,6 @@ SNIPPET = r"""
     "إلغاء الطلب": "Cancel Order",
     "نسخ رابط المندوب": "Copy Driver Link",
     "إرسال رابط الطلب للمندوب (واتساب)": "Send Order Link (WhatsApp)",
-    // Driver portal
     "🚗 اشتراك المندوبين": "🚗 Driver Registration",
     "اضغط للفتح ▾": "Tap to open ▾"
   };
@@ -462,10 +536,216 @@ SNIPPET = r"""
     return false;
   }
 
+  // Extract explicit weight (kg) or volume (L) — never guess unknown sizes
+  function parsePackSize(text) {
+    if (!text) return null;
+    var s = String(text).replace(/[٠-٩]/g, function (d) {
+      return String("٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    });
+
+    // 1) Multipack e.g. 6x170g, 2 x 1.5L, 6×330 مل
+    var mp = s.match(/(\d{1,2})\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(kg|kilo|g|gm|gram|l|ltr|litre|liter|ml|كجم|كيلو|جم|جرام|غرام|لتر|مل|ملي)\b/i);
+    if (mp) {
+      var count = parseFloat(mp[1]);
+      var each = parseFloat(mp[2]);
+      var u1 = mp[3].toLowerCase();
+      if (isFinite(count) && isFinite(each) && count > 0 && each > 0) {
+        var total1 = count * each;
+        var kind1 = "kg";
+        if (u1 === "g" || u1 === "gm" || u1 === "gram" || u1 === "جم" || u1 === "جرام" || u1 === "غرام") {
+          total1 = total1 / 1000;
+          kind1 = "kg";
+        } else if (u1 === "kg" || u1 === "kilo" || u1 === "كجم" || u1 === "كيلو") {
+          kind1 = "kg";
+        } else if (u1 === "ml" || u1 === "مل" || u1 === "ملي") {
+          total1 = total1 / 1000;
+          kind1 = "L";
+        } else {
+          kind1 = "L";
+        }
+        if (total1 >= 0.05 && total1 <= 100) return { amount: total1, kind: kind1 };
+      }
+    }
+
+    // 2) Single size e.g. 5kg, 1.5L, 500ml, 1 كجم, 400 جم
+    var sp = s.match(/(\d+(?:\.\d+)?)\s*(kg|kilo|g|gm|gram|l|ltr|litre|liter|ml|كجم|كيلو|جم|جرام|غرام|لتر|مل|ملي)\b/i);
+    if (sp) {
+      var val = parseFloat(sp[1]);
+      var u2 = sp[2].toLowerCase();
+      if (isFinite(val) && val > 0) {
+        var kind2 = "kg";
+        if (u2 === "g" || u2 === "gm" || u2 === "gram" || u2 === "جم" || u2 === "جرام" || u2 === "غرام") {
+          val = val / 1000;
+          kind2 = "kg";
+        } else if (u2 === "kg" || u2 === "kilo" || u2 === "كجم" || u2 === "كيلو") {
+          kind2 = "kg";
+        } else if (u2 === "ml" || u2 === "مل" || u2 === "ملي") {
+          val = val / 1000;
+          kind2 = "L";
+        } else {
+          kind2 = "L";
+        }
+        if (val >= 0.05 && val <= 100) return { amount: val, kind: kind2 };
+      }
+    }
+    return null;
+  }
+
+  function computeUnitInfo(price, text) {
+    if (!isFinite(price) || price <= 0) return null;
+    var pack = parsePackSize(text);
+    if (!pack || !isFinite(pack.amount) || pack.amount <= 0) return null;
+    var perUnit = price / pack.amount;
+    if (!isFinite(perUnit) || perUnit <= 0) return null;
+    return { value: perUnit, kind: pack.kind };
+  }
+
+  function formatUnitInfo(info, en) {
+    if (!info) return "";
+    if (en) {
+      return info.value.toFixed(3) + " BHD/" + info.kind;
+    }
+    return info.value.toFixed(3) + " د.ب/" + (info.kind === "kg" ? "كجم" : "لتر");
+  }
+
+  function extractCardUnitPrice(card) {
+    // 1) Prefer already-rendered verified unit-price pill (e.g. "0.645 BHD/kg" or "0.860 د.ب/لتر")
+    var txt = card.textContent || "";
+    var pillMatch = txt.match(/(\d+(?:\.\d+)?)\s*(?:BHD|د\.ب)\s*\/\s*(kg|L|l|كجم|لتر)/i);
+    if (pillMatch) {
+      var v = parseFloat(pillMatch[1]);
+      if (isFinite(v) && v > 0) return v;
+    }
+    // 2) Fallback: explicit price + explicit pack size in card title
+    var priceEl = card.querySelector(".wf4-price");
+    var nameEl = card.querySelector(".wf4-name");
+    if (!priceEl || !nameEl) return Infinity;
+    var pm = (priceEl.textContent || "").match(/(\d+(?:\.\d+)?)/);
+    if (!pm) return Infinity;
+    var price = parseFloat(pm[1]);
+    var info = computeUnitInfo(price, nameEl.textContent || "");
+    return info ? info.value : Infinity;
+  }
+
+  function applyCardSorting() {
+    if (isReordering) return;
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".wf4-card"));
+    if (!cards.length) return;
+    var parent = cards[0].parentElement;
+    if (!parent) return;
+
+    // Only sort direct sibling cards inside the same container
+    var siblings = cards.filter(function (c) { return c.parentElement === parent; });
+    if (siblings.length < 2) return;
+
+    // Assign stable original index once per card
+    var nextIdx = 0;
+    for (var i = 0; i < siblings.length; i++) {
+      if (!siblings[i].hasAttribute("data-wf88-idx")) {
+        siblings[i].setAttribute("data-wf88-idx", String(nextIdx++));
+      } else {
+        var curI = parseInt(siblings[i].getAttribute("data-wf88-idx"), 10);
+        if (curI >= nextIdx) nextIdx = curI + 1;
+      }
+    }
+
+    var sorted = siblings.slice();
+    if (sortMode === "unit") {
+      sorted.sort(function (a, b) {
+        var ua = extractCardUnitPrice(a);
+        var ub = extractCardUnitPrice(b);
+        if (ua !== ub) return ua - ub;
+        return parseInt(a.getAttribute("data-wf88-idx"), 10) - parseInt(b.getAttribute("data-wf88-idx"), 10);
+      });
+    } else {
+      sorted.sort(function (a, b) {
+        return parseInt(a.getAttribute("data-wf88-idx"), 10) - parseInt(b.getAttribute("data-wf88-idx"), 10);
+      });
+    }
+
+    var changed = false;
+    for (var j = 0; j < sorted.length; j++) {
+      if (sorted[j] !== siblings[j]) {
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) return;
+
+    isReordering = true;
+    try {
+      var frag = document.createDocumentFragment();
+      for (var k = 0; k < sorted.length; k++) {
+        frag.appendChild(sorted[k]);
+      }
+      parent.appendChild(frag);
+    } finally {
+      isReordering = false;
+    }
+  }
+
+  function syncSortBar() {
+    var en = isEn();
+    var bar = document.getElementById("wf88-sort-bar");
+    var lblDef = en ? "Default" : "الافتراضي";
+    var lblUnit = en ? "⚡ Cheapest / kg or L" : "⚡ الأرخص للكيلو / اللتر";
+    var lblTitle = en ? "Sort:" : "الترتيب:";
+
+    if (bar) {
+      var t = bar.querySelector(".wf88-sort-label");
+      var bd = bar.querySelector('[data-wf88-mode="default"]');
+      var bu = bar.querySelector('[data-wf88-mode="unit"]');
+      if (t && t.textContent !== lblTitle) t.textContent = lblTitle;
+      if (bd) {
+        if (bd.textContent !== lblDef) bd.textContent = lblDef;
+        bd.classList.toggle("active", sortMode === "default");
+      }
+      if (bu) {
+        if (bu.textContent !== lblUnit) bu.textContent = lblUnit;
+        bu.classList.toggle("active", sortMode === "unit");
+      }
+      return;
+    }
+
+    var anchor = document.querySelector(".wf4-grid, #product-grid, #view-shop .wf4-card");
+    var host = null;
+    if (anchor) {
+      host = anchor.closest ? (anchor.classList && anchor.classList.contains("wf4-card") ? anchor.parentElement : anchor) : null;
+    }
+    var target = host && host.parentElement ? host.parentElement : null;
+    if (!target) return;
+
+    bar = document.createElement("div");
+    bar.id = "wf88-sort-bar";
+    bar.className = "wf88-sort-bar";
+    bar.innerHTML =
+      '<span class="wf88-sort-label">' + lblTitle + '</span>' +
+      '<div class="wf88-sort-btns">' +
+        '<button type="button" class="wf88-sort-btn' + (sortMode === "default" ? " active" : "") + '" data-wf88-mode="default">' + lblDef + '</button>' +
+        '<button type="button" class="wf88-sort-btn' + (sortMode === "unit" ? " active" : "") + '" data-wf88-mode="unit">' + lblUnit + '</button>' +
+      '</div>';
+
+    var btns = bar.querySelectorAll(".wf88-sort-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        var mode = this.getAttribute("data-wf88-mode");
+        if (mode === sortMode) return;
+        sortMode = mode;
+        syncSortBar();
+        applyCardSorting();
+      });
+    }
+
+    if (host && host.parentElement === target) {
+      target.insertBefore(bar, host);
+    } else {
+      target.insertBefore(bar, target.firstChild);
+    }
+  }
+
   function syncHardcodedUiLang() {
     var en = isEn();
 
-    // 1) Input / textarea placeholders
     var inputs = document.querySelectorAll("input[placeholder], textarea[placeholder]");
     for (var i = 0; i < inputs.length; i++) {
       var inp = inputs[i];
@@ -483,7 +763,6 @@ SNIPPET = r"""
       }
     }
 
-    // 2) Select options (Governorate / Delivery Time / Checkout Store tag)
     var opts = document.querySelectorAll("select option");
     for (var k = 0; k < opts.length; k++) {
       var opt = opts[k];
@@ -503,12 +782,11 @@ SNIPPET = r"""
       }
     }
 
-    // 3) Buttons / labels / spans / headings / summaries / divs with leftover Arabic UI text
     var els = document.querySelectorAll("button, label, span, a, h3, summary, div");
     for (var j = 0; j < els.length; j++) {
       var el = els[j];
       if (el.children && el.children.length > 0) continue;
-      if (el.closest && el.closest("#wf85-ess-modal, #wf85-ess-bar")) continue;
+      if (el.closest && el.closest("#wf85-ess-modal, #wf85-ess-bar, #wf88-sort-bar")) continue;
 
       var savedTxt = el.getAttribute("data-wf-ar-txt");
       var raw = (el.textContent || "").trim();
@@ -624,9 +902,19 @@ SNIPPET = r"""
         if (isExcludedItem(p, grp.id)) continue;
         var best = getCheapestEntry(p);
         if (!best) continue;
-        list.push({ p: p, best: best, grpId: grp.id });
+        var uinfo = computeUnitInfo(best.price, hay);
+        list.push({ p: p, best: best, unit: uinfo, grpId: grp.id });
       }
-      list.sort(function (a, b) { return a.best.price - b.best.price; });
+      if (modalSortMode === "unit") {
+        list.sort(function (a, b) {
+          var ua = a.unit ? a.unit.value : Infinity;
+          var ub = b.unit ? b.unit.value : Infinity;
+          if (ua !== ub) return ua - ub;
+          return a.best.price - b.best.price;
+        });
+      } else {
+        list.sort(function (a, b) { return a.best.price - b.best.price; });
+      }
       buckets.push(list);
     }
 
@@ -673,9 +961,19 @@ SNIPPET = r"""
           if (isExcludedItem(p, activeGroup)) continue;
           var best = getCheapestEntry(p);
           if (!best) continue;
-          matches.push({ p: p, best: best });
+          var uinfo = computeUnitInfo(best.price, hay);
+          matches.push({ p: p, best: best, unit: uinfo });
         }
-        matches.sort(function (a, b) { return a.best.price - b.best.price; });
+        if (modalSortMode === "unit") {
+          matches.sort(function (a, b) {
+            var ua = a.unit ? a.unit.value : Infinity;
+            var ub = b.unit ? b.unit.value : Infinity;
+            if (ua !== ub) return ua - ub;
+            return a.best.price - b.best.price;
+          });
+        } else {
+          matches.sort(function (a, b) { return a.best.price - b.best.price; });
+        }
         if (matches.length > 50) matches = matches.slice(0, 50);
       }
     }
@@ -692,12 +990,14 @@ SNIPPET = r"""
       var m = matches[j];
       var name = en ? (m.p.nameEn || m.p.name) : (m.p.name || m.p.nameEn);
       var priceStr = m.best.price.toFixed(3) + (en ? " BHD" : " د.ب");
+      var unitHtml = m.unit ? ('<span class="wf88-unit-pill">' + formatUnitInfo(m.unit, en) + '</span>') : "";
       var href = buildMailto(name, m.best.storeName, priceStr);
       html += '<div class="wf85-row">' +
         '<div class="wf85-row-info">' +
           '<div class="wf85-row-name">' + name.replace(/</g, "&lt;") + '</div>' +
           '<div class="wf85-row-sub">' +
             '<span>' + (m.best.storeName || "").replace(/</g, "&lt;") + '</span>' +
+            unitHtml +
             '<a class="wf85-report-pill" href="' + href + '">' + (en ? "Report price" : "السعر مختلف؟ أبلغنا") + '</a>' +
           '</div>' +
         '</div>' +
@@ -719,6 +1019,18 @@ SNIPPET = r"""
     for (var i = 0; i < chips.length && i < ESS_GROUPS.length; i++) {
       chips[i].textContent = en ? ESS_GROUPS[i].en : ESS_GROUPS[i].ar;
     }
+    var msLbl = modal.querySelector(".wf88-modal-sort-label");
+    var msDef = modal.querySelector('[data-wf88-mmode="default"]');
+    var msUnit = modal.querySelector('[data-wf88-mmode="unit"]');
+    if (msLbl) msLbl.textContent = en ? "Sort:" : "الترتيب:";
+    if (msDef) {
+      msDef.textContent = en ? "Cheapest pack" : "أقل سعر عبوة";
+      msDef.classList.toggle("active", modalSortMode === "default");
+    }
+    if (msUnit) {
+      msUnit.textContent = en ? "⚡ Cheapest / kg or L" : "⚡ الأرخص للكيلو / اللتر";
+      msUnit.classList.toggle("active", modalSortMode === "unit");
+    }
   }
 
   function ensureModal() {
@@ -737,6 +1049,13 @@ SNIPPET = r"""
           '<button type="button" class="wf85-close-btn">' + (en ? "Close" : "إغلاق") + '</button>' +
         '</div>' +
         '<div class="wf85-chips"></div>' +
+        '<div class="wf88-modal-sort-row">' +
+          '<span class="wf88-sort-label wf88-modal-sort-label">' + (en ? "Sort:" : "الترتيب:") + '</span>' +
+          '<div class="wf88-sort-btns">' +
+            '<button type="button" class="wf88-sort-btn' + (modalSortMode === "default" ? " active" : "") + '" data-wf88-mmode="default">' + (en ? "Cheapest pack" : "أقل سعر عبوة") + '</button>' +
+            '<button type="button" class="wf88-sort-btn' + (modalSortMode === "unit" ? " active" : "") + '" data-wf88-mmode="unit">' + (en ? "⚡ Cheapest / kg or L" : "⚡ الأرخص للكيلو / اللتر") + '</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="wf85-list"></div>' +
       '</div>';
 
@@ -746,6 +1065,17 @@ SNIPPET = r"""
     modal.querySelector(".wf85-close-btn").addEventListener("click", function () {
       modal.classList.remove("wf85-open");
     });
+
+    var mBtns = modal.querySelectorAll("[data-wf88-mmode]");
+    for (var m = 0; m < mBtns.length; m++) {
+      mBtns[m].addEventListener("click", function () {
+        var mode = this.getAttribute("data-wf88-mmode");
+        if (mode === modalSortMode) return;
+        modalSortMode = mode;
+        syncModalLang();
+        renderEssentialsList();
+      });
+    }
 
     var chipsEl = modal.querySelector(".wf85-chips");
     for (var i = 0; i < ESS_GROUPS.length; i++) {
@@ -816,14 +1146,17 @@ SNIPPET = r"""
   }
 
   function runAll() {
+    if (isReordering) return;
     ensureEssentialsBar();
+    syncSortBar();
     syncModalLang();
     syncHardcodedUiLang();
     annotateCards();
+    if (sortMode === "unit") applyCardSorting();
   }
 
   function schedule() {
-    if (rafId) return;
+    if (isReordering || rafId) return;
     rafId = window.requestAnimationFrame(function () {
       rafId = 0;
       runAll();
@@ -867,7 +1200,7 @@ def main():
         html = f.read()
 
     if MARKER_START in html:
-        print("UPDATING: WF_V85 block already present — replacing with v8.5.7")
+        print("UPDATING: WF_V85 block already present — replacing with v8.5.8")
         pattern = re.compile(re.escape(MARKER_START) + r".*?" + re.escape(MARKER_END), re.S)
         new_html = pattern.sub(lambda _: final_snippet, html, count=1)
     else:
@@ -883,15 +1216,15 @@ def main():
     if os.path.exists(SW_PATH):
         with open(SW_PATH, "r", encoding="utf-8") as f:
             sw = f.read()
-        new_sw = re.sub(r"waffirha-v\d+", "waffirha-v92", sw)
+        new_sw = re.sub(r"waffirha-v\d+", "waffirha-v93", sw)
         if new_sw != sw:
             with open(SW_PATH, "w", encoding="utf-8") as f:
                 f.write(new_sw)
-            print("BUMPED sw.js cache name -> waffirha-v92")
+            print("BUMPED sw.js cache name -> waffirha-v93")
         else:
-            print("sw.js already at waffirha-v92 (or custom name)")
+            print("sw.js already at waffirha-v93 (or custom name)")
 
-    print("DONE WF_V85.7")
+    print("DONE WF_V85.8")
 
 
 if __name__ == "__main__":
