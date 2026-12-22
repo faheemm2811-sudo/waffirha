@@ -1,0 +1,336 @@
+name: Patch Electronics All-in-One v9.3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-v93:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi || true
+
+      - name: Apply v9.3 data, clean bad watch URLs, fetch real images, bump sw.js
+        run: |
+          python3 - << 'PY'
+          import json, re, os, html as html_mod
+          from pathlib import Path
+
+          TODAY = "2026-12-22"
+
+          def is_bad_page_url(u):
+              s = str(u or "").strip()
+              if not s:
+                  return False
+              if re.search(r"attributes_brand=|/list\?|/en-bh/electronics-", s, re.I):
+                  return True
+              if re.match(r"^https?://[^/]+/[^?]*/$", s, re.I):
+                  return True
+              return False
+
+          def is_valid_img_url(u):
+              s = str(u or "").strip()
+              if not re.match(r"^https?://", s, re.I):
+                  return False
+              if is_bad_page_url(s):
+                  return False
+              low = s.lower()
+              if any(x in low for x in ["favicon", "logo", "sprite", "placeholder", "pixel", ".svg", "no-image"]):
+                  return False
+              if "media.extra.com/s/aurora/" in low or "akinoncloudcdn.com/products/" in low or "binhindi.net/adminportalfiles/" in low:
+                  return True
+              return bool(re.search(r"\.(jpg|jpeg|png|webp)(\?|$)", low))
+
+          def is_direct_product_url(u):
+              s = str(u or "").strip()
+              if not re.match(r"^https?://", s, re.I):
+                  return False
+              if is_bad_page_url(s):
+                  return False
+              return ("/p/" in s) or ("/ProductDetails/" in s)
+
+          p = Path("electronics.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          items = data.get("items", [])
+
+          cleaned = 0
+          for it in items:
+              if is_bad_page_url(it.get("img", "")):
+                  print(f"CLEANED_BAD_IMG {it.get('id')} -> {it.get('img')}")
+                  it["img"] = ""
+                  cleaned += 1
+
+          NEW_DEVICES = [
+              {
+                  "id": "samsung-s26-ultra-256",
+                  "cat": "phone",
+                  "brand": "samsung",
+                  "model": "SM-S948B",
+                  "titleAr": "سامسونج جالاكسي S26 Ultra",
+                  "titleEn": "Samsung Galaxy S26 Ultra (256GB)",
+                  "specs": "12GB RAM · 256GB · 5G · 6.9\" AMOLED · 200MP",
+                  "img": "",
+                  "extra": {
+                      "price": 409.0,
+                      "was": 552.0,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s26-ultra-5g-256-gb-black/p/100520934",
+                      "updatedAt": TODAY
+                  },
+                  "sharaf": {
+                      "price": 439.99,
+                      "was": 552.0,
+                      "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-s26-ultra-5g-256gb-12gb-ram-black-smartphone-middle-east-verion/",
+                      "updatedAt": TODAY
+                  },
+                  "lulu": {
+                      "price": 499.99,
+                      "outOfStock": True,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s26-ultra-5g-smartphone-12-gb-ram-256-gb-storage-sky-blue/p/2638626/",
+                      "updatedAt": TODAY
+                  }
+              },
+              {
+                  "id": "apple-airpods-pro-3",
+                  "cat": "audio",
+                  "brand": "apple",
+                  "model": "MFHP4ZE/A",
+                  "titleAr": "سماعات آبل AirPods Pro 3",
+                  "titleEn": "Apple AirPods Pro 3 (ANC)",
+                  "specs": "Active Noise Cancellation · USB-C · IP57 · Heart Rate",
+                  "img": "",
+                  "extra": {
+                      "price": 79.9,
+                      "was": 107.99,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-pro-3rd-generation-with-anc-white/p/100470788",
+                      "updatedAt": TODAY
+                  },
+                  "sharaf": {
+                      "price": 84.99,
+                      "was": 107.987,
+                      "url": "https://bahrain.sharafdg.com/apple-store/",
+                      "updatedAt": TODAY
+                  },
+                  "lulu": {
+                      "price": 107.99,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/",
+                      "updatedAt": TODAY
+                  }
+              },
+              {
+                  "id": "samsung-tab-a11-plus-128-5g",
+                  "cat": "tablet",
+                  "brand": "samsung",
+                  "model": "SM-X236BZSAMEA",
+                  "titleAr": "سامسونج جالاكسي تاب A11+ (5G)",
+                  "titleEn": "Samsung Galaxy Tab A11+ 5G (128GB)",
+                  "specs": "6GB RAM · 128GB · 11\" 90Hz · Wi-Fi + 5G · 7040mAh",
+                  "img": "",
+                  "sharaf": {
+                      "price": 94.9,
+                      "was": 113.9,
+                      "url": "https://bahrain.sharafdg.com/c/android_tablets/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Samsung&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Mobiles%20%26%20Tablets%20%3E%20Tablets%20%3E%20Android%20Tablets",
+                      "updatedAt": TODAY
+                  },
+                  "extra": {
+                      "price": 99.0,
+                      "was": 114.0,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/android/samsung-galaxy-tab-a11-plus-5g-128-gb-silver/p/100484703",
+                      "updatedAt": TODAY
+                  }
+              },
+              {
+                  "id": "ipad-11-a16-128-wifi",
+                  "cat": "tablet",
+                  "brand": "apple",
+                  "model": "MD3Y4AB/A",
+                  "titleAr": "آيباد 11 إنش A16 (Wi-Fi)",
+                  "titleEn": "Apple iPad 11-inch A16 Wi-Fi (128GB)",
+                  "specs": "11\" IPS · A16 · 128GB · Wi-Fi · Silver",
+                  "img": "",
+                  "sharaf": {
+                      "price": 188.5,
+                      "was": 219.99,
+                      "url": "https://bahrain.sharafdg.com/product/11-inch-ipad-a16-2025-wi-fi-128gb-silver-middle-east-version-with-facetime/",
+                      "updatedAt": TODAY
+                  },
+                  "extra": {
+                      "price": 188.99,
+                      "was": 219.99,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-11th-gen-wi-fi-11-inch-128gb-silver/p/100396415",
+                      "updatedAt": TODAY
+                  }
+              },
+              {
+                  "id": "ps5-slim-disc-1tb",
+                  "cat": "gaming",
+                  "brand": "sony",
+                  "model": "CFI-2116A01Y",
+                  "titleAr": "سوني بلايستيشن 5 سليم (مع قارئ أقراص)",
+                  "titleEn": "Sony PS5 Slim Disc Edition (1TB)",
+                  "specs": "1TB SSD · Disc Drive · 4K · 1 DualSense Controller",
+                  "img": "",
+                  "lulu": {
+                      "price": 269.5,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-disk-edition-gaming-console-cfi-2116a01y/p/2569810/",
+                      "updatedAt": TODAY
+                  },
+                  "sharaf": {
+                      "price": 269.5,
+                      "url": "https://bahrain.sharafdg.com/c/gaming/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Playstation%204&dFR%5Btaxonomies.attr.Brand%5D%5B1%5D=Sony&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Gaming%20%3E%20Gaming%20Consoles",
+                      "updatedAt": TODAY
+                  }
+              },
+              {
+                  "id": "samsung-watch-7-44-lte",
+                  "cat": "watch",
+                  "brand": "samsung",
+                  "model": "SM-L315F",
+                  "titleAr": "ساعة سامسونج جالاكسي Watch 7 (LTE)",
+                  "titleEn": "Samsung Galaxy Watch 7 LTE (44mm)",
+                  "specs": "44mm · Super AMOLED · LTE eSIM · 32GB · Silver",
+                  "img": "",
+                  "extra": {
+                      "price": 89.9,
+                      "was": 153.9,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/c/2-625/facet/brandEn:SAMSUNG",
+                      "updatedAt": TODAY
+                  },
+                  "lulu": {
+                      "price": 133.9,
+                      "outOfStock": True,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-watch-7-smartwatch-15-inches-super-amoled-display-silver/p/2314531/",
+                      "updatedAt": TODAY
+                  }
+              }
+          ]
+
+          by_id = {it.get("id"): idx for idx, it in enumerate(items)}
+          added = 0
+          for nd in NEW_DEVICES:
+              if nd["id"] in by_id:
+                  old_img = items[by_id[nd["id"]]].get("img", "")
+                  if old_img and is_valid_img_url(old_img):
+                      nd["img"] = old_img
+                  items[by_id[nd["id"]]] = nd
+              else:
+                  items.append(nd)
+                  added += 1
+
+          # Fetch real product images for any device missing a valid image
+          try:
+              from curl_cffi import requests as cffi_req
+              ENGINE = "curl_cffi"
+              def fetch_html(url):
+                  r = cffi_req.get(url, impersonate="chrome", timeout=18, allow_redirects=True)
+                  return r.status_code, (r.text if r.status_code == 200 else "")
+          except Exception:
+              import urllib.request
+              ENGINE = "urllib"
+              def fetch_html(url):
+                  req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(req, timeout=18) as resp:
+                      return resp.status, resp.read().decode("utf-8", errors="ignore")
+
+          def extract_og_image(body):
+              for pat in [
+                  r'<meta[^>]+property=["\']og:image(?::secure_url)?["\'][^>]+content=["\']([^"\']+)["\']',
+                  r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image(?::secure_url)?["\']',
+                  r'"image"\s*:\s*"(https?://[^"]+)"',
+                  r'"image"\s*:\s*\[\s*"(https?://[^"]+)"',
+              ]:
+                  m = re.search(pat, body, re.I)
+                  if m:
+                      cand = html_mod.unescape(m.group(1)).strip()
+                      if is_valid_img_url(cand):
+                          return cand
+              return ""
+
+          found = 0
+          missed = []
+          for it in items:
+              if is_valid_img_url(it.get("img", "")):
+                  continue
+              img_got = ""
+              for store_key in ["extra", "lulu", "binhindi"]:
+                  slot = it.get(store_key) or {}
+                  u = slot.get("url", "")
+                  if not is_direct_product_url(u):
+                      continue
+                  print(f"TRY {it['id']} [{store_key}] {u}")
+                  try:
+                      code, body = fetch_html(u)
+                      if code != 200:
+                          print(f"HTTP {code} {u}")
+                          continue
+                      cand = extract_og_image(body)
+                      if cand:
+                          it["img"] = cand
+                          img_got = cand
+                          found += 1
+                          print(f"FOUND {it['id']} [{store_key}] -> {cand}")
+                          break
+                  except Exception as e:
+                      print(f"ERR {it['id']} [{store_key}] -> {e}")
+              if not img_got:
+                  missed.append(it["id"])
+                  print(f"MISS {it['id']}")
+
+          data["items"] = items
+          data["updatedAt"] = TODAY
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          # Safe SHARAF_QUERIES append if update_electronics.py exists
+          ue = Path("scripts/update_electronics.py")
+          if ue.exists():
+              src = ue.read_text(encoding="utf-8")
+              additions = {
+                  "samsung-s26-ultra-256": 'Samsung Galaxy S26 Ultra 256GB Bahrain Sharaf DG',
+                  "apple-airpods-pro-3": 'Apple AirPods Pro 3 Bahrain Sharaf DG',
+                  "samsung-tab-a11-plus-128-5g": 'Samsung Galaxy Tab A11+ 5G 128GB Bahrain Sharaf DG',
+                  "ipad-11-a16-128-wifi": 'iPad 11-inch A16 128GB Wi-Fi Bahrain Sharaf DG',
+                  "ps5-slim-disc-1tb": 'PlayStation 5 Slim Disc 1TB Bahrain Sharaf DG',
+                  "samsung-watch-7-44-lte": 'Samsung Galaxy Watch 7 44mm LTE Bahrain Sharaf DG',
+              }
+              ins = []
+              for k, qv in additions.items():
+                  if f'"{k}"' not in src and f"'{k}'" not in src:
+                      ins.append(f'    "{k}": "{qv}",')
+              if ins and "SHARAF_QUERIES = {" in src:
+                  src = src.replace("SHARAF_QUERIES = {", "SHARAF_QUERIES = {\n" + "\n".join(ins), 1)
+                  ue.write_text(src, encoding="utf-8")
+                  print(f"SHARAF_QUERIES_ADDED: {len(ins)}")
+
+          # Bump sw.js to v108
+          sw = Path("sw.js")
+          if sw.exists():
+              stxt = sw.read_text(encoding="utf-8")
+              ntxt = re.sub(r"waffirha-v\d+", "waffirha-v108", stxt)
+              if ntxt != stxt:
+                  sw.write_text(ntxt, encoding="utf-8")
+                  print("SW_BUMP: bumped-to-v108")
+
+          print(f"SUMMARY total={len(items)} added={added} cleaned={cleaned} engine={ENGINE} img_found={found} img_missed={len(missed)} missed_ids={missed}")
+          PY
+
+      - name: Commit & push if changed
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+          else
+            git config user.name "waffirha-bot"
+            git config user.email "waffirha-bot@users.noreply.github.com"
+            git add electronics.json sw.js scripts/update_electronics.py || git add electronics.json sw.js
+            git commit -m "Electronics All-in-One v9.3: 6 new devices + clean watch URLs + v108"
+            git push
+          fi
