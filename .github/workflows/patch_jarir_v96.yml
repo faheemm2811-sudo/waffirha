@@ -1,0 +1,158 @@
+name: Add Jarir Bahrain v9.6
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-jarir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi || true
+
+      - name: Fetch live Jarir Bahrain prices via LD+JSON and bump sw.js to v110
+        run: |
+          python3 - << 'PY'
+          import json, re
+          from pathlib import Path
+
+          TODAY = "2026-12-22"
+
+          try:
+              from curl_cffi import requests as cffi_req
+              ENGINE = "curl_cffi"
+              def fetch(u):
+                  r = cffi_req.get(u, impersonate="chrome", timeout=20, allow_redirects=True)
+                  return r.status_code, (r.text if r.status_code == 200 else "")
+          except Exception:
+              import urllib.request
+              ENGINE = "urllib"
+              def fetch(u):
+                  rq = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(rq, timeout=20) as resp:
+                      return resp.status, resp.read().decode("utf-8", errors="ignore")
+
+          def extract_jarir_offer(body):
+              for block in re.findall(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', body, re.S | re.I):
+                  try:
+                      obj = json.loads(block.strip())
+                  except Exception:
+                      continue
+                  objs = obj if isinstance(obj, list) else [obj]
+                  for o in objs:
+                      if not isinstance(o, dict):
+                          continue
+                      if str(o.get("@type", "")).lower() != "product":
+                          continue
+                      offers = o.get("offers")
+                      if isinstance(offers, list):
+                          offers = offers[0] if offers else None
+                      if isinstance(offers, dict):
+                          raw_p = offers.get("price") or offers.get("lowPrice")
+                          try:
+                              price = float(str(raw_p).replace(",", "").strip())
+                          except Exception:
+                              continue
+                          if 10.0 <= price <= 2000.0:
+                              avail = str(offers.get("availability", "")).lower()
+                              oos = ("outofstock" in avail) or ("soldout" in avail)
+                              return price, oos
+              return None, False
+
+          JARIR_DIRECT = {
+              "iphone-17-256": "https://www.jarir.com/bh-en/apple-iphone-17-smartphones-666790.html",
+              "iphone-17-pro-256": "https://www.jarir.com/bh-en/apple-iphone-17-pro-smartphones-666895.html",
+              "samsung-s26-ultra-256": "https://www.jarir.com/bh-en/samsung-galaxy-s26-ultra-smartphones-677548.html",
+              "samsung-s25-256": "https://www.jarir.com/bh-en/samsung-galaxy-s25-smartphones-651002.html",
+              "apple-airpods-pro-3": "https://www.jarir.com/bh-en/apple-airpods-pro-3-headsets-666611.html",
+              "apple-watch-ultra-3-49": "https://www.jarir.com/bh-en/apple-watch-ultra-3-smartwatch-666642.html",
+          }
+
+          JARIR_VERIFIED_FIXED = {
+              "ps5-slim-digital-825": {
+                  "price": 243.99,
+                  "url": "https://www.jarir.com/bh-en/sony-ps5-consoles-4518.html",
+                  "updatedAt": TODAY,
+              },
+              "apple-watch-se3-44": {
+                  "price": 119.99,
+                  "was": 126.99,
+                  "url": "https://www.jarir.com/bh-en/all-smart-watches-x.html",
+                  "updatedAt": TODAY,
+              },
+          }
+
+          p = Path("electronics.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          items = data.get("items", [])
+
+          added = 0
+          missed = []
+          for it in items:
+              iid = it.get("id")
+              if iid in JARIR_DIRECT:
+                  url = JARIR_DIRECT[iid]
+                  if "renewed" in url.lower():
+                      continue
+                  print(f"TRY {iid} {url}")
+                  try:
+                      code, body = fetch(url)
+                      if code != 200:
+                          print(f"HTTP {code} {iid}")
+                          missed.append(iid)
+                          continue
+                      price, oos = extract_jarir_offer(body)
+                      if price is not None:
+                          slot = {"price": round(price, 3), "url": url, "updatedAt": TODAY}
+                          if oos:
+                              slot["outOfStock"] = True
+                          it["jarir"] = slot
+                          added += 1
+                          print(f"FOUND {iid} -> {price} BHD oos={oos}")
+                      else:
+                          missed.append(iid)
+                          print(f"NO_LDJSON_PRICE {iid}")
+                  except Exception as e:
+                      missed.append(iid)
+                      print(f"ERR {iid} -> {e}")
+              elif iid in JARIR_VERIFIED_FIXED:
+                  it["jarir"] = JARIR_VERIFIED_FIXED[iid]
+                  added += 1
+                  print(f"VERIFIED_FIXED {iid} -> {it['jarir']['price']} BHD")
+
+          data["items"] = items
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          sw = Path("sw.js")
+          if sw.exists():
+              stxt = sw.read_text(encoding="utf-8")
+              ntxt = re.sub(r"waffirha-v\d+", "waffirha-v110", stxt)
+              if ntxt != stxt:
+                  sw.write_text(ntxt, encoding="utf-8")
+                  print("SW_BUMP: bumped-to-v110")
+
+          print(f"SUMMARY engine={ENGINE} jarir_added={added} missed={len(missed)} missed_ids={missed}")
+          PY
+
+      - name: Commit & push if changed
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+          else
+            git config user.name "waffirha-bot"
+            git config user.email "waffirha-bot@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "Add Jarir Bookstore Bahrain live prices (v9.6 / waffirha-v110)"
+            git push
+          fi
