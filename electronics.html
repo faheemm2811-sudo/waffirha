@@ -247,7 +247,6 @@
       padding: 0 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
 
-    /* Wrapped pills so labels never clip off the edge on mobile */
     .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
     .chip {
       border: 1px solid var(--line-strong);
@@ -281,7 +280,6 @@
       padding: 34px 14px 12px; position: relative;
       border-bottom: 1px solid var(--line);
     }
-    /* Smart compact strip when a device doesn't have a photo yet */
     .card-img-wrap.no-img {
       height: 62px;
       padding: 10px 14px;
@@ -501,11 +499,12 @@
     const STORE_META = {
       lulu: { ar: 'لولو البحرين', en: 'LuLu Bahrain', color: '#16a34a' },
       extra: { ar: 'إكسترا البحرين', en: 'eXtra Bahrain', color: '#2563eb' },
+      jarir: { ar: 'مكتبة جرير', en: 'Jarir Bookstore', color: '#dc2626' },
       binhindi: { ar: 'بن هندي (سامسونج)', en: 'Bin Hindi Samsung', color: '#4f46e5' },
       ansar: { ar: 'أنصار غاليري', en: 'Ansar Gallery', color: '#0d9488' },
       sharaf: { ar: 'شرف دي جي', en: 'Sharaf DG', color: '#ea580c' }
     };
-    const STORE_ORDER = ['lulu', 'extra', 'binhindi', 'ansar', 'sharaf'];
+    const STORE_ORDER = ['lulu', 'extra', 'jarir', 'binhindi', 'ansar', 'sharaf'];
     const ALL_BRANDS = [
       ['apple', 'Apple'],
       ['samsung', 'Samsung'],
@@ -700,8 +699,8 @@
       ).map(([v, l]) => `<option value="${v}" ${state.sort === v ? 'selected' : ''}>${l}</option>`).join('');
 
       document.getElementById('noteBox').textContent = isAr
-        ? `ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج وأنصار غاليري تُحدَّث يومياً مباشرة من صفحة المنتج عند توفرها، أما شرف دي جي فيُحدَّث مرجعياً عبر بحث جوجل${updatedAt ? ` (آخر تحديث: ${updatedAt})` : ''}. الأجهزة المنتهية موضّحة بوسم «نفد» ولا تُحسب ضمن الأرخص المتوفر. اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.`
-        : `Transparency note: LuLu, eXtra, Bin Hindi Samsung, and Ansar Gallery prices refresh daily from each product page when available. Sharaf DG prices are Google-indexed references${updatedAt ? ` (updated ${updatedAt})` : ''}. Out-of-stock listings are clearly flagged and excluded from active savings. Tap any store link to verify final price and stock before buying.`;
+        ? `ملاحظة أمانة: أسعار لولو وإكسترا ومكتبة جرير وبن هندي سامسونج وأنصار غاليري تُحدَّث يومياً مباشرة من صفحة المنتج عند توفرها، أما شرف دي جي فيُحدَّث مرجعياً عبر بحث جوجل${updatedAt ? ` (آخر تحديث: ${updatedAt})` : ''}. الأجهزة المنتهية موضّحة بوسم «نفد» ولا تُحسب ضمن الأرخص المتوفر. اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.`
+        : `Transparency note: LuLu, eXtra, Jarir Bookstore, Bin Hindi Samsung, and Ansar Gallery prices refresh daily from each product page when available. Sharaf DG prices are Google-indexed references${updatedAt ? ` (updated ${updatedAt})` : ''}. Out-of-stock listings are clearly flagged and excluded from active savings. Tap any store link to verify final price and stock before buying.`;
 
       const cats = isAr
         ? [['all', 'الكل'], ['phone', 'جوالات'], ['laptop', 'لابتوبات'], ['watch', 'ساعات'], ['audio', 'سماعات'], ['tablet', 'أجهزة لوحية'], ['gaming', 'ألعاب'], ['big', 'فرق 50+ د.ب']]
@@ -737,7 +736,6 @@
       const enrichedAll = ITEMS.map(it => ({ it, s: calcStats(it) }));
       const catPool = enrichedAll.filter(({ it, s }) => matchesCategory(it, s));
 
-      // Show only brands that actually have devices in the selected category
       const presentBrandKeys = new Set(catPool.map(x => String(x.it.brand || '').toLowerCase()));
       const availableBrands = ALL_BRANDS.filter(([k]) => presentBrandKeys.has(k));
       if (state.brand !== 'all' && !presentBrandKeys.has(state.brand)) {
@@ -814,7 +812,6 @@
         document.getElementById('heroStage').onclick = () => openModal(winner.it.id);
       }
 
-      // KPIs reflect the active filtered results honestly
       const maxPool = pool.length ? Math.max(...pool.map(x => x.s.diff)) : 0;
       document.getElementById('kpiCount').textContent = pool.length;
       document.getElementById('kpiMax').textContent = maxPool > 0 ? `${maxPool.toFixed(1)} ${isAr ? 'د.ب' : 'BHD'}` : '—';
