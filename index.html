@@ -1252,7 +1252,7 @@
       if (cat === 'أساسيات' && /أرز|basmati|\brice\b/.test(n) && !/رقائق أرز|مقرمشات أرز|rice cakes|rice crackers|rice krispies/.test(n)) return { key: 'grp_rice', ar: 'الأرز بجميع أنواعه', en: 'Rice (All Brands)' };
       if (cat === 'أساسيات' && (/(?:^|\s)زيت(?:\s|$)|olive oil|corn oil|sunflower oil|canola|vegetable oil/.test(n)) && !/زيتون|تونة|شعر|جسم|أطفال|مخلل|olives|tuna|hair/.test(n)) return { key: 'grp_oil', ar: 'زيوت الطبخ والزيتون', en: 'Cooking & Olive Oils' };
       if (/سمن|\bghee\b/.test(n) || (cat === 'ألبان وأجبان' && /زبدة|butter/.test(n) && !/فول سوداني|peanut/.test(n))) return { key: 'grp_ghee', ar: 'السمن والزبدة', en: 'Ghee & Butter' };
-      if (/فستق|كاجو|مكسرات|تمر|لوز|جوز|بندق|فول سوداني|زبيب|حب شمسي|حب أبيض|حمص محمص|pistachio|cashew|almond|walnut|nuts|dates|raisins|sunflower seeds|pumpkin seeds|chickpeas/.test(n) && cat !== 'عناية شخصية' && !/حليب لوز|almond milk|حلاوة|halwa|فستق 300|pistachio spread/.test(n)) return { key: 'grp_nuts', ar: 'المكسرات والتمور', en: 'Nuts & Dates' };
+      if (/فستق|كاجو|مكسرات|تمر|(?:^|\s)لوز(?:\s|$)|جوز|بندق|فول سوداني|زبيب|حب شمسي|حب أبيض|حمص محمص|pistachio|cashew|almond|walnut|nuts|dates|raisins|sunflower seeds|pumpkin seeds|chickpeas/.test(n) && cat !== 'عناية شخصية' && !/حليب لوز|almond milk|حلاوة|halwa|فستق 300|pistachio spread|خبز|توست|لوزين|صامولي|bread|toast/.test(n)) return { key: 'grp_nuts', ar: 'المكسرات والتمور', en: 'Nuts & Dates' };
       if (cat === 'أساسيات' && /بهار|كمون|كزبرة|فلفل|بابريكا|قرفة|هيل|زعفران|مرقة|كركم|ملح|قرنفل|مسمار|ثوم|زنجبيل|بصل بودرة|سماق|زعتر|ورق غار|لومي|ماسالا|حلتيت|جوزة الطيب|نعناع مجفف|روبيان بودرة|مكعب|مرق|خلطة|تتبيلة|سامبار|كزبرة|شاورما|برياني|spice|cumin|coriander|pepper|paprika|cinnamon|cardamom|saffron|stock|turmeric|salt|cloves|masala|garlic|ginger|onion powder|sumac|zaatar|bay leaves|lime|chili|chilli|asafoetida|nutmeg|gravy/.test(n) && !/مخلل|pickle/.test(n)) return { key: 'grp_spices', ar: 'البهارات والتوابل والملح', en: 'Spices, Herbs & Salt' };
       if (cat === 'أساسيات' && /عدس|برغل|فريك|حمص حب|فاصوليا|لوبيا|كينوا|بذور|كسكس|جريش|هريس|ساجو|lentils|bulgur|quinoa|seeds|chickpeas|beans|couscous|jareesh|harees|sago/.test(n) && !/معلب|معلبة|فول|ماء مملح|canned|salted water/.test(n)) return { key: 'grp_pulses', ar: 'البقوليات والحبوب والبذور', en: 'Pulses, Grains & Seeds' };
       if (/شوفان|كورن فليكس|كوكو بوبس|شوكابيك|فطور|حبوب إفطار|بان كيك|موسلي|جرانولا|oats|corn flakes|coco pops|chocapic|cereal|pancake|muesli|granola/.test(n)) return { key: 'grp_breakfast', ar: 'حبوب الإفطار والشوفان', en: 'Cereals, Oats & Breakfast' };
@@ -7058,8 +7058,8 @@ window.wfPickIcon = function (p) {
     [/سكر|عسل|sugar|honey|مربى|jam|nutella|نوتيلا/i, '🍯', '#FFEDD5'],
     [/حليب|لبن|milk|زبادي|yogurt|مراعي|almarai|نادك|nadec|kdd/i, '🥛', '#E0F2FE'],
     [/جبن|جبنة|cheese|قشطة|cream|لبنة|labneh|puck|بوك|كرافت|kraft/i, '🧀', '#FEF9C3'],
-    [/بيض|egg/i, '🥚', '#F1F5F9'],
     [/خبز|توست|صمون|كرواسون|كعك|كيك|bread|toast|bakery/i, '🍞', '#FFEDD5'],
+    [/(?:^|[\s\-\(\),،\/])بيض(?:ة|تين)?(?=$|[\s\-\(\),،\/])|\beggs?\b/i, '🥚', '#F1F5F9'],
     [/شاي|ليبتون|tea|lipton|red label|brooke|ربيع/i, '🍵', '#DCFCE7'],
     [/قهوة|نسكافيه|coffee|nescafe|كابتشينو/i, '☕', '#EFEBE9'],
     [/مياه|ماء|water|عصير|juice|بيبسي|كولا|pepsi|cola|سبرايت|فيمتو|vimto|perrier/i, '🥤', '#E0F2FE'],
@@ -8247,7 +8247,7 @@ window.wfPickIcon = function (p) {
   var EMAIL = "wwaffirha@gmail.com";
   var rafId = 0;
   var activeGroup = "all";
-  var sortMode = "default";      // "default" | "unit"
+  var sortMode = "default";      // "default" | "price" | "unit"
   var modalSortMode = "default"; // "default" | "unit"
   var isReordering = false;
 
@@ -8469,6 +8469,15 @@ window.wfPickIcon = function (p) {
     return info ? info.value : Infinity;
   }
 
+  function extractCardPackPrice(card) {
+    var priceEl = card.querySelector('.wf4-price');
+    if (!priceEl) return Infinity;
+    var pm = (priceEl.textContent || '').match(/(\d+(?:\.\d+)?)/);
+    if (!pm) return Infinity;
+    var v = parseFloat(pm[1]);
+    return (isFinite(v) && v > 0) ? v : Infinity;
+  }
+
   function applyCardSorting() {
     if (isReordering) return;
     var cards = Array.prototype.slice.call(document.querySelectorAll(".wf4-card"));
@@ -8492,7 +8501,14 @@ window.wfPickIcon = function (p) {
     }
 
     var sorted = siblings.slice();
-    if (sortMode === "unit") {
+    if (sortMode === "price") {
+      sorted.sort(function (a, b) {
+        var pa = extractCardPackPrice(a);
+        var pb = extractCardPackPrice(b);
+        if (pa !== pb) return pa - pb;
+        return parseInt(a.getAttribute("data-wf88-idx"), 10) - parseInt(b.getAttribute("data-wf88-idx"), 10);
+      });
+    } else if (sortMode === "unit") {
       sorted.sort(function (a, b) {
         var ua = extractCardUnitPrice(a);
         var ub = extractCardUnitPrice(b);
@@ -8530,17 +8546,23 @@ window.wfPickIcon = function (p) {
     var en = isEn();
     var bar = document.getElementById("wf88-sort-bar");
     var lblDef = en ? "Default" : "الافتراضي";
+    var lblPrice = en ? "Cheapest first" : "الأرخص أولاً";
     var lblUnit = en ? "⚡ Cheapest / kg or L" : "⚡ الأرخص للكيلو / اللتر";
     var lblTitle = en ? "Sort:" : "الترتيب:";
 
     if (bar) {
       var t = bar.querySelector(".wf88-sort-label");
       var bd = bar.querySelector('[data-wf88-mode="default"]');
+      var bp = bar.querySelector('[data-wf88-mode="price"]');
       var bu = bar.querySelector('[data-wf88-mode="unit"]');
       if (t && t.textContent !== lblTitle) t.textContent = lblTitle;
       if (bd) {
         if (bd.textContent !== lblDef) bd.textContent = lblDef;
         bd.classList.toggle("active", sortMode === "default");
+      }
+      if (bp) {
+        if (bp.textContent !== lblPrice) bp.textContent = lblPrice;
+        bp.classList.toggle("active", sortMode === "price");
       }
       if (bu) {
         if (bu.textContent !== lblUnit) bu.textContent = lblUnit;
@@ -8549,7 +8571,7 @@ window.wfPickIcon = function (p) {
       return;
     }
 
-    var anchor = document.querySelector(".wf4-grid, #product-grid, #view-shop .wf4-card");
+    var anchor = document.querySelector("#products-grid");
     var host = null;
     if (anchor) {
       host = anchor.closest ? (anchor.classList && anchor.classList.contains("wf4-card") ? anchor.parentElement : anchor) : null;
@@ -8564,6 +8586,7 @@ window.wfPickIcon = function (p) {
       '<span class="wf88-sort-label">' + lblTitle + '</span>' +
       '<div class="wf88-sort-btns">' +
         '<button type="button" class="wf88-sort-btn' + (sortMode === "default" ? " active" : "") + '" data-wf88-mode="default">' + lblDef + '</button>' +
+        '<button type="button" class="wf88-sort-btn' + (sortMode === "price" ? " active" : "") + '" data-wf88-mode="price">' + lblPrice + '</button>' +
         '<button type="button" class="wf88-sort-btn' + (sortMode === "unit" ? " active" : "") + '" data-wf88-mode="unit">' + lblUnit + '</button>' +
       '</div>';
 
@@ -8960,7 +8983,7 @@ window.wfPickIcon = function (p) {
       if (btn && btn.textContent !== wantBtn) btn.textContent = wantBtn;
       return;
     }
-    var anchor = document.querySelector(".wf4-grid, #product-grid, #view-shop .wf4-card");
+    var anchor = document.querySelector("#products-grid");
     var host = null;
     if (anchor) {
       host = anchor.closest ? (anchor.classList && anchor.classList.contains("wf4-card") ? anchor.parentElement : anchor) : null;
@@ -8994,7 +9017,7 @@ window.wfPickIcon = function (p) {
     syncModalLang();
     syncHardcodedUiLang();
     annotateCards();
-    if (sortMode === "unit") applyCardSorting();
+    if (sortMode === "unit" || sortMode === "price") applyCardSorting();
   }
 
   function schedule() {
@@ -9413,109 +9436,5 @@ window.wfPickIcon = function (p) {
 })();
 </script>
 <!-- === WF_V87_DATES_END === -->
-
-<script>
-/* WF_V892_ICON_FIX */
-(function(){
-  function installIconFix(){
-    if (typeof window.wfPickIcon !== 'function' || window.wfPickIcon._v892) return false;
-    var _orig = window.wfPickIcon;
-    var wrapped = function(name, cat){
-      var s = (String(name || '') + ' ' + String(cat || '')).toLowerCase();
-      // Guard: real bread/toast/bakery items (even if they contain 'أبيض' which includes 'بيض')
-      if (/(?:^|[\s\-\(\),،\/])(خبز|توست|صامولي|روتي|كروسان|فطائر|شابورة|رقاق|مخبوز|مخبوزات|bread|toast|baguette|pita|bun|buns|croissant)/i.test(s)
-          && !/بسكويت|كوكيز|كيك|شوكولاتة|توستر|toaster|مكسرات|بيض\s+مع\s+خبز/.test(s)) {
-        return '🍞';
-      }
-      var res = _orig.apply(this, arguments);
-      // Guard: if original returned egg emoji ONLY because of 'أبيض'/'ابيض'/'بيضاء', avoid egg
-      if (res === '🥚') {
-        var cleaned = s.replace(/أبيض|ابيض|بيضاء|أبيضَ|أبيَض/g, ' ');
-        var hasRealEgg = /(?:^|[\s\-\(\),،\/])(بيض|بيضه|بيضة|بياض\s+البيض|صفار\s+البيض|eggs?)(?=$|[\s\-\(\),،\/])/i.test(cleaned);
-        if (!hasRealEgg) {
-          if (/دقيق|طحين|خمير|معكرون|مكرون|أرز|ارز|rice|flour|pasta/.test(s)) return '🌾';
-          if (/حليب|لبن|زبادي|جبن|قشطة|milk|yogurt|cheese/.test(s)) return '🥛';
-          if (/دجاج|لحم|سمك|تونة|chicken|meat|fish|tuna/.test(s)) return '🛒';
-          return '🛍️';
-        }
-      }
-      return res;
-    };
-    wrapped._v892 = true;
-    window.wfPickIcon = wrapped;
-    return true;
-  }
-  if (!installIconFix()) {
-    document.addEventListener('DOMContentLoaded', installIconFix);
-    setTimeout(installIconFix, 300);
-    setTimeout(installIconFix, 1000);
-  }
-})();
-</script>
-<script>
-/* WF_V892_SORT */
-(function(){
-  var asc = false;
-  var origOrder = new WeakMap();
-
-  function parsePrice(card){
-    var txt = (card.innerText || card.textContent || '');
-    var m = txt.match(/(\d+(?:\.\d{1,3})?)\s*(?:د\.ب|BHD)/i);
-    if (!m) return Infinity;
-    var v = parseFloat(m[1]);
-    return isNaN(v) ? Infinity : v;
-  }
-
-  function findCardsContainer(){
-    var cards = document.querySelectorAll('.wf4-card');
-    if (cards.length >= 2) return cards[0].parentElement;
-    return null;
-  }
-
-  function toggleSort(btn){
-    var box = findCardsContainer();
-    if (!box) return;
-    var cards = Array.prototype.slice.call(box.querySelectorAll(':scope > .wf4-card'));
-    if (cards.length < 2) return;
-    if (!origOrder.has(box)) {
-      origOrder.set(box, cards.slice());
-    }
-    asc = !asc;
-    var ordered = asc
-      ? cards.slice().sort(function(a, b){ return parsePrice(a) - parsePrice(b); })
-      : origOrder.get(box).slice();
-    ordered.forEach(function(c){ box.appendChild(c); });
-    btn.textContent = asc ? '✓ من الأرخص للأغلى' : 'ترتيب: الأرخص أولاً';
-    btn.style.background = asc ? '#059669' : 'rgba(124,58,237,0.22)';
-    btn.style.borderColor = asc ? '#10b981' : 'rgba(167,139,250,0.45)';
-    btn.style.color = '#ffffff';
-  }
-
-  function ensureButton(){
-    if (document.getElementById('wf-v892-sort-btn')) return;
-    var allBtns = document.querySelectorAll('button');
-    var anchor = null;
-    for (var i = 0; i < allBtns.length; i++) {
-      var t = (allBtns[i].textContent || '').trim();
-      if (t.indexOf('مسح الكل') !== -1 || t.indexOf('Clear') !== -1) {
-        anchor = allBtns[i];
-        break;
-      }
-    }
-    if (!anchor || !anchor.parentElement) return;
-    var btn = document.createElement('button');
-    btn.id = 'wf-v892-sort-btn';
-    btn.type = 'button';
-    btn.textContent = 'ترتيب: الأرخص أولاً';
-    btn.style.cssText = 'margin-inline-start:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(167,139,250,0.45);background:rgba(124,58,237,0.22);color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;';
-    btn.addEventListener('click', function(){ toggleSort(btn); });
-    anchor.parentElement.insertBefore(btn, anchor);
-  }
-
-  document.addEventListener('DOMContentLoaded', ensureButton);
-  var obs = new MutationObserver(function(){ ensureButton(); });
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
 </body>
 </html>
