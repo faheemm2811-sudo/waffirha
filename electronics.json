@@ -432,6 +432,11 @@
         "was": null,
         "url": "https://bahrain.sharafdg.com/product/sony-playstation-5-slim-edition-home-console-825gb-white-cfi-2116b01y-b/",
         "updatedAt": "2026-12-22"
+      },
+      "jarir": {
+        "price": 243.99,
+        "url": "https://www.jarir.com/bh-en/sony-ps5-consoles-4518.html",
+        "updatedAt": "2026-12-22"
       }
     },
     {
@@ -506,6 +511,12 @@
         "price": 126.995,
         "was": null,
         "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
+        "updatedAt": "2026-12-22"
+      },
+      "jarir": {
+        "price": 119.99,
+        "was": 126.99,
+        "url": "https://www.jarir.com/bh-en/all-smart-watches-x.html",
         "updatedAt": "2026-12-22"
       }
     },
