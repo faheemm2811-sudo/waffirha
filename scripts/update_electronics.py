@@ -92,6 +92,12 @@ SHARAF_QUERIES = {
     "hp-15-fc0070ne": 'site:bahrain.sharafdg.com "15-fc0070ne" BHD',
     "asus-go-15": 'site:bahrain.sharafdg.com "E1504TA" OR "Vivobook Go 15" N150 BHD',
     "lenovo-slim3-15abr8": 'site:bahrain.sharafdg.com "82XM0188AX" OR "IdeaPad Slim 3" 5825U BHD',
+    "iphone-17-pro-256": 'site:bahrain.sharafdg.com "iPhone 17 Pro" 256GB BHD',
+    "iphone-15-128": 'site:bahrain.sharafdg.com "iPhone 15" 128GB BHD',
+    "ps5-slim-digital-825": 'site:bahrain.sharafdg.com "PlayStation 5 Slim" 825GB BHD',
+    "apple-watch-s11-46": 'site:bahrain.sharafdg.com "Apple Watch Series 11" 46mm BHD',
+    "apple-watch-ultra-3-49": 'site:bahrain.sharafdg.com "Apple Watch Ultra 3" 49mm BHD',
+    "apple-watch-se3-44": 'site:bahrain.sharafdg.com "Apple Watch SE 3" 44mm BHD',
 }
 
 

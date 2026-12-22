@@ -125,7 +125,7 @@
       "sharaf": {
         "price": 384.98,
         "was": 439.989,
-        "url": "https://bahrain.sharafdg.com/product/apple-iphone-17-pro-max-256gb-deep-blue-middle-east-version-with-facetime/?srsltid=AY6E9621h3wkNV_6LdYcCmSnhZRZGIomnhNl09o3asTFJDU5H40kcdwl"
+        "url": ""
       }
     },
     {
@@ -351,6 +351,162 @@
         "price": 179.99,
         "was": 309.9,
         "url": "https://bahrain.sharafdg.com/product/lenovo-ideapad-slim-3-15abr8-2026-laptop-amd-ryzen-7-5825u-15-6inch-fhd-512gb-ssd-16gb-ram-shared-amd-radeon-graphics-windows-11-home-english-arabic-keyboard-arctic-grey-middle-e/?srsltid=AY6E960bLP-ANznPVD_iIbEPVkyspjuyLC2JsoOm771pvkpl8mGUzK5v"
+      }
+    },
+    {
+      "id": "iphone-17-pro-256",
+      "cat": "phone",
+      "brand": "apple",
+      "titleAr": "آيفون 17 برو",
+      "model": "256GB · 5G",
+      "titleEn": "Apple iPhone 17 Pro",
+      "specs": "256GB · 6.3\" ProMotion 120Hz · Triple 48MP · A19 Pro",
+      "img": "",
+      "fallback": "📱",
+      "lulu": {
+        "price": 429.9,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-17-pro-5g-smartphone-256-gb-storage-cosmic-orange/p/2565671/",
+        "updatedAt": "2026-12-22"
+      },
+      "extra": {
+        "price": 419.99,
+        "was": 534.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 419.99,
+        "was": 534.985,
+        "url": "https://bahrain.sharafdg.com/apple-iphone-17-pro/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "iphone-15-128",
+      "cat": "phone",
+      "brand": "apple",
+      "titleAr": "آيفون 15",
+      "model": "128GB · 5G",
+      "titleEn": "Apple iPhone 15",
+      "specs": "128GB · 6.1\" Super Retina XDR · A16 Bionic · USB-C",
+      "img": "",
+      "fallback": "📱",
+      "lulu": {
+        "price": 249.9,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-15-5g-smartphone-128-gb-storage-black/p/2163343/",
+        "updatedAt": "2026-12-22"
+      },
+      "extra": {
+        "price": 239.99,
+        "was": 386.99,
+        "url": "https://www.extra.com/en-bh/iphone-15-iphone-15-plus/c/8094",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 244.99,
+        "was": 360.0,
+        "url": "https://bahrain.sharafdg.com/product/apple-iphone-15-128gb-blue/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "ps5-slim-digital-825",
+      "cat": "gaming",
+      "brand": "sony",
+      "titleAr": "سوني بلايستيشن 5 سليم (النسخة الرقمية)",
+      "model": "825GB · CFI-2116B01",
+      "titleEn": "Sony PlayStation 5 Slim Digital Edition",
+      "specs": "825GB SSD · 16GB RAM · 4K · 1 DualSense Controller",
+      "img": "",
+      "fallback": "🎮",
+      "lulu": {
+        "price": 246.9,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-slim-digital-edition-gaming-console-cfi-2116b01/p/2569965/",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 246.901,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/product/sony-playstation-5-slim-edition-home-console-825gb-white-cfi-2116b01y-b/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "apple-watch-s11-46",
+      "cat": "watch",
+      "brand": "apple",
+      "titleAr": "ساعة آبل سيريز 11 (GPS)",
+      "model": "46mm · Sport Band",
+      "titleEn": "Apple Watch Series 11 GPS 46mm",
+      "specs": "46mm Aluminum · GPS · Sport Band · M/L",
+      "img": "",
+      "fallback": "⌚",
+      "lulu": {
+        "price": 195.99,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-smartwatches-wearables/?attributes_brand=Apple&page=1",
+        "updatedAt": "2026-12-22"
+      },
+      "extra": {
+        "price": 129.99,
+        "was": 195.99,
+        "url": "https://www.extra.com/en-bh/apple-watch-series-11/c/8311",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 129.99,
+        "was": 195.987,
+        "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "apple-watch-ultra-3-49",
+      "cat": "watch",
+      "brand": "apple",
+      "titleAr": "ساعة آبل ألترا 3 (GPS + Cellular)",
+      "model": "49mm · Titanium",
+      "titleEn": "Apple Watch Ultra 3 GPS + Cellular 49mm",
+      "specs": "49mm Natural Titanium · GPS + Cellular",
+      "img": "",
+      "fallback": "⌚",
+      "lulu": {
+        "price": 229.5,
+        "was": 364.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-smartwatches-wearables/?attributes_brand=Apple&page=1",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 224.99,
+        "was": 364.991,
+        "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "apple-watch-se3-44",
+      "cat": "watch",
+      "brand": "apple",
+      "titleAr": "ساعة آبل SE 3 (GPS)",
+      "model": "44mm · Midnight",
+      "titleEn": "Apple Watch SE 3 GPS 44mm",
+      "specs": "44mm Midnight Aluminum · GPS · Sport Band",
+      "img": "",
+      "fallback": "⌚",
+      "lulu": {
+        "price": 126.99,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-smartwatches-wearables/?attributes_brand=Apple&page=1",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 126.995,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
+        "updatedAt": "2026-12-22"
       }
     }
   ]

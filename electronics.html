@@ -296,12 +296,15 @@
         <button class="chip" data-filter="laptop" type="button" id="chipLaptop">💻 لابتوبات</button>
         <button class="chip" data-filter="audio" type="button" id="chipAudio">🎧 سماعات</button>
         <button class="chip" data-filter="tablet" type="button" id="chipTablet">📲 أجهزة لوحية</button>
+        <button class="chip" data-filter="watch" type="button" id="chipWatch">⌚ ساعات</button>
+        <button class="chip" data-filter="gaming" type="button" id="chipGaming">🎮 ألعاب</button>
         <button class="chip" data-filter="big" type="button" id="chipBig">فرق 50+ د.ب</button>
         <button class="chip" data-filter="apple" type="button">Apple</button>
         <button class="chip" data-filter="samsung" type="button">Samsung</button>
         <button class="chip" data-filter="hp" type="button">HP</button>
         <button class="chip" data-filter="lenovo" type="button">Lenovo</button>
         <button class="chip" data-filter="asus" type="button">Asus</button>
+        <button class="chip" data-filter="sony" type="button">Sony</button>
       </div>
     </section>
 
@@ -449,6 +452,8 @@
       document.getElementById('chipLaptop').textContent = isAr ? '💻 لابتوبات' : '💻 Laptops';
       document.getElementById('chipAudio').textContent = isAr ? '🎧 سماعات' : '🎧 Audio';
       document.getElementById('chipTablet').textContent = isAr ? '📲 أجهزة لوحية' : '📲 Tablets';
+      if (document.getElementById('chipWatch')) document.getElementById('chipWatch').textContent = isAr ? '⌚ ساعات' : '⌚ Watches';
+      if (document.getElementById('chipGaming')) document.getElementById('chipGaming').textContent = isAr ? '🎮 ألعاب' : '🎮 Gaming';
       document.getElementById('chipBig').textContent = isAr ? 'فرق 50+ د.ب' : 'Save 50+ BHD';
       document.getElementById('searchInput').placeholder = isAr
         ? 'ابحث باسم الجهاز أو الماركة (iPhone, Samsung, HP...)'
@@ -486,8 +491,10 @@
           if (filter === 'laptop' && it.cat !== 'laptop') return false;
           if (filter === 'audio' && it.cat !== 'audio') return false;
           if (filter === 'tablet' && it.cat !== 'tablet') return false;
+          if (filter === 'watch' && it.cat !== 'watch') return false;
+          if (filter === 'gaming' && it.cat !== 'gaming') return false;
           if (filter === 'big' && it.stats.diff < 50) return false;
-          if (['apple', 'samsung', 'hp', 'lenovo', 'asus'].includes(filter) && it.brand !== filter) return false;
+          if (['apple', 'samsung', 'hp', 'lenovo', 'asus', 'sony'].includes(filter) && it.brand !== filter) return false;
           const hay = [it.titleAr, it.titleEn, it.model, it.specs].map(x => String(x || '')).join(' ').toLowerCase();
           if (q && !hay.includes(q)) return false;
           return true;
