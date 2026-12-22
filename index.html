@@ -9414,5 +9414,108 @@ window.wfPickIcon = function (p) {
 </script>
 <!-- === WF_V87_DATES_END === -->
 
+<script>
+/* WF_V892_ICON_FIX */
+(function(){
+  function installIconFix(){
+    if (typeof window.wfPickIcon !== 'function' || window.wfPickIcon._v892) return false;
+    var _orig = window.wfPickIcon;
+    var wrapped = function(name, cat){
+      var s = (String(name || '') + ' ' + String(cat || '')).toLowerCase();
+      // Guard: real bread/toast/bakery items (even if they contain 'أبيض' which includes 'بيض')
+      if (/(?:^|[\s\-\(\),،\/])(خبز|توست|صامولي|روتي|كروسان|فطائر|شابورة|رقاق|مخبوز|مخبوزات|bread|toast|baguette|pita|bun|buns|croissant)/i.test(s)
+          && !/بسكويت|كوكيز|كيك|شوكولاتة|توستر|toaster|مكسرات|بيض\s+مع\s+خبز/.test(s)) {
+        return '🍞';
+      }
+      var res = _orig.apply(this, arguments);
+      // Guard: if original returned egg emoji ONLY because of 'أبيض'/'ابيض'/'بيضاء', avoid egg
+      if (res === '🥚') {
+        var cleaned = s.replace(/أبيض|ابيض|بيضاء|أبيضَ|أبيَض/g, ' ');
+        var hasRealEgg = /(?:^|[\s\-\(\),،\/])(بيض|بيضه|بيضة|بياض\s+البيض|صفار\s+البيض|eggs?)(?=$|[\s\-\(\),،\/])/i.test(cleaned);
+        if (!hasRealEgg) {
+          if (/دقيق|طحين|خمير|معكرون|مكرون|أرز|ارز|rice|flour|pasta/.test(s)) return '🌾';
+          if (/حليب|لبن|زبادي|جبن|قشطة|milk|yogurt|cheese/.test(s)) return '🥛';
+          if (/دجاج|لحم|سمك|تونة|chicken|meat|fish|tuna/.test(s)) return '🛒';
+          return '🛍️';
+        }
+      }
+      return res;
+    };
+    wrapped._v892 = true;
+    window.wfPickIcon = wrapped;
+    return true;
+  }
+  if (!installIconFix()) {
+    document.addEventListener('DOMContentLoaded', installIconFix);
+    setTimeout(installIconFix, 300);
+    setTimeout(installIconFix, 1000);
+  }
+})();
+</script>
+<script>
+/* WF_V892_SORT */
+(function(){
+  var asc = false;
+  var origOrder = new WeakMap();
+
+  function parsePrice(card){
+    var txt = (card.innerText || card.textContent || '');
+    var m = txt.match(/(\d+(?:\.\d{1,3})?)\s*(?:د\.ب|BHD)/i);
+    if (!m) return Infinity;
+    var v = parseFloat(m[1]);
+    return isNaN(v) ? Infinity : v;
+  }
+
+  function findCardsContainer(){
+    var cards = document.querySelectorAll('.wf4-card');
+    if (cards.length >= 2) return cards[0].parentElement;
+    return null;
+  }
+
+  function toggleSort(btn){
+    var box = findCardsContainer();
+    if (!box) return;
+    var cards = Array.prototype.slice.call(box.querySelectorAll(':scope > .wf4-card'));
+    if (cards.length < 2) return;
+    if (!origOrder.has(box)) {
+      origOrder.set(box, cards.slice());
+    }
+    asc = !asc;
+    var ordered = asc
+      ? cards.slice().sort(function(a, b){ return parsePrice(a) - parsePrice(b); })
+      : origOrder.get(box).slice();
+    ordered.forEach(function(c){ box.appendChild(c); });
+    btn.textContent = asc ? '✓ من الأرخص للأغلى' : 'ترتيب: الأرخص أولاً';
+    btn.style.background = asc ? '#059669' : 'rgba(124,58,237,0.22)';
+    btn.style.borderColor = asc ? '#10b981' : 'rgba(167,139,250,0.45)';
+    btn.style.color = '#ffffff';
+  }
+
+  function ensureButton(){
+    if (document.getElementById('wf-v892-sort-btn')) return;
+    var allBtns = document.querySelectorAll('button');
+    var anchor = null;
+    for (var i = 0; i < allBtns.length; i++) {
+      var t = (allBtns[i].textContent || '').trim();
+      if (t.indexOf('مسح الكل') !== -1 || t.indexOf('Clear') !== -1) {
+        anchor = allBtns[i];
+        break;
+      }
+    }
+    if (!anchor || !anchor.parentElement) return;
+    var btn = document.createElement('button');
+    btn.id = 'wf-v892-sort-btn';
+    btn.type = 'button';
+    btn.textContent = 'ترتيب: الأرخص أولاً';
+    btn.style.cssText = 'margin-inline-start:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(167,139,250,0.45);background:rgba(124,58,237,0.22);color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;';
+    btn.addEventListener('click', function(){ toggleSort(btn); });
+    anchor.parentElement.insertBefore(btn, anchor);
+  }
+
+  document.addEventListener('DOMContentLoaded', ensureButton);
+  var obs = new MutationObserver(function(){ ensureButton(); });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
