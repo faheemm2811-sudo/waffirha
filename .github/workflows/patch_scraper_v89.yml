@@ -1,0 +1,37 @@
+name: Patch Scraper v8.9 (Speed & Store Fixes)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-scraper-v89:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run scraper v8.9 patch
+        run: python3 scripts/patch_scraper_v89.py
+
+      - name: Show git diff summary
+        run: git diff --stat
+
+      - name: Commit patched update_prices.py
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add scripts/update_prices.py
+          git commit -m "Scraper v8.9: Drop 4 dead Alosra 404s, add --disable-http2 & Megamart Playwright"
+          git push
