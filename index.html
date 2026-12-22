@@ -164,7 +164,7 @@
           <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/45 flex items-center justify-center text-lg shrink-0">⚡</span>
           <div class="min-w-0">
             <div data-ar="قارن الإلكترونيات" data-en="Compare Electronics" class="text-sm sm:text-base font-black text-white leading-tight">قارن الإلكترونيات</div>
-            <div data-ar="لولو × شرف دي جي — وفّر لين 150 د.ب" data-en="LuLu × Sharaf DG — save up to 150 BHD" class="text-[11px] font-bold text-emerald-300 truncate">لولو × شرف دي جي — وفّر لين 150 د.ب</div>
+            <div data-ar="لولو × إكسترا × بن هندي × شرف دي جي — وفّر لين 150 د.ب" data-en="LuLu × Sharaf DG — save up to 150 BHD" class="text-[11px] font-bold text-emerald-300 truncate">لولو × إكسترا × بن هندي × شرف دي جي — وفّر لين 150 د.ب</div>
           </div>
         </div>
         <span data-ar="←" data-en="→" class="text-base font-black text-emerald-300 shrink-0">←</span>
@@ -1345,7 +1345,7 @@
           const dt = (state.verifiedUpdatedAt || state.lastPriceUpdate || state.priceUpdatedAt || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bahrain' }).format(new Date()));
           topUpEl.textContent = state.lang === 'en'
             ? `Updated ${dt} · ${vCount} verified prices (${vStores} stores)`
-            : `تحديث ${dt} · ${vCount} سعراً مؤكداً (${vStores} متاجر)`;
+            : `تحديث ${dt} · ${vCount} سعراً مؤكداً (${vStores} متجراً)`;
         }
       } else {
         el.textContent = state.lang === 'en'
@@ -9264,18 +9264,38 @@ window.wfPickIcon = function (p) {
     return isEn() ? (d + ' ' + MONTHS_EN[m]) : (d + ' ' + MONTHS_AR[m]);
   }
 
-  function getPidByName(nameStr) {
-    if (!nameToId) {
-      if (typeof state === 'undefined' || !Array.isArray(state.products)) return '';
-      nameToId = Object.create(null);
+  function buildNameIndex() {
+    if (nameToId) return nameToId;
+    if (typeof state === 'undefined' || !Array.isArray(state.products)) return null;
+    nameToId = Object.create(null);
+    for (var i = 0; i < state.products.length; i++) {
+      var p = state.products[i];
+      if (!p || !p.id) continue;
+      if (p.name) nameToId[normText(p.name)] = String(p.id);
+      if (p.nameEn) nameToId[normText(p.nameEn)] = String(p.id);
+    }
+    return nameToId;
+  }
+
+  function getPidByText(rawText) {
+    var idx = buildNameIndex();
+    if (!idx) return '';
+    var key = normText(rawText);
+    if (idx[key]) return idx[key];
+    // Fallback: match when card text includes extra tags/size
+    if (typeof state !== 'undefined' && Array.isArray(state.products)) {
       for (var i = 0; i < state.products.length; i++) {
         var p = state.products[i];
         if (!p || !p.id) continue;
-        if (p.name) nameToId[normText(p.name)] = String(p.id);
-        if (p.nameEn) nameToId[normText(p.nameEn)] = String(p.id);
+        var nAr = normText(p.name);
+        var nEn = normText(p.nameEn);
+        if ((nAr && nAr.length >= 6 && key.indexOf(nAr) !== -1) ||
+            (nEn && nEn.length >= 6 && key.indexOf(nEn) !== -1)) {
+          return String(p.id);
+        }
       }
     }
-    return nameToId[normText(nameStr)] || '';
+    return '';
   }
 
   function latestDateForPid(pid) {
@@ -9289,16 +9309,25 @@ window.wfPickIcon = function (p) {
     return best;
   }
 
+  function makeChip(iso) {
+    var chip = document.createElement('span');
+    chip.className = 'wf87-date';
+    chip.textContent = fmtShortDate(iso);
+    chip.title = isEn() ? ('Price verified: ' + iso) : ('تاريخ التحقق من السعر: ' + iso);
+    return chip;
+  }
+
   function annotate() {
     if (!vDates) return;
-    // 1. Annotate product cards with latest real verified date for that item
+
+    // 1. Catalog / Shop cards (.wf4-card)
     var cards = document.querySelectorAll('.wf4-card');
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
       var nameEl = card.querySelector('.wf4-name');
       var metaEl = card.querySelector('.wf4-meta');
       if (!nameEl || !metaEl) continue;
-      var pid = getPidByName(nameEl.textContent);
+      var pid = getPidByText(nameEl.textContent);
       var iso = latestDateForPid(pid);
       if (!iso) continue;
       var label = fmtShortDate(iso);
@@ -9308,17 +9337,30 @@ window.wfPickIcon = function (p) {
         if (existing.textContent !== label) existing.textContent = label;
         continue;
       }
-      var chip = document.createElement('span');
-      chip.className = 'wf87-date';
-      chip.textContent = label;
-      chip.title = isEn() ? ('Price verified: ' + iso) : ('تاريخ التحقق من السعر: ' + iso);
-      metaEl.appendChild(chip);
+      metaEl.appendChild(makeChip(iso));
     }
 
-    // 2. Annotate per-store rows inside comparison/product modals when store name & product title are visible
+    // 2. Home-screen 'أقوى عروض اليوم' cards (any card badge saying 'مؤكد ✓' or 'Verified ✓')
+    var allBadges = document.querySelectorAll('span, div');
+    for (var b = 0; b < allBadges.length; b++) {
+      var el = allBadges[b];
+      if (el.children.length > 0) continue;
+      var t = (el.textContent || '').trim();
+      if (t !== 'مؤكد ✓' && t !== 'Verified ✓') continue;
+      var host = el.parentElement;
+      if (!host) continue;
+      var cardBox = el.closest('article, button, .card, .offer-card, [class*="deal"], [class*="offer"], [class*="rounded"]') || host.parentElement;
+      if (!cardBox || cardBox.querySelector('.wf87-date')) continue;
+      var cPid = getPidByText(cardBox.textContent || '');
+      var cIso = latestDateForPid(cPid);
+      if (!cIso) continue;
+      host.appendChild(makeChip(cIso));
+    }
+
+    // 3. Per-store rows inside comparison/product modals
     var modalTitle = document.querySelector('.modal-title, #detail-name, #prod-detail-name, [data-wf-modal-title]');
     if (!modalTitle) return;
-    var mPid = getPidByName(modalTitle.textContent);
+    var mPid = getPidByText(modalTitle.textContent);
     if (!mPid) return;
     var storeKeys = Object.keys(vDates);
     var rows = document.querySelectorAll('[data-store], .store-row, .price-row, .compare-row');
@@ -9335,13 +9377,7 @@ window.wfPickIcon = function (p) {
         }
       }
       if (!matchedDate) continue;
-      var dLabel = fmtShortDate(matchedDate);
-      if (!dLabel) continue;
-      var badge = document.createElement('span');
-      badge.className = 'wf87-date';
-      badge.textContent = dLabel;
-      badge.title = isEn() ? ('Verified: ' + matchedDate) : ('آخر تحقق: ' + matchedDate);
-      row.appendChild(badge);
+      row.appendChild(makeChip(matchedDate));
     }
   }
 
