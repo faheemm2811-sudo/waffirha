@@ -98,6 +98,12 @@ SHARAF_QUERIES = {
     "apple-watch-s11-46": 'site:bahrain.sharafdg.com "Apple Watch Series 11" 46mm BHD',
     "apple-watch-ultra-3-49": 'site:bahrain.sharafdg.com "Apple Watch Ultra 3" 49mm BHD',
     "apple-watch-se3-44": 'site:bahrain.sharafdg.com "Apple Watch SE 3" 44mm BHD',
+    "samsung-s25-256": 'site:bahrain.sharafdg.com "Galaxy S25" 256GB -Ultra -FE BHD',
+    "samsung-a56-128": 'site:bahrain.sharafdg.com "Galaxy A56" 128GB BHD',
+    "iphone-16-plus-128": 'site:bahrain.sharafdg.com "iPhone 16 Plus" 128GB BHD',
+    "samsung-a36-256": 'site:bahrain.sharafdg.com "Galaxy A36" 256GB BHD',
+    "samsung-s24-ultra-256": 'site:bahrain.sharafdg.com "S24 Ultra" 256GB BHD',
+    "iphone-16-pro-max-256": 'site:bahrain.sharafdg.com "iPhone 16 Pro Max" 256GB BHD',
 }
 
 

@@ -508,6 +508,154 @@
         "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
         "updatedAt": "2026-12-22"
       }
+    },
+    {
+      "id": "samsung-s25-256",
+      "cat": "phone",
+      "brand": "samsung",
+      "titleAr": "سامسونج جالاكسي S25",
+      "model": "12GB · 256GB · 5G",
+      "titleEn": "Samsung Galaxy S25 5G",
+      "specs": "12GB RAM · 256GB · 5G · Navy / Mint",
+      "img": "",
+      "fallback": "📱",
+      "sharaf": {
+        "price": 289.89,
+        "was": 305.0,
+        "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Samsung&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Mobiles%20%26%20Tablets%20%3E%20Mobiles&post_type=product&q=Smartphones",
+        "updatedAt": "2026-12-22"
+      },
+      "extra": {
+        "price": 379.0,
+        "was": null,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s25-5g-256-gb-navy/p/100392593",
+        "updatedAt": "2026-12-22"
+      },
+      "lulu": {
+        "price": 379.0,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25-5g-smartphone-12-gb-ram-256-gb-storage-navy/p/2421033/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "samsung-a56-128",
+      "cat": "phone",
+      "brand": "samsung",
+      "titleAr": "سامسونج جالاكسي A56 (128GB)",
+      "model": "8GB · 128GB · 5G",
+      "titleEn": "Samsung Galaxy A56 5G (128GB)",
+      "specs": "8GB RAM · 128GB · 6.7\" Super AMOLED · 5000mAh",
+      "img": "",
+      "fallback": "📱",
+      "sharaf": {
+        "price": 139.986,
+        "was": 175.0,
+        "url": "https://bahrain.sharafdg.com/c/mobiles_tablets/mobiles/",
+        "updatedAt": "2026-12-22"
+      },
+      "lulu": {
+        "price": 175.0,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a56-5g-smartphone-8-ram-awesome-olive/p/2452044/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "iphone-16-plus-128",
+      "cat": "phone",
+      "brand": "apple",
+      "titleAr": "آيفون 16 بلس (128GB)",
+      "model": "128GB · 5G",
+      "titleEn": "Apple iPhone 16 Plus (128GB)",
+      "specs": "128GB · 6.7\" Super Retina XDR · A18 · 5G",
+      "img": "",
+      "fallback": "📱",
+      "lulu": {
+        "price": 318.9,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/list?attributes_brand=Apple",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 339.99,
+        "was": 431.992,
+        "url": "https://bahrain.sharafdg.com/product/apple-iphone-16-plus-128gb-ultramarine/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "samsung-a36-256",
+      "cat": "phone",
+      "brand": "samsung",
+      "titleAr": "سامسونج جالاكسي A36",
+      "model": "8GB · 256GB · 5G",
+      "titleEn": "Samsung Galaxy A36 5G",
+      "specs": "8GB RAM · 256GB · 5G · Awesome Black",
+      "img": "",
+      "fallback": "📱",
+      "sharaf": {
+        "price": 152.98,
+        "was": 160.0,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a36-5g-256gb-8gb-ram-awesome-black-smartphone/",
+        "updatedAt": "2026-12-22"
+      },
+      "lulu": {
+        "price": 160.0,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a36-5g-smartphone-8-ram-awesome-black/p/2452041/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "samsung-s24-ultra-256",
+      "cat": "phone",
+      "brand": "samsung",
+      "titleAr": "سامسونج جالاكسي S24 Ultra",
+      "model": "12GB · 256GB · 5G",
+      "titleEn": "Samsung Galaxy S24 Ultra",
+      "specs": "12GB RAM · 256GB · 5G · Titanium Grey",
+      "img": "",
+      "fallback": "📱",
+      "sharaf": {
+        "price": 537.0,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-s24-ultra-256gb-titanium-grey-5g-smartphone/",
+        "updatedAt": "2026-12-22"
+      },
+      "binhindi": {
+        "price": 537.0,
+        "was": null,
+        "url": "https://www.bheshop.com/Products/ProductDetails/517",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "iphone-16-pro-max-256",
+      "cat": "phone",
+      "brand": "apple",
+      "titleAr": "آيفون 16 برو ماكس",
+      "model": "256GB · 5G",
+      "titleEn": "Apple iPhone 16 Pro Max",
+      "specs": "256GB · 5G · Desert Titanium",
+      "img": "",
+      "fallback": "📱",
+      "lulu": {
+        "price": 464.99,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-16-pro-max-5g-smartphone-256-gb-storage-desert-titanium/p/2347814/",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 579.986,
+        "was": null,
+        "url": "https://bahrain.sharafdg.com/product/apple-iphone-16-pro-max-256gb-desert-titanium/",
+        "updatedAt": "2026-12-22"
+      }
     }
   ]
 }
