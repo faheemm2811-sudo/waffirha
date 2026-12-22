@@ -1451,7 +1451,7 @@
       const bNote = document.getElementById('bulletin-honesty-note');
       if (bNote) bNote.textContent = isEn
         ? 'Shows only real prices verified today from online supermarkets — updated automatically every day.'
-        : 'تعرض هذه النشرة فقط الأسعار الحقيقية المرصودة اليوم من المتاجر الإلكترونية وتتحدث تلقائياً يومياً.';
+        : 'تعرض هذه النشرة فقط الأسعار الحقيقية المؤكدة خلال آخر 7 أيام من المتاجر الإلكترونية وتتحدث تلقائياً يومياً.';
       const vsTitle = document.getElementById('verified-strip-title');
       if (vsTitle) vsTitle.textContent = isEn ? 'Verified Prices Today' : 'أسعار مؤكدة اليوم';
       const vsAll = document.getElementById('btn-strip-see-all');
@@ -3683,7 +3683,7 @@
         const dt = state.verifiedUpdatedAt || new Date().toISOString().slice(0, 10);
         dateEl.textContent = isEn
           ? `Updated: ${dt} · ${allItems.length} verified prices across ${activeStores.length} stores`
-          : `تحديث: ${dt} · ${allItems.length} سعر مؤكد في ${activeStores.length} متاجر`;
+          : `تحديث: ${dt} · ${allItems.length} سعر مؤكد في ${activeStores.length} متجراً`;
       }
 
       if (state.bulletinStore !== 'ALL' && state.bulletinStore !== 'TOP10' && !storeCounts[state.bulletinStore]) {
