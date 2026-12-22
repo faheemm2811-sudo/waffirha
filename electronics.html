@@ -220,6 +220,13 @@
     .price { font-size: 16.5px; font-weight: 900; color: var(--ink); }
     .store-box.win .price { color: var(--brand-dark); }
     .was { font-size: 11px; color: #94a3b8; text-decoration: line-through; }
+    .date-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
     .ref-tag {
       display: inline-block;
       align-self: flex-start;
@@ -343,6 +350,17 @@
       return /^https?:\/\//i.test(s) ? s : '';
     }
 
+    function fmtShortDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+      const p = iso.split('-');
+      const m = parseInt(p[1], 10) - 1;
+      const d = parseInt(p[2], 10);
+      if (m < 0 || m > 11 || !d) return '';
+      const EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      return lang === 'ar' ? `${d} ${AR[m]}` : `${d} ${EN[m]}`;
+    }
+
     function fmt(n) {
       return Number(n).toFixed(3) + (lang === 'ar' ? ' د.ب' : ' BHD');
     }
@@ -356,7 +374,8 @@
             key,
             price: Number(slot.price),
             was: slot.was ? Number(slot.was) : null,
-            url: safeUrl(slot.url)
+            url: safeUrl(slot.url),
+            updatedAt: String(slot.updatedAt || '').trim()
           });
         }
       }
@@ -494,6 +513,8 @@
         const boxesHtml = it.stats.offers.map(o => {
           const isWin = Math.abs(o.price - minPrice) < 0.005;
           const label = STORE_META[o.key] ? STORE_META[o.key][isAr ? 'ar' : 'en'] : escHtml(o.key);
+          const dTxt = fmtShortDate(o.updatedAt);
+          const dateBadge = dTxt ? `<div class="date-tag">${isAr ? 'آخر تحقق:' : 'Verified:'} ${dTxt}</div>` : '';
           const refBadge = o.key === 'sharaf'
             ? `<span class="ref-tag">${isAr ? 'مرجعي من جوجل — تأكد بالمتجر' : 'Google ref — verify in store'}</span>`
             : '';
@@ -509,6 +530,7 @@
               <div class="price">${fmt(o.price)}</div>
               ${o.was && o.was > o.price ? `<div class="was">${fmt(o.was)}</div>` : ''}
               ${refBadge}
+              ${dateBadge}
               ${linkHtml}
             </div>
           `;

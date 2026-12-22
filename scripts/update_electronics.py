@@ -340,6 +340,7 @@ def run_sharaf_hasdata(items: list[dict]) -> tuple[int, int, int, int]:
             sharaf_items[(start + i) % len(sharaf_items)] for i in range(batch_size)
         ]
 
+    today_str = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%Y-%m-%d")
     print(
         f"SHARAF_HASDATA checking {len(selected)}/{len(sharaf_items)} devices"
         + (" (force_all)" if force_all else " (rotating batch)")
@@ -390,9 +391,11 @@ def run_sharaf_hasdata(items: list[dict]) -> tuple[int, int, int, int]:
             slot["price"] = new_price
             if old_price > new_price and not slot.get("was"):
                 slot["was"] = old_price
+            slot["updatedAt"] = today_str
             updated += 1
         else:
             print(f"SAME {item_id} [sharaf] {old_price:.3f}")
+            slot["updatedAt"] = today_str
             same += 1
 
     return updated, same, skipped, errors
@@ -413,6 +416,7 @@ def main() -> int:
     skipped = 0
     blocked_by_store = {k: 0 for k in ACTIVE_STORES}
 
+    today_str = dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%Y-%m-%d")
     for item in items:
         item_id = item.get("id", "unknown")
         for store_key in ACTIVE_STORES:
@@ -450,9 +454,11 @@ def main() -> int:
                     slot["was"] = new_was
                 elif old_price > new_price and not slot.get("was"):
                     slot["was"] = old_price
+                slot["updatedAt"] = today_str
                 updated += 1
             else:
                 print(f"SAME {item_id} [{store_key}] {old_price:.3f}")
+                slot["updatedAt"] = today_str
                 same += 1
 
     s_upd, s_same, s_skip, s_err = run_sharaf_hasdata(items)
