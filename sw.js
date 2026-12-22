@@ -1,7 +1,7 @@
 // Waffirha Bahrain — Network-First Service Worker (v8.3)
 // Always loads the latest index.html, images.json, prices.csv, and electronics.json when online,
 // with safe offline fallback so the app never gets stuck on an old cached version.
-const CACHE_NAME = 'waffirha-v95';
+const CACHE_NAME = 'waffirha-v96';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -31,6 +31,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(req, { ignoreSearch: /\.(json|csv)(\?|$)/i.test(url.pathname) }).then((r) => r || (req.mode === 'navigate' ? caches.match('./') : undefined)))
   );
 });

@@ -50,6 +50,7 @@ def parse_cheapest_prices():
         print(f"ERROR: {PRICES_PATH} not found.", file=sys.stderr)
         sys.exit(1)
 
+    meta_cols = {"id", "product_id", "name_ar", "name_en", "name", "category"}
     cheapest = {}
     name_map = {}
     with open(PRICES_PATH, "r", encoding="utf-8-sig", errors="replace") as f:
@@ -58,27 +59,26 @@ def parse_cheapest_prices():
             pid = (row.get("id") or row.get("product_id") or "").strip()
             if not pid:
                 continue
-            price_raw = (
-                row.get("price")
-                or row.get("sale_price")
-                or row.get("current_price")
-                or ""
-            ).strip()
-            if not price_raw:
-                continue
-            try:
-                val = float(price_raw.replace(",", ""))
-            except ValueError:
-                continue
-            if val <= 0:
-                continue
-            val = round(val, 3)
-            if pid not in cheapest or val < cheapest[pid]:
-                cheapest[pid] = val
             if pid not in name_map:
                 nar = (row.get("name_ar") or row.get("name") or "").strip()
                 if nar:
                     name_map[pid] = nar
+            # Support both wide-format (one column per store) and legacy narrow format
+            for col, raw in row.items():
+                if not col or col.strip().lower() in meta_cols:
+                    continue
+                s = (raw or "").strip().replace(",", "")
+                if not s:
+                    continue
+                try:
+                    val = float(s)
+                except ValueError:
+                    continue
+                if val <= 0 or val > 200:
+                    continue
+                val = round(val, 3)
+                if pid not in cheapest or val < cheapest[pid]:
+                    cheapest[pid] = val
     return cheapest, name_map
 
 
@@ -353,11 +353,11 @@ def bump_sw():
         return
     with open(SW_PATH, "r", encoding="utf-8") as f:
         sw = f.read()
-    new_sw = re.sub(r"waffirha-v\d+", "waffirha-v89", sw)
+    new_sw = re.sub(r"(waffirha-v)(\d+)", lambda m: m.group(1) + str(int(m.group(2)) + 1), sw, count=1)
     if new_sw != sw:
         with open(SW_PATH, "w", encoding="utf-8") as f:
             f.write(new_sw)
-        print("BUMPED sw.js cache name -> waffirha-v89")
+        print("BUMPED sw.js cache name by +1")
 
 
 def main():

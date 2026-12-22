@@ -7049,6 +7049,7 @@
 window.wfPickIcon = function (p) {
   var text = ((p && p.name) ? p.name : '') + ' ' + ((p && p.nameEn) ? p.nameEn : '') + ' ' + ((p && p.category) ? p.category : '');
   var rules = [
+      [/تمر|تمور|رطب|خلاص|مجدول|dates?|khalas|medjool/i, '🌴', '#FEF3C7'],
     [/رز|أرز|ارز|بسمتي|rice|basmati|sunwhite|tilda/i, '🍚', '#FEF3C7'],
     [/زيت زيتون|olive oil/i, '🫒', '#ECFCCB'],
     [/زيت|oil|عافية|afia|نور|noor|dalla|mazola/i, '🫙', '#FEF9C3'],
@@ -9217,6 +9218,165 @@ window.wfPickIcon = function (p) {
 })();
 </script>
 <!-- === WF_V86_END === -->
+
+<!-- === WF_V87_DATES_START === -->
+<style id="waffirha-v87-css">
+  .wf87-date {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #64748b;
+    background: #f1f5f9;
+    border-radius: 999px;
+    padding: 1px 6px;
+    margin-inline-start: 4px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+  }
+  html.waffirha-dark .wf87-date {
+    color: #cbd5e1;
+    background: rgba(148, 163, 184, 0.18);
+  }
+</style>
+<script id="waffirha-v87-js">
+(function () {
+  var vDates = null;
+  var nameToId = null;
+  var rafId = 0;
+  var MONTHS_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+  function normText(s) {
+    return (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function isEn() {
+    return (typeof state !== 'undefined' && state.lang === 'en') || document.documentElement.lang === 'en';
+  }
+
+  function fmtShortDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+    var parts = iso.split('-');
+    var m = parseInt(parts[1], 10) - 1;
+    var d = parseInt(parts[2], 10);
+    if (m < 0 || m > 11 || !d) return '';
+    return isEn() ? (d + ' ' + MONTHS_EN[m]) : (d + ' ' + MONTHS_AR[m]);
+  }
+
+  function getPidByName(nameStr) {
+    if (!nameToId) {
+      if (typeof state === 'undefined' || !Array.isArray(state.products)) return '';
+      nameToId = Object.create(null);
+      for (var i = 0; i < state.products.length; i++) {
+        var p = state.products[i];
+        if (!p || !p.id) continue;
+        if (p.name) nameToId[normText(p.name)] = String(p.id);
+        if (p.nameEn) nameToId[normText(p.nameEn)] = String(p.id);
+      }
+    }
+    return nameToId[normText(nameStr)] || '';
+  }
+
+  function latestDateForPid(pid) {
+    if (!vDates || !pid) return '';
+    var best = '';
+    var stores = Object.keys(vDates);
+    for (var i = 0; i < stores.length; i++) {
+      var stMap = vDates[stores[i]];
+      if (stMap && stMap[pid] && stMap[pid] > best) best = stMap[pid];
+    }
+    return best;
+  }
+
+  function annotate() {
+    if (!vDates) return;
+    // 1. Annotate product cards with latest real verified date for that item
+    var cards = document.querySelectorAll('.wf4-card');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var nameEl = card.querySelector('.wf4-name');
+      var metaEl = card.querySelector('.wf4-meta');
+      if (!nameEl || !metaEl) continue;
+      var pid = getPidByName(nameEl.textContent);
+      var iso = latestDateForPid(pid);
+      if (!iso) continue;
+      var label = fmtShortDate(iso);
+      if (!label) continue;
+      var existing = metaEl.querySelector('.wf87-date');
+      if (existing) {
+        if (existing.textContent !== label) existing.textContent = label;
+        continue;
+      }
+      var chip = document.createElement('span');
+      chip.className = 'wf87-date';
+      chip.textContent = label;
+      chip.title = isEn() ? ('Price verified: ' + iso) : ('تاريخ التحقق من السعر: ' + iso);
+      metaEl.appendChild(chip);
+    }
+
+    // 2. Annotate per-store rows inside comparison/product modals when store name & product title are visible
+    var modalTitle = document.querySelector('.modal-title, #detail-name, #prod-detail-name, [data-wf-modal-title]');
+    if (!modalTitle) return;
+    var mPid = getPidByName(modalTitle.textContent);
+    if (!mPid) return;
+    var storeKeys = Object.keys(vDates);
+    var rows = document.querySelectorAll('[data-store], .store-row, .price-row, .compare-row');
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
+      if (row.querySelector('.wf87-date')) continue;
+      var rowText = row.textContent || '';
+      var matchedDate = '';
+      for (var s = 0; s < storeKeys.length; s++) {
+        var sk = storeKeys[s];
+        if (rowText.indexOf(sk) !== -1 && vDates[sk] && vDates[sk][mPid]) {
+          matchedDate = vDates[sk][mPid];
+          break;
+        }
+      }
+      if (!matchedDate) continue;
+      var dLabel = fmtShortDate(matchedDate);
+      if (!dLabel) continue;
+      var badge = document.createElement('span');
+      badge.className = 'wf87-date';
+      badge.textContent = dLabel;
+      badge.title = isEn() ? ('Verified: ' + matchedDate) : ('آخر تحقق: ' + matchedDate);
+      row.appendChild(badge);
+    }
+  }
+
+  function schedule() {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(function () {
+      rafId = 0;
+      annotate();
+    });
+  }
+
+  function load() {
+    fetch('verified.json?t=' + Date.now())
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.verified_dates && typeof d.verified_dates === 'object') {
+          vDates = d.verified_dates;
+          annotate();
+        }
+      })
+      .catch(function () {});
+  }
+
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(schedule);
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    else document.addEventListener('DOMContentLoaded', function () {
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();
+</script>
+<!-- === WF_V87_DATES_END === -->
 
 </body>
 </html>

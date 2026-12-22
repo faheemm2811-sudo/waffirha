@@ -552,6 +552,12 @@ def extract_size_sig(text):
         unit = norm_unit(single.group(2))
         bval, bunit = to_base_measure(single.group(1), unit)
         return ("single", bval, bunit)
+    per_kg = rx_search(r'(?:/|\bper\s+)\s*(kg|kgs|kilo)\b', t)
+    if per_kg:
+        return ("single", 1000.0, "g")
+    per_l = rx_search(r'(?:/|\bper\s+)\s*(l|ltr|ltrs|litre|litres|liter|liters)\b', t)
+    if per_l:
+        return ("single", 1000.0, "ml")
     return None
 
 
@@ -803,6 +809,7 @@ def main():
     today_dt = datetime.now(timezone.utc)
     today_str = today_dt.strftime("%Y-%m-%d")
     cutoff_str = (today_dt - timedelta(days=FRESH_DAYS)).strftime("%Y-%m-%d")
+    history_cutoff_str = (today_dt - timedelta(days=30)).strftime("%Y-%m-%d")
 
     verified_map = {}
     verified_dates = {}
@@ -816,9 +823,10 @@ def main():
                     if not isinstance(pid_map, dict):
                         continue
                     for pid, dstr in pid_map.items():
-                        if pid in by_id and isinstance(dstr, str) and dstr >= cutoff_str:
+                        if pid in by_id and isinstance(dstr, str) and dstr >= history_cutoff_str:
                             verified_dates.setdefault(st_name, {})[pid] = dstr
-                            verified_map.setdefault(st_name, set()).add(pid)
+                            if dstr >= cutoff_str:
+                                verified_map.setdefault(st_name, set()).add(pid)
             else:
                 legacy_date = str(old_data.get('updated_at') or '')
                 if legacy_date >= cutoff_str:
