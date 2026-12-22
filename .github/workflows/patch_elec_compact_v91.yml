@@ -1,0 +1,52 @@
+name: Patch Electronics Compact v9.1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Bump sw.js cache to v106
+        run: |
+          python3 - << 'PY'
+          import pathlib, re
+          sw = pathlib.Path("sw.js")
+          if not sw.exists():
+              print("MISSING sw.js")
+              raise SystemExit(1)
+          src = sw.read_text(encoding="utf-8")
+          if "waffirha-v106" in src:
+              print("SW_BUMP: already-v106")
+          else:
+              new_src, count = re.subn(r"waffirha-v(\d+)", "waffirha-v106", src, count=1)
+              if count:
+                  sw.write_text(new_src, encoding="utf-8")
+                  print("SW_BUMP: bumped-to-v106")
+              else:
+                  print("SW_BUMP: no-match")
+          print("RESULT: OK")
+          PY
+
+      - name: Commit & push if changed
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add sw.js
+          git commit -m "Bump sw.js cache to waffirha-v106 for Electronics Compact v9.1"
+          git push
