@@ -241,12 +241,12 @@
       padding: 0 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
 
-    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
+    /* Wrapped pills so labels never clip off the edge on mobile */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
     .chip {
       border: 1px solid var(--line-strong);
       background: var(--bg-elev); color: var(--ink-2);
-      border-radius: 999px; padding: 7px 13px;
+      border-radius: 999px; padding: 6px 12px;
       font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
     }
     .chip.active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
@@ -449,7 +449,7 @@
 
       <div class="hero-stage" id="heroStage">
         <span class="hero-stage-tag" id="heroStageTag">أقوى صفقة الآن</span>
-        <img id="heroImg" src="" alt="" referrerpolicy="no-referrer" style="display:none" />
+        <img id="heroImg" src="" alt="" referrerpolicy="no-referrer" style="display:none" onerror="handleHeroImgErr()" />
         <div id="heroImgFallback" style="display:grid;place-items:center"></div>
       </div>
     </section>
@@ -499,6 +499,14 @@
       sharaf: { ar: 'شرف دي جي', en: 'Sharaf DG', color: '#ea580c' }
     };
     const STORE_ORDER = ['lulu', 'extra', 'binhindi', 'ansar', 'sharaf'];
+    const ALL_BRANDS = [
+      ['apple', 'Apple'],
+      ['samsung', 'Samsung'],
+      ['hp', 'HP'],
+      ['lenovo', 'Lenovo'],
+      ['asus', 'Asus'],
+      ['sony', 'Sony']
+    ];
 
     const ICONS = {
       phone: '<svg class="card-img-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
@@ -513,6 +521,7 @@
     let updatedAt = '';
     let isLoading = true;
     let loadError = false;
+    let lastHeroCat = 'phone';
 
     let state = {
       lang: (function () {
@@ -541,6 +550,14 @@
     function safeUrl(u) {
       const s = String(u || '').trim();
       return /^https?:\/\//i.test(s) ? s : '';
+    }
+
+    function safeImgUrl(u) {
+      const s = safeUrl(u);
+      if (!s) return '';
+      if (/attributes_brand=|\/list\?|\/en-bh\/electronics-/i.test(s)) return '';
+      if (/^https?:\/\/[^/]+\/[^?]*\/$/i.test(s)) return '';
+      return s;
     }
 
     function fmtShortDate(iso) {
@@ -591,14 +608,20 @@
       return { all, best: active[0], min, max, diff, inStockCount: inStock.length };
     }
 
-    function activeStoreCount() {
+    function matchesCategory(it, s) {
+      if (state.cat === 'big') return s.diff >= 50;
+      if (['phone', 'laptop', 'watch', 'audio', 'tablet', 'gaming'].includes(state.cat)) return it.cat === state.cat;
+      return true;
+    }
+
+    function countStoresInPool(pool) {
       const set = new Set();
-      ITEMS.forEach(it => getOffers(it).forEach(o => set.add(o.key)));
+      pool.forEach(x => x.s.all.forEach(o => set.add(o.key)));
       return set.size;
     }
 
     function pickHeroDevice(pool) {
-      const withImg = pool.filter(x => Boolean(safeUrl(x.it.img)) && x.s.best);
+      const withImg = pool.filter(x => Boolean(safeImgUrl(x.it.img)) && x.s.best);
       const list = withImg.length ? withImg : pool.filter(x => x.s.best);
       if (!list.length) return null;
       if (state.heroMode === 'cheapest') {
@@ -612,6 +635,31 @@
       const cat = imgEl.dataset.cat || 'phone';
       if (wrap) wrap.classList.add('no-img');
       imgEl.outerHTML = ICONS[cat] || ICONS.phone;
+    }
+
+    function handleModalImgErr(imgEl) {
+      const wrap = imgEl.parentElement;
+      const cat = imgEl.dataset.cat || 'phone';
+      if (wrap) wrap.classList.add('no-img');
+      imgEl.outerHTML = ICONS[cat] || ICONS.phone;
+    }
+
+    function handleHeroImgErr() {
+      const hImg = document.getElementById('heroImg');
+      const hFb = document.getElementById('heroImgFallback');
+      if (hImg) hImg.style.display = 'none';
+      if (hFb) {
+        hFb.innerHTML = ICONS[lastHeroCat] || ICONS.phone;
+        hFb.style.display = 'grid';
+      }
+    }
+
+    function resetFilters() {
+      state.cat = 'all';
+      state.brand = 'all';
+      state.q = '';
+      document.getElementById('searchInput').value = '';
+      render();
     }
 
     function render() {
@@ -634,7 +682,6 @@
       document.getElementById('kpiCountLbl').textContent = isAr ? 'جهاز متطابق' : 'Matched devices';
       document.getElementById('kpiMaxLbl').textContent = isAr ? 'أعلى فرق سعر' : 'Top savings';
       document.getElementById('kpiStoresLbl').textContent = isAr ? 'متاجر بالبحرين' : 'Bahrain stores';
-      document.getElementById('kpiStores').textContent = ITEMS.length ? activeStoreCount() : '0';
 
       document.getElementById('searchInput').placeholder = isAr
         ? 'ابحث باسم الجهاز أو الماركة (iPhone, Samsung, HP...)'
@@ -645,6 +692,10 @@
         : [['diff', 'Top savings'], ['price', 'Lowest price']]
       ).map(([v, l]) => `<option value="${v}" ${state.sort === v ? 'selected' : ''}>${l}</option>`).join('');
 
+      document.getElementById('noteBox').textContent = isAr
+        ? `ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج وأنصار غاليري تُحدَّث يومياً مباشرة من صفحة المنتج عند توفرها، أما شرف دي جي فيُحدَّث مرجعياً عبر بحث جوجل${updatedAt ? ` (آخر تحديث: ${updatedAt})` : ''}. الأجهزة المنتهية موضّحة بوسم «نفد» ولا تُحسب ضمن الأرخص المتوفر. اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.`
+        : `Transparency note: LuLu, eXtra, Bin Hindi Samsung, and Ansar Gallery prices refresh daily from each product page when available. Sharaf DG prices are Google-indexed references${updatedAt ? ` (updated ${updatedAt})` : ''}. Out-of-stock listings are clearly flagged and excluded from active savings. Tap any store link to verify final price and stock before buying.`;
+
       const cats = isAr
         ? [['all', 'الكل'], ['phone', 'جوالات'], ['laptop', 'لابتوبات'], ['watch', 'ساعات'], ['audio', 'سماعات'], ['tablet', 'أجهزة لوحية'], ['gaming', 'ألعاب'], ['big', 'فرق 50+ د.ب']]
         : [['all', 'All'], ['phone', 'Phones'], ['laptop', 'Laptops'], ['watch', 'Watches'], ['audio', 'Audio'], ['tablet', 'Tablets'], ['gaming', 'Gaming'], ['big', 'Save 50+ BHD']];
@@ -653,27 +704,17 @@
       ).join('');
       document.querySelectorAll('#catChips .chip').forEach(b => b.addEventListener('click', () => {
         state.cat = b.dataset.cat;
+        state.brand = 'all';
         render();
       }));
-
-      const brands = [['all', isAr ? 'كل الماركات' : 'All brands'], ['apple', 'Apple'], ['samsung', 'Samsung'], ['hp', 'HP'], ['lenovo', 'Lenovo'], ['asus', 'Asus'], ['sony', 'Sony']];
-      document.getElementById('brandChips').innerHTML = brands.map(([v, l]) =>
-        `<button class="chip brand-chip ${state.brand === v ? 'active' : ''}" data-brand="${v}" type="button">${l}</button>`
-      ).join('');
-      document.querySelectorAll('#brandChips .chip').forEach(b => b.addEventListener('click', () => {
-        state.brand = b.dataset.brand;
-        render();
-      }));
-
-      document.getElementById('noteBox').textContent = isAr
-        ? `ملاحظة أمانة: أسعار لولو وإكسترا وبن هندي سامسونج وأنصار غاليري تُحدَّث يومياً مباشرة من صفحة المنتج عند توفرها، أما شرف دي جي فيُحدَّث مرجعياً عبر بحث جوجل${updatedAt ? ` (آخر تحديث: ${updatedAt})` : ''}. الأجهزة المنتهية موضّحة بوسم «نفد» ولا تُحسب ضمن الأرخص المتوفر. اضغط رابط المتجر للتأكد من السعر النهائي والتوفر قبل الشراء.`
-        : `Transparency note: LuLu, eXtra, Bin Hindi Samsung, and Ansar Gallery prices refresh daily from each product page when available. Sharaf DG prices are Google-indexed references${updatedAt ? ` (updated ${updatedAt})` : ''}. Out-of-stock listings are clearly flagged and excluded from active savings. Tap any store link to verify final price and stock before buying.`;
 
       const grid = document.getElementById('cardsGrid');
 
       if (loadError) {
+        document.getElementById('brandChips').innerHTML = '';
         document.getElementById('kpiCount').textContent = '0';
         document.getElementById('kpiMax').textContent = '—';
+        document.getElementById('kpiStores').textContent = '0';
         grid.innerHTML = `<div class="empty"><div>${isAr ? 'تعذّر تحميل قائمة الأجهزة حالياً. تحقّق من الاتصال وحاول مرة أخرى.' : 'Could not load devices right now. Please try again.'}</div><button class="retry-btn" id="retryBtn" type="button">${isAr ? 'إعادة المحاولة' : 'Retry'}</button></div>`;
         const rb = document.getElementById('retryBtn');
         if (rb) rb.addEventListener('click', loadLive);
@@ -681,19 +722,40 @@
       }
 
       if (isLoading && !ITEMS.length) {
+        document.getElementById('brandChips').innerHTML = '';
         grid.innerHTML = `<div class="empty">${isAr ? 'جارٍ تحميل الأجهزة...' : 'Loading devices...'}</div>`;
         return;
       }
 
-      const q = state.q.trim().toLowerCase();
       const enrichedAll = ITEMS.map(it => ({ it, s: calcStats(it) }));
-      const maxAll = enrichedAll.length ? Math.max(...enrichedAll.map(x => x.s.diff)) : 0;
-      document.getElementById('kpiMax').textContent = maxAll > 0 ? `${maxAll.toFixed(1)} ${isAr ? 'د.ب' : 'BHD'}` : '—';
+      const catPool = enrichedAll.filter(({ it, s }) => matchesCategory(it, s));
 
-      let pool = enrichedAll.filter(({ it, s }) => {
-        if (state.cat === 'big' && s.diff < 50) return false;
-        if (['phone', 'laptop', 'watch', 'audio', 'tablet', 'gaming'].includes(state.cat) && it.cat !== state.cat) return false;
-        if (state.brand !== 'all' && it.brand !== state.brand) return false;
+      // Show only brands that actually have devices in the selected category
+      const presentBrandKeys = new Set(catPool.map(x => String(x.it.brand || '').toLowerCase()));
+      const availableBrands = ALL_BRANDS.filter(([k]) => presentBrandKeys.has(k));
+      if (state.brand !== 'all' && !presentBrandKeys.has(state.brand)) {
+        state.brand = 'all';
+      }
+
+      const brandWrap = document.getElementById('brandChips');
+      if (availableBrands.length > 1) {
+        brandWrap.style.display = 'flex';
+        const brandList = [['all', isAr ? 'كل الماركات' : 'All brands'], ...availableBrands];
+        brandWrap.innerHTML = brandList.map(([v, l]) =>
+          `<button class="chip brand-chip ${state.brand === v ? 'active' : ''}" data-brand="${v}" type="button">${l}</button>`
+        ).join('');
+        brandWrap.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+          state.brand = b.dataset.brand;
+          render();
+        }));
+      } else {
+        brandWrap.innerHTML = '';
+        brandWrap.style.display = 'none';
+      }
+
+      const q = state.q.trim().toLowerCase();
+      let pool = catPool.filter(({ it }) => {
+        if (state.brand !== 'all' && String(it.brand || '').toLowerCase() !== state.brand) return false;
         if (q) {
           const hay = [it.titleAr, it.titleEn, it.model, it.specs, it.brand].map(x => String(x || '')).join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
@@ -701,9 +763,10 @@
         return true;
       });
 
-      const heroPool = pool.length ? pool : enrichedAll;
+      const heroPool = pool.length ? pool : (catPool.length ? catPool : enrichedAll);
       const winner = pickHeroDevice(heroPool);
       if (winner) {
+        lastHeroCat = winner.it.cat || 'phone';
         const bestStore = STORE_META[winner.s.best.key] || { ar: winner.s.best.key, en: winner.s.best.key };
         document.getElementById('heroTitle').textContent = isAr ? (winner.it.titleAr || winner.it.titleEn) : (winner.it.titleEn || winner.it.titleAr);
         document.getElementById('heroSpecs').textContent = winner.it.specs || winner.it.model || '';
@@ -726,7 +789,7 @@
           : (isAr ? 'أقوى صفقة الآن' : 'Top deal now');
         const hImg = document.getElementById('heroImg');
         const hFb = document.getElementById('heroImgFallback');
-        const hSrc = safeUrl(winner.it.img);
+        const hSrc = safeImgUrl(winner.it.img);
         if (hSrc) {
           hImg.src = hSrc;
           hImg.alt = winner.it.titleEn || winner.it.titleAr || '';
@@ -734,7 +797,7 @@
           hFb.style.display = 'none';
         } else {
           hImg.style.display = 'none';
-          hFb.innerHTML = ICONS[winner.it.cat] || ICONS.phone;
+          hFb.innerHTML = ICONS[lastHeroCat] || ICONS.phone;
           hFb.style.display = 'grid';
         }
         const cta = document.getElementById('heroCta');
@@ -744,11 +807,18 @@
         document.getElementById('heroStage').onclick = () => openModal(winner.it.id);
       }
 
-      pool.sort((a, b) => state.sort === 'price' ? a.s.min - b.s.min : b.s.diff - a.s.diff);
+      // KPIs reflect the active filtered results honestly
+      const maxPool = pool.length ? Math.max(...pool.map(x => x.s.diff)) : 0;
       document.getElementById('kpiCount').textContent = pool.length;
+      document.getElementById('kpiMax').textContent = maxPool > 0 ? `${maxPool.toFixed(1)} ${isAr ? 'د.ب' : 'BHD'}` : '—';
+      document.getElementById('kpiStores').textContent = pool.length ? countStoresInPool(pool) : '0';
+
+      pool.sort((a, b) => state.sort === 'price' ? a.s.min - b.s.min : b.s.diff - a.s.diff);
 
       if (!pool.length) {
-        grid.innerHTML = `<div class="empty">${isAr ? 'لا توجد أجهزة مطابقة لبحثك أو الفلتر المختار.' : 'No devices match your search or selected filter.'}</div>`;
+        grid.innerHTML = `<div class="empty"><div>${isAr ? 'لا توجد أجهزة مطابقة لبحثك أو الفلتر المختار.' : 'No devices match your search or selected filter.'}</div><button class="retry-btn" id="resetFilterBtn" type="button">${isAr ? 'عرض كل الأجهزة' : 'Show all devices'}</button></div>`;
+        const rf = document.getElementById('resetFilterBtn');
+        if (rf) rf.addEventListener('click', resetFilters);
         return;
       }
 
@@ -776,7 +846,7 @@
           `;
         }).join('');
 
-        const imgSrc = safeUrl(it.img);
+        const imgSrc = safeImgUrl(it.img);
         const fbSvg = ICONS[it.cat] || ICONS.phone;
         const wrapClass = imgSrc ? 'card-img-wrap' : 'card-img-wrap no-img';
         const imgHtml = imgSrc
@@ -836,7 +906,7 @@
         `;
       }).join('');
 
-      const imgSrc = safeUrl(it.img);
+      const imgSrc = safeImgUrl(it.img);
       const fbSvg = ICONS[it.cat] || ICONS.phone;
       document.getElementById('modalSheet').innerHTML = `
         <div class="sheet-head">
@@ -846,7 +916,7 @@
           </div>
           <button class="close-btn" id="closeModalBtn" type="button">✕</button>
         </div>
-        <div class="sheet-img ${imgSrc ? '' : 'no-img'}">${imgSrc ? `<img src="${escHtml(imgSrc)}" alt="${escHtml(it.titleEn || '')}" referrerpolicy="no-referrer" />` : fbSvg}</div>
+        <div class="sheet-img ${imgSrc ? '' : 'no-img'}">${imgSrc ? `<img src="${escHtml(imgSrc)}" alt="${escHtml(it.titleEn || '')}" referrerpolicy="no-referrer" data-cat="${escHtml(it.cat || 'phone')}" onerror="handleModalImgErr(this)" />` : fbSvg}</div>
         ${rows}
       `;
       document.getElementById('modalBackdrop').classList.add('open');
