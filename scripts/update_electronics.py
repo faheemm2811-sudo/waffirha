@@ -78,6 +78,12 @@ GENERIC_MARKERS = (
 INSTALLMENT_WORDS = ("/mo", "per month", "monthly", "installment", "emi", "month")
 
 SHARAF_QUERIES = {
+    "samsung-s26-ultra-256": "Samsung Galaxy S26 Ultra 256GB Bahrain Sharaf DG",
+    "apple-airpods-pro-3": "Apple AirPods Pro 3 Bahrain Sharaf DG",
+    "samsung-tab-a11-plus-128-5g": "Samsung Galaxy Tab A11+ 5G 128GB Bahrain Sharaf DG",
+    "ipad-11-a16-128-wifi": "iPad 11-inch A16 128GB Wi-Fi Bahrain Sharaf DG",
+    "ps5-slim-disc-1tb": "PlayStation 5 Slim Disc 1TB Bahrain Sharaf DG",
+    "samsung-watch-7-44-lte": "Samsung Galaxy Watch 7 44mm LTE Bahrain Sharaf DG",
     "samsung-s25-ultra-256": 'site:bahrain.sharafdg.com "S25 Ultra" 256GB BHD',
     "samsung-a56-256": 'site:bahrain.sharafdg.com "Galaxy A56" 256GB BHD',
     "samsung-s25-fe-256": 'site:bahrain.sharafdg.com "S25 FE" 256GB BHD',

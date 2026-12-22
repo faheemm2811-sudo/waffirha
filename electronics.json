@@ -162,7 +162,7 @@
       "model": "128GB · 5G",
       "titleEn": "Apple iPhone 16",
       "specs": "128GB · 6.1\" Super Retina XDR · 5G",
-      "img": "https://pimcdn.sharafdg.com/images/iphone_16_ultramarine_1?1775467568",
+      "img": "https://media.extra.com/s/aurora/100373238_800/Apple-iPhone-16%2C-5G%2C-6-1-inch%2C-128GB%2C-Ultramarine?locale=en-GB,en-*,*",
       "fallback": "📱",
       "lulu": {
         "price": 299.9,
@@ -442,7 +442,7 @@
       "model": "46mm · Sport Band",
       "titleEn": "Apple Watch Series 11 GPS 46mm",
       "specs": "46mm Aluminum · GPS · Sport Band · M/L",
-      "img": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-smartwatches-wearables/?attributes_brand=Apple&page=1",
+      "img": "",
       "fallback": "⌚",
       "lulu": {
         "price": 195.99,
@@ -471,7 +471,7 @@
       "model": "49mm · Titanium",
       "titleEn": "Apple Watch Ultra 3 GPS + Cellular 49mm",
       "specs": "49mm Natural Titanium · GPS + Cellular",
-      "img": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-smartwatches-wearables/?attributes_brand=Apple&page=1",
+      "img": "",
       "fallback": "⌚",
       "lulu": {
         "price": 229.5,
@@ -494,7 +494,7 @@
       "model": "44mm · Midnight",
       "titleEn": "Apple Watch SE 3 GPS 44mm",
       "specs": "44mm Midnight Aluminum · GPS · Sport Band",
-      "img": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-smartwatches-wearables/?attributes_brand=Apple&page=1",
+      "img": "",
       "fallback": "⌚",
       "lulu": {
         "price": 126.99,
@@ -654,6 +654,147 @@
         "price": 579.986,
         "was": null,
         "url": "https://bahrain.sharafdg.com/product/apple-iphone-16-pro-max-256gb-desert-titanium/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "samsung-s26-ultra-256",
+      "cat": "phone",
+      "brand": "samsung",
+      "model": "SM-S948B",
+      "titleAr": "سامسونج جالاكسي S26 Ultra",
+      "titleEn": "Samsung Galaxy S26 Ultra (256GB)",
+      "specs": "12GB RAM · 256GB · 5G · 6.9\" AMOLED · 200MP",
+      "img": "https://media.extra.com/s/aurora/100520934_800/SAMSUNG-Galaxy-S26-Ultra%2C-5G%2C-256-GB%2C-Black?locale=en-GB,en-*,*",
+      "extra": {
+        "price": 409.0,
+        "was": 552.0,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s26-ultra-5g-256-gb-black/p/100520934",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 439.99,
+        "was": 552.0,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-s26-ultra-5g-256gb-12gb-ram-black-smartphone-middle-east-verion/",
+        "updatedAt": "2026-12-22"
+      },
+      "lulu": {
+        "price": 499.99,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s26-ultra-5g-smartphone-12-gb-ram-256-gb-storage-sky-blue/p/2638626/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "apple-airpods-pro-3",
+      "cat": "audio",
+      "brand": "apple",
+      "model": "MFHP4ZE/A",
+      "titleAr": "سماعات آبل AirPods Pro 3",
+      "titleEn": "Apple AirPods Pro 3 (ANC)",
+      "specs": "Active Noise Cancellation · USB-C · IP57 · Heart Rate",
+      "img": "https://media.extra.com/s/aurora/100470788_800/Apple-AirPods-Pro-3rd-generation-with-ANC-%2CWhite?locale=en-GB,en-*,*",
+      "extra": {
+        "price": 79.9,
+        "was": 107.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-pro-3rd-generation-with-anc-white/p/100470788",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 84.99,
+        "was": 107.987,
+        "url": "https://bahrain.sharafdg.com/apple-store/",
+        "updatedAt": "2026-12-22"
+      },
+      "lulu": {
+        "price": 107.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "samsung-tab-a11-plus-128-5g",
+      "cat": "tablet",
+      "brand": "samsung",
+      "model": "SM-X236BZSAMEA",
+      "titleAr": "سامسونج جالاكسي تاب A11+ (5G)",
+      "titleEn": "Samsung Galaxy Tab A11+ 5G (128GB)",
+      "specs": "6GB RAM · 128GB · 11\" 90Hz · Wi-Fi + 5G · 7040mAh",
+      "img": "https://media.extra.com/s/aurora/100484703_800/SAMSUNG-Galaxy-Tab-A11-Plus%2C-5G%2C-128-GB%2C-Silver?locale=en-GB,en-*,*",
+      "sharaf": {
+        "price": 94.9,
+        "was": 113.9,
+        "url": "https://bahrain.sharafdg.com/c/android_tablets/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Samsung&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Mobiles%20%26%20Tablets%20%3E%20Tablets%20%3E%20Android%20Tablets",
+        "updatedAt": "2026-12-22"
+      },
+      "extra": {
+        "price": 99.0,
+        "was": 114.0,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/android/samsung-galaxy-tab-a11-plus-5g-128-gb-silver/p/100484703",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "ipad-11-a16-128-wifi",
+      "cat": "tablet",
+      "brand": "apple",
+      "model": "MD3Y4AB/A",
+      "titleAr": "آيباد 11 إنش A16 (Wi-Fi)",
+      "titleEn": "Apple iPad 11-inch A16 Wi-Fi (128GB)",
+      "specs": "11\" IPS · A16 · 128GB · Wi-Fi · Silver",
+      "img": "https://media.extra.com/s/aurora/100396415_800/Apple-iPad-11th-Gen%2C-Wi-Fi%2C-11-inch%2C-128GB%2C-Silver?locale=en-GB,en-*,*",
+      "sharaf": {
+        "price": 188.5,
+        "was": 219.99,
+        "url": "https://bahrain.sharafdg.com/product/11-inch-ipad-a16-2025-wi-fi-128gb-silver-middle-east-version-with-facetime/",
+        "updatedAt": "2026-12-22"
+      },
+      "extra": {
+        "price": 188.99,
+        "was": 219.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-11th-gen-wi-fi-11-inch-128gb-silver/p/100396415",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "ps5-slim-disc-1tb",
+      "cat": "gaming",
+      "brand": "sony",
+      "model": "CFI-2116A01Y",
+      "titleAr": "سوني بلايستيشن 5 سليم (مع قارئ أقراص)",
+      "titleEn": "Sony PS5 Slim Disc Edition (1TB)",
+      "specs": "1TB SSD · Disc Drive · 4K · 1 DualSense Controller",
+      "img": "",
+      "lulu": {
+        "price": 269.5,
+        "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-disk-edition-gaming-console-cfi-2116a01y/p/2569810/",
+        "updatedAt": "2026-12-22"
+      },
+      "sharaf": {
+        "price": 269.5,
+        "url": "https://bahrain.sharafdg.com/c/gaming/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Playstation%204&dFR%5Btaxonomies.attr.Brand%5D%5B1%5D=Sony&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Gaming%20%3E%20Gaming%20Consoles",
+        "updatedAt": "2026-12-22"
+      }
+    },
+    {
+      "id": "samsung-watch-7-44-lte",
+      "cat": "watch",
+      "brand": "samsung",
+      "model": "SM-L315F",
+      "titleAr": "ساعة سامسونج جالاكسي Watch 7 (LTE)",
+      "titleEn": "Samsung Galaxy Watch 7 LTE (44mm)",
+      "specs": "44mm · Super AMOLED · LTE eSIM · 32GB · Silver",
+      "img": "",
+      "extra": {
+        "price": 89.9,
+        "was": 153.9,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/c/2-625/facet/brandEn:SAMSUNG",
+        "updatedAt": "2026-12-22"
+      },
+      "lulu": {
+        "price": 133.9,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-watch-7-smartwatch-15-inches-super-amoled-display-silver/p/2314531/",
         "updatedAt": "2026-12-22"
       }
     }
