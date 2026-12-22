@@ -1,0 +1,34 @@
+name: Patch Phones Expand v8.9.6
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run patch
+        run: python3 scripts/patch_phones_expand_v896.py
+
+      - name: Commit & push if changed
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add electronics.json scripts/update_electronics.py sw.js
+          git commit -m "Patch phones expand v8.9.6 (+6 verified multi-store phones)"
+          git push
