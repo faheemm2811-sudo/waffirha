@@ -76,9 +76,6 @@ HTML_SOURCES = [
 ]
 
 ALOSRA_CATEGORY_URLS = [
-    "https://www.alosraonline.com/deals.html",
-    "https://www.alosraonline.com/mega-deals.html",
-    "https://www.alosraonline.com/deals-of-the-week.html",
     "https://www.alosraonline.com/food-cupboard.html",
     "https://www.alosraonline.com/food-cupboard.html?p=2",
     "https://www.alosraonline.com/food-cupboard.html?p=3",
@@ -101,7 +98,6 @@ ALOSRA_CATEGORY_URLS = [
     "https://www.alosraonline.com/meat-seafood.html?p=2",
     "https://www.alosraonline.com/fresh-chilled.html",
     "https://www.alosraonline.com/bakery.html",
-    "https://www.alosraonline.com/health-beauty.html",
     "https://www.alosraonline.com/baby-care.html",
 ]
 
@@ -889,26 +885,14 @@ def main():
                 break
             auto_match_text(cache[url], "لولو هايبرماركت", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
 
-    for pg in range(1, MEGAMART_PAGES + 1):
-        url = f"https://megamart.bh/en/catalogue/?page={pg}"
-        if url not in cache:
-            try:
-                raw = fetch_bytes(url).decode('utf-8', errors='ignore')
-                cache[url] = extract_megamart_text(raw)
-                time.sleep(random.uniform(0.5, 1.0))
-            except Exception as exc:
-                print(f"MEGAMART_ERR {url}: {exc}")
-                cache[url] = ''
-        if not cache[url]:
-            break
-        auto_match_text(cache[url], "ميغامارت", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
+    print("MEGAMART_DEFERRED: fetched via Playwright to avoid HTTP 403")
 
     api_key = os.environ.get('GEMINI_API_KEY', '').strip()
 
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(headless=True, args=["--disable-http2"])
             context = browser.new_context(
                 user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
                 locale='en-BH'
@@ -930,6 +914,20 @@ def main():
                     auto_match_text(body_text, store, matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                 except Exception as exc:
                     print(f"PW_ERR {url}: {exc}")
+
+            for pg in range(1, MEGAMART_PAGES + 1):
+                mm_url = f"https://megamart.bh/en/catalogue/?page={pg}"
+                try:
+                    page.goto(mm_url, wait_until='domcontentloaded', timeout=25000)
+                    page.wait_for_timeout(random.randint(1200, 1800))
+                    mm_html = page.content()
+                    mm_text = extract_megamart_text(mm_html)
+                    if not mm_text:
+                        break
+                    auto_match_text(mm_text, "ميغامارت", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
+                except Exception as exc:
+                    print(f"MEGAMART_PW_ERR {mm_url}: {exc}")
+                    break
 
             for url in JAZIRA_EXTRA_URLS:
                 try:
@@ -982,7 +980,11 @@ def main():
                 except Exception as exc:
                     print(f"RAMEZ_SHOP_ERR {url}: {exc}")
 
+            hm_err_streak = 0
             for base_hm in HYPERMAX_URLS:
+                if hm_err_streak >= 2:
+                    print("HYPERMAX_STOP: 2 consecutive errors — skipping remaining Hypermax URLs.")
+                    break
                 max_pg = HYPERMAX_MAX_PAGES
                 hm_pg = 0
                 while hm_pg < max_pg:
@@ -1005,6 +1007,7 @@ def main():
                             auto_match_text(body_text, "هايبر ماكس", matchers, by_id, stats, store_stats, seen, verified_map, store_cols, verified_dates, today_str)
                     except Exception as exc:
                         print(f"HYPERMAX_ERR {url}: {exc}")
+                        hm_err_streak += 1
                         break
                     hm_pg += 1
 
