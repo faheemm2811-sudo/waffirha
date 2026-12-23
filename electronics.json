@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "source": "LuLu BH, eXtra BH, Bin Hindi Samsung BH & Sharaf DG BH",
   "stores": {
     "lulu": {
@@ -42,12 +42,14 @@
       "extra": {
         "price": 324.0,
         "was": 552.0,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s25-ultra-5g-256-gb-titanium-whitesilver/p/100392612"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s25-ultra-5g-256-gb-titanium-whitesilver/p/100392612",
+        "updatedAt": "2026-12-23"
       },
       "binhindi": {
         "price": 339.0,
         "was": 552.0,
-        "url": "https://www.bheshop.com/ar/Products/ProductDetails/839"
+        "url": "https://www.bheshop.com/ar/Products/ProductDetails/839",
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 319.99,
@@ -68,7 +70,8 @@
       "lulu": {
         "price": 188.0,
         "was": null,
-        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a56-5g-smartphone-8-ram-awesome-graphite/p/2452049/"
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a56-5g-smartphone-8-ram-awesome-graphite/p/2452049/",
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 154.49,
@@ -89,12 +92,14 @@
       "lulu": {
         "price": 249.99,
         "was": 287.0,
-        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25fe-5g-smartphone-8-ram-white/p/2562995/"
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25fe-5g-smartphone-8-ram-white/p/2562995/",
+        "updatedAt": "2026-12-23"
       },
       "binhindi": {
         "price": 267.0,
         "was": null,
-        "url": "https://www.bheshop.com/Products/ProductDetails/998"
+        "url": "https://www.bheshop.com/Products/ProductDetails/998",
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 219.9,
@@ -120,7 +125,8 @@
       "extra": {
         "price": 389.99,
         "was": 419.99,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-256gb-sage/p/100460144"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-256gb-sage/p/100460144",
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 384.98,
@@ -146,7 +152,8 @@
       "extra": {
         "price": 473.99,
         "was": 579.99,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-max-5g-6-9-inch-256gb-deep-blue/p/100462499"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-max-5g-6-9-inch-256gb-deep-blue/p/100462499",
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 469.99,
@@ -172,7 +179,8 @@
       "extra": {
         "price": 299.99,
         "was": 386.99,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-128gb-ultramarine/p/100373238"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-128gb-ultramarine/p/100373238",
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 299.99,
@@ -214,12 +222,14 @@
       "lulu": {
         "price": 107.99,
         "was": null,
-        "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/"
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/",
+        "updatedAt": "2026-12-23"
       },
       "extra": {
         "price": 79.9,
         "was": 107.99,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-pro-3rd-generation-with-anc-white/p/100470788"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-pro-3rd-generation-with-anc-white/p/100470788",
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 71.995,
@@ -240,7 +250,8 @@
       "lulu": {
         "price": 226.99,
         "was": 263.99,
-        "url": "https://gcc.luluhypermarket.com/en-bh/apple-11-inch-wi-fi-ipad-a16-bionic-chipset-256-gb-storage-pink-md4p4ab-a/p/2453798/"
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-11-inch-wi-fi-ipad-a16-bionic-chipset-256-gb-storage-pink-md4p4ab-a/p/2453798/",
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 237.9,
@@ -367,13 +378,13 @@
         "price": 429.9,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-17-pro-5g-smartphone-256-gb-storage-cosmic-orange/p/2565671/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "extra": {
         "price": 419.99,
         "was": 534.99,
         "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 419.99,
@@ -396,7 +407,7 @@
         "price": 249.9,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-15-5g-smartphone-128-gb-storage-black/p/2163343/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "extra": {
         "price": 239.99,
@@ -425,7 +436,7 @@
         "price": 246.9,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-slim-digital-edition-gaming-console-cfi-2116b01/p/2569965/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 246.901,
@@ -453,7 +464,7 @@
         "price": 195.99,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-series-11-gps-smartwatch-46-mm-space-grey-aluminium-case/p/2565729/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "extra": {
         "price": 129.99,
@@ -482,7 +493,7 @@
         "price": 229.5,
         "was": 364.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-ultra-3-gps-cellular-smartwatch-49-mm-black-titanium-case/p/2565785/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 224.99,
@@ -505,13 +516,13 @@
         "price": 126.99,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-se-3-gps-smartwatch-44-mm-midnight-aluminium-case/p/2565638/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 126.995,
         "was": null,
         "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "jarir": {
         "price": 119.99,
@@ -531,23 +542,23 @@
       "img": "https://media.extra.com/s/aurora/100392593_800/SAMSUNG-Galaxy-S25%2C-5G%2C-256-GB%2C-Navy?locale=en-GB,en-*,*",
       "fallback": "📱",
       "sharaf": {
-        "price": 289.89,
+        "price": 229.9,
         "was": 305.0,
         "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Samsung&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Mobiles%20%26%20Tablets%20%3E%20Mobiles&post_type=product&q=Smartphones",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "extra": {
         "price": 379.0,
         "was": null,
         "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s25-5g-256-gb-navy/p/100392593",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "lulu": {
         "price": 379.0,
         "was": null,
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25-5g-smartphone-12-gb-ram-256-gb-storage-navy/p/2421033/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -563,7 +574,7 @@
       "sharaf": {
         "price": 139.986,
         "was": 175.0,
-        "url": "https://bahrain.sharafdg.com/c/mobiles_tablets/mobiles/",
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a56-5g-128gb-8gb-ram-awesome-light-gray-smartphone/?srsltid=AY6E961aE1FSYyDWndQfVeIsNhhsnqnaE7mrz-GqY0L1GoBX72prLwye",
         "updatedAt": "2026-12-22"
       },
       "lulu": {
@@ -571,7 +582,7 @@
         "was": null,
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a56-5g-smartphone-8-ram-awesome-olive/p/2452044/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -588,13 +599,13 @@
         "price": 318.9,
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-16-plus-5g-smartphone-128-gb-storage-white/p/2347758/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 339.99,
         "was": 431.992,
         "url": "https://bahrain.sharafdg.com/product/apple-iphone-16-plus-128gb-ultramarine/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -618,7 +629,7 @@
         "was": null,
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a36-5g-smartphone-8-ram-awesome-black/p/2452041/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -641,7 +652,7 @@
         "price": 537.0,
         "was": null,
         "url": "https://www.bheshop.com/Products/ProductDetails/517",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -659,7 +670,7 @@
         "was": null,
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-16-pro-max-5g-smartphone-256-gb-storage-desert-titanium/p/2347814/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 579.986,
@@ -681,7 +692,7 @@
         "price": 409.0,
         "was": 552.0,
         "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s26-ultra-5g-256-gb-black/p/100520934",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 439.99,
@@ -693,7 +704,7 @@
         "price": 499.99,
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s26-ultra-5g-smartphone-12-gb-ram-256-gb-storage-sky-blue/p/2638626/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -709,7 +720,7 @@
         "price": 79.9,
         "was": 107.99,
         "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-pro-3rd-generation-with-anc-white/p/100470788",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 84.99,
@@ -720,7 +731,7 @@
       "lulu": {
         "price": 107.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -742,7 +753,7 @@
         "price": 99.0,
         "was": 114.0,
         "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/android/samsung-galaxy-tab-a11-plus-5g-128-gb-silver/p/100484703",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -764,7 +775,7 @@
         "price": 188.99,
         "was": 219.99,
         "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-11th-gen-wi-fi-11-inch-128gb-silver/p/100396415",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     },
     {
@@ -779,7 +790,7 @@
       "lulu": {
         "price": 269.5,
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-disk-edition-gaming-console-cfi-2116a01y/p/2569810/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       },
       "sharaf": {
         "price": 269.5,
@@ -806,7 +817,7 @@
         "price": 133.9,
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-watch-7-smartwatch-15-inches-super-amoled-display-silver/p/2314531/",
-        "updatedAt": "2026-12-22"
+        "updatedAt": "2026-12-23"
       }
     }
   ]
