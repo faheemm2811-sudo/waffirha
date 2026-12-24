@@ -1,0 +1,109 @@
+name: Dedup Electronics 53 v10.6
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dedup-53:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Merge & remove 2 duplicate audio entries (55->53)
+        run: |
+          python3 - << 'PY'
+          import json, os, re
+
+          E_PATH = "electronics.json"
+          with open(E_PATH, "r", encoding="utf-8") as f:
+              raw = json.load(f)
+
+          wrap_key = None
+          if isinstance(raw, list):
+              items = raw
+          else:
+              wrap_key = next((k for k in ("devices", "items", "products") if isinstance(raw.get(k), list)), None)
+              items = raw[wrap_key]
+
+          before = len(items)
+          by_id = {x.get("id"): x for x in items}
+
+          PAIRS = [
+              ("airpods-4-anc", "apple-airpods-4-anc"),
+              ("airpods-pro-3", "apple-airpods-pro-3"),
+          ]
+          STORE_KEYS = ("lulu", "extra", "sharaf", "jarir", "binhindi")
+          to_remove = set()
+
+          for dup_id, keep_id in PAIRS:
+              if dup_id not in by_id or keep_id not in by_id:
+                  print(f"SKIP_MISSING {dup_id} -> {keep_id}")
+                  continue
+              dup = by_id[dup_id]
+              keep = by_id[keep_id]
+              filled = []
+              for sk in STORE_KEYS:
+                  if not keep.get(sk) and dup.get(sk):
+                      keep[sk] = dup[sk]
+                      filled.append(sk)
+              for mk in ("img", "specs", "model", "fallback"):
+                  if not keep.get(mk) and dup.get(mk):
+                      keep[mk] = dup[mk]
+                      filled.append(mk)
+              to_remove.add(dup_id)
+              print(f"MERGED {dup_id} -> {keep_id} (filled={filled})")
+
+          new_items = [x for x in items if x.get("id") not in to_remove]
+          after = len(new_items)
+
+          if wrap_key is not None:
+              raw[wrap_key] = new_items
+          else:
+              raw = new_items
+
+          with open(E_PATH, "w", encoding="utf-8") as f:
+              json.dump(raw, f, ensure_ascii=False, indent=2)
+
+          bumped = "unchanged"
+          if os.path.exists("sw.js") and after < before:
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  new_v = int(m.group(1)) + 1
+                  sw = re.sub(r"waffirha-v\d+", f"waffirha-v{new_v}", sw)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  bumped = f"waffirha-v{new_v}"
+
+          print(f"SW_BUMP: {bumped}")
+          print(f"SUMMARY before={before} after={after} removed={before - after}")
+          PY
+
+      - name: Verify all 10 Jarir Bahrain direct URLs live
+        run: python3 scripts/update_jarir.py
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "fix(electronics): merge & remove 2 duplicate audio entries (55->53, v10.6)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
