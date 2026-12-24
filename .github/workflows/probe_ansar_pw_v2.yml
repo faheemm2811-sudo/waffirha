@@ -1,0 +1,97 @@
+name: Probe Ansar Gallery Live Network v2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe-ansar-pw-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install --quiet playwright
+          python -m playwright install chromium
+
+      - name: Capture real XHR/fetch API calls & rendered prices
+        run: |
+          python3 - << 'EOF'
+          import re
+          from playwright.sync_api import sync_playwright
+
+          api_hits = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              ctx = browser.new_context(
+                  locale="en-US",
+                  user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+              )
+              page = ctx.new_page()
+
+              # Skip heavy assets (do NOT abort fonts/js/json)
+              page.route("**/*.{png,jpg,jpeg,webp,gif,mp4,webm}", lambda route: route.abort())
+
+              def on_resp(resp):
+                  ct = (resp.headers.get("content-type") or "").lower()
+                  req = resp.request
+                  if req.resource_type in ("fetch", "xhr") or "json" in ct or "graphql" in resp.url.lower():
+                      api_hits.append((req.method, resp.status, ct[:28], resp.url[:140]))
+
+              page.on("response", on_resp)
+              print("LOADING https://www.ansargallery.bh/en (domcontentloaded) ...")
+              try:
+                  page.goto("https://www.ansargallery.bh/en", wait_until="domcontentloaded", timeout=35000)
+              except Exception as e:
+                  print(f"GOTO_WARN: {type(e).__name__}: {str(e)[:90]}")
+
+              page.wait_for_timeout(8000)
+              try:
+                  page.evaluate("window.scrollBy(0, 1400)")
+                  page.wait_for_timeout(4000)
+                  page.evaluate("window.scrollBy(0, 1400)")
+                  page.wait_for_timeout(3000)
+              except Exception as e:
+                  print(f"SCROLL_WARN: {type(e).__name__}")
+
+              try:
+                  body_text = page.inner_text("body")
+              except Exception:
+                  body_text = ""
+
+              bhd_hits = re.findall(r"BHD\s*\d+\.\s*\d+|\d+\.\s*\d+\s*\.?\s*BHD", body_text, re.I)
+              print(f"RENDERED_TEXT_LEN={len(body_text)}")
+              print(f"RENDERED_BHD_PRICES={len(bhd_hits)}")
+              print("HAS_PRAN:", "pran" in body_text.lower())
+              print("HAS_SELSABIL:", "selsabil" in body_text.lower())
+              print("SAMPLE_PRICES:", bhd_hits[:10])
+              if body_text:
+                  print("TEXT_SAMPLE:", re.sub(r"\s+", " ", body_text)[:220])
+
+              try:
+                  links = page.eval_on_selector_all(
+                      "a[href]",
+                      "els => [...new Set(els.map(e => e.getAttribute('href')).filter(h => h && /groc|supermarket|food|dairy|rice|water|oil|clean|beverage|frozen/i.test(h)))]"
+                  )
+              except Exception:
+                  links = []
+              print(f"GROCERY_LINKS={len(links)}")
+              for lk in links[:15]:
+                  print(f"  LINK: {lk[:110]}")
+
+              browser.close()
+
+          print(f"NETWORK_API_HITS={len(api_hits)}")
+          seen = set()
+          for method, status, ct, url in api_hits:
+              key = (method, url)
+              if key in seen:
+                  continue
+              seen.add(key)
+              print(f"  NET {method} {status} [{ct}] {url}")
+          print("=== DONE ===")
+          EOF
