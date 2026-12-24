@@ -34,11 +34,6 @@
       "specs": "12GB RAM · 256GB · 5G · Middle East Version",
       "img": "https://media.extra.com/s/aurora/100392608_800/SAMSUNG-Galaxy-S25-Ultra%2C-5G%2C-256-GB%2C-Titanium-Gray?locale=en-GB,en-*,*",
       "fallback": "📱",
-      "lulu": {
-        "price": 470.5,
-        "was": null,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
-      },
       "extra": {
         "price": 324.0,
         "was": 552.0,
@@ -117,11 +112,6 @@
       "specs": "256GB · 6.3\" ProMotion 120Hz · 48MP Dual Fusion",
       "img": "https://media.extra.com/s/aurora/100460151_800/Apple-iPhone-17%2C-5G%2C-6-3-inch-256GB%2C-Black?locale=en-GB,en-*,*",
       "fallback": "📱",
-      "lulu": {
-        "price": 384.9,
-        "was": 433.99,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
-      },
       "extra": {
         "price": 389.99,
         "was": 419.99,
@@ -150,11 +140,6 @@
       "specs": "256GB · 6.9\" ProMotion · Triple 48MP · A19 Pro",
       "img": "https://media.extra.com/s/aurora/100462499_800/Apple-iPhone-17-Pro-Max%2C-5G%2C-6-9-inch-256GB%2C-Deep-Blue?locale=en-GB,en-*,*",
       "fallback": "📱",
-      "lulu": {
-        "price": 464.9,
-        "was": 579.99,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
-      },
       "extra": {
         "price": 473.99,
         "was": 579.99,
@@ -177,11 +162,6 @@
       "specs": "128GB · 6.1\" Super Retina XDR · 5G",
       "img": "https://media.extra.com/s/aurora/100373238_800/Apple-iPhone-16%2C-5G%2C-6-1-inch%2C-128GB%2C-Ultramarine?locale=en-GB,en-*,*",
       "fallback": "📱",
-      "lulu": {
-        "price": 299.9,
-        "was": null,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-mobiles-wearables-mobiles/"
-      },
       "extra": {
         "price": 299.99,
         "was": 386.99,
@@ -226,11 +206,6 @@
       "specs": "AMD Ryzen 7 · 16GB RAM · 512GB SSD · 15.6\" · Windows 11",
       "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656",
       "fallback": "💻",
-      "lulu": {
-        "price": 329.9,
-        "was": 435.0,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
-      },
       "sharaf": {
         "price": 299.896,
         "was": 434.899,
@@ -247,11 +222,6 @@
       "specs": "Intel Core Ultra 5 · 8GB RAM · 512GB SSD · 15.6\" FHD",
       "img": "https://hp.widen.net/content/zhe78h7as0/png/zhe78h7as0.png?w=800&h=600&dpi=72&color=ffffff00",
       "fallback": "💻",
-      "lulu": {
-        "price": 249.9,
-        "was": 345.0,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
-      },
       "sharaf": {
         "price": 259.9,
         "was": 344.9,
@@ -268,11 +238,6 @@
       "specs": "AMD Ryzen 5-7530U · 8GB RAM · 512GB SSD · 15.6\" FHD",
       "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600973065_1?1790855656",
       "fallback": "💻",
-      "lulu": {
-        "price": 229.5,
-        "was": 312.99,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
-      },
       "sharaf": {
         "price": 229.99,
         "was": 312.901,
@@ -289,11 +254,6 @@
       "specs": "Intel N150 · 8GB RAM · 128GB · 15.6\" · Windows 11",
       "img": "https://pimcdn.sharafdg.com/images/S600972515_1?1790855655",
       "fallback": "💻",
-      "lulu": {
-        "price": 149.99,
-        "was": null,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
-      },
       "sharaf": {
         "price": 139.99,
         "was": 219.9,
@@ -310,11 +270,6 @@
       "specs": "AMD Ryzen 7-5825U · 16GB RAM · 512GB SSD · Windows 11",
       "img": "https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S600976310_1?1790855690",
       "fallback": "💻",
-      "lulu": {
-        "price": 299.99,
-        "was": 329.99,
-        "url": "https://gcc.luluhypermarket.com/en-bh/electronics-computer-accessories-laptops-pcs/"
-      },
       "sharaf": {
         "price": 179.99,
         "was": 309.9,
@@ -372,12 +327,6 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-15-5g-smartphone-128-gb-storage-black/p/2163343/",
         "updatedAt": "2026-12-23"
       },
-      "extra": {
-        "price": 239.99,
-        "was": 386.99,
-        "url": "https://www.extra.com/en-bh/iphone-15-iphone-15-plus/c/8094",
-        "updatedAt": "2026-12-22"
-      },
       "sharaf": {
         "price": 244.99,
         "was": 360.0,
@@ -429,18 +378,6 @@
         "was": null,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-series-11-gps-smartwatch-46-mm-space-grey-aluminium-case/p/2565729/",
         "updatedAt": "2026-12-23"
-      },
-      "extra": {
-        "price": 129.99,
-        "was": 195.99,
-        "url": "https://www.extra.com/en-bh/apple-watch-series-11/c/8311",
-        "updatedAt": "2026-12-22"
-      },
-      "sharaf": {
-        "price": 129.99,
-        "was": 195.987,
-        "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
-        "updatedAt": "2026-12-22"
       }
     },
     {
@@ -458,12 +395,6 @@
         "was": 364.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-ultra-3-gps-cellular-smartwatch-49-mm-black-titanium-case/p/2565785/",
         "updatedAt": "2026-12-23"
-      },
-      "sharaf": {
-        "price": 224.99,
-        "was": 364.991,
-        "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
-        "updatedAt": "2026-12-22"
       },
       "jarir": {
         "price": 364.99,
@@ -488,12 +419,6 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-se-3-gps-smartwatch-44-mm-midnight-aluminium-case/p/2565638/",
         "updatedAt": "2026-12-23"
       },
-      "sharaf": {
-        "price": 126.995,
-        "was": null,
-        "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
-        "updatedAt": "2026-12-23"
-      },
       "jarir": {
         "price": 126.99,
         "was": 126.99,
@@ -512,12 +437,6 @@
       "specs": "12GB RAM · 256GB · 5G · Navy / Mint",
       "img": "https://media.extra.com/s/aurora/100392593_800/SAMSUNG-Galaxy-S25%2C-5G%2C-256-GB%2C-Navy?locale=en-GB,en-*,*",
       "fallback": "📱",
-      "sharaf": {
-        "price": 229.9,
-        "was": 305.0,
-        "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Samsung&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Mobiles%20%26%20Tablets%20%3E%20Mobiles&post_type=product&q=Smartphones",
-        "updatedAt": "2026-12-23"
-      },
       "extra": {
         "price": 379.0,
         "was": null,
@@ -704,12 +623,6 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-pro-3rd-generation-with-anc-white/p/100470788",
         "updatedAt": "2026-12-23"
       },
-      "sharaf": {
-        "price": 84.99,
-        "was": 107.987,
-        "url": "https://bahrain.sharafdg.com/apple-store/",
-        "updatedAt": "2026-12-22"
-      },
       "lulu": {
         "price": 107.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/",
@@ -732,12 +645,6 @@
       "titleEn": "Samsung Galaxy Tab A11+ 5G (128GB)",
       "specs": "6GB RAM · 128GB · 11\" 90Hz · Wi-Fi + 5G · 7040mAh",
       "img": "https://media.extra.com/s/aurora/100484703_800/SAMSUNG-Galaxy-Tab-A11-Plus%2C-5G%2C-128-GB%2C-Silver?locale=en-GB,en-*,*",
-      "sharaf": {
-        "price": 94.9,
-        "was": 113.9,
-        "url": "https://bahrain.sharafdg.com/c/android_tablets/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Samsung&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Mobiles%20%26%20Tablets%20%3E%20Tablets%20%3E%20Android%20Tablets",
-        "updatedAt": "2026-12-22"
-      },
       "extra": {
         "price": 99.0,
         "was": 114.0,
@@ -780,11 +687,6 @@
         "price": 269.5,
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-disk-edition-gaming-console-cfi-2116a01y/p/2569810/",
         "updatedAt": "2026-12-23"
-      },
-      "sharaf": {
-        "price": 269.5,
-        "url": "https://bahrain.sharafdg.com/c/gaming/?dFR%5Btaxonomies.attr.Brand%5D%5B0%5D=Playstation%204&dFR%5Btaxonomies.attr.Brand%5D%5B1%5D=Sony&hFR%5Btaxonomies.taxonomies_hierarchical%5D%5B0%5D=Gaming%20%3E%20Gaming%20Consoles",
-        "updatedAt": "2026-12-22"
       }
     },
     {
@@ -796,12 +698,6 @@
       "titleEn": "Samsung Galaxy Watch 7 LTE (44mm)",
       "specs": "44mm · Super AMOLED · LTE eSIM · 32GB · Silver",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/07/33950/fb14afb2-cccd-4071-a527-de85ed846936.jpg",
-      "extra": {
-        "price": 89.9,
-        "was": 153.9,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/c/2-625/facet/brandEn:SAMSUNG",
-        "updatedAt": "2026-12-22"
-      },
       "lulu": {
         "price": 133.9,
         "outOfStock": true,
@@ -1642,12 +1538,6 @@
       "titleAr": "ماك بوك إير M2 مقاس 13.6 بوصة (16GB / 256GB)",
       "titleEn": "Apple MacBook Air 13.6\" M2 (16GB/256GB SSD)",
       "specs": "13.6\" Liquid Retina · Apple M2 · 16GB RAM · 256GB SSD · 8-Core GPU · 18h Battery",
-      "sharaf": {
-        "price": 319.9,
-        "was": 444.994,
-        "outOfStock": false,
-        "url": "https://bahrain.sharafdg.com/ar/product/apple-macbook-air-13-inch-2024-m2-with-8-core-cpu-16gb-ram-256gb-ssd-8-core-gpu-macos-sonoma-english-arabic-keyboard-midnight-middle-east-version/"
-      },
       "extra": {
         "price": 499.99,
         "was": null,
