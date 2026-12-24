@@ -1,0 +1,29 @@
+name: List Electronics 55
+
+on:
+  workflow_dispatch:
+
+jobs:
+  list-ids:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print all devices
+        run: |
+          python3 - << 'PY'
+          import json
+          with open("electronics.json", "r", encoding="utf-8") as f:
+              raw = json.load(f)
+          items = raw if isinstance(raw, list) else next(v for v in raw.values() if isinstance(v, list))
+          print(f"TOTAL: {len(items)}")
+          by_cat = {}
+          for x in items:
+              c = x.get("cat", "?")
+              by_cat.setdefault(c, []).append(x.get("id", "?"))
+          for c in sorted(by_cat):
+              print(f"\n[{c}] ({len(by_cat[c])})")
+              for i in sorted(by_cat[c]):
+                  print(f"  - {i}")
+          PY
