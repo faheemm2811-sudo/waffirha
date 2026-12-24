@@ -1120,6 +1120,81 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-pro-digital-console-cfi7021b01y/p/2355297/"
       },
       "img": "https://media.extra.com/s/aurora/100513265_800/Sony-PS5-PRO-2TB-Gaming-Console-Digital-Edition-With-1-Wireless-Controller-White?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "samsung-galaxy-watch-ultra-47",
+      "brand": "Samsung",
+      "cat": "watch",
+      "model": "SM-L705",
+      "titleAr": "ساعة سامسونج جالاكسي ووتش ألترا (47mm · LTE)",
+      "titleEn": "Samsung Galaxy Watch Ultra (47mm LTE)",
+      "specs": "47mm Titanium · 1.5\" AMOLED · LTE · 590mAh · 10ATM",
+      "extra": {
+        "price": 264.9,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/samsung-galaxy-watch-ultra-47mm-titanium-grey/p/100374735"
+      },
+      "sharaf": {
+        "price": 264.9,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-watch-ultra-2025-lte-47mm-titanium-blue-middle-east-version/"
+      },
+      "img": "https://media.extra.com/s/aurora/100374735_800/Samsung-Galaxy-Watch-Ultra%2C-47MM%2C-Titanium-Grey?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "samsung-tab-a9-plus-64-wifi",
+      "brand": "Samsung",
+      "cat": "tablet",
+      "model": "SM-X210",
+      "titleAr": "سامسونج جالاكسي تاب A9+ (واي فاي · 64GB)",
+      "titleEn": "Samsung Galaxy Tab A9+ Wi-Fi (64GB)",
+      "specs": "11\" WUXGA · 4GB RAM · 64GB · Wi-Fi Only · 7040mAh",
+      "extra": {
+        "price": 93.0,
+        "was": 95.0,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/android/samsung-galaxy-tab-a9-wifi-11-inch-64gb-grey/p/100351955"
+      },
+      "sharaf": {
+        "price": 95.0,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-tab-a9-sm-x210nzsamea-tablet-wi-fi-64gb-4gb-11inch-mystic-silver/"
+      },
+      "img": "https://media.extra.com/s/aurora/100351955_800/Samsung-Galaxy-Tab-A9%2B%2C-WiFi%2C-11-Inch%2C-64GB%2C-Grey?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "macbook-air-m4-15-256",
+      "brand": "Apple",
+      "cat": "laptop",
+      "model": "MW1L3AB/A",
+      "titleAr": "آبل ماك بوك إير M4 (15 بوصة · 256GB)",
+      "titleEn": "Apple MacBook Air M4 15-inch (16GB/256GB)",
+      "specs": "15.3\" Liquid Retina · M4 · 16GB RAM · 256GB SSD · 10-Core GPU",
+      "extra": {
+        "price": 554.99,
+        "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m4-16gb-256gb-ssd-15-inch-10-core-gpu-midnight/p/100396484"
+      },
+      "sharaf": {
+        "price": 554.994,
+        "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m4-15-inch-2025-10-core-cpu-16gb-ram-256gb-ssd-10-core-gpu-macos-sequoia-english-arabic-keyboard-sky-blue-middle-east-version/"
+      },
+      "img": "https://media.extra.com/s/aurora/100396484_800/APPLE-MacBook-Air%2C-M4%2C-16GB%2C-256GB-SSD%2C-15-inch%2C-10-Core-GPU%2C-Midnight?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "ipad-air-13-m4-128-wifi",
+      "brand": "Apple",
+      "cat": "tablet",
+      "model": "iPad Air 13 M4 Wi-Fi",
+      "titleAr": "آيباد إير 13 بوصة M4 (واي فاي · 128GB)",
+      "titleEn": "Apple iPad Air 13-inch M4 Wi-Fi (128GB)",
+      "specs": "13\" Liquid Retina · M4 Chip · 128GB · Wi-Fi · USB-C",
+      "sharaf": {
+        "price": 419.9,
+        "was": 444.99,
+        "url": "https://bahrain.sharafdg.com/ipad-air-m4/"
+      },
+      "extra": {
+        "price": 429.99,
+        "was": 444.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-air-13-m4-wifi-128gb-blue/p/100506636"
+      },
+      "img": "https://media.extra.com/s/aurora/100506636_800/Apple-iPad-Air-13-M4%2C-WiFi-%2C-128GB-%2C-Blue?locale=en-GB,en-*,*"
     }
   ]
 }
