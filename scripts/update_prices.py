@@ -154,6 +154,8 @@ PW_SOURCES = [
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/TILDA/", [("p1", r"Tilda.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/AFIA/", [("p4", r"Afia.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/NOOR/", [("p5", r"Noor.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/categories/dairy/butter/", [("p1811", r"Lurpak.{0,180}?(\d+\.\d{2,3})"), ("p49", r"Lurpak.{0,180}?(\d+\.\d{2,3})")]),
+    ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/categories/dairy/cheese/", [("p726", r"Almarai.{0,180}?(\d+\.\d{2,3})"), ("p43", r"Puck.{0,180}?(\d+\.\d{2,3})"), ("p235", r"Kiri.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/BARILLA/", [("p13", r"Barilla.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/QUAKER/", [("p21", r"Quaker.{0,180}?(\d+\.\d{2,3})")]),
     ("سوبرماركت الجزيرة", "https://www.aljazirasupermarkets.com/brand/KELLOGGS/", [("p22", r"Corn\s*Flakes.{0,180}?(\d+\.\d{2,3})")]),
