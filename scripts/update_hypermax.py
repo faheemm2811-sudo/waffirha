@@ -14,15 +14,38 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
 
+PACK_RE = re.compile(r"\b(\d+)\s*[x×]\s*\d+(?:\.\d+)?\s*(?:kg|g|gm|gms|ml|l|ltr)\b", re.I)
+PACK_RE2 = re.compile(r"\b(?:pack\s*of|set\s*of)\s*(\d+)\b", re.I)
 SIZE_RE = re.compile(
-    r"\b(\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|ml|l|ltr|litre|liter|pcs|pc|pack|packs)\b",
+    r"\b(\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|ml|l|ltr|litre|liter)\b",
     re.I,
 )
 STOP = {
     "the", "and", "for", "with", "from", "new", "pack", "pcs", "pc", "box",
     "bottle", "can", "tin", "bag", "jar", "pouch", "bahrain", "fresh", "best",
-    "original", "classic", "regular", "family", "value", "size", "plus",
+    "regular", "family", "value", "size", "plus", "natural", "pure", "quality",
+    "drinking", "bottled", "instant", "powder", "liquid", "automatic",
 }
+
+CONFLICT_GROUPS = [
+    ({"salted"}, {"unsalted"}),
+    ({"classic"}, {"gold"}),
+    ({"brown"}, {"white"}),
+    ({"full"}, {"low", "skimmed", "zero", "free"}),
+    ({"plain"}, {"chocolate", "vanilla", "strawberry", "mango", "banana"}),
+    ({"original"}, {"light", "zero", "diet"}),
+    ({"olive"}, {"sunflower", "corn", "canola", "vegetable", "blended"}),
+]
+
+def extract_pack(text):
+    t = text or ""
+    m = PACK_RE.search(t)
+    if m:
+        return int(m.group(1))
+    m2 = PACK_RE2.search(t)
+    if m2:
+        return int(m2.group(1))
+    return 1
 
 def norm_unit(num, unit):
     u = unit.lower()
@@ -33,34 +56,30 @@ def norm_unit(num, unit):
         return f"{int(round(n))}g"
     if u in ("l", "ltr", "litre", "liter"):
         return f"{int(round(n * 1000))}ml"
-    if u == "ml":
-        return f"{int(round(n))}ml"
-    return f"{int(round(n))}pcs"
+    return f"{int(round(n))}ml"
 
 def extract_sizes(text):
     return {norm_unit(n, u) for n, u in SIZE_RE.findall(text or "")}
 
-def tokens(text):
-    return {w for w in re.findall(r"[a-z]{3,}", (text or "").lower()) if w not in STOP}
+def raw_words(text):
+    return [w for w in re.findall(r"[a-z]{3,}", (text or "").lower()) if w not in STOP]
+
+def has_conflict(w1, w2):
+    s1, s2 = set(w1), set(w2)
+    for a, b in CONFLICT_GROUPS:
+        if (s1 & a and s2 & b) or (s1 & b and s2 & a):
+            return True
+    return False
 
 def clean_txt(s):
     return re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
-def extract_cards(raw_html, debug=False):
+def extract_cards(raw_html):
     found = []
-    if debug:
-        m0 = re.search(r"(?:BHD|BD)\s*\d+(?:\.\d{1,3})?", raw_html, re.I)
-        if m0:
-            s = max(0, m0.start() - 180)
-            e = min(len(raw_html), m0.end() + 180)
-            print("HTML_SNIPPET=" + re.sub(r"\s+", " ", raw_html[s:e])[:280])
-
-    # Pattern 1: anchor linking to a product page (/p/<id>) + nearby BHD price
     for m in re.finditer(r'href="([^"]*?/p/\d+[^"]*)"[^>]*>(.*?)</a>', raw_html, re.I | re.S):
         slug = m.group(1)
         name = clean_txt(m.group(2))
         if len(name) < 4:
-            # Try deriving name from URL slug
             sm = re.search(r"/([a-z0-9-]+)/p/\d+", slug, re.I)
             if sm:
                 name = sm.group(1).replace("-", " ").title()
@@ -71,15 +90,11 @@ def extract_cards(raw_html, debug=False):
         price = float(pm.group(1))
         if 0.05 <= price <= 30.0 and len(name) >= 4:
             found.append((name, round(price, 3)))
-
-    # Pattern 2: inline JSON-like escaped objects with formattedPrice / priceValue
     for m in re.finditer(r'"name"\s*:\s*"([^"]{5,90})"[^{}]{0,220}?"(?:price|value)"\s*:\s*([0-9]+\.[0-9]{1,3})', raw_html):
         name = m.group(1).strip()
         price = float(m.group(2))
         if 0.05 <= price <= 30.0:
             found.append((name, round(price, 3)))
-
-    # Deduplicate
     uniq = []
     seen = set()
     for n, p in found:
@@ -104,22 +119,20 @@ def main():
     row_index = []
     for idx, row in enumerate(rows):
         en = row.get("name_en") or ""
-        ar = row.get("name_ar") or ""
-        sz = extract_sizes(en) or extract_sizes(ar)
-        tok = tokens(en)
-        if sz and tok:
-            row_index.append((idx, sz, tok, en))
+        sz = extract_sizes(en)
+        rw = raw_words(en)
+        if sz and rw:
+            row_index.append((idx, extract_pack(en), sz, rw, en))
 
     all_products = []
-    for i, q in enumerate(QUERIES):
+    for q in QUERIES:
         url = f"{BASE}/search/?keyword={q}"
         try:
             r = c_requests.get(url, impersonate="chrome", timeout=15, headers=HEADERS)
-            prods = extract_cards(r.text or "", debug=(i == 0))
-            print(f"QUERY={q} STATUS={r.status_code} PARSED={len(prods)}")
+            prods = extract_cards(r.text or "")
             all_products.extend(prods)
-        except Exception as e:
-            print(f"QUERY={q} ERR={type(e).__name__}")
+        except Exception:
+            pass
         time.sleep(0.2)
 
     uniq = []
@@ -132,32 +145,55 @@ def main():
 
     matched = 0
     updated = 0
+    skipped_outlier = 0
     for p_name, p_price in uniq:
+        p_pack = extract_pack(p_name)
         p_sz = extract_sizes(p_name)
-        p_tok = tokens(p_name)
-        if not p_sz or not p_tok:
+        p_rw = raw_words(p_name)
+        if not p_sz or not p_rw:
             continue
+        p_tok = set(p_rw)
         best = None
         best_score = 0
-        for idx, sz, tok, en in row_index:
-            if not (p_sz & sz):
+        for idx, r_pack, r_sz, r_rw, en in row_index:
+            # 1. Exact pack multiplier (no 40x vs 1x!)
+            if p_pack != r_pack:
                 continue
-            common = len(p_tok & tok)
+            # 2. Exact size set (no 1L vs 500ml!)
+            if p_sz != r_sz:
+                continue
+            # 3. Same brand / first meaningful word!
+            if p_rw[0] != r_rw[0]:
+                continue
+            # 4. No variant conflicts (classic vs gold, salted vs unsalted, etc.)
+            if has_conflict(p_rw, r_rw):
+                continue
+            r_tok = set(r_rw)
+            common = len(p_tok & r_tok)
             if common < 2:
                 continue
-            score = common / max(1, min(len(p_tok), len(tok)))
-            if score > best_score and score >= 0.70:
+            score = common / max(1, min(len(p_tok), len(r_tok)))
+            if score > best_score and score >= 0.85:
                 best_score = score
                 best = (idx, en)
         if best:
             idx, en = best
-            matched += 1
-            old = (rows[idx].get(COL) or "").strip()
+            old_s = (rows[idx].get(COL) or "").strip()
             new_s = f"{p_price:.3f}"
-            if old != new_s:
+            # 5. Outlier ratio guard when old price exists
+            if old_s:
+                try:
+                    old_f = float(old_s)
+                    if old_f > 0 and (p_price < 0.35 * old_f or p_price > 2.8 * old_f):
+                        skipped_outlier += 1
+                        continue
+                except Exception:
+                    pass
+            matched += 1
+            if old_s != new_s:
                 rows[idx][COL] = new_s
                 updated += 1
-                print(f"MATCH {old or 'EMPTY'} -> {new_s} | {en[:35]} == {p_name[:35]}")
+                print(f"STRICT_MATCH {old_s or 'EMPTY'} -> {new_s} | {en[:38]} == {p_name[:38]}")
 
     if updated > 0:
         with open(CSV_PATH, "w", encoding="utf-8", newline="") as f:
@@ -165,7 +201,7 @@ def main():
             w.writeheader()
             w.writerows(rows)
 
-    print(f"HYPERMAX_SUMMARY queries={len(QUERIES)} parsed={len(uniq)} matched={matched} updated={updated}")
+    print(f"HYPERMAX_STRICT_SUMMARY parsed={len(uniq)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
 
 if __name__ == "__main__":
     main()
