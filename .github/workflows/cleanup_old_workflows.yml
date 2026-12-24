@@ -1,0 +1,60 @@
+name: Cleanup Old One-Off Workflows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove completed one-off workflow files (protect all daily/scheduled workflows)
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          wf_dir = ".github/workflows"
+          PROTECT_FILES = {
+              "probe_talabat_bh.yml",
+          }
+
+          kept = []
+          deleted = []
+
+          for fn in sorted(os.listdir(wf_dir)):
+              if not fn.endswith((".yml", ".yaml")):
+                  continue
+              path = os.path.join(wf_dir, fn)
+              txt = open(path, "r", encoding="utf-8", errors="ignore").read()
+
+              # Always protect scheduled/push/PR/daily/cron workflows and explicitly protected files
+              is_core = bool(re.search(r"^\s*(?:schedule|push|pull_request)\s*:", txt, re.M)) or ("cron:" in txt)
+              if fn in PROTECT_FILES or is_core:
+                  kept.append(fn)
+                  print(f"KEEP: {fn}")
+                  continue
+
+              # Delete old one-off manual workflows (including this cleanup file itself)
+              os.remove(path)
+              deleted.append(fn)
+              print(f"DELETE: {fn}")
+
+          print(f"CLEANUP_SUMMARY kept={len(kept)} deleted={len(deleted)}")
+          EOF
+
+      - name: Commit & push clean .github/workflows
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          if [ -n "$(git status --porcelain .github/workflows)" ]; then
+            git add -A .github/workflows
+            git commit -m "chore: clean up completed one-off workflows (keep all scheduled/daily)"
+            git push
+          else
+            echo "No workflow files removed"
+          fi
