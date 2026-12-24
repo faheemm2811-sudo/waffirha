@@ -1451,6 +1451,116 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-14-5g-128gb-blue/p/100322175"
       },
       "img": "https://media.extra.com/s/aurora/100322175_800/Apple-iPhone-14%2C-5G%2C-128GB%2C-Blue?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "apple-airpods-max-2",
+      "brand": "Apple",
+      "cat": "audio",
+      "model": "MHWP4ZE/A",
+      "titleAr": "سماعة أبل إيربودز ماكس 2 (USB-C)",
+      "titleEn": "Apple AirPods Max 2 Over-Ear Headphones (USB-C)",
+      "specs": "Over-Ear · H2 Chip · ANC · Spatial Audio · USB-C · 20h Battery",
+      "extra": {
+        "price": 228.99,
+        "was": 237.99,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/apple-airpods-max-2-over-ear-headphone-purple/p/100383299"
+      },
+      "sharaf": {
+        "price": 231.55,
+        "was": 269.99,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/airpods-max-2-blue/"
+      },
+      "img": "https://media.extra.com/s/aurora/100383299_800/Apple-Airpods-Max-2-Over-Ear-Headphone%2C-Purple?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "samsung-galaxy-buds-fe",
+      "brand": "Samsung",
+      "cat": "audio",
+      "model": "SM-R400",
+      "titleAr": "سماعة سامسونج جالكسي بودز FE اللاسلكية",
+      "titleEn": "Samsung Galaxy Buds FE True Wireless Earbuds",
+      "specs": "In-Ear TWS · ANC · 6 Mics · Bluetooth 5.2 · Up to 30h Battery",
+      "extra": {
+        "price": 26.9,
+        "was": 39.9,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/samsung-galaxy-buds-fe-black-/p/100351801"
+      },
+      "sharaf": {
+        "price": 39.991,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://bahrain.sharafdg.com/product/samsung-sm-r400nzwamea-buds-fe-graphite/"
+      },
+      "img": "https://media.extra.com/s/aurora/100351801_800/Samsung-Galaxy-Buds-FE%2C-Black-?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "apple-watch-s10-46-gps",
+      "brand": "Apple",
+      "cat": "watch",
+      "model": "Watch Series 10 46mm GPS",
+      "titleAr": "ساعة أبل سيريز 10 مقاس 46 مم (GPS)",
+      "titleEn": "Apple Watch Series 10 GPS (46mm Aluminium)",
+      "specs": "46mm Aluminium · S10 SiP · Always-On LTPO3 OLED · GPS · 18h Battery",
+      "sharaf": {
+        "price": 196.988,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/apple-watch-series-10-gps-46mm-jet-black-aluminum-case-with-ink-sport-loop/"
+      },
+      "lulu": {
+        "price": 196.99,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-series-10-gps-46mm-silver-aluminium-case-with-denim-sport-band/p/2348230/"
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212078/9f4e0779-5691-4db1-8a3c-c78a4f124a45.jpg"
+    },
+    {
+      "id": "apple-watch-ultra-2-49",
+      "brand": "Apple",
+      "cat": "watch",
+      "model": "Watch Ultra 2 49mm GPS+Cell",
+      "titleAr": "ساعة أبل ألترا 2 مقاس 49 مم (GPS + خلوي)",
+      "titleEn": "Apple Watch Ultra 2 GPS+Cellular (49mm Titanium)",
+      "specs": "49mm Titanium · GPS + Cellular · Dual-Frequency GPS · 100m Water Resistant",
+      "extra": {
+        "price": 189.99,
+        "was": 366.99,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/apple-watch-ultra-2-gps-cellular-49mm-black-titanium-case-with-black-ocean-band/p/100378921"
+      },
+      "sharaf": {
+        "price": 361.152,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://bahrain.sharafdg.com/ar/product/apple-watch-ultra-2-gps-cellular-49mm-titanium-case-with-blue-black-trail-loop-m-l/"
+      },
+      "img": "https://media.extra.com/s/aurora/100378921_800/Apple-Watch-Ultra-2-GPS-%2B-Cellular-49MM-Black-Titanium-Case-with-Black-Ocean-Band?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "huawei-watch-gt5-46",
+      "brand": "Huawei",
+      "cat": "watch",
+      "model": "VLI-B19",
+      "titleAr": "ساعة هواوي واتش GT 5 مقاس 46 مم",
+      "titleEn": "Huawei Watch GT 5 Smartwatch (46mm)",
+      "specs": "46mm · 1.43\" AMOLED · 524mAh · Up to 14 Days · 5 ATM / IP69K",
+      "sharaf": {
+        "price": 104.9,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/huawei-watch-gt-5-46mm-black-vli-b19/"
+      },
+      "lulu": {
+        "price": 104.9,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/huawei-watch-gt-5-smartwatch-143-inches-amoled-display-brown/p/2348033/"
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212194/87c52c2b-39db-44d3-a9dc-29ad393512e2.jpg"
     }
   ]
 }
