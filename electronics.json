@@ -1317,6 +1317,28 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/honor-x9c-5g-smartphone-12-gb-ram-256-gb-storage-titanium-black/p/2372797/"
       },
       "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/20/320556/688a18df-d2f6-4c45-a1d2-b8855f65b32b.jpg"
+    },
+    {
+      "id": "macbook-pro-14-m4-512",
+      "brand": "Apple",
+      "cat": "laptop",
+      "model": "MacBook Pro 14 M4 512GB",
+      "titleAr": "آبل ماك بوك برو M4 (14 بوصة · 16GB/512GB)",
+      "titleEn": "Apple MacBook Pro 14-inch M4 (16GB/512GB SSD)",
+      "specs": "14.2\" Liquid Retina XDR · M4 · 16GB RAM · 512GB SSD · 10-Core GPU",
+      "sharaf": {
+        "price": 766.986,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://bahrain.sharafdg.com/ar/product/apple-macbook-pro-14-inch-2024-m4-with-10-core-cpu-16gb-ram-512gb-ssd-10-core-gpu-macos-sequoia-english-arabic-keyboard-space-black-middle-east-version/"
+      },
+      "extra": {
+        "price": 766.99,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-pro-m4-16gb-512gb-ssd-14-2-inch-10-core-gpu-silver/p/100389330"
+      },
+      "img": "https://media.extra.com/s/aurora/100389330_800/APPLE-MacBook-Pro%2C-M4%2C-16GB%2C-512GB-SSD%2C-14-2-inch%2C-10-Core-GPU%2C-Silver?locale=en-GB,en-*,*"
     }
   ]
 }
