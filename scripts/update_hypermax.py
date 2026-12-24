@@ -67,10 +67,18 @@ def extract_sizes(text):
 def raw_words(text):
     return [w for w in re.findall(r"[a-z]{3,}", (text or "").lower()) if w not in STOP]
 
+SUGAR_VARIANTS = {
+    "brown", "dark", "demerara", "muscovado",
+    "icing", "caster", "castor", "organic", "raw", "stevia", "coconut",
+}
+
 def has_conflict(w1, w2):
     s1, s2 = set(w1), set(w2)
     for a, b in CONFLICT_GROUPS:
         if (s1 & a and s2 & b) or (s1 & b and s2 & a):
+            return True
+    if "sugar" in s1 or "sugar" in s2:
+        if (s1 & SUGAR_VARIANTS) != (s2 & SUGAR_VARIANTS):
             return True
     return False
 
@@ -199,7 +207,7 @@ def main():
             w.writeheader()
             w.writerows(rows)
 
-    print(f"HYPERMAX_V95_SUMMARY parsed={len(uniq)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
+    print(f"HYPERMAX_V96_SUMMARY parsed={len(uniq)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
 
 if __name__ == "__main__":
     main()
