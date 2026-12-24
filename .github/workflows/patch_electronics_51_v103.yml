@@ -1,0 +1,190 @@
+name: Expand Electronics 51 v10.3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-51:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Add 6 verified exact-SKU devices (45->51) & fetch real photos
+        run: |
+          python3 - << 'PY'
+          import json, os, re
+          from curl_cffi import requests as c_requests
+
+          E_PATH = "electronics.json"
+          with open(E_PATH, "r", encoding="utf-8") as f:
+              raw = json.load(f)
+
+          wrap_key = None
+          if isinstance(raw, list):
+              items = raw
+          else:
+              wrap_key = next((k for k in ("devices", "items", "products") if isinstance(raw.get(k), list)), None)
+              items = raw[wrap_key]
+
+          NEW_DEVICES = [
+              {
+                  "id": "samsung-galaxy-watch-ultra-47",
+                  "brand": "Samsung",
+                  "cat": "watch",
+                  "model": "SM-L705",
+                  "titleAr": "ساعة سامسونج جالاكسي ووتش ألترا (47mm · LTE)",
+                  "titleEn": "Samsung Galaxy Watch Ultra (47mm LTE)",
+                  "specs": "47mm Titanium · 1.5\" AMOLED · LTE · 590mAh · 10ATM",
+                  "extra": {"price": 264.900, "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/samsung-galaxy-watch-ultra-47mm-titanium-grey/p/100374735"},
+                  "sharaf": {"price": 264.900, "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-watch-ultra-2025-lte-47mm-titanium-blue-middle-east-version/"},
+              },
+              {
+                  "id": "samsung-tab-a9-plus-64-wifi",
+                  "brand": "Samsung",
+                  "cat": "tablet",
+                  "model": "SM-X210",
+                  "titleAr": "سامسونج جالاكسي تاب A9+ (واي فاي · 64GB)",
+                  "titleEn": "Samsung Galaxy Tab A9+ Wi-Fi (64GB)",
+                  "specs": "11\" WUXGA · 4GB RAM · 64GB · Wi-Fi Only · 7040mAh",
+                  "extra": {"price": 93.000, "was": 95.000, "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/android/samsung-galaxy-tab-a9-wifi-11-inch-64gb-grey/p/100351955"},
+                  "sharaf": {"price": 95.000, "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-tab-a9-sm-x210nzsamea-tablet-wi-fi-64gb-4gb-11inch-mystic-silver/"},
+              },
+              {
+                  "id": "macbook-air-m4-15-256",
+                  "brand": "Apple",
+                  "cat": "laptop",
+                  "model": "MW1L3AB/A",
+                  "titleAr": "آبل ماك بوك إير M4 (15 بوصة · 256GB)",
+                  "titleEn": "Apple MacBook Air M4 15-inch (16GB/256GB)",
+                  "specs": "15.3\" Liquid Retina · M4 · 16GB RAM · 256GB SSD · 10-Core GPU",
+                  "extra": {"price": 554.990, "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m4-16gb-256gb-ssd-15-inch-10-core-gpu-midnight/p/100396484"},
+                  "sharaf": {"price": 554.994, "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m4-15-inch-2025-10-core-cpu-16gb-ram-256gb-ssd-10-core-gpu-macos-sequoia-english-arabic-keyboard-sky-blue-middle-east-version/"},
+              },
+              {
+                  "id": "ipad-air-13-m4-128-wifi",
+                  "brand": "Apple",
+                  "cat": "tablet",
+                  "model": "iPad Air 13 M4 Wi-Fi",
+                  "titleAr": "آيباد إير 13 بوصة M4 (واي فاي · 128GB)",
+                  "titleEn": "Apple iPad Air 13-inch M4 Wi-Fi (128GB)",
+                  "specs": "13\" Liquid Retina · M4 Chip · 128GB · Wi-Fi · USB-C",
+                  "sharaf": {"price": 419.900, "was": 444.990, "url": "https://bahrain.sharafdg.com/ipad-air-m4/"},
+                  "extra": {"price": 429.990, "was": 444.990, "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-air-13-m4-wifi-128gb-blue/p/100506636"},
+              },
+              {
+                  "id": "samsung-s25-ultra-256",
+                  "brand": "Samsung",
+                  "cat": "phone",
+                  "model": "SM-S938B",
+                  "titleAr": "سامسونج جالاكسي S25 ألترا (256GB)",
+                  "titleEn": "Samsung Galaxy S25 Ultra 5G (256GB)",
+                  "specs": "6.9\" AMOLED · Snapdragon 8 Elite · 12GB/256GB · 200MP",
+                  "sharaf": {"price": 324.990, "was": 552.000, "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-s25-ultra-5g-256gb-12gb-ram-titanium-black-ai-smartphone-middle-east-version/"},
+                  "extra": {"price": 329.000, "was": 552.000, "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s25-ultra-5g-256-gb-titanium-black/p/100392607"},
+                  "lulu": {"price": 470.500, "outOfStock": True, "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25-ultra-ai-5g-smartphone-12gb-ram-256gb-storage/p/2421045/"},
+              },
+              {
+                  "id": "iphone-17-pro-max-256",
+                  "brand": "Apple",
+                  "cat": "phone",
+                  "model": "iPhone 17 Pro Max 256GB",
+                  "titleAr": "آيفون 17 برو ماكس (256GB)",
+                  "titleEn": "Apple iPhone 17 Pro Max (256GB)",
+                  "specs": "6.9\" OLED 120Hz · A19 Pro · 48MP Triple · 256GB · 5G",
+                  "lulu": {"price": 464.900, "was": 579.990, "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-17-pro-max-5g-smartphone-256-gb-storage-silver/p/2565679/"},
+                  "extra": {"price": 473.990, "was": 579.990, "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-max-5g-6-9-inch-256gb-deep-blue/p/100462499"},
+              },
+          ]
+
+          def is_good_img(u):
+              if not u or not u.startswith("http"):
+                  return False
+              low = u.lower()
+              return not any(b in low for b in ("logo", "favicon", "placeholder", "default", "sprite", "svg"))
+
+          def fetch_og_img(urls):
+              headers = {"Accept-Language": "en-US,en;q=0.9"}
+              for url in urls:
+                  try:
+                      r = c_requests.get(url, impersonate="chrome", timeout=15, headers=headers)
+                      if r.status_code != 200:
+                          continue
+                      html = r.text
+                      for pat in (
+                          r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                          r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                          r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+                      ):
+                          m = re.search(pat, html, re.I)
+                          if m and is_good_img(m.group(1)):
+                              return m.group(1).strip()
+                  except Exception:
+                      continue
+              return ""
+
+          existing_ids = {str(x.get("id")) for x in items}
+          added = 0
+          img_found = 0
+          img_missed = 0
+          for d in NEW_DEVICES:
+              if d["id"] in existing_ids:
+                  print(f"SKIP_EXISTS {d['id']}")
+                  continue
+              ordered_urls = [d[k]["url"] for k in ("extra", "lulu", "sharaf") if k in d]
+              img_url = fetch_og_img(ordered_urls)
+              if img_url:
+                  d["img"] = img_url
+                  img_found += 1
+                  print(f"IMG_OK {d['id']} -> {img_url[:80]}")
+              else:
+                  img_missed += 1
+                  print(f"IMG_MISS {d['id']}")
+              items.append(d)
+              existing_ids.add(d["id"])
+              added += 1
+
+          if wrap_key is not None:
+              raw[wrap_key] = items
+          with open(E_PATH, "w", encoding="utf-8") as f:
+              json.dump(raw, f, ensure_ascii=False, indent=2)
+
+          bumped = "unchanged"
+          if os.path.exists("sw.js") and added > 0:
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  new_v = int(m.group(1)) + 1
+                  sw = re.sub(r"waffirha-v\d+", f"waffirha-v{new_v}", sw)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  bumped = f"waffirha-v{new_v}"
+
+          print(f"SW_BUMP: {bumped}")
+          print(f"SUMMARY total={len(items)} added={added} img_found={img_found} img_missed={img_missed}")
+          PY
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "feat(electronics): expand to 51 verified devices with real photos (v10.3)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
