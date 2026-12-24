@@ -1,0 +1,222 @@
+name: Expand Electronics 58 v10.5
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-58:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Add 4 verified exact-SKU devices (54->58) & fetch real photos
+        run: |
+          python3 - << 'PY'
+          import json, os, re
+          from curl_cffi import requests as c_requests
+
+          E_PATH = "electronics.json"
+          with open(E_PATH, "r", encoding="utf-8") as f:
+              raw = json.load(f)
+
+          wrap_key = None
+          if isinstance(raw, list):
+              items = raw
+          else:
+              wrap_key = next((k for k in ("devices", "items", "products") if isinstance(raw.get(k), list)), None)
+              items = raw[wrap_key]
+
+          NEW_DEVICES = [
+              {
+                  "id": "apple-airpods-4-anc",
+                  "brand": "Apple",
+                  "cat": "audio",
+                  "model": "MXP93ZE/A",
+                  "titleAr": "سماعة آبل AirPods 4 (إلغاء الضوضاء)",
+                  "titleEn": "Apple AirPods 4 with Active Noise Cancellation",
+                  "specs": "H2 Chip · ANC · Adaptive Audio · IP54 · USB-C Case · BT 5.3",
+                  "lulu": {
+                      "price": 64.990,
+                      "was": 79.990,
+                      "outOfStock": False,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/airpods-4-with-active-noise-cancellation/p/2347723/"
+                  },
+                  "extra": {
+                      "price": 68.990,
+                      "was": 84.990,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-4-with-active-noise-cancellation-white/p/100365128"
+                  },
+                  "sharaf": {
+                      "price": 84.986,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/product/apple-airpods-4-with-active-noise-cancellation/"
+                  },
+              },
+              {
+                  "id": "ipad-11-a16-128-wifi",
+                  "brand": "Apple",
+                  "cat": "tablet",
+                  "model": "MD3Y4AB/A",
+                  "titleAr": "آيباد 11 بوصة A16 (واي فاي · 128GB)",
+                  "titleEn": "Apple iPad 11-inch A16 Wi-Fi (128GB)",
+                  "specs": "11\" Liquid Retina · A16 Chip · 128GB · Wi-Fi 6 · USB-C",
+                  "sharaf": {
+                      "price": 188.500,
+                      "was": 219.990,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/product/11-inch-ipad-a16-2025-wi-fi-128gb-silver-middle-east-version-with-facetime/"
+                  },
+                  "extra": {
+                      "price": 188.990,
+                      "was": 219.990,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-11th-gen-wi-fi-11-inch-128gb-blue/p/100396409"
+                  },
+              },
+              {
+                  "id": "ps5-dualsense-white",
+                  "brand": "Sony",
+                  "cat": "gaming",
+                  "model": "DualSense White",
+                  "titleAr": "يد تحكم سوني DualSense لاسلكية (PS5 · أبيض)",
+                  "titleEn": "Sony PS5 DualSense Wireless Controller (White)",
+                  "specs": "Haptic Feedback · Adaptive Triggers · USB-C · Built-in Mic · BT 5.0",
+                  "sharaf": {
+                      "price": 36.000,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/sony-playstation-5-dualsense-wireless-controller/"
+                  },
+                  "lulu": {
+                      "price": 37.990,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/sony-ps5-dualsense-wireless-controller-white/p/2639432/"
+                  },
+                  "jarir": {
+                      "price": None,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://www.jarir.com/bh-en/sony-gaming-controller-594221.html"
+                  },
+              },
+              {
+                  "id": "macbook-pro-14-m4-512",
+                  "brand": "Apple",
+                  "cat": "laptop",
+                  "model": "MacBook Pro 14 M4 512GB",
+                  "titleAr": "آبل ماك بوك برو M4 (14 بوصة · 16GB/512GB)",
+                  "titleEn": "Apple MacBook Pro 14-inch M4 (16GB/512GB SSD)",
+                  "specs": "14.2\" Liquid Retina XDR · M4 · 16GB RAM · 512GB SSD · 10-Core GPU",
+                  "sharaf": {
+                      "price": 766.986,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://bahrain.sharafdg.com/ar/product/apple-macbook-pro-14-inch-2024-m4-with-10-core-cpu-16gb-ram-512gb-ssd-10-core-gpu-macos-sequoia-english-arabic-keyboard-space-black-middle-east-version/"
+                  },
+                  "extra": {
+                      "price": 766.990,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-pro-m4-16gb-512gb-ssd-14-2-inch-10-core-gpu-silver/p/100389330"
+                  },
+              },
+          ]
+
+          def is_good_img(u):
+              if not u or not u.startswith("http"):
+                  return False
+              low = u.lower()
+              return not any(b in low for b in ("logo", "favicon", "placeholder", "default", "sprite", "svg"))
+
+          def fetch_og_img(urls):
+              headers = {"Accept-Language": "en-US,en;q=0.9"}
+              for url in urls:
+                  try:
+                      r = c_requests.get(url, impersonate="chrome", timeout=15, headers=headers)
+                      if r.status_code != 200:
+                          continue
+                      html = r.text
+                      for pat in (
+                          r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                          r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                          r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+                      ):
+                          m = re.search(pat, html, re.I)
+                          if m and is_good_img(m.group(1)):
+                              return m.group(1).strip()
+                  except Exception:
+                      continue
+              return ""
+
+          existing_ids = {str(x.get("id")) for x in items}
+          added = 0
+          img_found = 0
+          img_missed = 0
+          for d in NEW_DEVICES:
+              if d["id"] in existing_ids:
+                  print(f"SKIP_EXISTS {d['id']}")
+                  continue
+              ordered_urls = [d[k]["url"] for k in ("extra", "lulu", "sharaf", "jarir") if k in d]
+              img_url = fetch_og_img(ordered_urls)
+              if img_url:
+                  d["img"] = img_url
+                  img_found += 1
+                  print(f"IMG_OK {d['id']} -> {img_url[:80]}")
+              else:
+                  img_missed += 1
+                  print(f"IMG_MISS {d['id']}")
+              items.append(d)
+              existing_ids.add(d["id"])
+              added += 1
+
+          if wrap_key is not None:
+              raw[wrap_key] = items
+          with open(E_PATH, "w", encoding="utf-8") as f:
+              json.dump(raw, f, ensure_ascii=False, indent=2)
+
+          bumped = "unchanged"
+          if os.path.exists("sw.js") and added > 0:
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  new_v = int(m.group(1)) + 1
+                  sw = re.sub(r"waffirha-v\d+", f"waffirha-v{new_v}", sw)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  bumped = f"waffirha-v{new_v}"
+
+          print(f"SW_BUMP: {bumped}")
+          print(f"SUMMARY total={len(items)} added={added} img_found={img_found} img_missed={img_missed}")
+          PY
+
+      - name: Verify all 11 Jarir Bahrain direct URLs live
+        run: python3 scripts/update_jarir.py
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "feat(electronics): expand to 58 verified exact-SKU devices with real photos (v10.5)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
