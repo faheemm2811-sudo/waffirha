@@ -1,0 +1,87 @@
+name: Probe Alosra GraphQL & AlJazira v1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Probe Alosra GraphQL & Al Jazira sitemap (read-only)
+        run: |
+          python3 - << 'PY'
+          import json, re
+          from curl_cffi import requests as c_requests
+
+          H = {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "Accept-Language": "en-US,en;q=0.9",
+          }
+
+          print("=== ALOSRA_GRAPHQL ===")
+          q = """
+          {
+            products(search: "milk", pageSize: 5) {
+              total_count
+              items {
+                sku
+                name
+                price_range {
+                  minimum_price {
+                    final_price { value currency }
+                  }
+                }
+              }
+            }
+          }
+          """
+          try:
+              r = c_requests.post(
+                  "https://www.alosraonline.com/graphql",
+                  json={"query": q},
+                  headers=H,
+                  impersonate="chrome",
+                  timeout=20,
+              )
+              print(f"STATUS={r.status_code} LEN={len(r.text or '')}")
+              try:
+                  d = r.json()
+                  p = (d.get("data") or {}).get("products") or {}
+                  print(f"TOTAL_COUNT={p.get('total_count')}")
+                  for it in (p.get("items") or [])[:5]:
+                      fp = (((it.get("price_range") or {}).get("minimum_price") or {}).get("final_price") or {})
+                      print(f"  {it.get('sku')} | {it.get('name')} | {fp.get('value')} {fp.get('currency')}")
+                  if d.get("errors"):
+                      print(f"  ERRORS={str(d.get('errors'))[:200]}")
+              except Exception:
+                  print(f"  BODY={(r.text or '')[:220]}")
+          except Exception as e:
+              print(f"  ERR={type(e).__name__}: {str(e)[:120]}")
+
+          print("=== ALJAZIRA_SITEMAP ===")
+          try:
+              sr = c_requests.get(
+                  "https://www.aljazirasupermarkets.com/sitemap.xml",
+                  impersonate="chrome",
+                  timeout=20,
+                  headers={"Accept-Language": "en-US,en;q=0.9"},
+              )
+              locs = re.findall(r"<loc>(.*?)</loc>", sr.text or "")
+              print(f"STATUS={sr.status_code} LEN={len(sr.text or '')} LOCS={len(locs)}")
+              for l in locs[:6]:
+                  print(f"  LOC={l}")
+          except Exception as e:
+              print(f"  ERR={type(e).__name__}: {str(e)[:120]}")
+          PY
