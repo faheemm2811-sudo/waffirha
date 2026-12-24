@@ -1,0 +1,90 @@
+name: Patch Grocery Stores v8.9.6
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-stores:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Add verified D4D/ClicFlyer links & bump MEGAMART_PAGES (3->10)
+        run: |
+          python3 - << 'PY'
+          import ast, re
+
+          PATH = "scripts/update_prices.py"
+          with open(PATH, "r", encoding="utf-8") as f:
+              src = f.read()
+
+          orig = src
+
+          # 1. Bump MEGAMART_PAGES = 3 -> 10
+          new_src, n_mega = re.subn(r"MEGAMART_PAGES\s*=\s*3\b", "MEGAMART_PAGES = 10", src)
+          src = new_src
+          print(f"MEGAMART_PAGES_BUMPED={n_mega}")
+
+          # 2. Add missing verified flyer URLs for NEW_STORES right after jawad-super-markets-12 entry
+          NEW_ENTRIES = [
+              ("أسواق المنتزه", "https://d4donline.com/en/bahrain/bahrain/offers/al-muntazah-market-640/products"),
+              ("أنصار جاليري", "https://d4donline.com/en/bahrain/bahrain/offers/ansar-gallery-27/products"),
+              ("أنصار جاليري", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/ansar-gallery-1087"),
+              ("داي تو داي", "https://d4donline.com/en/bahrain/bahrain/offers/day-to-day-department-store-620"),
+          ]
+
+          to_add = [(st, url) for st, url in NEW_ENTRIES if url not in src]
+          added = 0
+          if to_add:
+              # Locate the exact tuple line containing jawad-super-markets-12
+              m = re.search(r'^([ \t]*)\("سوبرماركت جواد",\s*"https://d4donline\.com/en/bahrain/bahrain/offers/jawad-super-markets-12"\),?[ \t]*$', src, re.M)
+              if m:
+                  indent = m.group(1)
+                  # Ensure trailing comma on anchor line
+                  anchor_line = m.group(0)
+                  if not anchor_line.rstrip().endswith(","):
+                      anchor_line = anchor_line.rstrip() + ","
+                  add_lines = [f'{indent}("{st}", "{url}"),' for st, url in to_add]
+                  replacement = anchor_line + "\n" + "\n".join(add_lines)
+                  src = src[:m.start()] + replacement + src[m.end():]
+                  added = len(to_add)
+                  for st, url in to_add:
+                      print(f"ADDED {st} -> {url}")
+              else:
+                  print("ANCHOR_NOT_FOUND jawad-super-markets-12 (skipping URL insert)")
+          else:
+              print("ALL_URLS_ALREADY_PRESENT")
+
+          # 3. Validate Python syntax strictly before saving
+          ast.parse(src)
+          print("AST_OK")
+
+          if src != orig:
+              with open(PATH, "w", encoding="utf-8") as f:
+                  f.write(src)
+              print(f"SAVED changed=True added_urls={added} mega_bumped={n_mega}")
+          else:
+              print("SAVED changed=False")
+          PY
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain scripts/update_prices.py)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add scripts/update_prices.py
+            git commit -m "feat(grocery): add verified D4D/ClicFlyer links for quiet NEW_STORES & bump MEGAMART_PAGES to 10 (v8.9.6)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
