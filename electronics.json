@@ -1297,6 +1297,160 @@
         "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-pro-m4-16gb-512gb-ssd-14-2-inch-10-core-gpu-silver/p/100389330"
       },
       "img": "https://media.extra.com/s/aurora/100389330_800/APPLE-MacBook-Pro%2C-M4%2C-16GB%2C-512GB-SSD%2C-14-2-inch%2C-10-Core-GPU%2C-Silver?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "nintendo-switch-2-256",
+      "brand": "Nintendo",
+      "cat": "gaming",
+      "model": "HWNS2STA-2025",
+      "titleAr": "جهاز نينتندو سويتش 2 (256GB)",
+      "titleEn": "Nintendo Switch 2 Console (256GB)",
+      "specs": "7.9\" 1080p HDR 120Hz LCD · 256GB · 4K Docked · Joy-Con 2 · Wi-Fi 6",
+      "sharaf": {
+        "price": 209.89,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/nintendo-switch-2-gaming-console-256gb-black-hwns2sta-2025/"
+      },
+      "extra": {
+        "price": 209.99,
+        "was": 229.99,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/electronic-games/device/nintendo/nintendo-switch-2-light-blue-and-light-red/p/100401420"
+      },
+      "img": "https://media.extra.com/s/aurora/100401420_800/Nintendo-Switch-2%2C-Light-Blue-and-Light-Red?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "macbook-air-m5-13-512",
+      "brand": "Apple",
+      "cat": "laptop",
+      "model": "MacBook Air M5 13\" (512GB)",
+      "titleAr": "ماك بوك إير M5 مقاس 13 بوصة (16GB / 512GB · فضي)",
+      "titleEn": "Apple MacBook Air M5 13\" (16GB/512GB Silver)",
+      "specs": "13.6\" Liquid Retina · Apple M5 · 16GB RAM · 512GB SSD · 8-Core GPU · Wi-Fi 7",
+      "sharaf": {
+        "price": 547.9,
+        "was": 609.99,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m5-13-inch-2026-10-core-cpu-16gb-ram-512gb-ssd-8%E2%80%91core-gpu-macos-tahoe-english-arabic-keyboard-silver-middle-east-version/"
+      },
+      "extra": {
+        "price": 609.99,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m5-16gb-512gb-ssd-13-inch-ips-8-core-gpu-silver/p/100506782"
+      },
+      "img": "https://media.extra.com/s/aurora/100506782_800/APPLE-MacBook-Air%2C-M5%2C-16GB%2C-512GB-SSD%2C-13-Inch-IPS%2C-8-Core-GPU%2C-Silver?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "macbook-air-m5-15-512",
+      "brand": "Apple",
+      "cat": "laptop",
+      "model": "MacBook Air M5 15\" (512GB)",
+      "titleAr": "ماك بوك إير M5 مقاس 15 بوصة (16GB / 512GB)",
+      "titleEn": "Apple MacBook Air M5 15\" (16GB/512GB)",
+      "specs": "15.3\" Liquid Retina · Apple M5 · 16GB RAM · 512GB SSD · 10-Core GPU · Wi-Fi 7",
+      "extra": {
+        "price": 639.99,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m5-16gb-512gb-ssd-15-inch-ips-10-core-gpu-midnight/p/100506834"
+      },
+      "sharaf": {
+        "price": 649.9,
+        "was": 698.99,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m5-15-inch-2026-10-core-cpu-16gb-ram-512gb-ssd-10%E2%80%91core-gpu-macos-tahoe-english-arabic-keyboard-silver-middle-east-version/"
+      },
+      "img": "https://media.extra.com/s/aurora/100506834_800/APPLE-MacBook-Air%2C-M5%2C-16GB%2C-512GB-SSD%2C-15-Inch-IPS%2C-10-Core-GPU%2C-Midnight?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "ipad-air-13-m3-128-wifi",
+      "brand": "Apple",
+      "cat": "tablet",
+      "model": "iPad Air 13\" M3 (128GB Wi-Fi)",
+      "titleAr": "آيباد إير M3 مقاس 13 بوصة (واي فاي · 128GB · أزرق)",
+      "titleEn": "Apple iPad Air 13\" M3 Wi-Fi (128GB Blue)",
+      "specs": "13\" Liquid Retina · Apple M3 · 128GB · Wi-Fi Only · 12MP Cameras",
+      "extra": {
+        "price": 309.99,
+        "was": 366.99,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-air-m3-gen-2025-wi-fi-13-inch-128gb-blue/p/100396424"
+      },
+      "sharaf": {
+        "price": 366.993,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/product/13-inch-ipad-air-m3-2025-wi-fi-128gb-blue-middle-east-version-with-facetime/"
+      },
+      "img": "https://media.extra.com/s/aurora/100396424_800/APPLE-IPAD-AIR-M3-GEN-2025%2C-Wi-Fi%2C-13-INCH%2C-128GB%2C-Blue?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "sony-wh-1000xm6-black",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "WH-1000XM6/B",
+      "titleAr": "سماعة سوني WH-1000XM6 اللاسلكية (أسود)",
+      "titleEn": "Sony WH-1000XM6 Wireless Noise-Cancelling Headphones (Black)",
+      "specs": "Over-Ear · QN3 ANC · 30h Battery · LDAC · Bluetooth 5.3 · Foldable",
+      "extra": {
+        "price": 169.9,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-noise-cancellation-black/p/100449373"
+      },
+      "sharaf": {
+        "price": 169.901,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/sony-wireless-over-ear-headphone-black-wh1000xm6-b/"
+      },
+      "img": "https://media.extra.com/s/aurora/100449373_800/Sony-Wireless-Headphones%2C-Noise-Cancellation%2C-Black?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "sony-wh-ch720n-blue",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "WH-CH720N/L",
+      "titleAr": "سماعة سوني WH-CH720N اللاسلكية (أزرق)",
+      "titleEn": "Sony WH-CH720N Wireless Noise-Cancelling Headphones (Blue)",
+      "specs": "Over-Ear · V1 ANC · 35h/50h Battery · Bluetooth 5.2 · 192g",
+      "extra": {
+        "price": 36.9,
+        "was": 49.9,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-bluetooth-blue/p/100334493"
+      },
+      "sharaf": {
+        "price": 36.9,
+        "was": 49.9,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/sony-whch720n-wireless-over-ear-headphone-blue/"
+      },
+      "img": "https://media.extra.com/s/aurora/100334493_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "iphone-14-128",
+      "brand": "Apple",
+      "cat": "phone",
+      "model": "iPhone 14 128GB",
+      "titleAr": "آيفون 14 (128GB · 5G)",
+      "titleEn": "Apple iPhone 14 5G (128GB)",
+      "specs": "6.1\" Super Retina XDR · A15 Bionic · 128GB · Dual 12MP · 5G",
+      "sharaf": {
+        "price": 391.596,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/apple-iphone-14-128gb-midnight-middle-east-version/"
+      },
+      "extra": {
+        "price": 391.6,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-14-5g-128gb-blue/p/100322175"
+      },
+      "img": "https://media.extra.com/s/aurora/100322175_800/Apple-iPhone-14%2C-5G%2C-128GB%2C-Blue?locale=en-GB,en-*,*"
     }
   ]
 }
