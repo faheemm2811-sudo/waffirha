@@ -1,0 +1,243 @@
+name: Expand Electronics 54 v10.4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-54:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Add 5 verified exact-SKU devices (49->54) & fetch real photos
+        run: |
+          python3 - << 'PY'
+          import json, os, re
+          from curl_cffi import requests as c_requests
+
+          E_PATH = "electronics.json"
+          with open(E_PATH, "r", encoding="utf-8") as f:
+              raw = json.load(f)
+
+          wrap_key = None
+          if isinstance(raw, list):
+              items = raw
+          else:
+              wrap_key = next((k for k in ("devices", "items", "products") if isinstance(raw.get(k), list)), None)
+              items = raw[wrap_key]
+
+          NEW_DEVICES = [
+              {
+                  "id": "sony-wh-1000xm5-black",
+                  "brand": "Sony",
+                  "cat": "audio",
+                  "model": "WH-1000XM5/B",
+                  "titleAr": "سماعة سوني WH-1000XM5 اللاسلكية (أسود)",
+                  "titleEn": "Sony WH-1000XM5 Wireless Noise-Cancelling Headphones (Black)",
+                  "specs": "Over-Ear · ANC · 30h Battery · LDAC · Bluetooth 5.2 · 250g",
+                  "sharaf": {
+                      "price": 89.990,
+                      "was": 180.000,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/sony-wh1000xm5-b-true-wireless-over-ear-headphone-black/"
+                  },
+                  "extra": {
+                      "price": 119.900,
+                      "was": 180.000,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-over-ear-noise-cancelling-headphones-black/p/100314591"
+                  },
+              },
+              {
+                  "id": "apple-watch-s10-42-gps",
+                  "brand": "Apple",
+                  "cat": "watch",
+                  "model": "MWWE3QA/A",
+                  "titleAr": "ساعة آبل Series 10 (GPS · 42 مم · أسود)",
+                  "titleEn": "Apple Watch Series 10 GPS 42mm Jet Black",
+                  "specs": "42mm Aluminium · S10 SiP · Always-On OLED · 50m Water Resist · GPS",
+                  "lulu": {
+                      "price": 109.990,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-series-10-gps-42-mm-jet-black-aluminium-case-with-black-sport/p/2348172/"
+                  },
+                  "sharaf": {
+                      "price": 182.985,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://bahrain.sharafdg.com/product/apple-watch-series-10-gps-42mm-jet-black-aluminum-case-with-black-sport-band-s-m/"
+                  },
+                  "jarir": {
+                      "price": None,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://www.jarir.com/bh-en/apple-watch-series-10-42-smartwatch-642577.html"
+                  },
+              },
+              {
+                  "id": "ps-portal-white",
+                  "brand": "Sony",
+                  "cat": "gaming",
+                  "model": "CFI-PS-PPO",
+                  "titleAr": "جهاز سوني بلايستيشن بورتال (أبيض · 8 بوصة)",
+                  "titleEn": "Sony PlayStation Portal Remote Player (White)",
+                  "specs": "8\" Full HD 1080p LCD · 60fps · DualSense Haptics · PS5 Wi-Fi",
+                  "jarir": {
+                      "price": 105.990,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://www.jarir.com/bh-en/sony-playstation-p-player-other-gaming-accessories-629653.html"
+                  },
+                  "sharaf": {
+                      "price": 109.800,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/product/sony-playstation-portal-remote-player-for-ps5-console/"
+                  },
+                  "lulu": {
+                      "price": 110.990,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-portal-remote-player-for-ps5-console-cfipsppo/p/2236026/"
+                  },
+              },
+              {
+                  "id": "ipad-mini-7-128-wifi",
+                  "brand": "Apple",
+                  "cat": "tablet",
+                  "model": "MXN73AB/A",
+                  "titleAr": "آيباد ميني A17 Pro (واي فاي · 128GB)",
+                  "titleEn": "Apple iPad mini (A17 Pro) 8.3\" Wi-Fi (128GB)",
+                  "specs": "8.3\" Liquid Retina · A17 Pro · 128GB · Wi-Fi 6E · USB-C",
+                  "extra": {
+                      "price": 269.990,
+                      "was": 274.990,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-mini-7-gen-wi-fi-8-3-inch-128gb-space-grey/p/100347381"
+                  },
+                  "sharaf": {
+                      "price": 274.990,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://bahrain.sharafdg.com/product/ipad-mini-2024-wi-fi-128gb-blue-middle-east-version-with-facetime/"
+                  },
+              },
+              {
+                  "id": "honor-x9c-5g-256",
+                  "brand": "Honor",
+                  "cat": "phone",
+                  "model": "BRP-NX1",
+                  "titleAr": "هاتف هونر X9c 5G (12GB / 256GB · أسود)",
+                  "titleEn": "Honor X9c 5G (12GB/256GB Titanium Black)",
+                  "specs": "6.78\" AMOLED · Snapdragon 6 Gen 1 · 108MP OIS · 6600mAh · 5G",
+                  "sharaf": {
+                      "price": 139.900,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://bahrain.sharafdg.com/product/honor-x9c-256gb-titanium-black-5g-smartphone/"
+                  },
+                  "lulu": {
+                      "price": 139.900,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/honor-x9c-5g-smartphone-12-gb-ram-256-gb-storage-titanium-black/p/2372797/"
+                  },
+              },
+          ]
+
+          def is_good_img(u):
+              if not u or not u.startswith("http"):
+                  return False
+              low = u.lower()
+              return not any(b in low for b in ("logo", "favicon", "placeholder", "default", "sprite", "svg"))
+
+          def fetch_og_img(urls):
+              headers = {"Accept-Language": "en-US,en;q=0.9"}
+              for url in urls:
+                  try:
+                      r = c_requests.get(url, impersonate="chrome", timeout=15, headers=headers)
+                      if r.status_code != 200:
+                          continue
+                      html = r.text
+                      for pat in (
+                          r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                          r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                          r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+                      ):
+                          m = re.search(pat, html, re.I)
+                          if m and is_good_img(m.group(1)):
+                              return m.group(1).strip()
+                  except Exception:
+                      continue
+              return ""
+
+          existing_ids = {str(x.get("id")) for x in items}
+          added = 0
+          img_found = 0
+          img_missed = 0
+          for d in NEW_DEVICES:
+              if d["id"] in existing_ids:
+                  print(f"SKIP_EXISTS {d['id']}")
+                  continue
+              ordered_urls = [d[k]["url"] for k in ("extra", "lulu", "sharaf", "jarir") if k in d]
+              img_url = fetch_og_img(ordered_urls)
+              if img_url:
+                  d["img"] = img_url
+                  img_found += 1
+                  print(f"IMG_OK {d['id']} -> {img_url[:80]}")
+              else:
+                  img_missed += 1
+                  print(f"IMG_MISS {d['id']}")
+              items.append(d)
+              existing_ids.add(d["id"])
+              added += 1
+
+          if wrap_key is not None:
+              raw[wrap_key] = items
+          with open(E_PATH, "w", encoding="utf-8") as f:
+              json.dump(raw, f, ensure_ascii=False, indent=2)
+
+          bumped = "unchanged"
+          if os.path.exists("sw.js") and added > 0:
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  new_v = int(m.group(1)) + 1
+                  sw = re.sub(r"waffirha-v\d+", f"waffirha-v{new_v}", sw)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  bumped = f"waffirha-v{new_v}"
+
+          print(f"SW_BUMP: {bumped}")
+          print(f"SUMMARY total={len(items)} added={added} img_found={img_found} img_missed={img_missed}")
+          PY
+
+      - name: Verify all 10 Jarir Bahrain direct URLs live
+        run: python3 scripts/update_jarir.py
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "feat(electronics): expand to 54 verified exact-SKU devices with real photos (v10.4)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
