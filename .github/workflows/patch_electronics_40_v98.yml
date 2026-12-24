@@ -1,0 +1,273 @@
+name: Expand Electronics 40 v9.8
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-40:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Add 8 verified multi-store devices, fetch real photos & bump sw.js
+        run: |
+          python3 - << 'PY'
+          import json, os, re, sys
+          from curl_cffi import requests as c_requests
+
+          E_PATH = "electronics.json"
+          with open(E_PATH, "r", encoding="utf-8") as f:
+              raw = json.load(f)
+
+          if isinstance(raw, list):
+              items = raw
+              wrap_key = None
+          elif isinstance(raw, dict):
+              wrap_key = next((k for k in ("devices", "items", "products") if isinstance(raw.get(k), list)), None)
+              if wrap_key is None:
+                  print("ERROR: unknown electronics.json structure keys=", list(raw.keys()))
+                  sys.exit(1)
+              items = raw[wrap_key]
+          else:
+              print("ERROR: invalid electronics.json root type")
+              sys.exit(1)
+
+          sample = items[0] if items else {}
+          print("SCHEMA_KEYS:", sorted(sample.keys()))
+          # Detect exact store container key & price item format
+          stores_key = "stores" if "stores" in sample else ("prices" if "prices" in sample else "offers")
+          sample_stores = sample.get(stores_key)
+          stores_is_dict = isinstance(sample_stores, dict)
+          img_key = "img" if "img" in sample else ("image" if "image" in sample else "img")
+          name_ar_key = "nameAr" if "nameAr" in sample else ("name_ar" if "name_ar" in sample else "ar")
+          name_en_key = "nameEn" if "nameEn" in sample else ("name_en" if "name_en" in sample else "en")
+          # Detect sample category values so filter chips match 100%
+          cats = sorted({str(x.get("category", "")) for x in items})
+          print("EXISTING_CATS:", cats)
+
+          def pick_cat(preferred_list):
+              for p in preferred_list:
+                  if p in cats:
+                      return p
+              return preferred_list[0]
+
+          CAT_PHONE = pick_cat(["phones", "phone", "mobiles", "mobile"])
+          CAT_AUDIO = pick_cat(["audio", "earbuds", "headphones", "accessories"])
+          CAT_GAME = pick_cat(["gaming", "consoles", "games"])
+
+          NEW_DEVICES = [
+              {
+                  "id": "apple-airpods-4",
+                  "brand": "Apple",
+                  "category": CAT_AUDIO,
+                  "ar": "آبل إيربودز 4 (النسخة العادية)",
+                  "en": "Apple AirPods 4 (USB-C)",
+                  "specs": "MXP63ZE/A · H2 Chip · Spatial Audio · USB-C · IP54",
+                  "stores": {
+                      "lulu": {"price": 57.990, "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-4-white-mxp63zea/p/2347651/"},
+                      "extra": {"price": 61.990, "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-4-type-c-charging-port-white/p/100365127"},
+                  },
+              },
+              {
+                  "id": "apple-airpods-4-anc",
+                  "brand": "Apple",
+                  "category": CAT_AUDIO,
+                  "ar": "آبل إيربودز 4 (عزل الضوضاء ANC)",
+                  "en": "Apple AirPods 4 (ANC)",
+                  "specs": "MXP93ZE/A · H2 Chip · Active Noise Cancellation · USB-C",
+                  "stores": {
+                      "extra": {"price": 68.990, "was": 84.990, "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-4-with-active-noise-cancellation-white/p/100365128"},
+                      "sharafdg": {"price": 84.986, "url": "https://bahrain.sharafdg.com/product/apple-airpods-4-with-active-noise-cancellation/"},
+                  },
+              },
+              {
+                  "id": "samsung-galaxy-buds3",
+                  "brand": "Samsung",
+                  "category": CAT_AUDIO,
+                  "ar": "سامسونج جالاكسي بودز 3 (فضي)",
+                  "en": "Samsung Galaxy Buds3 (Silver)",
+                  "specs": "SM-R530 · ANC · Hi-Fi 24bit · Bluetooth 5.4 · IP57",
+                  "stores": {
+                      "sharafdg": {"price": 34.990, "was": 61.900, "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-buds3-wireless-earbuds-silver/"},
+                      "lulu": {"price": 54.990, "url": "https://gcc.luluhypermarket.com/en-bh/samsung-tws-galaxy-buds-3-earbuds-silver-smr530/p/2314599/"},
+                  },
+              },
+              {
+                  "id": "ps5-dualsense-white",
+                  "brand": "Sony",
+                  "category": CAT_GAME,
+                  "ar": "يد تحكم PS5 DualSense (أبيض)",
+                  "en": "Sony PS5 DualSense Controller (White)",
+                  "specs": "CFI-ZCT1W · Haptic Feedback · Adaptive Triggers · USB-C",
+                  "stores": {
+                      "sharafdg": {"price": 36.000, "url": "https://bahrain.sharafdg.com/product/sony-playstation-5-dualsense-wireless-controller/"},
+                      "extra": {"price": 36.000, "url": "https://www.extra.com/en-bh/electronic-games/cp/13"},
+                      "lulu": {"price": 37.990, "url": "https://gcc.luluhypermarket.com/en-bh/sony-ps5-dualsense-wireless-controller-white/p/2639432/"},
+                  },
+              },
+              {
+                  "id": "nintendo-switch-oled-64",
+                  "brand": "Nintendo",
+                  "category": CAT_GAME,
+                  "ar": "نينتندو سويتش OLED (64GB)",
+                  "en": "Nintendo Switch OLED (64GB)",
+                  "specs": "7\" OLED · 64GB · Neon Blue/Red Joy-Con · LAN Dock",
+                  "stores": {
+                      "extra": {"price": 119.990, "was": 159.990, "outOfStock": True, "url": "https://www.extra.com/en-bh/electronic-games/device/nintendo/nintendo-switch-console-64gb-7-inch-oled-neon-blue-neon-red/p/100392897"},
+                      "sharafdg": {"price": 124.470, "was": 160.000, "url": "https://bahrain.sharafdg.com/product/nintendo-switch-oled-neon-joy-con-console/"},
+                      "lulu": {"price": 129.990, "url": "https://gcc.luluhypermarket.com/en-bh/nintendo-switch-oled-model-with-neon-red-neon-blue-joy-con-64gb/p/1903207/"},
+                  },
+              },
+              {
+                  "id": "iphone-16e-128",
+                  "brand": "Apple",
+                  "category": CAT_PHONE,
+                  "ar": "آيفون 16e (128GB)",
+                  "en": "Apple iPhone 16e (128GB)",
+                  "specs": "128GB · 6.1\" OLED · A18 Chip · 48MP · 5G",
+                  "stores": {
+                      "sharafdg": {"price": 296.989, "url": "https://bahrain.sharafdg.com/product/apple-iphone-16e-md1f4ah-a-128gb-black/"},
+                      "extra": {"price": 296.990, "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16e-5g-6-1-128gb-white/p/100395703"},
+                  },
+              },
+              {
+                  "id": "samsung-a26-128",
+                  "brand": "Samsung",
+                  "category": CAT_PHONE,
+                  "ar": "سامسونج جالاكسي A26 5G (128GB)",
+                  "en": "Samsung Galaxy A26 5G (128GB)",
+                  "specs": "SM-A266B · 6GB RAM · 128GB · 6.7\" AMOLED · IP67",
+                  "stores": {
+                      "lulu": {"price": 111.500, "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a26-5g-smartphone-6-gb-ram-128-gb-storage-black/p/2452009/"},
+                      "sharafdg": {"price": 111.500, "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a26-5g-128gb-6gb-ram-black-smartphone/"},
+                  },
+              },
+              {
+                  "id": "samsung-a16-128-5g",
+                  "brand": "Samsung",
+                  "category": CAT_PHONE,
+                  "ar": "سامسونج جالاكسي A16 5G (128GB)",
+                  "en": "Samsung Galaxy A16 5G (128GB)",
+                  "specs": "SM-A166 · 4GB RAM · 128GB · 6.7\" AMOLED 90Hz · IP54",
+                  "stores": {
+                      "sharafdg": {"price": 73.600, "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a16-128gb-4gb-light-green-5g-smartphone-middle-east-version/"},
+                      "lulu": {"price": 73.600, "outOfStock": True, "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a16-5g-smartphone-4-gb-ram-128-gb-storage-blue-black-sm-a166ezkdmea/p/2364114/"},
+                  },
+              },
+          ]
+
+          def is_good_img(u):
+              if not u or not u.startswith("http"):
+                  return False
+              low = u.lower()
+              if any(bad in low for bad in ("logo", "favicon", "placeholder", "default", "sprite", "svg")):
+                  return False
+              return True
+
+          def fetch_og_img(urls):
+              headers = {"Accept-Language": "en-US,en;q=0.9"}
+              for url in urls:
+                  if "/cp/" in url:
+                      continue
+                  try:
+                      r = c_requests.get(url, impersonate="chrome", timeout=15, headers=headers)
+                      if r.status_code != 200:
+                          continue
+                      html = r.text
+                      for pat in (
+                          r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                          r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                          r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+                      ):
+                          m = re.search(pat, html, re.I)
+                          if m and is_good_img(m.group(1)):
+                              return m.group(1).strip()
+                  except Exception:
+                      continue
+              return ""
+
+          existing_ids = {str(x.get("id")) for x in items}
+          added = 0
+          img_found = 0
+          img_missed = 0
+
+          for d in NEW_DEVICES:
+              if d["id"] in existing_ids:
+                  print(f"SKIP_EXISTS {d['id']}")
+                  continue
+              # Fetch real verified image preferring eXtra -> LuLu -> Sharaf DG
+              ordered_urls = [d["stores"][k]["url"] for k in ("extra", "lulu", "sharafdg") if k in d["stores"]]
+              img_url = fetch_og_img(ordered_urls)
+              if img_url:
+                  img_found += 1
+                  print(f"IMG_OK {d['id']} -> {img_url[:90]}")
+              else:
+                  img_missed += 1
+                  print(f"IMG_MISS {d['id']}")
+
+              entry = {
+                  "id": d["id"],
+                  "brand": d["brand"],
+                  "category": d["category"],
+                  name_ar_key: d["ar"],
+                  name_en_key: d["en"],
+                  "specs": d["specs"],
+              }
+              if img_url:
+                  entry[img_key] = img_url
+
+              if stores_is_dict:
+                  entry[stores_key] = d["stores"]
+              else:
+                  entry[stores_key] = [dict(store=sk, **sv) for sk, sv in d["stores"].items()]
+
+              items.append(entry)
+              existing_ids.add(d["id"])
+              added += 1
+
+          if wrap_key is not None:
+              raw[wrap_key] = items
+          with open(E_PATH, "w", encoding="utf-8") as f:
+              json.dump(raw, f, ensure_ascii=False, indent=2)
+
+          # Bump sw.js
+          bumped = "unchanged"
+          if os.path.exists("sw.js") and added > 0:
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = int(m.group(1))
+                  new_v = old_v + 1
+                  sw = re.sub(r"waffirha-v\d+", f"waffirha-v{new_v}", sw)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  bumped = f"waffirha-v{new_v}"
+          print(f"SW_BUMP: {bumped}")
+          print(f"SUMMARY total={len(items)} added={added} img_found={img_found} img_missed={img_missed}")
+          PY
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "feat(electronics): expand to 40 verified devices with real photos (v9.8)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
