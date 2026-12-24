@@ -1,0 +1,82 @@
+name: Probe Ansar Gallery JS API
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe-ansar-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Scan Next.js chunks for API endpoints
+        run: |
+          python3 - << 'EOF'
+          import re
+          from urllib.parse import urljoin
+          from curl_cffi import requests
+
+          BASE = "https://www.ansargallery.bh"
+          HEADERS = {
+              "Accept": "*/*",
+              "Accept-Language": "en-US,en;q=0.9",
+              "Referer": f"{BASE}/en",
+          }
+
+          def get(url, t=15):
+              try:
+                  r = requests.get(url, headers=HEADERS, impersonate="chrome120", timeout=t)
+                  if r.status_code == 200:
+                      return r.text
+              except Exception:
+                  pass
+              return ""
+
+          hp = get(f"{BASE}/en", 20)
+          chunks = sorted(set(re.findall(r'/_next/static/chunks/[a-zA-Z0-9._-]+\.js', hp)))
+          print(f"CHUNKS_FOUND={len(chunks)}")
+
+          urls_found = set()
+          paths_found = set()
+          keywords = ("api", "graphql", "catalog", "product", "grocery", "categor", "offer", "deal", "search", "algolia", "elastic", "magento", "v1/", "v2/", "v3/", "rest/", "bh/api", "store")
+
+          scanned = 0
+          for ch in chunks[:30]:
+              js = get(urljoin(BASE, ch), 12)
+              if not js:
+                  continue
+              scanned += 1
+              for u in re.findall(r'https?://[a-zA-Z0-9.-]+(?::\d+)?(?:/[a-zA-Z0-9_./{}:-]+)?', js):
+                  low = u.lower()
+                  if any(k in low for k in ("ansar", "graphql", "algolia", "api.", "/api/", "rest/", "magento", "cloudfront", "cdn.", "elastic", "firebase", "supabase", "sanity", "strapi")):
+                      if not any(x in low for x in ("w3.org", "react", "nextjs", "google", "facebook", "apple.com", "schema.org", "sentry", "tiktok", "snapchat", "instagram", "twitter")):
+                          urls_found.add(u[:120])
+              for p in re.findall(r'["\'](/(?:api|rest|graphql|v\d|catalog|products?|categories?|offers?|deals?|grocery)[a-zA-Z0-9_./{}-]{1,70})["\']', js, re.I):
+                  if not p.startswith("//"):
+                      paths_found.add(p)
+
+          print(f"CHUNKS_SCANNED={scanned}")
+          print(f"EXTERNAL_URLS={len(urls_found)}")
+          for u in sorted(urls_found)[:25]:
+              print(f"  URL: {u}")
+          print(f"REL_PATHS={len(paths_found)}")
+          for p in sorted(paths_found)[:25]:
+              print(f"  PATH: {p}")
+
+          # Quick test of any discovered ansar API base
+          for u in sorted(urls_found):
+              if "api" in u.lower() and "ansar" in u.lower():
+                  try:
+                      r = requests.get(u, headers=HEADERS, impersonate="chrome120", timeout=10)
+                      print(f"TEST_API {u} -> {r.status_code} ({len(r.text)} bytes) {r.text[:100].replace(chr(10),' ')}")
+                  except Exception as e:
+                      print(f"TEST_API {u} -> ERR {type(e).__name__}")
+                  break
+          print("=== DONE ===")
+          EOF
