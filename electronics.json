@@ -132,6 +132,12 @@
         "price": 384.98,
         "was": 439.989,
         "url": ""
+      },
+      "jarir": {
+        "price": 386.99,
+        "url": "https://www.jarir.com/bh-en/apple-iphone-17-smartphones-666790.html",
+        "updatedAt": "2026-12-22",
+        "outOfStock": true
       }
     },
     {
@@ -391,6 +397,12 @@
         "was": 534.985,
         "url": "https://bahrain.sharafdg.com/apple-iphone-17-pro/",
         "updatedAt": "2026-12-22"
+      },
+      "jarir": {
+        "price": 534.99,
+        "url": "https://www.jarir.com/bh-en/apple-iphone-17-pro-smartphones-666895.html",
+        "updatedAt": "2026-12-22",
+        "outOfStock": true
       }
     },
     {
@@ -500,6 +512,12 @@
         "was": 364.991,
         "url": "https://bahrain.sharafdg.com/?dFR%5Btaxonomies.product_cat%5D%5B0%5D=Smartwatches&post_type=product&q=apple+watch",
         "updatedAt": "2026-12-22"
+      },
+      "jarir": {
+        "price": 364.99,
+        "url": "https://www.jarir.com/bh-en/apple-watch-ultra-3-smartwatch-666642.html",
+        "updatedAt": "2026-12-22",
+        "outOfStock": true
       }
     },
     {
@@ -559,6 +577,12 @@
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s25-5g-smartphone-12-gb-ram-256-gb-storage-navy/p/2421033/",
         "updatedAt": "2026-12-23"
+      },
+      "jarir": {
+        "price": 379.0,
+        "url": "https://www.jarir.com/bh-en/samsung-galaxy-s25-smartphones-651002.html",
+        "updatedAt": "2026-12-22",
+        "outOfStock": true
       }
     },
     {
@@ -705,6 +729,11 @@
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s26-ultra-5g-smartphone-12-gb-ram-256-gb-storage-sky-blue/p/2638626/",
         "updatedAt": "2026-12-23"
+      },
+      "jarir": {
+        "price": 499.99,
+        "url": "https://www.jarir.com/bh-en/samsung-galaxy-s26-ultra-smartphones-677548.html",
+        "updatedAt": "2026-12-22"
       }
     },
     {
@@ -732,6 +761,12 @@
         "price": 107.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/",
         "updatedAt": "2026-12-23"
+      },
+      "jarir": {
+        "price": 107.99,
+        "url": "https://www.jarir.com/bh-en/apple-airpods-pro-3-headsets-666611.html",
+        "updatedAt": "2026-12-22",
+        "outOfStock": true
       }
     },
     {
