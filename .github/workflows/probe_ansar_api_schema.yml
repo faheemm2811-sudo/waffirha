@@ -1,0 +1,82 @@
+name: Capture Ansar API Schema
+
+on:
+  workflow_dispatch:
+
+jobs:
+  schema-ansar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Query allCategoriesWithSubCategories & test products/search
+        run: |
+          python3 - << 'EOF'
+          import json
+          from curl_cffi import requests
+
+          HEADERS = {
+              "Accept": "application/json, text/plain, */*",
+              "Content-Type": "application/json",
+              "Origin": "https://www.ansargallery.bh",
+              "Referer": "https://www.ansargallery.bh/en/grocery",
+          }
+
+          # 1. Fetch categories tree
+          r = requests.get(
+              "https://www.ansargallery.bh/api/en/allCategoriesWithSubCategories",
+              headers=HEADERS,
+              impersonate="chrome120",
+              timeout=20,
+          )
+          print(f"CATS_STATUS={r.status_code} LEN={len(r.text)}")
+          if r.status_code == 200:
+              data = r.json()
+              print("CATS_TOP_KEYS:", list(data.keys()) if isinstance(data, dict) else f"LIST({len(data)})")
+              raw_str = json.dumps(data)
+              # Print sample root categories
+              items = data.get("data", data) if isinstance(data, dict) else data
+              if isinstance(items, dict):
+                  for k, v in items.items():
+                      if isinstance(v, list):
+                          items = v
+                          break
+              if isinstance(items, list):
+                  for c in items[:25]:
+                      if isinstance(c, dict):
+                          cid = c.get("id") or c.get("category_id")
+                          nm = c.get("name") or c.get("title") or ""
+                          slug = c.get("url_key") or c.get("slug") or c.get("url_path") or ""
+                          subs = c.get("children_data") or c.get("subCategories") or c.get("children") or []
+                          print(f"  CAT id={cid} name={nm!r} slug={slug!r} subs={len(subs)}")
+              else:
+                  print("CATS_SAMPLE:", raw_str[:300])
+
+          # 2. Test common POST payloads on /api/en/products/search
+          payloads = [
+              {},
+              {"query": "milk", "page": 1, "pageSize": 5},
+              {"search": "milk", "page": 1, "limit": 5},
+              {"searchTerm": "milk", "currentPage": 1, "pageSize": 5},
+              {"q": "milk", "page": 1, "size": 5},
+          ]
+          for pl in payloads:
+              try:
+                  rs = requests.post(
+                      "https://www.ansargallery.bh/api/en/products/search",
+                      headers=HEADERS,
+                      json=pl,
+                      impersonate="chrome120",
+                      timeout=15,
+                  )
+                  print(f"SEARCH {pl} -> {rs.status_code} ({len(rs.text)}b) {rs.text[:180].replace(chr(10),' ')}")
+              except Exception as e:
+                  print(f"SEARCH {pl} -> ERR {type(e).__name__}")
+          EOF
