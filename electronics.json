@@ -1655,6 +1655,72 @@
         "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m2-16gb-256gb-ssd-13-6-inch-8-core-gpu-starlight/p/100389352"
       },
       "img": "https://media.extra.com/s/aurora/100389352_800/APPLE-MacBook-Air%2C-M2%2C-16GB%2C-256GB-SSD%2C-13-6-inch%2C-8-Core-GPU%2C-Starlight?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "honor-magic-7-pro-512",
+      "brand": "Honor",
+      "cat": "phone",
+      "model": "HONOR Magic 7 Pro 512GB",
+      "titleAr": "هونر ماجيك 7 برو 5G (512GB / 12GB)",
+      "titleEn": "HONOR Magic 7 Pro 5G (512GB / 12GB Black)",
+      "specs": "6.8\" OLED · Snapdragon 8 Elite · 12GB/512GB · 200MP Tele · 5850mAh · 5G",
+      "extra": {
+        "price": 279.9,
+        "was": 399.9,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/honor-magic-7-pro-5g-512-gb-black/p/100392313"
+      },
+      "sharaf": {
+        "price": 399.9,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://bahrain.sharafdg.com/ar/product/honor-magic7-pro-512gb-black-5g-smartphone/"
+      },
+      "img": "https://media.extra.com/s/aurora/100392313_800/Honor-Magic-7-Pro%2C-5G%2C-512-GB%2C-Black?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "samsung-watch-7-40-lte",
+      "brand": "Samsung",
+      "cat": "watch",
+      "model": "SM-L305FZEAXSG",
+      "titleAr": "ساعة سامسونج جالكسي واتش 7 مقاس 40 مم (LTE)",
+      "titleEn": "Samsung Galaxy Watch 7 LTE (40mm)",
+      "specs": "40mm · LTE + BT · Sapphire Crystal · Dual-Freq GPS · 3nm · 300mAh",
+      "extra": {
+        "price": 82.9,
+        "was": 141.9,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/samsung-galaxy-watch-7-lte-40mm-beige/p/100374738"
+      },
+      "sharaf": {
+        "price": 141.9,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-watch7-lte-40mm-cream/"
+      },
+      "img": "https://media.extra.com/s/aurora/100374738_800/Samsung-Galaxy-Watch-7-LTE%2C-40MM%2C-Beige?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "sony-wh-ch520",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "WH-CH520",
+      "titleAr": "سماعة سوني WH-CH520 اللاسلكية",
+      "titleEn": "Sony WH-CH520 Wireless On-Ear Headphones",
+      "specs": "On-Ear · Bluetooth 5.2 · 50h Battery · DSEE · Multipoint · Built-in Mic",
+      "sharaf": {
+        "price": 12.99,
+        "was": 20.9,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/sony-whch520b-wireless-over-ear-headphone-black/"
+      },
+      "extra": {
+        "price": 14.9,
+        "was": 20.9,
+        "outOfStock": true,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-bluetooth-blue/p/100334495"
+      },
+      "img": "https://media.extra.com/s/aurora/100334495_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*"
     }
   ]
 }
