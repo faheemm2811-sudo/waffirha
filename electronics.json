@@ -544,10 +544,11 @@
         "updatedAt": "2026-12-23"
       },
       "jarir": {
-        "price": 119.99,
+        "price": 126.99,
         "was": 126.99,
-        "url": "https://www.jarir.com/bh-en/all-smart-watches-x.html",
-        "updatedAt": "2026-12-22"
+        "url": "https://www.jarir.com/bh-en/apple-watch-se-3-44-smartwatch-666646.html",
+        "updatedAt": "2026-12-22",
+        "outOfStock": true
       }
     },
     {
@@ -1013,6 +1014,112 @@
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a16-5g-smartphone-4-gb-ram-128-gb-storage-blue-black-sm-a166ezkdmea/p/2364114/"
       }
+    },
+    {
+      "id": "macbook-air-m4-13-256",
+      "brand": "Apple",
+      "cat": "laptop",
+      "model": "MW123AB/A",
+      "titleAr": "آبل ماك بوك إير M4 (13 بوصة · 256GB)",
+      "titleEn": "Apple MacBook Air M4 13-inch (16GB/256GB)",
+      "specs": "13.6\" Liquid Retina · M4 · 16GB RAM · 256GB SSD · AR/EN",
+      "sharaf": {
+        "price": 419.9,
+        "was": 443.993,
+        "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m4-13-inch-2025-10-core-cpu-16gb-ram-256gb-ssd-8-core-gpu-macos-sequoia-english-arabic-keyboard-starlight-middle-east-version/"
+      },
+      "extra": {
+        "price": 443.99,
+        "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m4-16gb-256gb-ssd-13-inch-8-core-gpu-midnight/p/100396506"
+      },
+      "lulu": {
+        "price": 445.99,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-13-inches-macbook-air-apple-m4-chipset-16-gb-unified-memory-256-gb-ssd-midnight-mw123ab-a/p/2454302/"
+      },
+      "img": "https://media.extra.com/s/aurora/100396506_800/APPLE-MacBook-Air%2C-M4%2C-16GB%2C-256GB-SSD%2C-13-inch%2C-8-Core-GPU%2C-Midnight?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "ipad-air-11-m4-128-wifi",
+      "brand": "Apple",
+      "cat": "tablet",
+      "model": "iPad Air 11 M4 Wi-Fi",
+      "titleAr": "آيباد إير 11 بوصة M4 (واي فاي · 128GB)",
+      "titleEn": "Apple iPad Air 11-inch M4 Wi-Fi (128GB)",
+      "specs": "11\" Liquid Retina · M4 Chip · 128GB · Wi-Fi · USB-C",
+      "extra": {
+        "price": 289.99,
+        "was": 333.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-air-11-m4-wifi-128gb-space-gray/p/100506638"
+      },
+      "sharaf": {
+        "price": 297.9,
+        "was": 333.99,
+        "url": "https://bahrain.sharafdg.com/ipad-air-m4/"
+      },
+      "lulu": {
+        "price": 328.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-11-inch-wi-fi-ipad-air-2026-m4-chipset-128-gb-storage-purple/p/2645784/"
+      },
+      "img": "https://media.extra.com/s/aurora/100506638_800/Apple-iPad-Air-11-M4%2C-WiFi-%2C-128GB-%2C-Space-Gray?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "samsung-tab-s10-fe-128-wifi",
+      "brand": "Samsung",
+      "cat": "tablet",
+      "model": "Tab S10 FE Wi-Fi",
+      "titleAr": "سامسونج جالاكسي تاب S10 FE (واي فاي · 128GB)",
+      "titleEn": "Samsung Galaxy Tab S10 FE Wi-Fi (128GB)",
+      "specs": "10.9\" 90Hz · 8GB RAM · 128GB · Wi-Fi Only · S Pen · IP68",
+      "extra": {
+        "price": 159.0,
+        "was": 207.0,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/android/samsung-galaxy-tab-s10-fe-wifi-128-gb-gray/p/100401426"
+      },
+      "sharaf": {
+        "price": 169.899,
+        "was": 207.0,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-tab-s10-fe-tablet-wifi-128gb-8gb-ram-10-9inch-gray/"
+      },
+      "img": "https://media.extra.com/s/aurora/100401426_800/SAMSUNG-Galaxy-Tab-S10-FE%2C-WIFI%2C-128-GB%2C-Gray?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "samsung-galaxy-buds3-pro",
+      "brand": "Samsung",
+      "cat": "audio",
+      "model": "SM-R630",
+      "titleAr": "سامسونج جالاكسي بودز 3 برو",
+      "titleEn": "Samsung Galaxy Buds3 Pro",
+      "specs": "SM-R630 · ANC · Dual Amp · Hi-Fi 24bit · IP57 · BT 5.4",
+      "sharaf": {
+        "price": 49.99,
+        "was": 86.9,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-buds3-pro-wireless-earbuds-silver/"
+      },
+      "lulu": {
+        "price": 49.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-tws-galaxy-buds-3-pro-earbuds-white-smr630/p/2314600/"
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/06/31335/04578128-56d3-4a57-9abb-054fccbf5436.jpg"
+    },
+    {
+      "id": "ps5-pro-digital-2tb",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "CFI-7021B01Y",
+      "titleAr": "سوني بلايستيشن 5 برو (2TB رقمي)",
+      "titleEn": "Sony PlayStation 5 Pro Digital (2TB)",
+      "specs": "2TB SSD · PSSR 4K/120fps · Wi-Fi 7 · 1 DualSense",
+      "extra": {
+        "price": 376.9,
+        "url": "https://www.extra.com/en-bh/electronic-games/device/playstation/sony-ps5-pro-2tb-gaming-console-digital-edition-with-1-wireless-controller-white/p/100513265"
+      },
+      "lulu": {
+        "price": 376.9,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-pro-digital-console-cfi7021b01y/p/2355297/"
+      },
+      "img": "https://media.extra.com/s/aurora/100513265_800/Sony-PS5-PRO-2TB-Gaming-Console-Digital-Edition-With-1-Wireless-Controller-White?locale=en-GB,en-*,*"
     }
   ]
 }
