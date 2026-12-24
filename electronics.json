@@ -195,55 +195,6 @@
       }
     },
     {
-      "id": "airpods-4-anc",
-      "cat": "audio",
-      "brand": "apple",
-      "titleAr": "آيربودز 4 (عزل ضوضاء ANC)",
-      "model": "AirPods 4 ANC",
-      "titleEn": "Apple AirPods 4 with ANC",
-      "specs": "Active Noise Cancellation · USB-C · IP54 · Spatial Audio",
-      "img": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121204-airpods-4-anc.png",
-      "fallback": "🎧",
-      "lulu": {
-        "price": 79.99,
-        "was": null,
-        "url": "https://gcc.luluhypermarket.com/en-bh/4-Days-Mega-Offer/c/CPBHN015?page=1"
-      },
-      "sharaf": {
-        "price": 69.99,
-        "was": 84.986,
-        "url": "https://bahrain.sharafdg.com/product/apple-airpods-4-with-active-noise-cancellation/?srsltid=AY6E962_Y2a7byDhm18SlqxdoChSFf5yyn4WVuYq4jiN4oGM4hBjPYrx"
-      }
-    },
-    {
-      "id": "airpods-pro-3",
-      "cat": "audio",
-      "brand": "apple",
-      "titleAr": "آيربودز برو 3",
-      "model": "MFHP4ZE/A",
-      "titleEn": "Apple AirPods Pro 3",
-      "specs": "ANC · Heart Rate Sensing · IP57 · 8h Battery",
-      "img": "https://www.apple.com/newsroom/images/2025/09/introducing-airpods-pro-3-the-ultimate-audio-experience/tile/Apple-AirPods-Pro-3-hero-250909-lp.jpg.landing-big_2x.jpg",
-      "fallback": "🎧",
-      "lulu": {
-        "price": 107.99,
-        "was": null,
-        "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-pro-3-in-ear-true-wireless-earbuds-white-mfhp4ze-a/p/2565637/",
-        "updatedAt": "2026-12-23"
-      },
-      "extra": {
-        "price": 79.9,
-        "was": 107.99,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-pro-3rd-generation-with-anc-white/p/100470788",
-        "updatedAt": "2026-12-23"
-      },
-      "sharaf": {
-        "price": 71.995,
-        "was": 107.987,
-        "url": "https://bahrain.sharafdg.com/apple-airpods-pro-3/"
-      }
-    },
-    {
       "id": "ipad-11-a16-256",
       "cat": "tablet",
       "brand": "apple",
@@ -769,7 +720,8 @@
         "url": "https://www.jarir.com/bh-en/apple-airpods-pro-3-headsets-666611.html",
         "updatedAt": "2026-12-22",
         "outOfStock": true
-      }
+      },
+      "fallback": "🎧"
     },
     {
       "id": "samsung-tab-a11-plus-128-5g",
@@ -892,7 +844,13 @@
       "sharaf": {
         "price": 84.986,
         "url": "https://bahrain.sharafdg.com/product/apple-airpods-4-with-active-noise-cancellation/"
-      }
+      },
+      "lulu": {
+        "price": 79.99,
+        "was": null,
+        "url": "https://gcc.luluhypermarket.com/en-bh/4-Days-Mega-Offer/c/CPBHN015?page=1"
+      },
+      "fallback": "🎧"
     },
     {
       "id": "samsung-galaxy-buds3",
