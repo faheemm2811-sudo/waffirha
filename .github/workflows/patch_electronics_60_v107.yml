@@ -1,0 +1,273 @@
+name: Expand Electronics 60 v10.7
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-60:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Add 7 verified exact-SKU devices (53->60) & fetch real photos
+        run: |
+          python3 - << 'PY'
+          import json, os, re
+          from curl_cffi import requests as c_requests
+
+          E_PATH = "electronics.json"
+          with open(E_PATH, "r", encoding="utf-8") as f:
+              raw = json.load(f)
+
+          wrap_key = None
+          if isinstance(raw, list):
+              items = raw
+          else:
+              wrap_key = next((k for k in ("devices", "items", "products") if isinstance(raw.get(k), list)), None)
+              items = raw[wrap_key]
+
+          NEW_DEVICES = [
+              {
+                  "id": "nintendo-switch-2-256",
+                  "brand": "Nintendo",
+                  "cat": "gaming",
+                  "model": "HWNS2STA-2025",
+                  "titleAr": "جهاز نينتندو سويتش 2 (256GB)",
+                  "titleEn": "Nintendo Switch 2 Console (256GB)",
+                  "specs": "7.9\" 1080p HDR 120Hz LCD · 256GB · 4K Docked · Joy-Con 2 · Wi-Fi 6",
+                  "sharaf": {
+                      "price": 209.890,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/nintendo-switch-2-gaming-console-256gb-black-hwns2sta-2025/"
+                  },
+                  "extra": {
+                      "price": 209.990,
+                      "was": 229.990,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/electronic-games/device/nintendo/nintendo-switch-2-light-blue-and-light-red/p/100401420"
+                  },
+              },
+              {
+                  "id": "macbook-air-m5-13-512",
+                  "brand": "Apple",
+                  "cat": "laptop",
+                  "model": "MacBook Air M5 13\" (512GB)",
+                  "titleAr": "ماك بوك إير M5 مقاس 13 بوصة (16GB / 512GB · فضي)",
+                  "titleEn": "Apple MacBook Air M5 13\" (16GB/512GB Silver)",
+                  "specs": "13.6\" Liquid Retina · Apple M5 · 16GB RAM · 512GB SSD · 8-Core GPU · Wi-Fi 7",
+                  "sharaf": {
+                      "price": 547.900,
+                      "was": 609.990,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m5-13-inch-2026-10-core-cpu-16gb-ram-512gb-ssd-8%E2%80%91core-gpu-macos-tahoe-english-arabic-keyboard-silver-middle-east-version/"
+                  },
+                  "extra": {
+                      "price": 609.990,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m5-16gb-512gb-ssd-13-inch-ips-8-core-gpu-silver/p/100506782"
+                  },
+              },
+              {
+                  "id": "macbook-air-m5-15-512",
+                  "brand": "Apple",
+                  "cat": "laptop",
+                  "model": "MacBook Air M5 15\" (512GB)",
+                  "titleAr": "ماك بوك إير M5 مقاس 15 بوصة (16GB / 512GB)",
+                  "titleEn": "Apple MacBook Air M5 15\" (16GB/512GB)",
+                  "specs": "15.3\" Liquid Retina · Apple M5 · 16GB RAM · 512GB SSD · 10-Core GPU · Wi-Fi 7",
+                  "extra": {
+                      "price": 639.990,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m5-16gb-512gb-ssd-15-inch-ips-10-core-gpu-midnight/p/100506834"
+                  },
+                  "sharaf": {
+                      "price": 649.900,
+                      "was": 698.990,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m5-15-inch-2026-10-core-cpu-16gb-ram-512gb-ssd-10%E2%80%91core-gpu-macos-tahoe-english-arabic-keyboard-silver-middle-east-version/"
+                  },
+              },
+              {
+                  "id": "ipad-air-13-m3-128-wifi",
+                  "brand": "Apple",
+                  "cat": "tablet",
+                  "model": "iPad Air 13\" M3 (128GB Wi-Fi)",
+                  "titleAr": "آيباد إير M3 مقاس 13 بوصة (واي فاي · 128GB · أزرق)",
+                  "titleEn": "Apple iPad Air 13\" M3 Wi-Fi (128GB Blue)",
+                  "specs": "13\" Liquid Retina · Apple M3 · 128GB · Wi-Fi Only · 12MP Cameras",
+                  "extra": {
+                      "price": 309.990,
+                      "was": 366.990,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-air-m3-gen-2025-wi-fi-13-inch-128gb-blue/p/100396424"
+                  },
+                  "sharaf": {
+                      "price": 366.993,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/product/13-inch-ipad-air-m3-2025-wi-fi-128gb-blue-middle-east-version-with-facetime/"
+                  },
+              },
+              {
+                  "id": "sony-wh-1000xm6-black",
+                  "brand": "Sony",
+                  "cat": "audio",
+                  "model": "WH-1000XM6/B",
+                  "titleAr": "سماعة سوني WH-1000XM6 اللاسلكية (أسود)",
+                  "titleEn": "Sony WH-1000XM6 Wireless Noise-Cancelling Headphones (Black)",
+                  "specs": "Over-Ear · QN3 ANC · 30h Battery · LDAC · Bluetooth 5.3 · Foldable",
+                  "extra": {
+                      "price": 169.900,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-noise-cancellation-black/p/100449373"
+                  },
+                  "sharaf": {
+                      "price": 169.901,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/sony-wireless-over-ear-headphone-black-wh1000xm6-b/"
+                  },
+              },
+              {
+                  "id": "sony-wh-ch720n-blue",
+                  "brand": "Sony",
+                  "cat": "audio",
+                  "model": "WH-CH720N/L",
+                  "titleAr": "سماعة سوني WH-CH720N اللاسلكية (أزرق)",
+                  "titleEn": "Sony WH-CH720N Wireless Noise-Cancelling Headphones (Blue)",
+                  "specs": "Over-Ear · V1 ANC · 35h/50h Battery · Bluetooth 5.2 · 192g",
+                  "extra": {
+                      "price": 36.900,
+                      "was": 49.900,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-bluetooth-blue/p/100334493"
+                  },
+                  "sharaf": {
+                      "price": 36.900,
+                      "was": 49.900,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/sony-whch720n-wireless-over-ear-headphone-blue/"
+                  },
+              },
+              {
+                  "id": "iphone-14-128",
+                  "brand": "Apple",
+                  "cat": "phone",
+                  "model": "iPhone 14 128GB",
+                  "titleAr": "آيفون 14 (128GB · 5G)",
+                  "titleEn": "Apple iPhone 14 5G (128GB)",
+                  "specs": "6.1\" Super Retina XDR · A15 Bionic · 128GB · Dual 12MP · 5G",
+                  "sharaf": {
+                      "price": 391.596,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/apple-iphone-14-128gb-midnight-middle-east-version/"
+                  },
+                  "extra": {
+                      "price": 391.600,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-14-5g-128gb-blue/p/100322175"
+                  },
+              },
+          ]
+
+          def is_good_img(u):
+              if not u or not u.startswith("http"):
+                  return False
+              low = u.lower()
+              return not any(b in low for b in ("logo", "favicon", "placeholder", "default", "sprite", "svg"))
+
+          def fetch_og_img(urls):
+              headers = {"Accept-Language": "en-US,en;q=0.9"}
+              for url in urls:
+                  try:
+                      r = c_requests.get(url, impersonate="chrome", timeout=15, headers=headers)
+                      if r.status_code != 200:
+                          continue
+                      html = r.text
+                      for pat in (
+                          r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                          r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                          r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+                      ):
+                          m = re.search(pat, html, re.I)
+                          if m and is_good_img(m.group(1)):
+                              return m.group(1).strip()
+                  except Exception:
+                      continue
+              return ""
+
+          existing_ids = {str(x.get("id")) for x in items}
+          added = 0
+          img_found = 0
+          img_missed = 0
+          for d in NEW_DEVICES:
+              if d["id"] in existing_ids:
+                  print(f"SKIP_EXISTS {d['id']}")
+                  continue
+              ordered_urls = [d[k]["url"] for k in ("extra", "lulu", "sharaf", "jarir") if k in d]
+              img_url = fetch_og_img(ordered_urls)
+              if img_url:
+                  d["img"] = img_url
+                  img_found += 1
+                  print(f"IMG_OK {d['id']} -> {img_url[:80]}")
+              else:
+                  img_missed += 1
+                  print(f"IMG_MISS {d['id']}")
+              items.append(d)
+              existing_ids.add(d["id"])
+              added += 1
+
+          if wrap_key is not None:
+              raw[wrap_key] = items
+          with open(E_PATH, "w", encoding="utf-8") as f:
+              json.dump(raw, f, ensure_ascii=False, indent=2)
+
+          bumped = "unchanged"
+          if os.path.exists("sw.js") and added > 0:
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  new_v = int(m.group(1)) + 1
+                  sw = re.sub(r"waffirha-v\d+", f"waffirha-v{new_v}", sw)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  bumped = f"waffirha-v{new_v}"
+
+          print(f"SW_BUMP: {bumped}")
+          print(f"SUMMARY total={len(items)} added={added} img_found={img_found} img_missed={img_missed}")
+          PY
+
+      - name: Verify all 10 Jarir Bahrain direct URLs live
+        run: python3 scripts/update_jarir.py
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "feat(electronics): expand to 60 verified exact-SKU devices with real photos (v10.7)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
