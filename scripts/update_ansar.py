@@ -1,4 +1,5 @@
-import csv, os, re, time
+import csv, os, re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from curl_cffi import requests
 
 CSV_PATH = "prices.csv"
@@ -12,17 +13,26 @@ HEADERS = {
 }
 
 QUERIES = [
-    "milk", "rice", "oil", "sugar", "water", "tea", "coffee", "juice",
-    "butter", "cheese", "cream", "yogurt", "laban", "flour", "pasta",
-    "macaroni", "spaghetti", "noodles", "indomie", "tuna", "beans",
-    "chickpeas", "ketchup", "mayonnaise", "sauce", "honey", "jam",
-    "oats", "cereal", "chips", "lays", "biscuits", "chocolate",
-    "detergent", "soap", "shampoo", "tissue", "bleach", "clorox",
-    "dishwash", "fairy", "dettol", "chicken", "fries", "peas", "corn",
-    "ghee", "salt", "almarai", "nadec", "puck", "kdd", "pepsi",
-    "arwa", "masafi", "al ain", "nescafe", "lipton", "maggi", "knorr",
-    "tide", "ariel", "persil", "bahar", "colgate", "dove", "pampers",
-    "nido", "emborg", "kraft", "nutella", "vimto", "tang", "selsabil",
+    "milk", "evaporated", "condensed", "soya", "oat milk", "rice", "basmati",
+    "egyptian rice", "oil", "olive oil", "sunflower", "corn oil", "ghee",
+    "sugar", "brown sugar", "flour", "water", "sparkling", "rose water",
+    "tea", "green tea", "coffee", "instant coffee", "juice", "nectar",
+    "butter", "margarine", "cheese", "mozzarella", "cheddar", "feta",
+    "labneh", "cream", "yogurt", "laban", "pasta", "macaroni", "spaghetti",
+    "noodles", "indomie", "ramen", "tuna", "sardine", "beans", "chickpeas",
+    "foul", "tomato paste", "ketchup", "mayonnaise", "mustard", "soy sauce",
+    "vinegar", "hot sauce", "sauce", "honey", "jam", "peanut butter", "oats",
+    "corn flakes", "cereal", "chips", "lays", "pringles", "biscuits", "wafer",
+    "cookies", "chocolate", "nutella", "detergent", "washing powder", "soap",
+    "hand wash", "body wash", "shampoo", "conditioner", "toothpaste", "tissue",
+    "kitchen roll", "bleach", "clorox", "dishwash", "fairy", "dettol", "softener",
+    "comfort", "downy", "chicken", "nuggets", "fries", "burger", "peas", "corn",
+    "dates", "salt", "pepper", "spices", "almarai", "nadec", "puck", "kdd",
+    "pepsi", "coca", "mirinda", "sprite", "arwa", "masafi", "al ain", "aquafina",
+    "nescafe", "alicafe", "lipton", "brooke bond", "kbous", "maggi", "knorr",
+    "california garden", "tide", "ariel", "persil", "bahar", "colgate", "sensodyne",
+    "dove", "pantene", "pampers", "nido", "anchor", "rainbow", "emborg", "kraft",
+    "vimto", "tang", "selsabil", "sunwhite", "abu shaiba", "mango rice", "al fares",
 ]
 
 SIZE_RE = re.compile(r"(?<!\d)(\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|ml|ltr|litre|liter|l)\b", re.I)
@@ -45,9 +55,9 @@ CONFLICT_GROUPS = [
     ({"salted"}, {"unsalted"}),
     ({"classic"}, {"gold"}),
     ({"brown"}, {"white"}),
-    ({"full"}, {"low", "skimmed", "zero", "free"}),
+    ({"full"}, {"low", "skimmed", "skim", "zero", "free", "lite", "light"}),
     ({"plain"}, {"chocolate", "vanilla", "strawberry", "mango", "banana"}),
-    ({"original"}, {"light", "zero", "diet"}),
+    ({"original"}, {"light", "lite", "zero", "diet"}),
     ({"olive"}, {"sunflower", "corn", "canola", "vegetable", "blended"}),
 ]
 
@@ -55,6 +65,8 @@ SUGAR_VARIANTS = {
     "brown", "dark", "demerara", "muscovado",
     "icing", "caster", "castor", "organic", "raw", "stevia", "coconut",
 }
+
+DIET_VARIANTS = {"lite", "light", "zero", "diet", "skimmed", "skim", "lowfat", "decaf"}
 
 def extract_pack(text):
     t = (text or "").strip()
@@ -91,6 +103,9 @@ def has_conflict(w1, w2):
     if "sugar" in s1 or "sugar" in s2:
         if (s1 & SUGAR_VARIANTS) != (s2 & SUGAR_VARIANTS):
             return True
+    # Symmetric guard for lite/light/zero/diet/skimmed/decaf
+    if (s1 & DIET_VARIANTS) != (s2 & DIET_VARIANTS):
+        return True
     return False
 
 def pick_price(item):
@@ -103,7 +118,6 @@ def pick_price(item):
         except Exception:
             return None
 
-    # Prefer active lower price (special/offer/sale/final) over regular price
     special = None
     for k in ("special_price", "offer_price", "sale_price", "discount_price", "final_price"):
         fv = to_f(item.get(k))
@@ -120,9 +134,35 @@ def pick_price(item):
         return min(special, regular)
     return special if special is not None else regular
 
+def fetch_page(task):
+    q, page = task
+    out = []
+    try:
+        r = requests.post(
+            API_SEARCH,
+            headers=HEADERS,
+            json={"query": q, "page": page, "limit": 50},
+            impersonate="chrome120",
+            timeout=14,
+        )
+        if r.status_code == 200:
+            items = (r.json() or {}).get("items") or []
+            for it in items:
+                if not isinstance(it, dict):
+                    continue
+                nm = (it.get("name") or "").strip()
+                pr = pick_price(it)
+                if not nm or pr is None:
+                    continue
+                key = str(it.get("sku") or it.get("id") or nm.lower())
+                out.append((key, nm, pr))
+    except Exception:
+        pass
+    return out
+
 def main():
     if not os.path.exists(CSV_PATH):
-        print("ANSAR_V98_ERROR missing prices.csv")
+        print("ANSAR_V99_ERROR missing prices.csv")
         return
 
     with open(CSV_PATH, "r", encoding="utf-8", newline="") as f:
@@ -131,7 +171,7 @@ def main():
         rows = list(reader)
 
     if COL not in fieldnames:
-        print(f"ANSAR_V98_ERROR missing column {COL}")
+        print(f"ANSAR_V99_ERROR missing column {COL}")
         return
 
     row_index = []
@@ -144,39 +184,14 @@ def main():
         if rw and sz:
             row_index.append((idx, extract_pack(en), sz, rw, en))
 
+    tasks = [(q, 1) for q in QUERIES] + [(q, 2) for q in QUERIES[:40]]
     uniq = {}
-    logged_sample = False
-    for q in QUERIES:
-        try:
-            r = requests.post(
-                API_SEARCH,
-                headers=HEADERS,
-                json={"query": q, "page": 1, "limit": 50},
-                impersonate="chrome120",
-                timeout=15,
-            )
-            if r.status_code != 200:
-                continue
-            data = r.json()
-            items = data.get("items") or []
-            if not logged_sample and items:
-                print("SAMPLE_KEYS:", sorted(items[0].keys()))
-                sample_p = {k: items[0].get(k) for k in ("id", "sku", "name", "price", "special_price", "final_price", "regular_price", "in_stock", "is_in_stock") if k in items[0]}
-                print("SAMPLE_ITEM:", sample_p)
-                logged_sample = True
-            for it in items:
-                if not isinstance(it, dict):
-                    continue
-                nm = (it.get("name") or "").strip()
-                pr = pick_price(it)
-                if not nm or pr is None:
-                    continue
-                key = str(it.get("sku") or it.get("id") or nm.lower())
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(fetch_page, t) for t in tasks]
+        for fut in as_completed(futs):
+            for key, nm, pr in fut.result():
                 if key not in uniq:
                     uniq[key] = (nm, pr)
-        except Exception as e:
-            print(f"QUERY_ERR {q}: {type(e).__name__}")
-        time.sleep(0.15)
 
     print(f"ANSAR_API_UNIQUE_PRODUCTS={len(uniq)}")
 
@@ -232,7 +247,7 @@ def main():
             w.writerows(rows)
 
     total_filled = sum(1 for r in rows if (r.get(COL) or "").strip())
-    print(f"ANSAR_V98_SUMMARY parsed={len(uniq)} matched={matched} updated={updated} skipped_outlier={skipped_outlier} total_filled={total_filled}")
+    print(f"ANSAR_V99_SUMMARY parsed={len(uniq)} matched={matched} updated={updated} skipped_outlier={skipped_outlier} total_filled={total_filled}")
 
 if __name__ == "__main__":
     main()
