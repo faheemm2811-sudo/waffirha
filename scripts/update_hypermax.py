@@ -1,4 +1,4 @@
-import csv, json, os, re, time
+import csv, html as html_lib, os, re, time
 from curl_cffi import requests as c_requests
 
 CSV_PATH = "prices.csv"
@@ -43,56 +43,45 @@ def extract_sizes(text):
 def tokens(text):
     return {w for w in re.findall(r"[a-z]{3,}", (text or "").lower()) if w not in STOP}
 
-def walk_products(obj, out):
-    if isinstance(obj, dict):
-        name = obj.get("name") or obj.get("title")
-        price_obj = obj.get("price") or obj.get("prices") or obj.get("sellingPrice")
-        p_val = None
-        if isinstance(price_obj, (int, float, str)):
-            try:
-                p_val = float(str(price_obj).replace(",", "").strip())
-            except Exception:
-                p_val = None
-        elif isinstance(price_obj, dict):
-            for k in ("value", "price", "final", "minPrice", "discount", "formattedValue"):
-                v = price_obj.get(k)
-                if isinstance(v, (int, float)):
-                    p_val = float(v)
-                    break
-                if isinstance(v, dict) and isinstance(v.get("value"), (int, float)):
-                    p_val = float(v["value"])
-                    break
-                if isinstance(v, str):
-                    m = re.search(r"(\d+\.\d{1,3})", v)
-                    if m:
-                        p_val = float(m.group(1))
-                        break
-        if isinstance(name, str) and len(name) >= 4 and p_val is not None and 0.05 <= p_val <= 30.0:
-            out.append((name.strip(), round(p_val, 3)))
-        for v in obj.values():
-            walk_products(v, out)
-    elif isinstance(obj, list):
-        for item in obj:
-            walk_products(item, out)
+def clean_txt(s):
+    return re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
-def extract_from_html(html):
+def extract_cards(raw_html, debug=False):
     found = []
-    # 1. __NEXT_DATA__
-    m = re.search(r'<script[^>]+id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>', html, re.I | re.S)
-    if m:
-        try:
-            walk_products(json.loads(m.group(1).strip()), found)
-        except Exception:
-            pass
-    # 2. JSON-LD blocks
-    for b in re.findall(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html, re.I | re.S):
-        try:
-            walk_products(json.loads(b.strip()), found)
-        except Exception:
+    if debug:
+        m0 = re.search(r"(?:BHD|BD)\s*\d+(?:\.\d{1,3})?", raw_html, re.I)
+        if m0:
+            s = max(0, m0.start() - 180)
+            e = min(len(raw_html), m0.end() + 180)
+            print("HTML_SNIPPET=" + re.sub(r"\s+", " ", raw_html[s:e])[:280])
+
+    # Pattern 1: anchor linking to a product page (/p/<id>) + nearby BHD price
+    for m in re.finditer(r'href="([^"]*?/p/\d+[^"]*)"[^>]*>(.*?)</a>', raw_html, re.I | re.S):
+        slug = m.group(1)
+        name = clean_txt(m.group(2))
+        if len(name) < 4:
+            # Try deriving name from URL slug
+            sm = re.search(r"/([a-z0-9-]+)/p/\d+", slug, re.I)
+            if sm:
+                name = sm.group(1).replace("-", " ").title()
+        window = raw_html[m.end():m.end() + 700]
+        pm = re.search(r"(?:BHD|BD)\s*(\d+(?:\.\d{1,3})?)", clean_txt(window), re.I)
+        if not pm:
             continue
+        price = float(pm.group(1))
+        if 0.05 <= price <= 30.0 and len(name) >= 4:
+            found.append((name, round(price, 3)))
+
+    # Pattern 2: inline JSON-like escaped objects with formattedPrice / priceValue
+    for m in re.finditer(r'"name"\s*:\s*"([^"]{5,90})"[^{}]{0,220}?"(?:price|value)"\s*:\s*([0-9]+\.[0-9]{1,3})', raw_html):
+        name = m.group(1).strip()
+        price = float(m.group(2))
+        if 0.05 <= price <= 30.0:
+            found.append((name, round(price, 3)))
+
     # Deduplicate
-    seen = set()
     uniq = []
+    seen = set()
     for n, p in found:
         k = (n.lower(), p)
         if k not in seen:
@@ -122,21 +111,17 @@ def main():
             row_index.append((idx, sz, tok, en))
 
     all_products = []
-    for q in QUERIES:
+    for i, q in enumerate(QUERIES):
         url = f"{BASE}/search/?keyword={q}"
         try:
             r = c_requests.get(url, impersonate="chrome", timeout=15, headers=HEADERS)
-            html = r.text or ""
-            prods = extract_from_html(html)
-            bhd_hits = len(re.findall(r"(?:BHD|BD)\s*\d+(?:\.\d{1,3})?", html, re.I))
-            has_next = "__NEXT_DATA__" in html
-            print(f"QUERY={q} STATUS={r.status_code} LEN={len(html)} NEXT={has_next} BHD={bhd_hits} PARSED={len(prods)}")
+            prods = extract_cards(r.text or "", debug=(i == 0))
+            print(f"QUERY={q} STATUS={r.status_code} PARSED={len(prods)}")
             all_products.extend(prods)
         except Exception as e:
             print(f"QUERY={q} ERR={type(e).__name__}")
-        time.sleep(0.25)
+        time.sleep(0.2)
 
-    # Deduplicate products across queries
     uniq = []
     seen = set()
     for n, p in all_products:

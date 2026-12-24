@@ -250,6 +250,8 @@ FLYER_SOURCES = [
     ("ميغامارت", "https://bh.ilofo.com/en/megamartbahrain/catalogs/78420"),
     ("ميغامارت", "https://flyers.ae/bh/flyers/megamart-and-macro-mart-mega-deals-2026-09-25/"),
     ("سوبرماركت الحلي", "https://bahrain.offersinme.com/hypermarkets/alhelli-supermarket-offers"),
+    ("نستو هايبرماركت", "https://nestooffers.com/get-offers/Nesto-Hypermarket-Al-Hoora"),
+    ("أسواق المنتزه", "https://bh.ilofo.com/en/al-muntazah/catalogs"),
     ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
     ("سوبرماركت ميدوي", "https://d4donline.com/en/bahrain/bahrain/offers/midway-supermarket-956"),
     ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-82"),
