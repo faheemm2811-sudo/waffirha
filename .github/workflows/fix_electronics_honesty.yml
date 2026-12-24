@@ -1,0 +1,125 @@
+name: Fix Electronics Bad URLs & RAM Mismatch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-elec:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove non-PDP category/filter URLs & M2 8GB mismatch
+        run: |
+          python3 - << 'EOF'
+          import json, os, re
+
+          path = "electronics.json"
+          data = json.load(open(path, "r", encoding="utf-8"))
+          is_list = isinstance(data, list)
+          items = data if is_list else data.get("products", data.get("items", []))
+          STORES = ("lulu", "extra", "jarir", "binhindi", "sharaf")
+
+          def is_generic_url(store, url):
+              u = (url or "").strip().lower()
+              if not u:
+                  return False
+              # Sharaf DG filter/brand/store category pages
+              if store == "sharaf":
+                  if any(k in u for k in ("dfr%5b", "dfr[", "hfr%5b", "hfr[", "/apple-store/", "/samsung-store/")):
+                      return True
+                  if re.search(r"sharafdg\.com/(?:ar/)?$", u):
+                      return True
+              # eXtra category & facet listing pages
+              if store == "extra":
+                  if "/c/" in u or "/facet/" in u or "/branden:" in u:
+                      return True
+              # LuLu generic category paths (no product /p/ or specific slug)
+              if store == "lulu":
+                  if re.search(r"/electronics-[a-z0-9-]+/?$", u):
+                      return True
+                  if u.endswith(("-mobiles/", "-laptops/", "-tablets/", "-smartwatches/", "-laptops-p")):
+                      return True
+              return False
+
+          removed_urls = 0
+          removed_ram = 0
+
+          for it in items:
+              if not isinstance(it, dict):
+                  continue
+              did = it.get("id", "")
+              fb = it.get("fallback") if isinstance(it.get("fallback"), dict) else None
+
+              for st in STORES:
+                  val = it.get(st)
+                  if isinstance(val, dict):
+                      u = str(val.get("url") or val.get("u") or "")
+                      if is_generic_url(st, u):
+                          print(f"REMOVE_BAD_URL {did} [{st}] price={val.get('price')} | {u[:90]}")
+                          it.pop(st, None)
+                          if fb and st in fb:
+                              fb.pop(st, None)
+                          removed_urls += 1
+                      # Exact verified RAM mismatch: MacBook Air M2 13" 16GB/256GB vs Sharaf 8GB
+                      elif did == "macbook-air-m2-13-256" and st == "sharaf" and "with-8" in u.lower():
+                          print(f"REMOVE_RAM_MISMATCH {did} [{st}] price={val.get('price')} | {u[:90]}")
+                          it.pop(st, None)
+                          if fb and st in fb:
+                              fb.pop(st, None)
+                          removed_ram += 1
+
+          # Re-audit remaining gaps >= 25%
+          gaps25 = []
+          for it in items:
+              vals = {}
+              for st in STORES:
+                  v = it.get(st)
+                  if isinstance(v, dict):
+                      try:
+                          pf = float(v.get("price"))
+                          if pf > 0:
+                              vals[st] = pf
+                      except Exception:
+                          pass
+              if len(vals) >= 2:
+                  mn, mx = min(vals.values()), max(vals.values())
+                  pct = (mx - mn) / mn * 100.0 if mn > 0 else 0.0
+                  if pct >= 25.0:
+                      gaps25.append((pct, it.get("id", "?"), vals))
+
+          gaps25.sort(reverse=True)
+          print(f"CLEAN_SUMMARY removed_bad_urls={removed_urls} removed_ram_mismatch={removed_ram} remaining_gaps_over_25pct={len(gaps25)}")
+          for pct, did, vals in gaps25[:10]:
+              print(f"  STILL_GAP {pct:.1f}% {did}: {vals}")
+
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+
+          # Bump SW cache version so users immediately get cleaned prices
+          if os.path.exists("sw.js"):
+              sw = open("sw.js", "r", encoding="utf-8").read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = f"waffirha-v{m.group(1)}"
+                  new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  open("sw.js", "w", encoding="utf-8").write(sw)
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+          EOF
+
+      - name: Commit & push cleaned electronics.json
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git add electronics.json sw.js
+            git commit -m "fix(electronics): strip generic category/filter URLs & M2 8GB mismatch"
+            git push
+          else
+            echo "No changes to commit"
+          fi
