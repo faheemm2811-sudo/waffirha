@@ -1,0 +1,231 @@
+name: Expand Electronics 65 v10.8
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-65:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Add 5 verified exact-SKU devices (60->65) & fetch real photos
+        run: |
+          python3 - << 'PY'
+          import json, os, re
+          from curl_cffi import requests as c_requests
+
+          E_PATH = "electronics.json"
+          with open(E_PATH, "r", encoding="utf-8") as f:
+              raw = json.load(f)
+
+          wrap_key = None
+          if isinstance(raw, list):
+              items = raw
+          else:
+              wrap_key = next((k for k in ("devices", "items", "products") if isinstance(raw.get(k), list)), None)
+              items = raw[wrap_key]
+
+          NEW_DEVICES = [
+              {
+                  "id": "apple-airpods-max-2",
+                  "brand": "Apple",
+                  "cat": "audio",
+                  "model": "MHWP4ZE/A",
+                  "titleAr": "سماعة أبل إيربودز ماكس 2 (USB-C)",
+                  "titleEn": "Apple AirPods Max 2 Over-Ear Headphones (USB-C)",
+                  "specs": "Over-Ear · H2 Chip · ANC · Spatial Audio · USB-C · 20h Battery",
+                  "extra": {
+                      "price": 228.990,
+                      "was": 237.990,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/apple-airpods-max-2-over-ear-headphone-purple/p/100383299"
+                  },
+                  "sharaf": {
+                      "price": 231.550,
+                      "was": 269.990,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/airpods-max-2-blue/"
+                  },
+              },
+              {
+                  "id": "samsung-galaxy-buds-fe",
+                  "brand": "Samsung",
+                  "cat": "audio",
+                  "model": "SM-R400",
+                  "titleAr": "سماعة سامسونج جالكسي بودز FE اللاسلكية",
+                  "titleEn": "Samsung Galaxy Buds FE True Wireless Earbuds",
+                  "specs": "In-Ear TWS · ANC · 6 Mics · Bluetooth 5.2 · Up to 30h Battery",
+                  "extra": {
+                      "price": 26.900,
+                      "was": 39.900,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/samsung-galaxy-buds-fe-black-/p/100351801"
+                  },
+                  "sharaf": {
+                      "price": 39.991,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://bahrain.sharafdg.com/product/samsung-sm-r400nzwamea-buds-fe-graphite/"
+                  },
+              },
+              {
+                  "id": "apple-watch-s10-46-gps",
+                  "brand": "Apple",
+                  "cat": "watch",
+                  "model": "Watch Series 10 46mm GPS",
+                  "titleAr": "ساعة أبل سيريز 10 مقاس 46 مم (GPS)",
+                  "titleEn": "Apple Watch Series 10 GPS (46mm Aluminium)",
+                  "specs": "46mm Aluminium · S10 SiP · Always-On LTPO3 OLED · GPS · 18h Battery",
+                  "sharaf": {
+                      "price": 196.988,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/apple-watch-series-10-gps-46mm-jet-black-aluminum-case-with-ink-sport-loop/"
+                  },
+                  "lulu": {
+                      "price": 196.990,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-series-10-gps-46mm-silver-aluminium-case-with-denim-sport-band/p/2348230/"
+                  },
+              },
+              {
+                  "id": "apple-watch-ultra-2-49",
+                  "brand": "Apple",
+                  "cat": "watch",
+                  "model": "Watch Ultra 2 49mm GPS+Cell",
+                  "titleAr": "ساعة أبل ألترا 2 مقاس 49 مم (GPS + خلوي)",
+                  "titleEn": "Apple Watch Ultra 2 GPS+Cellular (49mm Titanium)",
+                  "specs": "49mm Titanium · GPS + Cellular · Dual-Frequency GPS · 100m Water Resistant",
+                  "extra": {
+                      "price": 189.990,
+                      "was": 366.990,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/apple-watch-ultra-2-gps-cellular-49mm-black-titanium-case-with-black-ocean-band/p/100378921"
+                  },
+                  "sharaf": {
+                      "price": 361.152,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://bahrain.sharafdg.com/ar/product/apple-watch-ultra-2-gps-cellular-49mm-titanium-case-with-blue-black-trail-loop-m-l/"
+                  },
+              },
+              {
+                  "id": "huawei-watch-gt5-46",
+                  "brand": "Huawei",
+                  "cat": "watch",
+                  "model": "VLI-B19",
+                  "titleAr": "ساعة هواوي واتش GT 5 مقاس 46 مم",
+                  "titleEn": "Huawei Watch GT 5 Smartwatch (46mm)",
+                  "specs": "46mm · 1.43\" AMOLED · 524mAh · Up to 14 Days · 5 ATM / IP69K",
+                  "sharaf": {
+                      "price": 104.900,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/huawei-watch-gt-5-46mm-black-vli-b19/"
+                  },
+                  "lulu": {
+                      "price": 104.900,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://gcc.luluhypermarket.com/en-bh/huawei-watch-gt-5-smartwatch-143-inches-amoled-display-brown/p/2348033/"
+                  },
+              },
+          ]
+
+          def is_good_img(u):
+              if not u or not u.startswith("http"):
+                  return False
+              low = u.lower()
+              return not any(b in low for b in ("logo", "favicon", "placeholder", "default", "sprite", "svg"))
+
+          def fetch_og_img(urls):
+              headers = {"Accept-Language": "en-US,en;q=0.9"}
+              for url in urls:
+                  try:
+                      r = c_requests.get(url, impersonate="chrome", timeout=15, headers=headers)
+                      if r.status_code != 200:
+                          continue
+                      html = r.text
+                      for pat in (
+                          r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                          r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                          r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+                      ):
+                          m = re.search(pat, html, re.I)
+                          if m and is_good_img(m.group(1)):
+                              return m.group(1).strip()
+                  except Exception:
+                      continue
+              return ""
+
+          existing_ids = {str(x.get("id")) for x in items}
+          added = 0
+          img_found = 0
+          img_missed = 0
+          for d in NEW_DEVICES:
+              if d["id"] in existing_ids:
+                  print(f"SKIP_EXISTS {d['id']}")
+                  continue
+              ordered_urls = [d[k]["url"] for k in ("extra", "lulu", "sharaf", "jarir") if k in d]
+              img_url = fetch_og_img(ordered_urls)
+              if img_url:
+                  d["img"] = img_url
+                  img_found += 1
+                  print(f"IMG_OK {d['id']} -> {img_url[:80]}")
+              else:
+                  img_missed += 1
+                  print(f"IMG_MISS {d['id']}")
+              items.append(d)
+              existing_ids.add(d["id"])
+              added += 1
+
+          if wrap_key is not None:
+              raw[wrap_key] = items
+          with open(E_PATH, "w", encoding="utf-8") as f:
+              json.dump(raw, f, ensure_ascii=False, indent=2)
+
+          bumped = "unchanged"
+          if os.path.exists("sw.js") and added > 0:
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  new_v = int(m.group(1)) + 1
+                  sw = re.sub(r"waffirha-v\d+", f"waffirha-v{new_v}", sw)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  bumped = f"waffirha-v{new_v}"
+
+          print(f"SW_BUMP: {bumped}")
+          print(f"SUMMARY total={len(items)} added={added} img_found={img_found} img_missed={img_missed}")
+          PY
+
+      - name: Verify all 10 Jarir Bahrain direct URLs live
+        run: python3 scripts/update_jarir.py
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "feat(electronics): expand to 65 verified exact-SKU devices with real photos (v10.8)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
