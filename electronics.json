@@ -1561,6 +1561,100 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/huawei-watch-gt-5-smartwatch-143-inches-amoled-display-brown/p/2348033/"
       },
       "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212194/87c52c2b-39db-44d3-a9dc-29ad393512e2.jpg"
+    },
+    {
+      "id": "ps5-pulse-elite",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "CFI-ZWH2",
+      "titleAr": "سماعة بلايستيشن Pulse Elite اللاسلكية",
+      "titleEn": "Sony PlayStation Pulse Elite Wireless Headset",
+      "specs": "Planar Magnetic Drivers · PlayStation Link · Bluetooth · 30h Battery · Retractable Mic",
+      "sharaf": {
+        "price": 67.9,
+        "was": 79.9,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/product/playstation-pulse-elite-wireless-on-ear-headset-black/"
+      },
+      "extra": {
+        "price": 69.49,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://www.extra.com/en-bh/electronic-games/accessories/headset/sony-pulse-elite-wireless-headset-white/p/100354500"
+      },
+      "lulu": {
+        "price": 69.5,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-pulse-elite-wireless-headset-cfipseh/p/2236031/"
+      },
+      "img": "https://media.extra.com/s/aurora/100354500_800/SONY-Pulse-Elite-Wireless-Headset%2C-White?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "ps5-dualsense-edge-black",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "CFI-ZCP1W01Y/BLACK",
+      "titleAr": "يد تحكم PS5 DualSense Edge الاحترافية (أسود)",
+      "titleEn": "Sony PS5 DualSense Edge Wireless Controller (Midnight Black)",
+      "specs": "Pro Controller · Swappable Stick Modules · Back Buttons · Carrying Case · PS5/PC",
+      "sharaf": {
+        "price": 86.0,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/sony-dualsense-edge-wireless-controller-midnight-black/"
+      },
+      "extra": {
+        "price": 86.0,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://www.extra.com/en-bh/electronic-games/accessories/controller/dualsense-edge-wireless-controller-midnight-black/p/100393623"
+      },
+      "img": "https://media.extra.com/s/aurora/100393623_800/DualSense-Edge%E2%84%A2Wireless-Controller%2CMidnight-Black?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "ps5-dualsense-black",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "DualSense Midnight Black",
+      "titleAr": "يد تحكم PS5 DualSense اللاسلكية (أسود)",
+      "titleEn": "Sony PS5 DualSense Wireless Controller (Midnight Black)",
+      "specs": "Haptic Feedback · Adaptive Triggers · Built-in Mic · USB-C · PS5/PC",
+      "sharaf": {
+        "price": 27.83,
+        "was": 32.0,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/sony-ps5-dualsense-wireless-controller-midnight-black/"
+      },
+      "lulu": {
+        "price": 35.99,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-dualsense-wireless-controller-01x-midnight-black/p/1843887/"
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/07/50669/0a9af315-4cd1-448c-804f-f752dab761fe.jpg"
+    },
+    {
+      "id": "macbook-air-m2-13-256",
+      "brand": "Apple",
+      "cat": "laptop",
+      "model": "MacBook Air M2 13.6\" (16GB/256GB)",
+      "titleAr": "ماك بوك إير M2 مقاس 13.6 بوصة (16GB / 256GB)",
+      "titleEn": "Apple MacBook Air 13.6\" M2 (16GB/256GB SSD)",
+      "specs": "13.6\" Liquid Retina · Apple M2 · 16GB RAM · 256GB SSD · 8-Core GPU · 18h Battery",
+      "sharaf": {
+        "price": 319.9,
+        "was": 444.994,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/apple-macbook-air-13-inch-2024-m2-with-8-core-cpu-16gb-ram-256gb-ssd-8-core-gpu-macos-sonoma-english-arabic-keyboard-midnight-middle-east-version/"
+      },
+      "extra": {
+        "price": 499.99,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m2-16gb-256gb-ssd-13-6-inch-8-core-gpu-starlight/p/100389352"
+      },
+      "img": "https://media.extra.com/s/aurora/100389352_800/APPLE-MacBook-Air%2C-M2%2C-16GB%2C-256GB-SSD%2C-13-6-inch%2C-8-Core-GPU%2C-Starlight?locale=en-GB,en-*,*"
     }
   ]
 }
