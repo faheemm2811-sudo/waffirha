@@ -1195,6 +1195,128 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-air-13-m4-wifi-128gb-blue/p/100506636"
       },
       "img": "https://media.extra.com/s/aurora/100506636_800/Apple-iPad-Air-13-M4%2C-WiFi-%2C-128GB-%2C-Blue?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "sony-wh-1000xm5-black",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "WH-1000XM5/B",
+      "titleAr": "سماعة سوني WH-1000XM5 اللاسلكية (أسود)",
+      "titleEn": "Sony WH-1000XM5 Wireless Noise-Cancelling Headphones (Black)",
+      "specs": "Over-Ear · ANC · 30h Battery · LDAC · Bluetooth 5.2 · 250g",
+      "sharaf": {
+        "price": 89.99,
+        "was": 180.0,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/ar/product/sony-wh1000xm5-b-true-wireless-over-ear-headphone-black/"
+      },
+      "extra": {
+        "price": 119.9,
+        "was": 180.0,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-over-ear-noise-cancelling-headphones-black/p/100314591"
+      },
+      "img": "https://media.extra.com/s/aurora/100314591_800/Sony-Wireless-Over-Ear-Noise-Cancelling-Headphones%2C-Black?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "apple-watch-s10-42-gps",
+      "brand": "Apple",
+      "cat": "watch",
+      "model": "MWWE3QA/A",
+      "titleAr": "ساعة آبل Series 10 (GPS · 42 مم · أسود)",
+      "titleEn": "Apple Watch Series 10 GPS 42mm Jet Black",
+      "specs": "42mm Aluminium · S10 SiP · Always-On OLED · 50m Water Resist · GPS",
+      "lulu": {
+        "price": 109.99,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-series-10-gps-42-mm-jet-black-aluminium-case-with-black-sport/p/2348172/"
+      },
+      "sharaf": {
+        "price": 182.985,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://bahrain.sharafdg.com/product/apple-watch-series-10-gps-42mm-jet-black-aluminum-case-with-black-sport-band-s-m/"
+      },
+      "jarir": {
+        "price": 182.99,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://www.jarir.com/bh-en/apple-watch-series-10-42-smartwatch-642577.html"
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212072/11540d6c-8f53-45b5-ab6b-a0ac83a1fadc.jpg"
+    },
+    {
+      "id": "ps-portal-white",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "CFI-PS-PPO",
+      "titleAr": "جهاز سوني بلايستيشن بورتال (أبيض · 8 بوصة)",
+      "titleEn": "Sony PlayStation Portal Remote Player (White)",
+      "specs": "8\" Full HD 1080p LCD · 60fps · DualSense Haptics · PS5 Wi-Fi",
+      "jarir": {
+        "price": 89.99,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://www.jarir.com/bh-en/sony-playstation-p-player-other-gaming-accessories-629653.html"
+      },
+      "sharaf": {
+        "price": 109.8,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://bahrain.sharafdg.com/product/sony-playstation-portal-remote-player-for-ps5-console/"
+      },
+      "lulu": {
+        "price": 110.99,
+        "was": null,
+        "outOfStock": false,
+        "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-portal-remote-player-for-ps5-console-cfipsppo/p/2236026/"
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/23/137296/7b528036-2a9b-43b1-b848-a1ce25f242bb.jpg"
+    },
+    {
+      "id": "ipad-mini-7-128-wifi",
+      "brand": "Apple",
+      "cat": "tablet",
+      "model": "MXN73AB/A",
+      "titleAr": "آيباد ميني A17 Pro (واي فاي · 128GB)",
+      "titleEn": "Apple iPad mini (A17 Pro) 8.3\" Wi-Fi (128GB)",
+      "specs": "8.3\" Liquid Retina · A17 Pro · 128GB · Wi-Fi 6E · USB-C",
+      "extra": {
+        "price": 269.99,
+        "was": 274.99,
+        "outOfStock": false,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-mini-7-gen-wi-fi-8-3-inch-128gb-space-grey/p/100347381"
+      },
+      "sharaf": {
+        "price": 274.99,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://bahrain.sharafdg.com/product/ipad-mini-2024-wi-fi-128gb-blue-middle-east-version-with-facetime/"
+      },
+      "img": "https://media.extra.com/s/aurora/100347381_800/Apple-iPad-Mini-7-Gen%2C-Wi-Fi%2C-8-3-inch%2C-128GB%2C-Space-Grey?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "honor-x9c-5g-256",
+      "brand": "Honor",
+      "cat": "phone",
+      "model": "BRP-NX1",
+      "titleAr": "هاتف هونر X9c 5G (12GB / 256GB · أسود)",
+      "titleEn": "Honor X9c 5G (12GB/256GB Titanium Black)",
+      "specs": "6.78\" AMOLED · Snapdragon 6 Gen 1 · 108MP OIS · 6600mAh · 5G",
+      "sharaf": {
+        "price": 139.9,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://bahrain.sharafdg.com/product/honor-x9c-256gb-titanium-black-5g-smartphone/"
+      },
+      "lulu": {
+        "price": 139.9,
+        "was": null,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/honor-x9c-5g-smartphone-12-gb-ram-256-gb-storage-titanium-black/p/2372797/"
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/20/320556/688a18df-d2f6-4c45-a1d2-b8855f65b32b.jpg"
     }
   ]
 }
