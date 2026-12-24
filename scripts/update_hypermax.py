@@ -14,12 +14,15 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
 
-PACK_RE = re.compile(r"\b(\d+)\s*[x×]\s*\d+(?:\.\d+)?\s*(?:kg|g|gm|gms|ml|l|ltr)\b", re.I)
+UNITS_PAT = r"(?:kg|g|gm|gms|gram|grams|ml|l|ltr|litre|liter)"
+PACK_RE = re.compile(rf"\b(\d+)\s*[x×]\s*\d+(?:\.\d+)?\s*{UNITS_PAT}\b", re.I)
+PACK_TRAIL_RE = re.compile(rf"\b\d+(?:\.\d+)?\s*{UNITS_PAT}\s*[x×]\s*(\d+)\b", re.I)
 PACK_RE2 = re.compile(r"\b(?:pack\s*of|set\s*of)\s*(\d+)\b", re.I)
-SIZE_RE = re.compile(
-    r"\b(\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|ml|l|ltr|litre|liter)\b",
-    re.I,
-)
+PACK_WORD_RE = re.compile(r"\b(?:value\s*pack|multi\s*pack|bundle|pack)\s*(\d+)\b", re.I)
+PACK_DUO_RE = re.compile(r"\b(?:twin|duo|double)\s*pack\b", re.I)
+PACK_END_X_RE = re.compile(r"\s[x×]\s*(\d+)\s*$", re.I)
+SIZE_RE = re.compile(rf"\b(\d+(?:\.\d+)?)\s*({UNITS_PAT})\b", re.I)
+
 STOP = {
     "the", "and", "for", "with", "from", "new", "pack", "pcs", "pc", "box",
     "bottle", "can", "tin", "bag", "jar", "pouch", "bahrain", "fresh", "best",
@@ -38,13 +41,13 @@ CONFLICT_GROUPS = [
 ]
 
 def extract_pack(text):
-    t = text or ""
-    m = PACK_RE.search(t)
-    if m:
-        return int(m.group(1))
-    m2 = PACK_RE2.search(t)
-    if m2:
-        return int(m2.group(1))
+    t = (text or "").strip()
+    for pat in (PACK_RE, PACK_TRAIL_RE, PACK_RE2, PACK_WORD_RE, PACK_END_X_RE):
+        m = pat.search(t)
+        if m:
+            return int(m.group(1))
+    if PACK_DUO_RE.search(t):
+        return 2
     return 1
 
 def norm_unit(num, unit):
@@ -156,16 +159,12 @@ def main():
         best = None
         best_score = 0
         for idx, r_pack, r_sz, r_rw, en in row_index:
-            # 1. Exact pack multiplier (no 40x vs 1x!)
             if p_pack != r_pack:
                 continue
-            # 2. Exact size set (no 1L vs 500ml!)
             if p_sz != r_sz:
                 continue
-            # 3. Same brand / first meaningful word!
             if p_rw[0] != r_rw[0]:
                 continue
-            # 4. No variant conflicts (classic vs gold, salted vs unsalted, etc.)
             if has_conflict(p_rw, r_rw):
                 continue
             r_tok = set(r_rw)
@@ -180,7 +179,6 @@ def main():
             idx, en = best
             old_s = (rows[idx].get(COL) or "").strip()
             new_s = f"{p_price:.3f}"
-            # 5. Outlier ratio guard when old price exists
             if old_s:
                 try:
                     old_f = float(old_s)
@@ -201,7 +199,7 @@ def main():
             w.writeheader()
             w.writerows(rows)
 
-    print(f"HYPERMAX_STRICT_SUMMARY parsed={len(uniq)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
+    print(f"HYPERMAX_V95_SUMMARY parsed={len(uniq)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
 
 if __name__ == "__main__":
     main()
