@@ -858,186 +858,160 @@
     {
       "id": "apple-airpods-4",
       "brand": "Apple",
-      "category": "audio",
-      "ar": "آبل إيربودز 4 (النسخة العادية)",
-      "en": "Apple AirPods 4 (USB-C)",
+      "cat": "audio",
+      "model": "MXP63ZE/A",
+      "titleAr": "",
+      "titleEn": "",
       "specs": "MXP63ZE/A · H2 Chip · Spatial Audio · USB-C · IP54",
       "img": "https://media.extra.com/s/aurora/100365127_800/Apple-Airpods-4-Type-C-Charging-Port%2C-White?locale=en-GB,en-*,*",
-      "offers": [
-        {
-          "store": "lulu",
-          "price": 57.99,
-          "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-4-white-mxp63zea/p/2347651/"
-        },
-        {
-          "store": "extra",
-          "price": 61.99,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-4-type-c-charging-port-white/p/100365127"
-        }
-      ]
+      "lulu": {
+        "price": 57.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-airpods-4-white-mxp63zea/p/2347651/"
+      },
+      "extra": {
+        "price": 61.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-4-type-c-charging-port-white/p/100365127"
+      }
     },
     {
       "id": "apple-airpods-4-anc",
       "brand": "Apple",
-      "category": "audio",
-      "ar": "آبل إيربودز 4 (عزل الضوضاء ANC)",
-      "en": "Apple AirPods 4 (ANC)",
+      "cat": "audio",
+      "model": "MXP93ZE/A",
+      "titleAr": "",
+      "titleEn": "",
       "specs": "MXP93ZE/A · H2 Chip · Active Noise Cancellation · USB-C",
       "img": "https://media.extra.com/s/aurora/100365128_800/Apple-AirPods-4-with-Active-Noise-Cancellation%2CWhite?locale=en-GB,en-*,*",
-      "offers": [
-        {
-          "store": "extra",
-          "price": 68.99,
-          "was": 84.99,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-4-with-active-noise-cancellation-white/p/100365128"
-        },
-        {
-          "store": "sharafdg",
-          "price": 84.986,
-          "url": "https://bahrain.sharafdg.com/product/apple-airpods-4-with-active-noise-cancellation/"
-        }
-      ]
+      "extra": {
+        "price": 68.99,
+        "was": 84.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-4-with-active-noise-cancellation-white/p/100365128"
+      },
+      "sharaf": {
+        "price": 84.986,
+        "url": "https://bahrain.sharafdg.com/product/apple-airpods-4-with-active-noise-cancellation/"
+      }
     },
     {
       "id": "samsung-galaxy-buds3",
       "brand": "Samsung",
-      "category": "audio",
-      "ar": "سامسونج جالاكسي بودز 3 (فضي)",
-      "en": "Samsung Galaxy Buds3 (Silver)",
+      "cat": "audio",
+      "model": "SM-R530",
+      "titleAr": "",
+      "titleEn": "",
       "specs": "SM-R530 · ANC · Hi-Fi 24bit · Bluetooth 5.4 · IP57",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/09/31272/84f1abab-719c-4532-9549-9b05631d5314.jpg",
-      "offers": [
-        {
-          "store": "sharafdg",
-          "price": 34.99,
-          "was": 61.9,
-          "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-buds3-wireless-earbuds-silver/"
-        },
-        {
-          "store": "lulu",
-          "price": 54.99,
-          "url": "https://gcc.luluhypermarket.com/en-bh/samsung-tws-galaxy-buds-3-earbuds-silver-smr530/p/2314599/"
-        }
-      ]
+      "sharaf": {
+        "price": 34.99,
+        "was": 61.9,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-buds3-wireless-earbuds-silver/"
+      },
+      "lulu": {
+        "price": 54.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-tws-galaxy-buds-3-earbuds-silver-smr530/p/2314599/"
+      }
     },
     {
       "id": "ps5-dualsense-white",
       "brand": "Sony",
-      "category": "gaming",
-      "ar": "يد تحكم PS5 DualSense (أبيض)",
-      "en": "Sony PS5 DualSense Controller (White)",
+      "cat": "gaming",
+      "model": "CFI-ZCT1W",
+      "titleAr": "",
+      "titleEn": "",
       "specs": "CFI-ZCT1W · Haptic Feedback · Adaptive Triggers · USB-C",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2026/02/26/643235/ee060438-4957-49cb-8235-01a260e2af21.webp",
-      "offers": [
-        {
-          "store": "sharafdg",
-          "price": 36.0,
-          "url": "https://bahrain.sharafdg.com/product/sony-playstation-5-dualsense-wireless-controller/"
-        },
-        {
-          "store": "extra",
-          "price": 36.0,
-          "url": "https://www.extra.com/en-bh/electronic-games/cp/13"
-        },
-        {
-          "store": "lulu",
-          "price": 37.99,
-          "url": "https://gcc.luluhypermarket.com/en-bh/sony-ps5-dualsense-wireless-controller-white/p/2639432/"
-        }
-      ]
+      "sharaf": {
+        "price": 36.0,
+        "url": "https://bahrain.sharafdg.com/product/sony-playstation-5-dualsense-wireless-controller/"
+      },
+      "extra": {
+        "price": 36.0,
+        "url": "https://www.extra.com/en-bh/electronic-games/cp/13"
+      },
+      "lulu": {
+        "price": 37.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/sony-ps5-dualsense-wireless-controller-white/p/2639432/"
+      }
     },
     {
       "id": "nintendo-switch-oled-64",
       "brand": "Nintendo",
-      "category": "gaming",
-      "ar": "نينتندو سويتش OLED (64GB)",
-      "en": "Nintendo Switch OLED (64GB)",
+      "cat": "gaming",
+      "model": "HEG-S-KABAA",
+      "titleAr": "",
+      "titleEn": "",
       "specs": "7\" OLED · 64GB · Neon Blue/Red Joy-Con · LAN Dock",
       "img": "https://media.extra.com/s/aurora/100392897_800/Nintendo-Switch-Console%2C-64GB%2C-7-Inch-OLED%2C-Neon-Blue-Neon-Red?locale=en-GB,en-*,*",
-      "offers": [
-        {
-          "store": "extra",
-          "price": 119.99,
-          "was": 159.99,
-          "outOfStock": true,
-          "url": "https://www.extra.com/en-bh/electronic-games/device/nintendo/nintendo-switch-console-64gb-7-inch-oled-neon-blue-neon-red/p/100392897"
-        },
-        {
-          "store": "sharafdg",
-          "price": 124.47,
-          "was": 160.0,
-          "url": "https://bahrain.sharafdg.com/product/nintendo-switch-oled-neon-joy-con-console/"
-        },
-        {
-          "store": "lulu",
-          "price": 129.99,
-          "url": "https://gcc.luluhypermarket.com/en-bh/nintendo-switch-oled-model-with-neon-red-neon-blue-joy-con-64gb/p/1903207/"
-        }
-      ]
+      "extra": {
+        "price": 119.99,
+        "was": 159.99,
+        "outOfStock": true,
+        "url": "https://www.extra.com/en-bh/electronic-games/device/nintendo/nintendo-switch-console-64gb-7-inch-oled-neon-blue-neon-red/p/100392897"
+      },
+      "sharaf": {
+        "price": 124.47,
+        "was": 160.0,
+        "url": "https://bahrain.sharafdg.com/product/nintendo-switch-oled-neon-joy-con-console/"
+      },
+      "lulu": {
+        "price": 129.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/nintendo-switch-oled-model-with-neon-red-neon-blue-joy-con-64gb/p/1903207/"
+      }
     },
     {
       "id": "iphone-16e-128",
       "brand": "Apple",
-      "category": "phones",
-      "ar": "آيفون 16e (128GB)",
-      "en": "Apple iPhone 16e (128GB)",
+      "cat": "phone",
+      "model": "MD1F4AH/A",
+      "titleAr": "",
+      "titleEn": "",
       "specs": "128GB · 6.1\" OLED · A18 Chip · 48MP · 5G",
       "img": "https://media.extra.com/s/aurora/100395703_800/Apple-iPhone-16E-%2C-5G-%2C-6-1-%2C-128GB-%2C-White?locale=en-GB,en-*,*",
-      "offers": [
-        {
-          "store": "sharafdg",
-          "price": 296.989,
-          "url": "https://bahrain.sharafdg.com/product/apple-iphone-16e-md1f4ah-a-128gb-black/"
-        },
-        {
-          "store": "extra",
-          "price": 296.99,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16e-5g-6-1-128gb-white/p/100395703"
-        }
-      ]
+      "sharaf": {
+        "price": 296.989,
+        "url": "https://bahrain.sharafdg.com/product/apple-iphone-16e-md1f4ah-a-128gb-black/"
+      },
+      "extra": {
+        "price": 296.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16e-5g-6-1-128gb-white/p/100395703"
+      }
     },
     {
       "id": "samsung-a26-128",
       "brand": "Samsung",
-      "category": "phones",
-      "ar": "سامسونج جالاكسي A26 5G (128GB)",
-      "en": "Samsung Galaxy A26 5G (128GB)",
+      "cat": "phone",
+      "model": "SM-A266B",
+      "titleAr": "",
+      "titleEn": "",
       "specs": "SM-A266B · 6GB RAM · 128GB · 6.7\" AMOLED · IP67",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/09/353621/9180115e-1148-43f9-b0f6-8181db1428ce.jpg",
-      "offers": [
-        {
-          "store": "lulu",
-          "price": 111.5,
-          "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a26-5g-smartphone-6-gb-ram-128-gb-storage-black/p/2452009/"
-        },
-        {
-          "store": "sharafdg",
-          "price": 111.5,
-          "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a26-5g-128gb-6gb-ram-black-smartphone/"
-        }
-      ]
+      "lulu": {
+        "price": 111.5,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a26-5g-smartphone-6-gb-ram-128-gb-storage-black/p/2452009/"
+      },
+      "sharaf": {
+        "price": 111.5,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a26-5g-128gb-6gb-ram-black-smartphone/"
+      }
     },
     {
       "id": "samsung-a16-128-5g",
       "brand": "Samsung",
-      "category": "phones",
-      "ar": "سامسونج جالاكسي A16 5G (128GB)",
-      "en": "Samsung Galaxy A16 5G (128GB)",
+      "cat": "phone",
+      "model": "SM-A166",
+      "titleAr": "",
+      "titleEn": "",
       "specs": "SM-A166 · 4GB RAM · 128GB · 6.7\" AMOLED 90Hz · IP54",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/20/213849/a4749c4d-c7a5-47cc-ad98-d6064e615f35.jpg",
-      "offers": [
-        {
-          "store": "sharafdg",
-          "price": 73.6,
-          "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a16-128gb-4gb-light-green-5g-smartphone-middle-east-version/"
-        },
-        {
-          "store": "lulu",
-          "price": 73.6,
-          "outOfStock": true,
-          "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a16-5g-smartphone-4-gb-ram-128-gb-storage-blue-black-sm-a166ezkdmea/p/2364114/"
-        }
-      ]
+      "sharaf": {
+        "price": 73.6,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a16-128gb-4gb-light-green-5g-smartphone-middle-east-version/"
+      },
+      "lulu": {
+        "price": 73.6,
+        "outOfStock": true,
+        "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a16-5g-smartphone-4-gb-ram-128-gb-storage-blue-black-sm-a166ezkdmea/p/2364114/"
+      }
     }
   ]
 }
