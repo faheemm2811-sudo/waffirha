@@ -500,3 +500,12 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# JARIR_AUTO_HOOK_V101: auto-refresh Jarir Bookstore Bahrain daily
+if __name__ == "__main__":
+    try:
+        import subprocess as _sp_j, sys as _sys_j
+        _sp_j.run([_sys_j.executable, "scripts/update_jarir.py"], check=False)
+    except Exception as _e_j:
+        print(f"JARIR_HOOK_WARN: {_e_j}")
