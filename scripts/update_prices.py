@@ -243,6 +243,8 @@ FLYER_SOURCES = [
     ("أسواق المنتزه", "https://d4donline.com/en/bahrain/bahrain/offers/al-muntazah-market-640/products"),
     ("أنصار جاليري", "https://d4donline.com/en/bahrain/bahrain/offers/ansar-gallery-27/products"),
     ("داي تو داي", "https://d4donline.com/en/bahrain/bahrain/offers/day-to-day-department-store-620"),
+    ("أسواق المنتزه", "https://bahrain.offersinme.com/ar/hypermarkets/al-muntazah-markets-offers"),
+    ("أسواق العوافي", "https://bahrain.offersinme.com/ar/hypermarkets/al-awafi-markets-offers"),
     ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
     ("سوبرماركت ميدوي", "https://d4donline.com/en/bahrain/bahrain/offers/midway-supermarket-956"),
     ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-82"),
