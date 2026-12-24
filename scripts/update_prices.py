@@ -535,7 +535,7 @@ def to_base_measure(num_str, unit):
     return (round(val, 3), unit)
 
 
-def extract_size_sig(text):
+def _extract_size_sig_base(text):
     t = normalize_synonyms(text)
     multi = rx_search(r'\b(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|kgs|kilo|g|gm|gms|ml|mls|l|ltr|ltrs|litre|litres|liter|liters|oz|pcs|s)?\b', t)
     if multi:
@@ -555,6 +555,38 @@ def extract_size_sig(text):
     if per_l:
         return ("single", 1000.0, "ml")
     return None
+
+
+def extract_size_sig(text):
+    """Enhanced size signature wrapper (v8.9.5): reversed multipacks and GM/GR variants."""
+    if not text:
+        return _extract_size_sig_base(text)
+    import re as _re_sz
+    s = str(text)
+    m_rev = _re_sz.search(
+        r'(?i)(?<!\d)(\d+(?:\.\d+)?)\s*'
+        r'(kg|kgs|kilo|kilos|g|gm|gms|gr|grs|gram|grams|l|lt|ltr|ltrs|liter|liters|litre|litres|ml)'
+        r'\s*[x×]\s*(\d{1,3})'
+        r'(?:\s*(?:pc|pcs|pk|pack|packs|btl|btls|bottle|bottles|can|cans|sachet|sachets|bag|bags|box|boxes|bar|bars|roll|rolls|piece|pieces|unit|units))?\b',
+        s,
+    )
+    if m_rev:
+        val = float(m_rev.group(1))
+        raw_u = m_rev.group(2).lower()
+        cnt = int(m_rev.group(3))
+        if 2 <= cnt <= 100 and val > 0:
+            if raw_u in ("kg", "kgs", "kilo", "kilos"):
+                return ("multi", cnt, round(val * 1000.0, 3), "g")
+            if raw_u in ("g", "gm", "gms", "gr", "grs", "gram", "grams"):
+                return ("multi", cnt, round(val, 3), "g")
+            if raw_u in ("l", "lt", "ltr", "ltrs", "liter", "liters", "litre", "litres"):
+                return ("multi", cnt, round(val * 1000.0, 3), "ml")
+            if raw_u == "ml":
+                return ("multi", cnt, round(val, 3), "ml")
+    s_norm = _re_sz.sub(r'(?i)(\d+(?:\.\d+)?)\s*(?:gms|grs|gm|gr|grams|gram)\b', r'\1g', s)
+    s_norm = _re_sz.sub(r'(?i)(\d+(?:\.\d+)?)\s*(?:ltrs|ltr|litres|litre|liters|liter|lt)\b', r'\1l', s_norm)
+    s_norm = _re_sz.sub(r'(?i)(\d+(?:\.\d+)?)\s*(?:kgs|kilo|kilos)\b', r'\1kg', s_norm)
+    return _extract_size_sig_base(s_norm)
 
 
 def _is_teabag_count_equiv(single_sig, multi_sig, text_a, text_b):
