@@ -240,6 +240,9 @@ FLYER_SOURCES = [
     ("داي تو داي", "https://clicflyer.com/shoppers/ar/bahrain/bahrain/retailers/day-to-day-3072"),
     ("أسواق العوافي", "https://d4donline.com/en/bahrain/bahrain/offers/al-awafi-markets-2915"),
     ("سوبرماركت جواد", "https://d4donline.com/en/bahrain/bahrain/offers/jawad-super-markets-12"),
+    ("أسواق المنتزه", "https://d4donline.com/en/bahrain/bahrain/offers/al-muntazah-market-640/products"),
+    ("أنصار جاليري", "https://d4donline.com/en/bahrain/bahrain/offers/ansar-gallery-27/products"),
+    ("داي تو داي", "https://d4donline.com/en/bahrain/bahrain/offers/day-to-day-department-store-620"),
     ("سوبرماركت ميدوي", "https://clicflyer.com/shoppers/en/bahrain/bahrain/retailers/midway-supermarket-1097"),
     ("سوبرماركت ميدوي", "https://d4donline.com/en/bahrain/bahrain/offers/midway-supermarket-956"),
     ("رامز هايبرماركت", "https://d4donline.com/en/bahrain/bahrain/offers/ramez-82"),
@@ -362,7 +365,7 @@ def extract_bahrain_pride_text(body_text):
     return "\n".join(lines)
 
 
-MEGAMART_PAGES = 3
+MEGAMART_PAGES = 10
 
 
 def extract_megamart_text(raw_html):
