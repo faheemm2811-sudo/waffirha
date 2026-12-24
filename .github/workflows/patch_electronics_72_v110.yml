@@ -1,0 +1,189 @@
+name: Expand Electronics 72 v11.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-72:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Add 3 high-demand verified exact-SKU devices (69->72) & fetch real photos
+        run: |
+          python3 - << 'PY'
+          import json, os, re
+          from curl_cffi import requests as c_requests
+
+          E_PATH = "electronics.json"
+          with open(E_PATH, "r", encoding="utf-8") as f:
+              raw = json.load(f)
+
+          wrap_key = None
+          if isinstance(raw, list):
+              items = raw
+          else:
+              wrap_key = next((k for k in ("devices", "items", "products") if isinstance(raw.get(k), list)), None)
+              items = raw[wrap_key]
+
+          NEW_DEVICES = [
+              {
+                  "id": "honor-magic-7-pro-512",
+                  "brand": "Honor",
+                  "cat": "phone",
+                  "model": "HONOR Magic 7 Pro 512GB",
+                  "titleAr": "هونر ماجيك 7 برو 5G (512GB / 12GB)",
+                  "titleEn": "HONOR Magic 7 Pro 5G (512GB / 12GB Black)",
+                  "specs": "6.8\" OLED · Snapdragon 8 Elite · 12GB/512GB · 200MP Tele · 5850mAh · 5G",
+                  "extra": {
+                      "price": 279.900,
+                      "was": 399.900,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/honor-magic-7-pro-5g-512-gb-black/p/100392313"
+                  },
+                  "sharaf": {
+                      "price": 399.900,
+                      "was": None,
+                      "outOfStock": True,
+                      "url": "https://bahrain.sharafdg.com/ar/product/honor-magic7-pro-512gb-black-5g-smartphone/"
+                  },
+              },
+              {
+                  "id": "samsung-watch-7-40-lte",
+                  "brand": "Samsung",
+                  "cat": "watch",
+                  "model": "SM-L305FZEAXSG",
+                  "titleAr": "ساعة سامسونج جالكسي واتش 7 مقاس 40 مم (LTE)",
+                  "titleEn": "Samsung Galaxy Watch 7 LTE (40mm)",
+                  "specs": "40mm · LTE + BT · Sapphire Crystal · Dual-Freq GPS · 3nm · 300mAh",
+                  "extra": {
+                      "price": 82.900,
+                      "was": 141.900,
+                      "outOfStock": False,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/samsung-galaxy-watch-7-lte-40mm-beige/p/100374738"
+                  },
+                  "sharaf": {
+                      "price": 141.900,
+                      "was": None,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-watch7-lte-40mm-cream/"
+                  },
+              },
+              {
+                  "id": "sony-wh-ch520",
+                  "brand": "Sony",
+                  "cat": "audio",
+                  "model": "WH-CH520",
+                  "titleAr": "سماعة سوني WH-CH520 اللاسلكية",
+                  "titleEn": "Sony WH-CH520 Wireless On-Ear Headphones",
+                  "specs": "On-Ear · Bluetooth 5.2 · 50h Battery · DSEE · Multipoint · Built-in Mic",
+                  "sharaf": {
+                      "price": 12.990,
+                      "was": 20.900,
+                      "outOfStock": False,
+                      "url": "https://bahrain.sharafdg.com/ar/product/sony-whch520b-wireless-over-ear-headphone-black/"
+                  },
+                  "extra": {
+                      "price": 14.900,
+                      "was": 20.900,
+                      "outOfStock": True,
+                      "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-bluetooth-blue/p/100334495"
+                  },
+              },
+          ]
+
+          def is_good_img(u):
+              if not u or not u.startswith("http"):
+                  return False
+              low = u.lower()
+              return not any(b in low for b in ("logo", "favicon", "placeholder", "default", "sprite", "svg"))
+
+          def fetch_og_img(urls):
+              headers = {"Accept-Language": "en-US,en;q=0.9"}
+              for url in urls:
+                  try:
+                      r = c_requests.get(url, impersonate="chrome", timeout=15, headers=headers)
+                      if r.status_code != 200:
+                          continue
+                      html = r.text
+                      for pat in (
+                          r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                          r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                          r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+                      ):
+                          m = re.search(pat, html, re.I)
+                          if m and is_good_img(m.group(1)):
+                              return m.group(1).strip()
+                  except Exception:
+                      continue
+              return ""
+
+          existing_ids = {str(x.get("id")) for x in items}
+          added = 0
+          img_found = 0
+          img_missed = 0
+          for d in NEW_DEVICES:
+              if d["id"] in existing_ids:
+                  print(f"SKIP_EXISTS {d['id']}")
+                  continue
+              ordered_urls = [d[k]["url"] for k in ("extra", "lulu", "sharaf", "jarir") if k in d]
+              img_url = fetch_og_img(ordered_urls)
+              if img_url:
+                  d["img"] = img_url
+                  img_found += 1
+                  print(f"IMG_OK {d['id']} -> {img_url[:80]}")
+              else:
+                  img_missed += 1
+                  print(f"IMG_MISS {d['id']}")
+              items.append(d)
+              existing_ids.add(d["id"])
+              added += 1
+
+          if wrap_key is not None:
+              raw[wrap_key] = items
+          with open(E_PATH, "w", encoding="utf-8") as f:
+              json.dump(raw, f, ensure_ascii=False, indent=2)
+
+          bumped = "unchanged"
+          if os.path.exists("sw.js") and added > 0:
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  new_v = int(m.group(1)) + 1
+                  sw = re.sub(r"waffirha-v\d+", f"waffirha-v{new_v}", sw)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  bumped = f"waffirha-v{new_v}"
+
+          print(f"SW_BUMP: {bumped}")
+          print(f"SUMMARY total={len(items)} added={added} img_found={img_found} img_missed={img_missed}")
+          PY
+
+      - name: Verify all 10 Jarir Bahrain direct URLs live
+        run: python3 scripts/update_jarir.py
+
+      - name: Commit & push if changed
+        run: |
+          if [ -n "$(git status --porcelain electronics.json sw.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add electronics.json sw.js
+            git commit -m "feat(electronics): add 3 high-demand exact-SKU devices (69->72, v11.0)"
+            git push
+            echo "PUSHED"
+          else
+            echo "NO_CHANGES"
+          fi
