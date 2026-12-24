@@ -1,0 +1,81 @@
+name: Audit Electronics Price Spread v2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit-elec-v2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print schema & top 12 real price gaps across 72 devices
+        run: |
+          python3 - << 'EOF'
+          import json
+
+          data = json.load(open("electronics.json", "r", encoding="utf-8"))
+          items = data if isinstance(data, list) else data.get("products", data.get("items", []))
+          print(f"TOTAL_DEVICES={len(items)}")
+          if items and isinstance(items[0], dict):
+              print("FIRST_ITEM_KEYS:", sorted(items[0].keys()))
+              for k in ("prices", "stores", "offers", "retailers"):
+                  if k in items[0]:
+                      print(f"SAMPLE_{k.upper()}:", str(items[0][k])[:220])
+
+          def extract_store_prices(it):
+              vals = {}
+              for key in ("prices", "stores", "offers", "retailers"):
+                  raw = it.get(key)
+                  if not raw:
+                      continue
+                  if isinstance(raw, dict):
+                      for st, v in raw.items():
+                          p = v.get("price") if isinstance(v, dict) else v
+                          try:
+                              pf = float(p)
+                              if pf > 0:
+                                  u = v.get("url", "") if isinstance(v, dict) else ""
+                                  oos = v.get("oos", False) if isinstance(v, dict) else False
+                                  vals[st] = (pf, oos, str(u)[:75])
+                          except Exception:
+                              pass
+                  elif isinstance(raw, list):
+                      for v in raw:
+                          if isinstance(v, dict):
+                              p = v.get("price") or v.get("amount")
+                              try:
+                                  pf = float(p)
+                                  if pf > 0:
+                                      st = v.get("store") or v.get("name") or "?"
+                                      vals[st] = (pf, v.get("oos", False), str(v.get("url", ""))[:75])
+                              except Exception:
+                                  pass
+                  if vals:
+                      return vals
+              return vals
+
+          checked = 0
+          all_gaps = []
+          for it in items:
+              vals = extract_store_prices(it)
+              if len(vals) < 2:
+                  continue
+              checked += 1
+              ps = [x[0] for x in vals.values()]
+              mn, mx = min(ps), max(ps)
+              diff = mx - mn
+              pct = (diff / mn * 100.0) if mn > 0 else 0.0
+              all_gaps.append((pct, diff, it.get("id", "?"), it.get("name_en") or it.get("name") or "?", vals))
+
+          all_gaps.sort(reverse=True)
+          print(f"DEVICES_CHECKED_WITH_2PLUS_STORES={checked}")
+          print("=== TOP 12 LARGEST PRICE GAPS ===")
+          for pct, diff, did, nm, vals in all_gaps[:12]:
+              print(f"\n[GAP {pct:.1f}% | {diff:.3f} BHD] {did} ({nm[:42]})")
+              for st, (pf, oos, u) in sorted(vals.items(), key=lambda x: x[1][0]):
+                  tag = " [OOS]" if oos else ""
+                  print(f"  {st}: {pf:.3f} BHD{tag} | {u}")
+          print("\n=== DONE ===")
+          EOF
