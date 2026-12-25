@@ -1619,6 +1619,147 @@
         "updatedAt": "2026-12-25"
       },
       "img": "https://media.extra.com/s/aurora/100334495_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "iphone-18-pro-256",
+      "brand": "Apple",
+      "cat": "phone",
+      "model": "iPhone 18 Pro 256GB",
+      "titleAr": "آيفون 18 برو (256 جيجا)",
+      "titleEn": "Apple iPhone 18 Pro (256GB)",
+      "specs": "6.3\" Super Retina XDR · A20 Pro · 256GB · 5G",
+      "extra": {
+        "price": 548.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-5g-6-3-inch-256gb-black/p/100528767"
+      },
+      "lulu": {
+        "price": 554.9,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-18-pro-5g-smartphone-256-gb-storage-burgundy/p/2744771/"
+      },
+      "sharaf": {
+        "price": 554.99,
+        "url": "https://bahrain.sharafdg.com/product/apple-iphone-18-pro-256gb-black-middle-east-version/"
+      },
+      "img": "",
+      "fallback": "📱"
+    },
+    {
+      "id": "iphone-air-256",
+      "brand": "Apple",
+      "cat": "phone",
+      "model": "iPhone Air 256GB",
+      "titleAr": "آيفون إير (256 جيجا)",
+      "titleEn": "Apple iPhone Air (256GB)",
+      "specs": "6.5\" ProMotion 120Hz · A19 Pro · 256GB · 5G",
+      "lulu": {
+        "price": 324.9,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-air-5g-smartphone-256-gb-storage-sky-blue/p/2565661/"
+      },
+      "extra": {
+        "price": 329.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169"
+      },
+      "sharaf": {
+        "price": 349.99,
+        "url": "https://bahrain.sharafdg.com/product/apple-iphone-air-256gb-sky-blue-middle-east-version-with-facetime/"
+      },
+      "img": "",
+      "fallback": "📱"
+    },
+    {
+      "id": "iphone-16-256",
+      "brand": "Apple",
+      "cat": "phone",
+      "model": "iPhone 16 256GB",
+      "titleAr": "آيفون 16 (256 جيجا)",
+      "titleEn": "Apple iPhone 16 (256GB)",
+      "specs": "6.1\" Super Retina XDR · A18 · 256GB · 5G",
+      "extra": {
+        "price": 431.99,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-256gb-ultramarine/p/100373250"
+      },
+      "sharaf": {
+        "price": 431.992,
+        "url": "https://bahrain.sharafdg.com/product/apple-iphone-16-256gb-black/"
+      },
+      "img": "",
+      "fallback": "📱"
+    },
+    {
+      "id": "samsung-a36-128",
+      "brand": "Samsung",
+      "cat": "phone",
+      "model": "Galaxy A36 5G 128GB",
+      "titleAr": "سامسونج جالاكسي A36 5G (128 جيجا)",
+      "titleEn": "Samsung Galaxy A36 5G (128GB / 8GB)",
+      "specs": "6.7\" Super AMOLED 120Hz · 8GB RAM · 128GB · 5000mAh",
+      "sharaf": {
+        "price": 129.97,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a36-5g-128gb-8gb-ram-awesome-black-smartphone/"
+      },
+      "extra": {
+        "price": 145.0,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a36-5g-128-gb-awesome-black/p/100396739"
+      },
+      "img": "",
+      "fallback": "📱"
+    },
+    {
+      "id": "xbox-series-s-512",
+      "brand": "Microsoft",
+      "cat": "gaming",
+      "model": "Xbox Series S 512GB",
+      "titleAr": "إكس بوكس سيريس S (512 جيجا)",
+      "titleEn": "Microsoft Xbox Series S (512GB White)",
+      "specs": "512GB SSD · All-Digital · Up to 120FPS · 10GB RAM",
+      "lulu": {
+        "price": 148.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/xbox-seriess-all-digital-512gb-console/p/1746221/"
+      },
+      "sharaf": {
+        "price": 149.985,
+        "url": "https://bahrain.sharafdg.com/product/microsoft-xbox-series-s-console-512gb-white-2/"
+      },
+      "img": "",
+      "fallback": "📱"
+    },
+    {
+      "id": "samsung-galaxy-fit3",
+      "brand": "Samsung",
+      "cat": "watch",
+      "model": "Galaxy Fit3",
+      "titleAr": "سوار سامسونج جالاكسي Fit3",
+      "titleEn": "Samsung Galaxy Fit3 Fitness Tracker",
+      "specs": "1.6\" AMOLED · 13-day battery · 5ATM/IP68 · 100+ workouts",
+      "extra": {
+        "price": 20.9,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/samsung-galaxy-fit-3-smartwatch-1-6-amoled-pink-gold-/p/100357583"
+      },
+      "sharaf": {
+        "price": 20.9,
+        "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-fit3-fitness-tracker-silver/"
+      },
+      "img": "",
+      "fallback": "📱"
+    },
+    {
+      "id": "jbl-flip-6-black",
+      "brand": "JBL",
+      "cat": "audio",
+      "model": "Flip 6",
+      "titleAr": "سماعة JBL Flip 6 (أسود)",
+      "titleEn": "JBL Flip 6 Portable Waterproof Speaker (Black)",
+      "specs": "IP67 Waterproof · 12hr battery · Bluetooth 5.1 · USB-C",
+      "sharaf": {
+        "price": 35.9,
+        "url": "https://bahrain.sharafdg.com/product/jbl-flip-6-waterproof-portable-speaker-black/"
+      },
+      "extra": {
+        "price": 49.9,
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/speaker/jbl-flip-6-portable-bluetooth-speaker-waterproof-wireless-black/p/100315616"
+      },
+      "img": "",
+      "fallback": "📱"
     }
   ]
 }
