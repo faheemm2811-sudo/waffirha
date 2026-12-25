@@ -1,0 +1,154 @@
+name: Put Stores Above Disclaimer & Remove Gap (v135)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-order-gap-v135:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Swap order (Stores above Disclaimer), make 5 electronics links & remove pb-24 gap
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          changed = []
+
+          if os.path.exists("index.html"):
+              with open("index.html", "r", encoding="utf-8") as f:
+                  html = f.read()
+              orig = html
+
+              # 1) Remove old #wf-covered-stores block so we can place it ABOVE the disclaimer box
+              m_stores = re.search(r'<section id="wf-covered-stores".*?</section>\s*', html, re.S)
+              if m_stores:
+                  html = html[:m_stores.start()] + html[m_stores.end():]
+                  print("REMOVED_STORES_FROM_BELOW")
+
+              # Build clean card with clickable electronics links
+              stores_card = """
+          <section id="wf-covered-stores" class="w-full mt-3 mb-2" aria-label="المتاجر المشمولة في البحرين">
+            <div class="rounded-2xl bg-white border border-emerald-100 shadow-sm p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                <h2 class="text-sm font-extrabold text-slate-900 whitespace-nowrap">المتاجر المشمولة في البحرين</h2>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">12 سوبرماركت · 5 إلكترونيات</span>
+              </div>
+              <div class="text-[11px] font-bold text-slate-500 mb-1.5">السوبرماركت</div>
+              <div class="flex flex-wrap gap-1.5 mb-2.5">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">لولو هايبرماركت</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">رامز هايبرماركت</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">هايبر ماكس</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">نستو هايبرماركت</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">سوبرماركت الحلي</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">سوبرماركت الجزيرة</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">ميجامارت</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">سوبرماركت ميدواي</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">بحرين برايد</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">أسواق الأسرة</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">سوبرماركت جواد</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">أسواق العوافي</span>
+              </div>
+              <div class="text-[11px] font-bold text-slate-500 mb-1.5">الإلكترونيات</div>
+              <div class="flex flex-wrap gap-1.5">
+                <a href="electronics.html?store=extra" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">إكسترا البحرين</a>
+                <a href="electronics.html?store=lulu" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">لولو البحرين</a>
+                <a href="electronics.html?store=sharaf" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">شرف دي جي</a>
+                <a href="electronics.html?store=jarir" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">مكتبة جرير</a>
+                <a href="electronics.html?store=binhindi" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">بن هندي سامسونج</a>
+              </div>
+            </div>
+          </section>
+          """.strip()
+
+              # Find the start of the disclaimer card's opening <div ...> containing "تنويه:"
+              idx_txt = html.find("أداة مجانية لمقارنة الأسعار فقط")
+              if idx_txt != -1:
+                  div_start = html.rfind("<div", 0, idx_txt)
+                  if div_start != -1:
+                      html = html[:div_start] + stores_card + "\n" + html[div_start:]
+                      print("INSERTED_STORES_ABOVE_DISCLAIMER")
+
+              # Strip pb-24/pb-28/pb-32 on #view-home section so no giant white gap remains before footer
+              html_new = re.sub(
+                  r'(<section[^>]*id="view-home"[^>]*?)pb-(?:20|24|28|32|36|40)\b',
+                  r'\1pb-2',
+                  html,
+              )
+              if html_new != html:
+                  html = html_new
+                  print("REMOVED_VIEW_HOME_PB_GAP")
+
+              # Also print the parent container classes around #view-home for verification
+              m_vh = re.search(r'<section[^>]*id="view-home"[^>]*>', html)
+              if m_vh:
+                  print("VIEW_HOME_TAG:", m_vh.group(0))
+
+              if html != orig:
+                  with open("index.html", "w", encoding="utf-8") as f:
+                      f.write(html)
+                  changed.append("index.html")
+
+          # Force remove bottom spacer in styles.css so footer hugs the disclaimer tightly
+          if os.path.exists("styles.css"):
+              with open("styles.css", "r", encoding="utf-8") as f:
+                  css = f.read()
+              orig_css = css
+              marker = "/* === WAFFIRHA ZERO GAP v135 === */"
+              if marker not in css:
+                  css += """
+
+          /* === WAFFIRHA ZERO GAP v135 === */
+          #view-home, section#view-home, main > section:not(.hidden) {
+            padding-bottom: 12px !important;
+            margin-bottom: 0 !important;
+            min-height: 0 !important;
+          }
+          #wf-covered-stores {
+            margin-top: 10px !important;
+            margin-bottom: 10px !important;
+          }
+          footer {
+            margin-top: 8px !important;
+            padding-top: 14px !important;
+            padding-bottom: 92px !important;
+          }
+          """.replace("\n          ", "\n")
+              if css != orig_css:
+                  with open("styles.css", "w", encoding="utf-8") as f:
+                      f.write(css)
+                  changed.append("styles.css")
+                  print("UPDATED_STYLES_ZERO_GAP_V135")
+
+          if changed and os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = m.group(0)
+                  new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  changed.append("sw.js")
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"V135_SUMMARY changed={changed}")
+          EOF
+
+      - name: Commit v135 order & gap fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html styles.css sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "fix(home): place stores card above disclaimer, link electronics & kill bottom gap (v135)"
+            git push
+          fi
