@@ -1,0 +1,85 @@
+name: Clean 11 Raw Product Tags & Inspect Home Banners (v132)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean-11-tags:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clean (English)/(Saudia)/(Beans) from prices.csv & inspect Home banners
+        run: |
+          python3 - << 'EOF'
+          import csv, os, re
+
+          changed = []
+
+          # 1) Clean the 11 raw English parenthetical tags from prices.csv display name column
+          if os.path.exists("prices.csv"):
+              with open("prices.csv", "r", encoding="utf-8", newline="") as f:
+                  rows = list(csv.reader(f))
+
+              pat = re.compile(r"\s*\((English|Saudia|Beans)\)\s*", re.I)
+              cleaned = 0
+              for idx, row in enumerate(rows):
+                  if idx == 0 or not row:
+                      continue
+                  for col in range(min(3, len(row))):
+                      old_val = row[col]
+                      if pat.search(old_val):
+                          new_val = re.sub(r"\s{2,}", " ", pat.sub(" ", old_val)).strip()
+                          if new_val != old_val:
+                              row[col] = new_val
+                              cleaned += 1
+                              print(f"CLEANED_CSV L{idx+1} C{col}: '{old_val}' -> '{new_val}'")
+
+              if cleaned > 0:
+                  with open("prices.csv", "w", encoding="utf-8", newline="") as f:
+                      writer = csv.writer(f)
+                      writer.writerows(rows)
+                  changed.append("prices.csv")
+              print(f"CSV_CLEAN_SUMMARY cleaned={cleaned}")
+
+          # 2) Inspect exact Home banner lines in index.html so we can simplify safely next
+          if os.path.exists("index.html"):
+              with open("index.html", "r", encoding="utf-8", errors="ignore") as f:
+                  lines = f.read().splitlines()
+              print("=== HOME_BANNER_LINES ===")
+              for i, ln in enumerate(lines, 1):
+                  if any(k in ln for k in ("اطلب الآن", "مجلة عروض الأسبوع", "لالسل", "قارن الإلكترونيات")):
+                      print(f"L{i}: {ln.strip()[:160]}")
+
+          # 3) Bump sw.js only if prices.csv changed
+          if changed and os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = m.group(0)
+                  new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  changed.append("sw.js")
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"SUMMARY changed={changed}")
+          EOF
+
+      - name: Commit cleaned prices.csv and sw.js
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add prices.csv sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "chore(data): clean 11 raw English tags from product names (v132)"
+            git push
+          fi
