@@ -1,0 +1,130 @@
+name: Cleanup Trust & Audit Missing Assets (v130)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  trust-cleanup-v130:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clean Saudi Muntazah URL, fix typos & audit missing images/stores
+        run: |
+          python3 - << 'EOF'
+          import ast, csv, json, os, re
+
+          changed = []
+
+          # 1) Remove Saudi shop.muntazah.com line from scripts/update_prices.py (with syntax guard)
+          up_path = "scripts/update_prices.py"
+          if os.path.exists(up_path):
+              with open(up_path, "r", encoding="utf-8") as f:
+                  src = f.read()
+              lines = src.splitlines(keepends=True)
+              new_lines = [ln for ln in lines if "shop.muntazah.com" not in ln]
+              removed_cnt = len(lines) - len(new_lines)
+              if removed_cnt > 0:
+                  new_src = "".join(new_lines)
+                  try:
+                      ast.parse(new_src)
+                      with open(up_path, "w", encoding="utf-8") as f:
+                          f.write(new_src)
+                      changed.append(up_path)
+                      print(f"REMOVED_MUNTAZAH_SAUDI lines={removed_cnt} syntax=OK")
+                  except SyntaxError as e:
+                      print(f"SKIP_MUNTAZAH_SYNTAX_ERR line={e.lineno} msg={e.msg}")
+              else:
+                  print("MUNTAZAH_SAUDI_ALREADY_ABSENT")
+
+          # 2) Fix remaining typos across web files (also handle subtle whitespace)
+          for fn in ("index.html", "electronics.html", "magazine.js", "defaults.js"):
+              if not os.path.exists(fn):
+                  continue
+              with open(fn, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              orig = txt
+              txt = txt.replace("لالسلة", "للسلة")
+              txt = txt.replace("لإضافة لالسلة", "لإضافة للسلة")
+              txt = txt.replace("صفقة الان", "صفقة الآن")
+              txt = txt.replace("الان", "الآن") if fn == "electronics.html" else txt
+              if txt != orig:
+                  with open(fn, "w", encoding="utf-8") as f:
+                      f.write(txt)
+                  changed.append(fn)
+                  print(f"TYPO_CLEANED {fn}")
+              # Report if any variants remain
+              for pat in ("لالسل", "صفقة ال", "Muntazah", "المنتزه", "داي تو داي"):
+                  cnt = txt.count(pat)
+                  if cnt > 0:
+                      print(f"  NOTE {fn}: '{pat}' count={cnt}")
+
+          # 3) Check raw English tags in prices.csv (report only, do not break scraper keys)
+          if os.path.exists("prices.csv"):
+              tag_hits = 0
+              sample_tags = []
+              with open("prices.csv", "r", encoding="utf-8", errors="ignore") as f:
+                  reader = csv.reader(f)
+                  header = next(reader, [])
+                  for row in reader:
+                      if not row:
+                          continue
+                      joined = " ".join(row[:2])
+                      if re.search(r"\((?:English|Saudia|Beans)\)", joined, re.I):
+                          tag_hits += 1
+                          if len(sample_tags) < 5:
+                              sample_tags.append(joined[:60])
+              print(f"CSV_RAW_TAGS count={tag_hits} samples={sample_tags}")
+
+          # 4) List exact electronics devices missing product images
+          if os.path.exists("electronics.json"):
+              with open("electronics.json", "r", encoding="utf-8") as f:
+                  el = json.load(f)
+              missing_imgs = []
+              for it in el.get("items", []):
+                  if not str(it.get("img", "")).strip():
+                      missing_imgs.append(f"{it.get('id')} | {it.get('brand')} | {it.get('titleEn')}")
+              print(f"ELECTRONICS_MISSING_IMGS count={len(missing_imgs)}")
+              for line in missing_imgs:
+                  print(f"  NO_IMG: {line}")
+
+          # 5) Check Sharaf DG batch size in scripts/
+          for root_fn in ("scripts/update_electronics.py", "update_electronics.py"):
+              if os.path.exists(root_fn):
+                  with open(root_fn, "r", encoding="utf-8", errors="ignore") as f:
+                      ec = f.read()
+                  m_b = re.findall(r"(?:BATCH|LIMIT|SHARAF)[^\n]{0,60}", ec)
+                  print(f"SHARAF_CONFIG {root_fn}:", m_b[:6])
+
+          # 6) Bump sw.js only if files changed
+          if changed and os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = m.group(0)
+                  new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  changed.append("sw.js")
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"TRUST_CLEANUP_SUMMARY changed={changed}")
+          EOF
+
+      - name: Commit verified trust cleanup
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add -A scripts/update_prices.py index.html electronics.html magazine.js defaults.js sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "chore(trust): remove Saudi Muntazah URL and fix remaining UI typos (v130)"
+            git push
+          fi
