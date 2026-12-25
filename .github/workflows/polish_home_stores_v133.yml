@@ -1,0 +1,156 @@
+name: Add Covered Stores Strip & Unify Order CTA (v133)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  home-stores-v133:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Insert Covered Bahrain Stores card above footer & unify Order Now CTA to emerald
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          changed = []
+
+          if os.path.exists("index.html"):
+              with open("index.html", "r", encoding="utf-8") as f:
+                  html = f.read()
+              orig = html
+
+              # 1) Turn purple Tailwind classes on the Order Now CTA section (around btn-order-now-title) to vibrant emerald
+              lines = html.splitlines(keepends=True)
+              for i, ln in enumerate(lines):
+                  if "btn-order-now-title" in ln or "btn-order-now" in ln:
+                      start = max(0, i - 8)
+                      end = min(len(lines), i + 6)
+                      for j in range(start, end):
+                          lines[j] = (
+                              lines[j]
+                              .replace("from-purple-600", "from-emerald-600")
+                              .replace("from-purple-700", "from-emerald-700")
+                              .replace("via-purple-600", "via-emerald-600")
+                              .replace("to-purple-600", "to-teal-600")
+                              .replace("to-purple-700", "to-teal-700")
+                              .replace("to-indigo-600", "to-teal-600")
+                              .replace("to-indigo-700", "to-teal-700")
+                              .replace("to-violet-600", "to-teal-600")
+                              .replace("to-violet-700", "to-teal-700")
+                              .replace("from-violet-600", "from-emerald-600")
+                              .replace("from-violet-700", "from-emerald-700")
+                              .replace("bg-purple-600", "bg-emerald-600")
+                              .replace("bg-purple-700", "bg-emerald-700")
+                              .replace("shadow-purple-500", "shadow-emerald-500")
+                              .replace("shadow-purple-600", "shadow-emerald-600")
+                              .replace("shadow-violet-500", "shadow-emerald-500")
+                          )
+              html = "".join(lines)
+              print("UNIFIED_ORDER_NOW_CTA_EMERALD")
+
+              # 2) Insert compact Covered Bahrain Stores section directly before <footer
+              if "wf-covered-stores" not in html:
+                  stores_block = """
+          <section id="wf-covered-stores" class="max-w-3xl mx-auto px-4 pt-2 pb-4" aria-label="المتاجر المشمولة في البحرين">
+            <div class="rounded-2xl bg-white border border-emerald-100 shadow-sm p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-extrabold text-slate-900">المتاجر المشمولة في البحرين</h2>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">12 سوبرماركت · 5 إلكترونيات</span>
+              </div>
+              <div class="text-[11px] font-bold text-slate-500 mb-1.5">السوبرماركت</div>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">لولو هايبرماركت</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">رامز هايبرماركت</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">هايبر ماكس</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">نستو هايبرماركت</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">سوبرماركت الحلي</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">سوبرماركت الجزيرة</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">ميجامارت</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">سوبرماركت ميدواي</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">بحرين برايد</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">أسواق الأسرة</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">سوبرماركت جواد</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">أسواق العوافي</span>
+              </div>
+              <div class="text-[11px] font-bold text-slate-500 mb-1.5">الإلكترونيات</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">إكسترا البحرين</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">لولو البحرين</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">شرف دي جي</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">مكتبة جرير</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">بن هندي سامسونج</span>
+              </div>
+            </div>
+          </section>
+          """.strip()
+                  m_ft = re.search(r"<footer\b", html, re.I)
+                  if m_ft:
+                      html = html[:m_ft.start()] + stores_block + "\n" + html[m_ft.start():]
+                      print("INSERTED_COVERED_STORES_BEFORE_FOOTER")
+                  else:
+                      print("WARN_NO_FOOTER_TAG")
+
+              if html != orig:
+                  with open("index.html", "w", encoding="utf-8") as f:
+                      f.write(html)
+                  changed.append("index.html")
+
+          # 3) Remove extra blank gap above footer via styles.css
+          if os.path.exists("styles.css"):
+              with open("styles.css", "r", encoding="utf-8") as f:
+                  css = f.read()
+              orig_css = css
+              marker = "/* === WAFFIRHA FOOTER GAP FIX v133 === */"
+              if marker not in css:
+                  css += """
+
+          /* === WAFFIRHA FOOTER GAP FIX v133 === */
+          footer {
+            margin-top: 12px !important;
+            padding-top: 20px !important;
+          }
+          #wf-covered-stores {
+            margin-top: 8px !important;
+            margin-bottom: 8px !important;
+          }
+          """.replace("\n          ", "\n")
+              if css != orig_css:
+                  with open("styles.css", "w", encoding="utf-8") as f:
+                      f.write(css)
+                  changed.append("styles.css")
+                  print("UPDATED_STYLES_FOOTER_GAP")
+
+          # 4) Bump sw.js
+          if changed and os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = m.group(0)
+                  new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  changed.append("sw.js")
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"HOME_V133_SUMMARY changed={changed}")
+          EOF
+
+      - name: Commit v133 polish
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html styles.css sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "feat(home): add covered Bahrain stores card, tighten footer gap & unify Order Now CTA (v133)"
+            git push
+          fi
