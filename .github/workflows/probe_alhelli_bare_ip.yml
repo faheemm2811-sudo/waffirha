@@ -1,0 +1,27 @@
+name: Probe Al Helli Bare Domain IP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe-alhelli-bare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Hit alhelli.com directly via Cloudflare IP
+        run: |
+          for ip in "104.21.72.254" "172.67.156.3"; do
+            echo "=== IP: $ip ==="
+            for path in "/shop/stores/468/Seef%20Arad/home" "/robots.txt" "/sitemap.xml"; do
+              echo "--- $path ---"
+              curl -sS --max-time 15 \
+                --resolve "alhelli.com:443:${ip}" \
+                -A "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" \
+                -D - -o /tmp/body.txt \
+                "https://alhelli.com${path}" | head -n 12
+              echo "BODY_BYTES=$(wc -c < /tmp/body.txt)"
+              head -c 350 /tmp/body.txt | tr '\n\r' '  '
+              echo ""
+            done
+          done
+          echo "=== DONE ==="
