@@ -998,23 +998,5 @@ body {
 
     loadLive();
   </script>
-<script id="wf-el-store-param">
-window.addEventListener('DOMContentLoaded', function () {
-  try {
-    var st = new URLSearchParams(window.location.search).get('store');
-    if (!st) return;
-    var map = { extra: 'إكسترا', lulu: 'لولو', sharaf: 'شرف', jarir: 'جرير', binhindi: 'بن هندي' };
-    var q = map[st.toLowerCase()] || st;
-    setTimeout(function () {
-      var inp = document.querySelector('input[type="search"], input[id*="search" i], input[type="text"]');
-      if (inp) {
-        inp.value = q;
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }, 250);
-  } catch (err) {}
-});
-</script>
 </body>
 </html>
