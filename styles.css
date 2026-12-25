@@ -1055,3 +1055,20 @@ footer {
   margin-top: 8px !important;
   padding-top: 16px !important;
 }
+
+
+/* === WAFFIRHA ZERO GAP v135 === */
+#view-home, section#view-home, main > section:not(.hidden) {
+  padding-bottom: 12px !important;
+  margin-bottom: 0 !important;
+  min-height: 0 !important;
+}
+#wf-covered-stores {
+  margin-top: 10px !important;
+  margin-bottom: 10px !important;
+}
+footer {
+  margin-top: 8px !important;
+  padding-top: 14px !important;
+  padding-bottom: 92px !important;
+}
