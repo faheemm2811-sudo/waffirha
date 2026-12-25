@@ -1,0 +1,93 @@
+name: Probe Al Helli Live API
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe-alhelli-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright Chromium
+        run: |
+          pip install --quiet playwright
+          playwright install chromium
+
+      - name: Intercept JSON API calls on alhelli.com (Suppy platform)
+        run: |
+          python3 - << 'EOF'
+          import socket
+          from playwright.sync_api import sync_playwright
+
+          try:
+              ip = socket.gethostbyname("www.alhelli.com")
+          except Exception:
+              ip = "104.21.72.254"
+          print(f"RESOLVED_IP={ip}")
+
+          hits = []
+
+          def on_response(resp):
+              ct = (resp.headers.get("content-type") or "").lower()
+              url = resp.url
+              if "json" in ct or "/api/" in url or "suppy" in url or "graphql" in url:
+                  if any(skip in url for skip in ("google", "analytics", "facebook", "cloudflare", "sentry", "hotjar", "clarity")):
+                      return
+                  body = ""
+                  try:
+                      if "json" in ct:
+                          body = resp.text()[:320].replace("\n", " ").replace("\r", " ")
+                  except Exception:
+                      pass
+                  req = resp.request
+                  pd = (req.post_data or "")[:180].replace("\n", " ")
+                  hits.append((resp.status, req.method, url[:180], pd, body))
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(
+                  args=[f"--host-resolver-rules=MAP alhelli.com {ip}"]
+              )
+              ctx = browser.new_context(
+                  user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+              )
+              page = ctx.new_page()
+              page.on("response", on_response)
+              page.goto(
+                  "https://alhelli.com/shop/stores/468/Seef%20Arad/home",
+                  wait_until="domcontentloaded",
+                  timeout=30000,
+              )
+              page.wait_for_timeout(6000)
+
+              # Try triggering product search if input exists
+              try:
+                  inp = page.locator("input[type='search'], input[placeholder*='Search'], input[placeholder*='search']").first
+                  if inp.count() > 0:
+                      inp.click(timeout=3000)
+                      inp.fill("milk", timeout=3000)
+                      inp.press("Enter")
+                      page.wait_for_timeout(4000)
+              except Exception as e:
+                  print("SEARCH_INPUT_SKIP:", str(e)[:80])
+
+              browser.close()
+
+          print(f"TOTAL_API_HITS={len(hits)}")
+          seen = set()
+          for st, m, u, pd, b in hits:
+              key = (m, u.split("?")[0])
+              if key in seen:
+                  continue
+              seen.add(key)
+              print(f"--- [{st}] {m} {u}")
+              if pd:
+                  print(f"    POST: {pd}")
+              if b:
+                  print(f"    BODY: {b}")
+          print("=== DONE ===")
+          EOF
