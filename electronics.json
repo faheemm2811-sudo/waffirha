@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T12:59:56Z",
+  "updatedAt": "2026-12-25",
   "source": "LuLu BH, eXtra BH, Bin Hindi Samsung BH & Sharaf DG BH",
   "stores": {
     "lulu": {
@@ -44,7 +44,7 @@
         "price": 339.0,
         "was": 552.0,
         "url": "https://www.bheshop.com/ar/Products/ProductDetails/839",
-        "updatedAt": "2026-12-23"
+        "updatedAt": "2026-12-25"
       },
       "sharaf": {
         "price": 319.99,
@@ -94,7 +94,7 @@
         "price": 267.0,
         "was": null,
         "url": "https://www.bheshop.com/Products/ProductDetails/998",
-        "updatedAt": "2026-12-23"
+        "updatedAt": "2026-12-25"
       },
       "sharaf": {
         "price": 219.9,
@@ -542,7 +542,7 @@
         "price": 537.0,
         "was": null,
         "url": "https://www.bheshop.com/Products/ProductDetails/517",
-        "updatedAt": "2026-12-23"
+        "updatedAt": "2026-12-25"
       }
     },
     {
@@ -1458,10 +1458,11 @@
       "titleEn": "Huawei Watch GT 5 Smartwatch (46mm)",
       "specs": "46mm · 1.43\" AMOLED · 524mAh · Up to 14 Days · 5 ATM / IP69K",
       "sharaf": {
-        "price": 104.9,
-        "was": null,
+        "price": 84.9,
+        "was": 104.9,
         "outOfStock": false,
-        "url": "https://bahrain.sharafdg.com/ar/product/huawei-watch-gt-5-46mm-black-vli-b19/"
+        "url": "https://bahrain.sharafdg.com/ar/product/huawei-watch-gt-5-46mm-black-vli-b19/",
+        "updatedAt": "2026-12-25"
       },
       "lulu": {
         "price": 104.9,
@@ -1481,10 +1482,11 @@
       "titleEn": "Sony PlayStation Pulse Elite Wireless Headset",
       "specs": "Planar Magnetic Drivers · PlayStation Link · Bluetooth · 30h Battery · Retractable Mic",
       "sharaf": {
-        "price": 67.9,
+        "price": 69.5,
         "was": 79.9,
         "outOfStock": false,
-        "url": "https://bahrain.sharafdg.com/product/playstation-pulse-elite-wireless-on-ear-headset-black/"
+        "url": "https://bahrain.sharafdg.com/product/playstation-pulse-elite-wireless-on-ear-headset-black/",
+        "updatedAt": "2026-12-25"
       },
       "extra": {
         "price": 69.49,
@@ -1511,10 +1513,11 @@
       "titleEn": "Sony PS5 DualSense Edge Wireless Controller (Midnight Black)",
       "specs": "Pro Controller · Swappable Stick Modules · Back Buttons · Carrying Case · PS5/PC",
       "sharaf": {
-        "price": 86.0,
-        "was": null,
+        "price": 84.9,
+        "was": 86.0,
         "outOfStock": false,
-        "url": "https://bahrain.sharafdg.com/ar/product/sony-dualsense-edge-wireless-controller-midnight-black/"
+        "url": "https://bahrain.sharafdg.com/ar/product/sony-dualsense-edge-wireless-controller-midnight-black/",
+        "updatedAt": "2026-12-25"
       },
       "extra": {
         "price": 86.0,
@@ -1534,10 +1537,11 @@
       "titleEn": "Sony PS5 DualSense Wireless Controller (Midnight Black)",
       "specs": "Haptic Feedback · Adaptive Triggers · Built-in Mic · USB-C · PS5/PC",
       "sharaf": {
-        "price": 27.83,
+        "price": 26.899,
         "was": 32.0,
         "outOfStock": false,
-        "url": "https://bahrain.sharafdg.com/ar/product/sony-ps5-dualsense-wireless-controller-midnight-black/"
+        "url": "https://bahrain.sharafdg.com/ar/product/sony-ps5-dualsense-wireless-controller-midnight-black/",
+        "updatedAt": "2026-12-25"
       },
       "lulu": {
         "price": 35.99,
@@ -1577,7 +1581,8 @@
         "price": 399.9,
         "was": null,
         "outOfStock": true,
-        "url": "https://bahrain.sharafdg.com/ar/product/honor-magic7-pro-512gb-black-5g-smartphone/"
+        "url": "https://bahrain.sharafdg.com/ar/product/honor-magic7-pro-512gb-black-5g-smartphone/",
+        "updatedAt": "2026-12-25"
       },
       "img": "https://media.extra.com/s/aurora/100392313_800/Honor-Magic-7-Pro%2C-5G%2C-512-GB%2C-Black?locale=en-GB,en-*,*"
     },
@@ -1630,11 +1635,13 @@
       "specs": "6.3\" Super Retina XDR · A20 Pro · 256GB · 5G",
       "extra": {
         "price": 548.99,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-5g-6-3-inch-256gb-black/p/100528767"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-5g-6-3-inch-256gb-black/p/100528767",
+        "updatedAt": "2026-12-25"
       },
       "lulu": {
-        "price": 554.9,
-        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-18-pro-5g-smartphone-256-gb-storage-burgundy/p/2744771/"
+        "price": 576.99,
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-18-pro-5g-smartphone-256-gb-storage-burgundy/p/2744771/",
+        "updatedAt": "2026-12-25"
       },
       "sharaf": {
         "price": 554.99,
@@ -1653,11 +1660,13 @@
       "specs": "6.5\" ProMotion 120Hz · A19 Pro · 256GB · 5G",
       "lulu": {
         "price": 324.9,
-        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-air-5g-smartphone-256-gb-storage-sky-blue/p/2565661/"
+        "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-air-5g-smartphone-256-gb-storage-sky-blue/p/2565661/",
+        "updatedAt": "2026-12-25"
       },
       "extra": {
         "price": 329.99,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169",
+        "updatedAt": "2026-12-25"
       },
       "sharaf": {
         "price": 349.99,
@@ -1676,7 +1685,8 @@
       "specs": "6.1\" Super Retina XDR · A18 · 256GB · 5G",
       "extra": {
         "price": 431.99,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-256gb-ultramarine/p/100373250"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16-5g-6-1-inch-256gb-ultramarine/p/100373250",
+        "updatedAt": "2026-12-25"
       },
       "sharaf": {
         "price": 431.992,
@@ -1699,7 +1709,8 @@
       },
       "extra": {
         "price": 145.0,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a36-5g-128-gb-awesome-black/p/100396739"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-a36-5g-128-gb-awesome-black/p/100396739",
+        "updatedAt": "2026-12-25"
       },
       "img": "",
       "fallback": "📱"
@@ -1714,7 +1725,8 @@
       "specs": "512GB SSD · All-Digital · Up to 120FPS · 10GB RAM",
       "lulu": {
         "price": 148.99,
-        "url": "https://gcc.luluhypermarket.com/en-bh/xbox-seriess-all-digital-512gb-console/p/1746221/"
+        "url": "https://gcc.luluhypermarket.com/en-bh/xbox-seriess-all-digital-512gb-console/p/1746221/",
+        "updatedAt": "2026-12-25"
       },
       "sharaf": {
         "price": 149.985,
@@ -1733,7 +1745,8 @@
       "specs": "1.6\" AMOLED · 13-day battery · 5ATM/IP68 · 100+ workouts",
       "extra": {
         "price": 20.9,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/samsung-galaxy-fit-3-smartwatch-1-6-amoled-pink-gold-/p/100357583"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/samsung-galaxy-fit-3-smartwatch-1-6-amoled-pink-gold-/p/100357583",
+        "updatedAt": "2026-12-25"
       },
       "sharaf": {
         "price": 20.9,
@@ -1756,7 +1769,8 @@
       },
       "extra": {
         "price": 49.9,
-        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/speaker/jbl-flip-6-portable-bluetooth-speaker-waterproof-wireless-black/p/100315616"
+        "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/speaker/jbl-flip-6-portable-bluetooth-speaker-waterproof-wireless-black/p/100315616",
+        "updatedAt": "2026-12-25"
       },
       "img": "",
       "fallback": "📱"
