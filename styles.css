@@ -1029,3 +1029,14 @@ html.waffirha-v35-active #home-hot-deals-section,
 #home-hot-deals-section {
   margin-bottom: 24px !important;
 }
+
+
+/* === WAFFIRHA FOOTER GAP FIX v133 === */
+footer {
+  margin-top: 12px !important;
+  padding-top: 20px !important;
+}
+#wf-covered-stores {
+  margin-top: 8px !important;
+  margin-bottom: 8px !important;
+}
