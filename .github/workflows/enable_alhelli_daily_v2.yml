@@ -1,0 +1,127 @@
+name: Enable Al Helli Daily & Clean Probes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  enable-daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add daily Al Helli workflow, disable Saudi muntazah link, and remove temp probes
+        run: |
+          python3 - << 'PYEOF'
+          import os, textwrap
+
+          # 1. Write properly unindented daily workflow for Al Helli (7:30 AM Bahrain = 04:30 UTC)
+          wf_content = textwrap.dedent("""\
+          name: Update Al Helli Prices (Daily)
+
+          on:
+            schedule:
+              - cron: '30 4 * * *'
+            workflow_dispatch:
+
+          permissions:
+            contents: write
+
+          jobs:
+            update-alhelli:
+              runs-on: ubuntu-latest
+              timeout-minutes: 8
+              steps:
+                - name: Checkout repository
+                  uses: actions/checkout@v4
+
+                - name: Set up Python
+                  uses: actions/setup-python@v5
+                  with:
+                    python-version: '3.12'
+
+                - name: Install Playwright Chromium
+                  run: |
+                    pip install --quiet playwright
+                    playwright install chromium
+
+                - name: Run Al Helli live Suppy API sync (v10.3)
+                  run: python3 scripts/update_alhelli.py
+
+                - name: Commit updated prices if changed
+                  run: |
+                    git config user.name "waffirha-bot"
+                    git config user.email "bot@waffirha.app"
+                    git add prices.csv
+                    if git diff --cached --quiet; then
+                      echo "ALHELLI_DAILY_NO_CHANGES"
+                    else
+                      git commit -m "chore(alhelli): daily live Suppy API price sync"
+                      git push
+                    fi
+          """)
+          with open(".github/workflows/update_alhelli.yml", "w", encoding="utf-8") as f:
+              f.write(wf_content)
+          print("CREATED=.github/workflows/update_alhelli.yml (clean unindented YAML)")
+
+          # 2. Remove Saudi shop.muntazah.com URL from scripts/update_prices.py with syntax check
+          p = "scripts/update_prices.py"
+          if os.path.isfile(p):
+              txt = open(p, "r", encoding="utf-8").read()
+              lines = []
+              removed = 0
+              for ln in txt.splitlines(keepends=True):
+                  if "shop.muntazah.com" in ln and not ln.lstrip().startswith("#"):
+                      lines.append(ln.replace("https://shop.muntazah.com", "").replace("http://shop.muntazah.com", ""))
+                      removed += 1
+                  else:
+                      lines.append(ln)
+              new_txt = "".join(lines)
+              if removed > 0:
+                  compile(new_txt, p, "exec")
+                  open(p, "w", encoding="utf-8").write(new_txt)
+              print(f"MUNTAZAH_SAR_REMOVED_LINES={removed}")
+          PYEOF
+
+          # 3. Clean up completed one-off probe/upgrade workflows from today
+          REMOVED=0
+          for f in \
+            .github/workflows/probe_doh_and_scripts.yml \
+            .github/workflows/probe_alhelli_ip_and_stores.yml \
+            .github/workflows/probe_alhelli_curl.yml \
+            .github/workflows/probe_alhelli_bare_ip.yml \
+            .github/workflows/probe_alhelli_api.yml \
+            .github/workflows/probe_alhelli_suppy_schema.yml \
+            .github/workflows/probe_alhelli_headers.yml \
+            .github/workflows/probe_alhelli_sample_item.yml \
+            .github/workflows/probe_alhelli_dom.yml \
+            .github/workflows/upgrade_alhelli_v10.yml \
+            .github/workflows/upgrade_alhelli_v101.yml \
+            .github/workflows/upgrade_alhelli_v102.yml \
+            .github/workflows/fix_alhelli_strict_v103.yml \
+            .github/workflows/audit_grocery_honesty.yml \
+            .github/workflows/cleanup_old_workflows.yml; do
+            if [ -f "$f" ]; then
+              git rm -f "$f"
+              REMOVED=$((REMOVED + 1))
+            fi
+          done
+          echo "REMOVED_TEMP_WORKFLOWS=$REMOVED"
+          echo "REMAINING_WORKFLOWS:"
+          ls -1 .github/workflows/
+
+      - name: Commit changes
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add .github/workflows/ scripts/update_prices.py
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "chore(alhelli): enable daily auto-sync, drop SAR muntazah URL, clean temp workflows"
+            git push
+          fi
