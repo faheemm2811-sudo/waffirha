@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-25T12:59:56Z",
   "source": "LuLu BH, eXtra BH, Bin Hindi Samsung BH & Sharaf DG BH",
   "stores": {
     "lulu": {
@@ -1760,6 +1760,94 @@
       },
       "img": "",
       "fallback": "📱"
+    },
+    {
+      "id": "iphone-17-pro-512",
+      "cat": "phone",
+      "brand": "Apple",
+      "titleAr": "آيفون 17 برو (512 جيجا)",
+      "model": "MG8A4AH/A",
+      "titleEn": "Apple iPhone 17 Pro (512GB)",
+      "specs": "6.3\" · 512GB · 5G",
+      "img": "",
+      "fallback": {
+        "sharaf": 499.99,
+        "extra": 549.99
+      },
+      "extra": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-512gb-deep-blue/p/100460646",
+      "binhindi": "",
+      "sharaf": "https://bahrain.sharafdg.com/product/apple-iphone-17-pro-512gb-cosmic-orange-middle-east-version-with-facetime/"
+    },
+    {
+      "id": "apple-watch-se3-40-gps",
+      "cat": "watch",
+      "brand": "Apple",
+      "titleAr": "ساعة آبل SE 3 GPS (40 مم)",
+      "model": "MEH94AF/A",
+      "titleEn": "Apple Watch SE 3 GPS (40mm Midnight)",
+      "specs": "40mm · GPS · Midnight",
+      "img": "",
+      "fallback": {
+        "extra": 89.99,
+        "lulu": 112.99
+      },
+      "extra": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/apple-watch-se-3-gps-40mm-midnight-aluminium-case-with-midnight-sport-band-s-m/p/100472728",
+      "binhindi": "",
+      "sharaf": "",
+      "lulu": "https://gcc.luluhypermarket.com/en-bh/apple-watch-se-3-gps-smartwatch-40-mm-midnight-aluminium-case/p/2565641/"
+    },
+    {
+      "id": "sony-psvr2",
+      "cat": "gaming",
+      "brand": "Sony",
+      "titleAr": "سوني بلايستيشن VR2",
+      "model": "CFI-ZVR1",
+      "titleEn": "Sony PlayStation VR2 (CFI-ZVR1)",
+      "specs": "PS5 VR2 · OLED · 4K HDR",
+      "img": "",
+      "fallback": {
+        "sharaf": 239.9,
+        "lulu": 249.9
+      },
+      "extra": "",
+      "binhindi": "",
+      "sharaf": "https://bahrain.sharafdg.com/product/sony-playstation-vr2-white-black-international-version/",
+      "lulu": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-vr2-cfizvr1wm/p/2057877/"
+    },
+    {
+      "id": "apple-pencil-pro",
+      "cat": "tablet",
+      "brand": "Apple",
+      "titleAr": "قلم آبل برو (أبيض)",
+      "model": "MX2D3ZE/A",
+      "titleEn": "Apple Pencil Pro (White)",
+      "specs": "Wireless · Squeeze · Haptic",
+      "img": "",
+      "fallback": {
+        "lulu": 59.5,
+        "sharaf": 64.988
+      },
+      "extra": "",
+      "binhindi": "",
+      "sharaf": "https://bahrain.sharafdg.com/product/apple-pencil-pro-white/",
+      "lulu": "https://gcc.luluhypermarket.com/en-bh/apple-pencil-pro-white-mx2d3zea/p/2276781/"
+    },
+    {
+      "id": "ipad-pro-11-m4-256-wifi",
+      "cat": "tablet",
+      "brand": "Apple",
+      "titleAr": "آيباد برو 11 إنش M4 (Wi-Fi 256 جيجا)",
+      "model": "MVV83AB/A",
+      "titleEn": "Apple iPad Pro 11\" M4 (Wi-Fi 256GB)",
+      "specs": "11\" · M4 · 256GB · Wi-Fi",
+      "img": "",
+      "fallback": {
+        "extra": 486.99,
+        "sharaf": 486.992
+      },
+      "extra": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-pro-2024-wi-fi-11-inch-256-gb-silver/p/100365033",
+      "binhindi": "",
+      "sharaf": "https://bahrain.sharafdg.com/product/11-inch-ipad-pro-m4-2024-wi-fi-256gb-with-standard-glass-space-black/"
     }
   ]
 }
