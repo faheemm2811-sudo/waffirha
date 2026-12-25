@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
-Live Al Helli Supermarket (Seef Arad, branchId=468) price updater v10.2 for Waffirha.
-Uses Playwright desktop viewport with force-fill (bypassing any popup overlay) +
-department pages so the site signs its own Suppy API requests for verified live BHD prices.
+Live Al Helli Supermarket (Seef Arad, branchId=468) price updater v10.3 for Waffirha.
+Strict brand-first + product-type + size + pack-count + variant + outlier guards.
 """
 import csv
 import re
@@ -13,18 +12,6 @@ from playwright.sync_api import sync_playwright
 PRICES_CSV = "prices.csv"
 STORE_COL = "سوبرماركت الحلي"
 BASE_URL = "https://alhelli.com/shop/stores/468/Seef%20Arad/home"
-
-DEPT_URLS = [
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/7/Fresh%20Food%20&%20Deli",
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/3/Food%20Cupboard",
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/8/Beverages",
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/9/Bakery",
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/6/Frozen%20Food",
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/4/Sweets,%20Treats%20&%20Snacks",
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/10/Personal%20Care",
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/11/Household%20&%20Cleaning",
-    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/5/Baby%20World",
-]
 
 SEARCH_TERMS = [
     "rice", "basmati", "oil", "sunflower", "corn oil", "olive oil", "ghee",
@@ -46,18 +33,36 @@ SUGAR_VARIANTS = {
 }
 DIET_VARIANTS = {
     "lite", "light", "zero", "diet", "skimmed", "skim", "decaf",
-    "sugarfree", "sugar-free", "lowfat", "low-fat",
+    "sugarfree", "lowfat",
+}
+TYPE_GUARDS = {
+    "pomace", "minced", "sausage", "cocktail", "nuggets", "strips",
+    "fillet", "wings", "thigh", "breast", "drumstick", "burger",
+    "spread", "slice", "slices", "shredded", "grated", "condensed",
+    "evaporated", "salted", "unsalted", "spicy", "chili", "garlic",
+    "smoked", "roasted", "strawberry", "vanilla", "mango", "banana",
+    "orange", "apple", "peach", "lemon", "mint", "ginger",
+    "powder", "liquid", "gel", "spray", "wipes",
+    "jasmine", "brown", "sella", "parboiled", "egyptian", "calrose",
 }
 STOP_WORDS = {
     "the", "and", "with", "for", "pack", "pcs", "piece", "pieces",
     "bottle", "can", "box", "bag", "jar", "pouch", "carton", "tray",
     "tin", "tube", "roll", "rolls", "sachet", "sachets", "x", "in", "of",
     "fresh", "premium", "original", "classic", "new", "offer", "promo",
+    "super", "best", "fine", "pure", "natural", "grade", "quality",
+}
+# Brand aliases where catalog and Al Helli use slightly different prefix words
+BRAND_EQUIV = {
+    "al": None,  # skip article 'al' when extracting brand
+    "el": None,
+    "la": None,
 }
 
 def norm_text(s):
     s = (s or "").lower()
-    s = re.sub(r"[^a-z0-9\s\.\-]", " ", s)
+    s = s.replace("sugar-free", "sugarfree").replace("low-fat", "lowfat")
+    s = re.sub(r"[^a-z0-9\s\.]", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
 def extract_size_sig(name):
@@ -86,10 +91,21 @@ def extract_size_sig(name):
         return ("ml", round(val)), pack
     return None, pack
 
-def tokens(name):
+def clean_words(name):
     s = norm_text(name)
     s = re.sub(r"\b\d+(?:\.\d+)?\s*(?:kg|kilo|g|gm|gms|gram|grams|l|ltr|litre|liter|ml|pcs|pc|x\d+)\b", " ", s)
-    return {t for t in s.split() if len(t) >= 2 and t not in STOP_WORDS and not t.isdigit()}
+    return [t for t in s.split() if len(t) >= 2 and t not in STOP_WORDS and not t.isdigit()]
+
+def extract_brand_key(words):
+    # Use first non-article word (or combine 'al'+next as 'al_<word>' for Almarai/Al Kabeer/Al Shaalan/etc.)
+    if not words:
+        return ""
+    if words[0] in BRAND_EQUIV and len(words) >= 2:
+        return f"{words[0]}_{words[1]}"
+    return words[0]
+
+def tokens(name):
+    return set(clean_words(name))
 
 def variants_ok(a_toks, b_toks, variant_set):
     return (a_toks & variant_set) == (b_toks & variant_set)
@@ -148,58 +164,22 @@ def collect_items():
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=35000)
 
         inp = page.locator("input[placeholder*='Search in all categories']").first
-        try:
-            inp.wait_for(state="visible", timeout=15000)
-            has_input = True
-        except Exception:
-            has_input = False
-
-        page.wait_for_timeout(3000)
-        # Dismiss any modal/overlay cleanly
+        inp.wait_for(state="visible", timeout=15000)
+        page.wait_for_timeout(2500)
         try:
             page.keyboard.press("Escape")
-            page.wait_for_timeout(500)
         except Exception:
             pass
 
-        print(f"HOME_DONE has_input={has_input} items={len(seen_ids)}")
-
-        # 1. Crawl core grocery department pages
-        for du in DEPT_URLS:
+        for idx, term in enumerate(SEARCH_TERMS, 1):
             try:
-                page.goto(du, wait_until="domcontentloaded", timeout=25000)
-                page.wait_for_timeout(2800)
+                inp.fill(term, force=True, timeout=3000)
+                inp.press("Enter", timeout=3000)
+                page.wait_for_timeout(1350)
             except Exception:
-                pass
-        print(f"DEPTS_DONE items={len(seen_ids)}")
-
-        # 2. Search high-coverage terms using force=True + Enter
-        if has_input:
-            try:
-                page.goto(BASE_URL, wait_until="domcontentloaded", timeout=25000)
-                inp = page.locator("input[placeholder*='Search in all categories']").first
-                inp.wait_for(state="visible", timeout=12000)
-                page.keyboard.press("Escape")
-            except Exception:
-                pass
-
-            consec_err = 0
-            for idx, term in enumerate(SEARCH_TERMS, 1):
-                try:
-                    inp.fill(term, force=True, timeout=3000)
-                    inp.press("Enter", timeout=3000)
-                    page.wait_for_timeout(1400)
-                    consec_err = 0
-                except Exception as e:
-                    consec_err += 1
-                    if idx <= 3:
-                        print(f"TERM_ERR {term}: {str(e)[:80]}")
-                    if consec_err >= 4:
-                        print("STOPPING_SEARCH_AFTER_4_ERRORS")
-                        break
-                    continue
-                if idx % 15 == 0 or idx == 1:
-                    print(f"  search {idx}/{len(SEARCH_TERMS)} term={term} unique_items={len(seen_ids)}")
+                continue
+            if idx % 20 == 0 or idx == len(SEARCH_TERMS):
+                print(f"  search {idx}/{len(SEARCH_TERMS)} unique_items={len(seen_ids)}")
 
         browser.close()
 
@@ -209,20 +189,20 @@ def main():
     items = collect_items()
     print(f"PARSED_UNIQUE_ITEMS={len(items)}")
     if not items:
-        print("ALHELLI_V102_SUMMARY parsed=0 matched=0 updated=0 skipped_outlier=0")
+        print("ALHELLI_V103_SUMMARY parsed=0 matched=0 updated=0 skipped_outlier=0")
         return
 
     indexed = []
     for nm, pr in items:
-        toks = tokens(nm)
+        ws = clean_words(nm)
         sig, pk = extract_size_sig(nm)
-        if toks:
-            indexed.append((nm, pr, toks, sig, pk))
+        if ws and sig is not None:
+            bkey = extract_brand_key(ws)
+            indexed.append((nm, pr, set(ws), sig, pk, bkey))
 
-    by_tok = {}
-    for i, (_, _, toks, _, _) in enumerate(indexed):
-        for t in toks:
-            by_tok.setdefault(t, []).append(i)
+    by_brand_size = {}
+    for i, (_, _, _, sig, pk, bkey) in enumerate(indexed):
+        by_brand_size.setdefault((bkey, sig, pk), []).append(i)
 
     with open(PRICES_CSV, "r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
@@ -240,34 +220,36 @@ def main():
         name_en = (row.get("name_en") or "").strip()
         if not name_en:
             continue
-        r_toks = tokens(name_en)
-        if len(r_toks) < 2:
+        r_ws = clean_words(name_en)
+        if len(r_ws) < 2:
             continue
         r_sig, r_pk = extract_size_sig(name_en)
         if r_sig is None:
             continue
+        r_bkey = extract_brand_key(r_ws)
+        r_toks = set(r_ws)
 
-        cand_hits = {}
-        for t in r_toks:
-            for i in by_tok.get(t, ()):
-                cand_hits[i] = cand_hits.get(i, 0) + 1
+        cands = by_brand_size.get((r_bkey, r_sig, r_pk), ())
+        if not cands:
+            continue
 
         best = None
         best_score = 0.0
-        for i, hit_cnt in cand_hits.items():
-            if hit_cnt < 2:
-                continue
-            s_nm, s_pr, s_toks, s_sig, s_pk = indexed[i]
-            if s_sig != r_sig or s_pk != r_pk:
-                continue
+        for i in cands:
+            s_nm, s_pr, s_toks, _, _, _ = indexed[i]
             if not variants_ok(r_toks, s_toks, SUGAR_VARIANTS):
                 continue
             if not variants_ok(r_toks, s_toks, DIET_VARIANTS):
                 continue
+            if not variants_ok(r_toks, s_toks, TYPE_GUARDS):
+                continue
+            hit_cnt = len(r_toks & s_toks)
+            if hit_cnt < 2:
+                continue
             overlap = hit_cnt / max(len(r_toks), 1)
             jaccard = hit_cnt / max(len(r_toks | s_toks), 1)
-            if overlap >= 0.65 and jaccard >= 0.45:
-                score = overlap * 0.6 + jaccard * 0.4
+            if overlap >= 0.70 and jaccard >= 0.50:
+                score = overlap * 0.55 + jaccard * 0.45
                 if score > best_score:
                     best_score = score
                     best = (s_nm, s_pr)
@@ -299,7 +281,7 @@ def main():
         if old_raw != new_str:
             row[STORE_COL] = new_str
             updated += 1
-            if len(samples) < 12:
+            if len(samples) < 15:
                 samples.append(f"  {name_en} <= '{s_nm}' | {old_raw or 'EMPTY'} -> {new_str}")
 
     if updated > 0:
@@ -308,10 +290,10 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
 
-    print("=== SAMPLE UPDATES ===")
+    print("=== SAMPLE UPDATES (STRICT BRAND + TYPE) ===")
     for s in samples:
         print(s)
-    print(f"ALHELLI_V102_SUMMARY parsed={len(items)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
+    print(f"ALHELLI_V103_SUMMARY parsed={len(items)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
 
 if __name__ == "__main__":
     main()
