@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Live Al Helli Supermarket (Seef Arad, branchId=468) price updater v10.1 for Waffirha.
-Uses Playwright desktop viewport with dynamic www.alhelli.com DNS mapping so the site
-signs its own Suppy API requests and returns verified live BHD JSON prices.
+Live Al Helli Supermarket (Seef Arad, branchId=468) price updater v10.2 for Waffirha.
+Uses Playwright desktop viewport with force-fill (bypassing any popup overlay) +
+department pages so the site signs its own Suppy API requests for verified live BHD prices.
 """
 import csv
 import re
@@ -13,6 +13,18 @@ from playwright.sync_api import sync_playwright
 PRICES_CSV = "prices.csv"
 STORE_COL = "سوبرماركت الحلي"
 BASE_URL = "https://alhelli.com/shop/stores/468/Seef%20Arad/home"
+
+DEPT_URLS = [
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/7/Fresh%20Food%20&%20Deli",
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/3/Food%20Cupboard",
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/8/Beverages",
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/9/Bakery",
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/6/Frozen%20Food",
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/4/Sweets,%20Treats%20&%20Snacks",
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/10/Personal%20Care",
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/11/Household%20&%20Cleaning",
+    "https://alhelli.com/shop/stores/468/Seef%20Arad/departments/5/Baby%20World",
+]
 
 SEARCH_TERMS = [
     "rice", "basmati", "oil", "sunflower", "corn oil", "olive oil", "ghee",
@@ -143,22 +155,51 @@ def collect_items():
             has_input = False
 
         page.wait_for_timeout(3000)
-        print(f"SEARCH_INPUT_FOUND={has_input} initial_items={len(seen_ids)}")
+        # Dismiss any modal/overlay cleanly
+        try:
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(500)
+        except Exception:
+            pass
 
+        print(f"HOME_DONE has_input={has_input} items={len(seen_ids)}")
+
+        # 1. Crawl core grocery department pages
+        for du in DEPT_URLS:
+            try:
+                page.goto(du, wait_until="domcontentloaded", timeout=25000)
+                page.wait_for_timeout(2800)
+            except Exception:
+                pass
+        print(f"DEPTS_DONE items={len(seen_ids)}")
+
+        # 2. Search high-coverage terms using force=True + Enter
         if has_input:
+            try:
+                page.goto(BASE_URL, wait_until="domcontentloaded", timeout=25000)
+                inp = page.locator("input[placeholder*='Search in all categories']").first
+                inp.wait_for(state="visible", timeout=12000)
+                page.keyboard.press("Escape")
+            except Exception:
+                pass
+
+            consec_err = 0
             for idx, term in enumerate(SEARCH_TERMS, 1):
                 try:
-                    inp.click(timeout=3000)
-                    inp.fill("", timeout=2000)
-                    inp.fill(term, timeout=2500)
-                    inp.press("Enter")
-                    page.wait_for_timeout(1500)
+                    inp.fill(term, force=True, timeout=3000)
+                    inp.press("Enter", timeout=3000)
+                    page.wait_for_timeout(1400)
+                    consec_err = 0
                 except Exception as e:
+                    consec_err += 1
                     if idx <= 3:
-                        print(f"TERM_ERR {term}: {str(e)[:60]}")
+                        print(f"TERM_ERR {term}: {str(e)[:80]}")
+                    if consec_err >= 4:
+                        print("STOPPING_SEARCH_AFTER_4_ERRORS")
+                        break
                     continue
                 if idx % 15 == 0 or idx == 1:
-                    print(f"  progress={idx}/{len(SEARCH_TERMS)} term={term} unique_items={len(seen_ids)}")
+                    print(f"  search {idx}/{len(SEARCH_TERMS)} term={term} unique_items={len(seen_ids)}")
 
         browser.close()
 
@@ -168,7 +209,7 @@ def main():
     items = collect_items()
     print(f"PARSED_UNIQUE_ITEMS={len(items)}")
     if not items:
-        print("ALHELLI_V101_SUMMARY parsed=0 matched=0 updated=0 skipped_outlier=0")
+        print("ALHELLI_V102_SUMMARY parsed=0 matched=0 updated=0 skipped_outlier=0")
         return
 
     indexed = []
@@ -258,7 +299,7 @@ def main():
         if old_raw != new_str:
             row[STORE_COL] = new_str
             updated += 1
-            if len(samples) < 10:
+            if len(samples) < 12:
                 samples.append(f"  {name_en} <= '{s_nm}' | {old_raw or 'EMPTY'} -> {new_str}")
 
     if updated > 0:
@@ -270,7 +311,7 @@ def main():
     print("=== SAMPLE UPDATES ===")
     for s in samples:
         print(s)
-    print(f"ALHELLI_V101_SUMMARY parsed={len(items)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
+    print(f"ALHELLI_V102_SUMMARY parsed={len(items)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
 
 if __name__ == "__main__":
     main()
