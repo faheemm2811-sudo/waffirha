@@ -145,7 +145,6 @@ HYPERMAX_URLS = [
 
 EXTRA_WEB_STORES = [
     ("أنصار جاليري", "https://www.ansargallery.bh/en"),
-    ("أسواق المنتزه", "https://shop.muntazah.com/"),
     ("سوبرماركت الساتر", "https://alsater.com/"),
     ("سوبرماركت العادل", "https://bh.adilstore.com/"),
 ]
