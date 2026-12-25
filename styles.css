@@ -121,8 +121,8 @@ body {
     --wf-text: #0F172A;
     --wf-text-muted: #64748B;
     --wf-border: rgba(15, 23, 42, 0.09);
-    --wf-purple: #5B21B6;
-    --wf-purple-soft: #EDE9FE;
+    --wf-purple: #059669;
+    --wf-purple-soft: #D1FAE5;
     --wf-emerald: #059669;
     --wf-emerald-soft: #ECFDF5;
     --wf-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
@@ -135,7 +135,7 @@ body {
     --wf-text: #F1F5F9;
     --wf-text-muted: #94A3B8;
     --wf-border: rgba(255, 255, 255, 0.09);
-    --wf-purple: #8B5CF6;
+    --wf-purple: #10B981;
     --wf-purple-soft: rgba(139, 92, 246, 0.16);
     --wf-emerald: #10B981;
     --wf-emerald-soft: rgba(16, 185, 129, 0.16);
@@ -975,4 +975,57 @@ button[data-action="inc"] {
 .deal-card, .product-card, .bulletin-card, .deal-row, .bulletin-row, .item-card, .p-card {
   content-visibility: auto;
   contain-intrinsic-size: 112px;
+}
+
+
+/* === WAFFIRHA ALIVE v129 POLISH === */
+@keyframes wfLivePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); transform: scale(1); }
+  50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); transform: scale(1.08); }
+}
+
+/* Live pulsing dot beside status badge */
+#top-price-updated-text::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #10b981;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+  animation: wfLivePulse 2s ease-in-out infinite;
+}
+
+/* Prevent bottom fixed nav from cutting off hot deal prices */
+body {
+  padding-bottom: 108px !important;
+}
+
+/* Crisp vibrant cards & tactile micro-interaction */
+html.waffirha-v35-active .carpaint-tile,
+html.waffirha-v35-active #hero-card,
+.deal-card,
+.product-card {
+  transition: transform 0.18s ease, box-shadow 0.2s ease !important;
+}
+html.waffirha-v35-active .carpaint-tile:active,
+.deal-card:active,
+.product-card:active {
+  transform: scale(0.98) !important;
+}
+
+/* Shift hero purple accents to fresh emerald energy */
+html.waffirha-v35-active #brand-title {
+  color: #047857 !important;
+}
+html.waffirha-v35-active #mobile-bottom-nav button.text-purple-700,
+html.waffirha-v35-active #mobile-bottom-nav button.text-purple-600,
+html.waffirha-v35-active #mobile-bottom-nav .text-purple-700,
+html.waffirha-v35-active #mobile-bottom-nav .text-purple-600 {
+  color: #059669 !important;
+}
+html.waffirha-v35-active #home-hot-deals-section,
+#home-hot-deals-section {
+  margin-bottom: 24px !important;
 }
