@@ -1,0 +1,42 @@
+name: Update Al Helli Prices (Daily)
+
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-alhelli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright Chromium
+        run: |
+          pip install --quiet playwright
+          playwright install chromium
+
+      - name: Run Al Helli live Suppy API sync (v10.3)
+        run: python3 scripts/update_alhelli.py
+
+      - name: Commit updated prices if changed
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add prices.csv
+          if git diff --cached --quiet; then
+            echo "ALHELLI_DAILY_NO_CHANGES"
+          else
+            git commit -m "chore(alhelli): daily live Suppy API price sync"
+            git push
+          fi
