@@ -1,0 +1,62 @@
+name: Probe Al Helli DoH & Active Scrapers
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe-doh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Check alhelli.com via DoH (1.1.1.1 & 8.8.8.8) & list active scrapers
+        run: |
+          python3 - << 'EOF'
+          import os, re
+          from curl_cffi import requests
+
+          print("=== 1. SCRIPTS IN REPO ===")
+          if os.path.isdir("scripts"):
+              for fn in sorted(os.listdir("scripts")):
+                  p = os.path.join("scripts", fn)
+                  if os.path.isfile(p):
+                      n = sum(1 for _ in open(p, "r", encoding="utf-8", errors="ignore"))
+                      print(f"  {fn} ({n} lines)")
+
+          print("=== 2. CHECK DAILY WORKFLOWS ===")
+          wf_dir = ".github/workflows"
+          if os.path.isdir(wf_dir):
+              for fn in sorted(os.listdir(wf_dir)):
+                  p = os.path.join(wf_dir, fn)
+                  if os.path.isfile(p):
+                      txt = open(p, "r", encoding="utf-8", errors="ignore").read()
+                      has_cron = "cron:" in txt
+                      runs = re.findall(r"python3?\s+(scripts/[^\s]+)", txt)
+                      print(f"  {fn} | cron={has_cron} | runs={runs}")
+
+          print("=== 3. DoH DNS CHECK FOR alhelli.com ===")
+          for domain in ("alhelli.com", "www.alhelli.com"):
+              for label, doh_url in (
+                  ("CF_1.1.1.1", f"https://cloudflare-dns.com/dns-query?name={domain}&type=A"),
+                  ("GOOG_8.8.8.8", f"https://dns.google/resolve?name={domain}&type=A"),
+              ):
+                  try:
+                      r = requests.get(doh_url, headers={"Accept": "application/dns-json"}, timeout=10)
+                      data = r.json() if r.status_code == 200 else {}
+                      ans = [(a.get("type"), a.get("data")) for a in (data.get("Answer") or [])]
+                      print(f"  [{label}] {domain} -> status={data.get('Status')} answers={ans}")
+                  except Exception as e:
+                      print(f"  [{label}] {domain} -> ERR {type(e).__name__}: {str(e)[:60]}")
+
+          print("=== DONE ===")
+          EOF
