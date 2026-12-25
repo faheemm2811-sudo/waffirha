@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """
-Live Al Helli Supermarket (Seef Arad, branchId=468) price updater for Waffirha.
-Uses Playwright with dynamic www.alhelli.com DNS mapping so the site signs its own
-Suppy API requests (x-osp-signature) and returns verified live BHD JSON prices.
+Live Al Helli Supermarket (Seef Arad, branchId=468) price updater v10.1 for Waffirha.
+Uses Playwright desktop viewport with dynamic www.alhelli.com DNS mapping so the site
+signs its own Suppy API requests and returns verified live BHD JSON prices.
 """
 import csv
-import os
 import re
 import socket
 import statistics
@@ -51,7 +50,6 @@ def norm_text(s):
 
 def extract_size_sig(name):
     s = norm_text(name)
-    # Detect explicit pack multiplier like x2, x6, 6x, Twin Pack, Value Pack 2
     pack = 1
     m_pk = re.search(r"(?:\bx\s*(\d{1,2})\b|\b(\d{1,2})\s*x\b|\bpack\s*(?:of\s*)?(\d{1,2})\b)", s)
     if m_pk:
@@ -95,7 +93,6 @@ def collect_items():
 
     def ingest(obj):
         if isinstance(obj, dict):
-            # Check if this dict looks like a Suppy product item
             if "name" in obj and "price" in obj and ("itemId" in obj or "id" in obj):
                 try:
                     price = float(obj.get("price") or 0)
@@ -106,7 +103,6 @@ def collect_items():
                     nm = str(obj.get("name") or "").strip()
                     unit = str(obj.get("unitMeasureDisplayOnApp") or "").strip()
                     if nm and pid not in seen_ids:
-                        # Include unitMeasureDisplayOnApp when not already in name
                         full_name = nm
                         if unit and unit.lower() not in ("piece", "pcs", "each") and unit.lower() not in nm.lower():
                             full_name = f"{nm} {unit}"
@@ -121,9 +117,7 @@ def collect_items():
 
     def on_response(resp):
         try:
-            if resp.status != 200:
-                return
-            if "api.suppy.app" not in resp.url:
+            if resp.status != 200 or "api.suppy.app" not in resp.url:
                 return
             if "json" not in (resp.headers.get("content-type") or "").lower():
                 return
@@ -134,16 +128,23 @@ def collect_items():
     with sync_playwright() as p:
         browser = p.chromium.launch(args=[f"--host-resolver-rules=MAP alhelli.com {ip}"])
         ctx = browser.new_context(
+            viewport={"width": 1280, "height": 800},
             user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         )
         page = ctx.new_page()
         page.on("response", on_response)
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=35000)
-        page.wait_for_timeout(4500)
 
-        inp = page.locator("input[type='search'], input[placeholder*='Search'], input[placeholder*='search']").first
-        has_input = inp.count() > 0
-        print(f"SEARCH_INPUT_FOUND={has_input}")
+        inp = page.locator("input[placeholder*='Search in all categories']").first
+        try:
+            inp.wait_for(state="visible", timeout=15000)
+            has_input = True
+        except Exception:
+            has_input = False
+
+        page.wait_for_timeout(3000)
+        print(f"SEARCH_INPUT_FOUND={has_input} initial_items={len(seen_ids)}")
+
         if has_input:
             for idx, term in enumerate(SEARCH_TERMS, 1):
                 try:
@@ -151,13 +152,13 @@ def collect_items():
                     inp.fill("", timeout=2000)
                     inp.fill(term, timeout=2500)
                     inp.press("Enter")
-                    page.wait_for_timeout(1600)
+                    page.wait_for_timeout(1500)
                 except Exception as e:
                     if idx <= 3:
                         print(f"TERM_ERR {term}: {str(e)[:60]}")
                     continue
-                if idx % 15 == 0:
-                    print(f"  progress={idx}/{len(SEARCH_TERMS)} unique_items={len(seen_ids)}")
+                if idx % 15 == 0 or idx == 1:
+                    print(f"  progress={idx}/{len(SEARCH_TERMS)} term={term} unique_items={len(seen_ids)}")
 
         browser.close()
 
@@ -167,10 +168,9 @@ def main():
     items = collect_items()
     print(f"PARSED_UNIQUE_ITEMS={len(items)}")
     if not items:
-        print("ALHELLI_V10_SUMMARY parsed=0 matched=0 updated=0 skipped_outlier=0")
+        print("ALHELLI_V101_SUMMARY parsed=0 matched=0 updated=0 skipped_outlier=0")
         return
 
-    # Precompute signatures for scraped items
     indexed = []
     for nm, pr in items:
         toks = tokens(nm)
@@ -178,7 +178,6 @@ def main():
         if toks:
             indexed.append((nm, pr, toks, sig, pk))
 
-    # Index by token for fast matching
     by_tok = {}
     for i, (_, _, toks, _, _) in enumerate(indexed):
         for t in toks:
@@ -188,9 +187,6 @@ def main():
         reader = csv.DictReader(f)
         fieldnames = list(reader.fieldnames or [])
         rows = list(reader)
-
-    if STORE_COL not in fieldnames:
-        raise SystemExit(f"Column {STORE_COL!r} not found in {PRICES_CSV}")
 
     store_cols = [c for c in fieldnames if c not in ("id", "name_ar", "name_en", "category", "unit", "image")]
 
@@ -210,7 +206,6 @@ def main():
         if r_sig is None:
             continue
 
-        # Find candidates sharing >= 2 tokens
         cand_hits = {}
         for t in r_toks:
             for i in by_tok.get(t, ()):
@@ -242,7 +237,6 @@ def main():
         s_nm, s_pr = best
         matched += 1
 
-        # Peer median outlier guard (skip >45% deviation from peers)
         peer_vals = []
         for c in store_cols:
             if c == STORE_COL:
@@ -264,7 +258,7 @@ def main():
         if old_raw != new_str:
             row[STORE_COL] = new_str
             updated += 1
-            if len(samples) < 8:
+            if len(samples) < 10:
                 samples.append(f"  {name_en} <= '{s_nm}' | {old_raw or 'EMPTY'} -> {new_str}")
 
     if updated > 0:
@@ -276,7 +270,7 @@ def main():
     print("=== SAMPLE UPDATES ===")
     for s in samples:
         print(s)
-    print(f"ALHELLI_V10_SUMMARY parsed={len(items)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
+    print(f"ALHELLI_V101_SUMMARY parsed={len(items)} matched={matched} updated={updated} skipped_outlier={skipped_outlier}")
 
 if __name__ == "__main__":
     main()
