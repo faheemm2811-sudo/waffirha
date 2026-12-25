@@ -1,0 +1,31 @@
+name: List Current 72 Electronics Devices
+
+on:
+  workflow_dispatch:
+
+jobs:
+  list-72:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print all existing device IDs, categories & 1 full sample schema
+        run: |
+          python3 - << 'EOF'
+          import json
+          from collections import Counter
+
+          raw = json.load(open("electronics.json", "r", encoding="utf-8"))
+          items = raw.get("items", []) if isinstance(raw, dict) else raw
+          print(f"TOTAL={len(items)}")
+          print("CATS:", dict(Counter(d.get("cat") for d in items)))
+          print("ALL_IDS:")
+          ids = sorted(str(d.get("id")) for d in items)
+          for i in range(0, len(ids), 4):
+              print("  " + " | ".join(ids[i:i+4]))
+          if items:
+              print("SAMPLE_KEYS:", sorted(items[0].keys()))
+          print("=== DONE ===")
+          EOF
