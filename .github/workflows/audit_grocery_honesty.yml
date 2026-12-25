@@ -1,0 +1,63 @@
+name: Audit Grocery Freshness & Al Helli
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit-grocery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (with git history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install curl_cffi
+        run: pip install --quiet curl_cffi
+
+      - name: Audit all 16 stores, recent updates & test www.alhelli.com
+        run: |
+          echo "=== RECENT UPDATES TO prices.csv ==="
+          git log -n 8 --format="%h %ad %s" --date=short -- prices.csv || true
+          echo ""
+          python3 - << 'EOF'
+          import csv, re
+          from curl_cffi import requests
+
+          with open("prices.csv", "r", encoding="utf-8", newline="") as f:
+              reader = csv.DictReader(f)
+              cols = list(reader.fieldnames)
+              rows = list(reader)
+
+          print(f"TOTAL_ROWS={len(rows)}")
+          print("COLS:", cols)
+          print("=== FILLED COUNT PER COLUMN ===")
+          for c in cols:
+              if c.lower() in ("id", "name", "name_ar", "name_en", "en", "ar", "category", "cat", "unit", "img", "image"):
+                  continue
+              filled = sum(1 for r in rows if (r.get(c) or "").strip())
+              pct = filled / len(rows) * 100.0 if rows else 0.0
+              print(f"  {c}: {filled}/{len(rows)} ({pct:.1f}%)")
+
+          print("=== SAMPLE AL HELLI vs OTHER STORES ===")
+          for r in rows[:5]:
+              nm = (r.get("name_en") or r.get("en") or r.get("name") or "")[:28]
+              hl = (r.get("سوبرماركت الحلي") or "").strip()
+              hm = (r.get("هايبر ماكس") or "").strip()
+              lu = (r.get("لولو هايبرماركت") or r.get("لولو") or "").strip()
+              print(f"  {nm:28s} | الحلي={hl or '-'} | هايبرماكس={hm or '-'} | لولو={lu or '-'}")
+
+          print("=== CHECK www.alhelli.com ===")
+          for url in ("https://www.alhelli.com/shop/stores/468/Seef%20Arad/home", "https://www.alhelli.com/"):
+              try:
+                  res = requests.get(url, headers={"Accept": "text/html"}, impersonate="chrome120", timeout=12)
+                  print(f"GET {url} -> {res.status_code} ({len(res.text)}b) has_bhd={len(re.findall(r'\\bBHD\\b', res.text, re.I))}")
+              except Exception as e:
+                  print(f"GET {url} -> ERR {type(e).__name__}: {str(e)[:75]}")
+          print("=== DONE ===")
+          EOF
