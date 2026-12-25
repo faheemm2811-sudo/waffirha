@@ -1,0 +1,117 @@
+name: Probe Sharaf DG via Xvfb + Chrome (Algolia Intercept)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe-sharafdg-xvfb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install nodriver & check Chrome/Xvfb
+        run: |
+          pip install -q nodriver
+          which google-chrome || sudo apt-get update -qq && sudo apt-get install -y -qq chromium-browser || true
+          which xvfb-run || sudo apt-get install -y -qq xvfb
+
+      - name: Run headed Chrome under Xvfb and intercept Algolia/JSON
+        run: |
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x800x24" python3 - << 'EOF'
+          import asyncio, json, re
+          import nodriver as uc
+
+          with open("electronics.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          sample_url = ""
+          fb_price = None
+          dev_id = ""
+          for it in data.get("items", []):
+              s = it.get("sharaf")
+              if isinstance(s, dict) and s.get("url", "").startswith("http"):
+                  sample_url = s["url"]
+                  fb_price = s.get("price")
+                  dev_id = it.get("id", "")
+                  break
+
+          print(f"TARGET_ID={dev_id} | FB_PRICE={fb_price}")
+          print(f"TARGET_URL={sample_url}")
+
+          algolia_hits = []
+
+          async def main():
+              browser = await uc.start(
+                  headless=False,
+                  browser_args=[
+                      "--no-sandbox",
+                      "--disable-dev-shm-usage",
+                      "--window-size=1280,800",
+                  ],
+              )
+              try:
+                  page = await browser.get(sample_url)
+                  # Wait up to 20s for Cloudflare challenge to clear automatically
+                  for i in range(4):
+                      await page.sleep(5)
+                      title = await page.evaluate("document.title")
+                      low_t = str(title).lower()
+                      print(f"TRY_{i+1}_TITLE={str(title)[:80]}")
+                      if "just a moment" not in low_t and "attention required" not in low_t and title:
+                          break
+
+                  html = await page.get_content()
+                  low = html.lower()
+                  cf = any(k in low for k in ["just a moment", "cf-browser-verification", "attention required"])
+                  print(f"PROD_BYTES={len(html)} | CF_STILL={cf}")
+
+                  # Check for Algolia hints inside HTML
+                  m_app = re.findall(r'algolia[a-z_]*["\']?\s*[:=]\s*["\']([A-Za-z0-9_-]{6,40})["\']', html, re.I)
+                  m_host = re.findall(r'([a-z0-9]+-(?:dsn|1|2|3)\.algolia\.net|[a-z0-9]+\.algolianet\.com)', html, re.I)
+                  m_idx = re.findall(r'indexName["\']?\s*[:=]\s*["\']([^"\']+)["\']', html, re.I)
+                  if m_app:
+                      print("ALGOLIA_APP_HINTS=", list(dict.fromkeys(m_app))[:5])
+                  if m_host:
+                      print("ALGOLIA_HOST_HINTS=", list(dict.fromkeys(m_host))[:5])
+                  if m_idx:
+                      print("ALGOLIA_INDEX_HINTS=", list(dict.fromkeys(m_idx))[:5])
+
+                  # Check for embedded product JSON object
+                  if '"product":{"item_id"' in html:
+                      idx = html.index('"product":{"item_id"') + len('"product":')
+                      p, _ = json.JSONDecoder().raw_decode(html, idx)
+                      print("FOUND_PRODUCT_JSON:", {
+                          "sku": p.get("item_id"),
+                          "name": str(p.get("item_name", ""))[:60],
+                          "price": p.get("price"),
+                          "orig": p.get("original_price"),
+                          "seller": p.get("seller_name"),
+                      })
+                  elif fb_price is not None:
+                      for fmt in (f"{float(fb_price):.3f}", f"{float(fb_price):.2f}", str(int(float(fb_price)))):
+                          if fmt in html:
+                              print(f"FOUND_FB_PRICE_IN_HTML={fmt}")
+                              break
+
+                  # Also visit search page with algolia=true to inspect scripts
+                  page2 = await browser.get("https://bahrain.sharafdg.com/?q=iphone+17+pro&algolia=true")
+                  await page2.sleep(6)
+                  t2 = await page2.evaluate("document.title")
+                  h2 = await page2.get_content()
+                  print(f"SEARCH_TITLE={str(t2)[:70]} | SEARCH_BYTES={len(h2)}")
+                  m_host2 = re.findall(r'([a-z0-9]+-(?:dsn|1|2|3)\.algolia\.net|[a-z0-9]+\.algolianet\.com)', h2, re.I)
+                  if m_host2:
+                      print("SEARCH_ALGOLIA_HOSTS=", list(dict.fromkeys(m_host2))[:5])
+                  m_idx2 = re.findall(r'indexName["\']?\s*[:=]\s*["\']([^"\']+)["\']', h2, re.I)
+                  if m_idx2:
+                      print("SEARCH_ALGOLIA_IDX=", list(dict.fromkeys(m_idx2))[:5])
+              finally:
+                  browser.stop()
+
+          asyncio.run(main())
+          print("XVFB_PROBE_DONE")
+          EOF
