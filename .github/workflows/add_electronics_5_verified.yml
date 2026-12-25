@@ -1,0 +1,171 @@
+name: Add 5 Verified Electronics (79 to 84)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-5-electronics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Append 5 exact-SKU verified Bahrain devices & bump sw.js
+        run: |
+          python3 - << 'EOF'
+          import json, re
+          from datetime import datetime, timezone
+
+          with open("electronics.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          items = data["items"]
+          existing_ids = {it.get("id") for it in items}
+          sample = items[0] if items else {}
+          sample_fb = sample.get("fallback", {})
+
+          def make_fb(prices_map):
+              if isinstance(sample_fb, dict):
+                  return {k: prices_map.get(k) for k in sample_fb.keys()}
+              return prices_map
+
+          new_devices = [
+              {
+                  "id": "iphone-17-pro-512",
+                  "cat": "phone",
+                  "brand": "Apple",
+                  "model": "MG8A4AH/A",
+                  "titleAr": "آيفون 17 برو (512 جيجا)",
+                  "titleEn": "Apple iPhone 17 Pro (512GB)",
+                  "specs": '6.3" · 512GB · 5G',
+                  "img": "",
+                  "extra": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-512gb-deep-blue/p/100460646",
+                  "sharaf": "https://bahrain.sharafdg.com/product/apple-iphone-17-pro-512gb-cosmic-orange-middle-east-version-with-facetime/",
+                  "lulu": "",
+                  "jarir": "",
+                  "binhindi": "",
+                  "fallback": make_fb({"sharaf": 499.99, "extra": 549.99}),
+              },
+              {
+                  "id": "apple-watch-se3-40-gps",
+                  "cat": "watch",
+                  "brand": "Apple",
+                  "model": "MEH94AF/A",
+                  "titleAr": "ساعة آبل SE 3 GPS (40 مم)",
+                  "titleEn": "Apple Watch SE 3 GPS (40mm Midnight)",
+                  "specs": "40mm · GPS · Midnight",
+                  "img": "",
+                  "extra": "https://www.extra.com/en-bh/mobiles-tablets/wearable/smart-watch/apple-watch-se-3-gps-40mm-midnight-aluminium-case-with-midnight-sport-band-s-m/p/100472728",
+                  "sharaf": "",
+                  "lulu": "https://gcc.luluhypermarket.com/en-bh/apple-watch-se-3-gps-smartwatch-40-mm-midnight-aluminium-case/p/2565641/",
+                  "jarir": "",
+                  "binhindi": "",
+                  "fallback": make_fb({"extra": 89.99, "lulu": 112.99}),
+              },
+              {
+                  "id": "sony-psvr2",
+                  "cat": "gaming",
+                  "brand": "Sony",
+                  "model": "CFI-ZVR1",
+                  "titleAr": "سوني بلايستيشن VR2",
+                  "titleEn": "Sony PlayStation VR2 (CFI-ZVR1)",
+                  "specs": "PS5 VR2 · OLED · 4K HDR",
+                  "img": "",
+                  "extra": "",
+                  "sharaf": "https://bahrain.sharafdg.com/product/sony-playstation-vr2-white-black-international-version/",
+                  "lulu": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-vr2-cfizvr1wm/p/2057877/",
+                  "jarir": "",
+                  "binhindi": "",
+                  "fallback": make_fb({"sharaf": 239.9, "lulu": 249.9}),
+              },
+              {
+                  "id": "apple-pencil-pro",
+                  "cat": "tablet",
+                  "brand": "Apple",
+                  "model": "MX2D3ZE/A",
+                  "titleAr": "قلم آبل برو (أبيض)",
+                  "titleEn": "Apple Pencil Pro (White)",
+                  "specs": "Wireless · Squeeze · Haptic",
+                  "img": "",
+                  "extra": "",
+                  "sharaf": "https://bahrain.sharafdg.com/product/apple-pencil-pro-white/",
+                  "lulu": "https://gcc.luluhypermarket.com/en-bh/apple-pencil-pro-white-mx2d3zea/p/2276781/",
+                  "jarir": "",
+                  "binhindi": "",
+                  "fallback": make_fb({"lulu": 59.5, "sharaf": 64.988}),
+              },
+              {
+                  "id": "ipad-pro-11-m4-256-wifi",
+                  "cat": "tablet",
+                  "brand": "Apple",
+                  "model": "MVV83AB/A",
+                  "titleAr": "آيباد برو 11 إنش M4 (Wi-Fi 256 جيجا)",
+                  "titleEn": 'Apple iPad Pro 11" M4 (Wi-Fi 256GB)',
+                  "specs": '11" · M4 · 256GB · Wi-Fi',
+                  "img": "",
+                  "extra": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-pro-2024-wi-fi-11-inch-256-gb-silver/p/100365033",
+                  "sharaf": "https://bahrain.sharafdg.com/product/11-inch-ipad-pro-m4-2024-wi-fi-256gb-with-standard-glass-space-black/",
+                  "lulu": "",
+                  "jarir": "",
+                  "binhindi": "",
+                  "fallback": make_fb({"extra": 486.99, "sharaf": 486.992}),
+              },
+          ]
+
+          # Align store keys to existing schema
+          sample_keys = set(sample.keys())
+          added = 0
+          for dev in new_devices:
+              if dev["id"] in existing_ids:
+                  print(f"SKIP_DUP {dev['id']}")
+                  continue
+              if sample_keys:
+                  aligned = {k: dev.get(k, "" if k != "fallback" else {}) for k in sample.keys()}
+                  # Preserve any extra store keys such as lulu/jarir if present in fallback
+                  for extra_k in ("lulu", "jarir", "extra", "sharaf", "binhindi"):
+                      if extra_k in dev and dev[extra_k]:
+                          aligned[extra_k] = dev[extra_k]
+                  dev = aligned
+              items.append(dev)
+              existing_ids.add(dev["id"])
+              added += 1
+              print(f"ADDED {dev['id']} | {dev['cat']} | {dev['titleEn']}")
+
+          data["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          with open("electronics.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+
+          # Bump service worker cache version
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+
+          m = re.search(r"waffirha-v(\d+)", sw)
+          if m:
+              old_ver = m.group(0)
+              new_num = int(m.group(1)) + 1
+              new_ver = f"waffirha-v{new_num}"
+              sw = sw.replace(old_ver, new_ver)
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(sw)
+              print(f"SW_BUMP: {old_ver} -> {new_ver}")
+          else:
+              print("SW_BUMP: pattern not found")
+
+          print(f"ADD_SUMMARY added={added} total_devices={len(items)}")
+          EOF
+
+      - name: Commit updated electronics.json and sw.js
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add electronics.json sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "feat(electronics): add 5 verified exact-SKU Bahrain devices (79 -> 84)"
+            git push
+          fi
