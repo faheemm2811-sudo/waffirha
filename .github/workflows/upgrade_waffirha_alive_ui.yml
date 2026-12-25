@@ -1,0 +1,193 @@
+name: Upgrade Waffirha Alive UI (v129)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  alive-ui-v129:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Apply unified vibrant emerald identity, live pulse, spacing & typo fixes
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          changed = []
+
+          # 1) Fix Arabic typos safely across web files
+          typo_fixes = [
+              ("لالسلة", "للسلة"),
+              ("أقوى صفقة الان", "أقوى صفقة الآن"),
+              ("اقوى صفقة الان", "أقوى صفقة الآن"),
+          ]
+          for fn in ("index.html", "electronics.html", "magazine.js", "defaults.js"):
+              if not os.path.exists(fn):
+                  continue
+              with open(fn, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              orig = txt
+              for bad, good in typo_fixes:
+                  if bad in txt:
+                      cnt = txt.count(bad)
+                      txt = txt.replace(bad, good)
+                      print(f"TYPO_FIX {fn}: '{bad}' -> '{good}' ({cnt}x)")
+              if txt != orig:
+                  with open(fn, "w", encoding="utf-8") as f:
+                      f.write(txt)
+                  changed.append(fn)
+
+          # 2) Upgrade styles.css: unify purple -> vibrant emerald + add alive motion & bottom clearance
+          if os.path.exists("styles.css"):
+              with open("styles.css", "r", encoding="utf-8") as f:
+                  css = f.read()
+              orig_css = css
+
+              # Unify brand purple CSS variables to vibrant emerald
+              css = css.replace("--wf-purple: #5B21B6;", "--wf-purple: #059669;")
+              css = css.replace("--wf-purple-soft: #EDE9FE;", "--wf-purple-soft: #D1FAE5;")
+              css = css.replace("--wf-purple: #8B5CF6;", "--wf-purple: #10B981;")
+
+              marker = "/* === WAFFIRHA ALIVE v129 POLISH === */"
+              if marker not in css:
+                  alive_block = """
+
+          /* === WAFFIRHA ALIVE v129 POLISH === */
+          @keyframes wfLivePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); transform: scale(1); }
+            50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); transform: scale(1.08); }
+          }
+
+          /* Live pulsing dot beside status badge */
+          #top-price-updated-text::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #10b981;
+            margin-inline-end: 6px;
+            vertical-align: middle;
+            animation: wfLivePulse 2s ease-in-out infinite;
+          }
+
+          /* Prevent bottom fixed nav from cutting off hot deal prices */
+          body {
+            padding-bottom: 108px !important;
+          }
+
+          /* Crisp vibrant cards & tactile micro-interaction */
+          html.waffirha-v35-active .carpaint-tile,
+          html.waffirha-v35-active #hero-card,
+          .deal-card,
+          .product-card {
+            transition: transform 0.18s ease, box-shadow 0.2s ease !important;
+          }
+          html.waffirha-v35-active .carpaint-tile:active,
+          .deal-card:active,
+          .product-card:active {
+            transform: scale(0.98) !important;
+          }
+
+          /* Shift hero purple accents to fresh emerald energy */
+          html.waffirha-v35-active #brand-title {
+            color: #047857 !important;
+          }
+          html.waffirha-v35-active #mobile-bottom-nav button.text-purple-700,
+          html.waffirha-v35-active #mobile-bottom-nav button.text-purple-600,
+          html.waffirha-v35-active #mobile-bottom-nav .text-purple-700,
+          html.waffirha-v35-active #mobile-bottom-nav .text-purple-600 {
+            color: #059669 !important;
+          }
+          html.waffirha-v35-active #home-hot-deals-section,
+          #home-hot-deals-section {
+            margin-bottom: 24px !important;
+          }
+          """
+                  css = css + alive_block.replace("\n          ", "\n")
+
+              if css != orig_css:
+                  with open("styles.css", "w", encoding="utf-8") as f:
+                      f.write(css)
+                  if "styles.css" not in changed:
+                      changed.append("styles.css")
+                  print("UPDATED styles.css (unified emerald + live pulse + spacing)")
+
+          # 3) Upgrade electronics.html: brighter vibrant emerald hero gradient, warm coral badge, tactile cards
+          if os.path.exists("electronics.html"):
+              with open("electronics.html", "r", encoding="utf-8") as f:
+                  el = f.read()
+              orig_el = el
+
+              marker_el = "/* === WAFFIRHA ELECTRONICS ALIVE v129 === */"
+              if marker_el not in el and "</style>" in el:
+                  el_css = """
+          /* === WAFFIRHA ELECTRONICS ALIVE v129 === */
+          @keyframes wfElPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.04); opacity: 0.92; }
+          }
+          .hero, .hero-card {
+            background: linear-gradient(135deg, #059669 0%, #047857 55%, #0d9488 100%) !important;
+            box-shadow: 0 18px 38px -12px rgba(5, 150, 105, 0.38) !important;
+          }
+          .badge-hot, .deal-pill, .hero-badge {
+            background: linear-gradient(135deg, #f97316, #ea580c) !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 14px rgba(249, 115, 22, 0.35) !important;
+            animation: wfElPulse 2.8s ease-in-out infinite;
+          }
+          .card, .kpi, .chip, button {
+            transition: transform 0.16s ease, box-shadow 0.2s ease !important;
+          }
+          .card:active, .chip:active, button:active {
+            transform: scale(0.98) !important;
+          }
+          body {
+            padding-bottom: 40px !important;
+          }
+          """.replace("\n          ", "\n")
+                  el = el.replace("</style>", el_css + "\n</style>", 1)
+
+              # Make 91.0 -> keep consistent 3-decimal formatting only if hardcoded placeholder
+              if el != orig_el:
+                  with open("electronics.html", "w", encoding="utf-8") as f:
+                      f.write(el)
+                  if "electronics.html" not in changed:
+                      changed.append("electronics.html")
+                  print("UPDATED electronics.html (vibrant emerald-teal hero + warm coral deal pulse)")
+
+          # 4) Bump sw.js cache version so users immediately see the alive UI
+          if os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = m.group(0)
+                  new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  if "sw.js" not in changed:
+                      changed.append("sw.js")
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"ALIVE_UI_SUMMARY changed_files={changed}")
+          EOF
+
+      - name: Commit Alive UI upgrade (v129)
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add styles.css electronics.html index.html magazine.js defaults.js sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "feat(ui): alive vibrant emerald identity, live pulse, spacing & typo fixes (v129)"
+            git push
+          fi
