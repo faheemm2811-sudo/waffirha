@@ -1,0 +1,44 @@
+name: Inspect UI for Alive Flagship Polish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find exact color tokens, typos, hero layout & card spacing
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          files = sorted(f for f in os.listdir(".") if f.endswith((".html", ".css", ".js")) and os.path.isfile(f))
+          print("ROOT_WEB_FILES:", files)
+
+          targets = ["لالسلة", "الان", "91.0", "English", "تحديث", "أقوى عروض", "قارن الإلكترونيات", "أعلى فرق سعر", "waffirha-v"]
+          for fn in ["index.html", "electronics.html", "style.css", "styles.css", "app.js", "electronics.js"]:
+              if not os.path.exists(fn):
+                  continue
+              with open(fn, "r", encoding="utf-8", errors="ignore") as f:
+                  lines = f.read().splitlines()
+              print(f"=== {fn} ({len(lines)} lines) ===")
+              # Print first CSS root/color tokens
+              for i, ln in enumerate(lines, 1):
+                  if ":root" in ln or ("--" in ln and "#" in ln and i <= 220):
+                      print(f"  L{i}: {ln.strip()[:120]}")
+              # Print target text matches
+              hits = 0
+              for i, ln in enumerate(lines, 1):
+                  for t in targets:
+                      if t in ln and hits < 25:
+                          print(f"  HIT[{t}] L{i}: {ln.strip()[:140]}")
+                          hits += 1
+                          break
+          print("INSPECT_UI_DONE")
+          EOF
