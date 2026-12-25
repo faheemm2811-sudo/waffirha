@@ -1,0 +1,162 @@
+name: Fix Back to Home White Screen (v139)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-back-home-v139:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect exact home view name and fix #wf-btn-back-home
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          changed = []
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          orig = html
+
+          view_ids = sorted(set(re.findall(r'<section[^>]*id="(view-[^"]+)"', html)))
+          sav_args = sorted(set(re.findall(r"setActiveView\(\s*['\"]([^'\"]+)['\"]\s*\)", html)))
+          print("VIEW_SECTIONS:", view_ids)
+          print("SET_ACTIVE_VIEW_ARGS:", sav_args)
+
+          home_view = "home"
+          m_nav = re.search(r"setActiveView\(\s*['\"]([^'\"]+)['\"]\s*\)[^>]*>[^<]{0,200}الرئيسية", html, re.S)
+          if m_nav:
+              home_view = m_nav.group(1)
+              print("DETECTED_HOME_VIEW_FROM_NAV:", home_view)
+          elif "view-home" not in view_ids:
+              for cand in ("landing", "main", "dashboard", "welcome", "start", "offers", "deals"):
+                  if f"view-{cand}" in view_ids:
+                      home_view = cand
+                      print("DETECTED_HOME_VIEW_FROM_SECTIONS:", home_view)
+                      break
+
+          m_fn = re.search(r"function setActiveView\s*\([^)]*\)\s*\{[^}]{0,1500}", html, re.S)
+          if m_fn:
+              print("SET_ACTIVE_VIEW_SNIPPET:")
+              for ln in m_fn.group(0).splitlines()[:30]:
+                  print("  " + ln)
+
+          # Replace the entire #wf-btn-back-home listener cleanly using exact boundary markers
+          new_back_js = f"""      bar.querySelector('#wf-btn-back-home').addEventListener('click', function () {{
+                  try {{
+                    if (typeof window.clearAllCatalogFilters === 'function') {{
+                      window.clearAllCatalogFilters();
+                    }}
+                  }} catch (e) {{}}
+                  var inp = document.getElementById('catalog-search-input');
+                  if (inp) {{
+                    inp.value = '';
+                    inp.dispatchEvent(new Event('input', {{ bubbles: true }}));
+                  }}
+                  bar.style.display = 'none';
+                  var targetView = '{home_view}';
+                  try {{
+                    if (typeof window.setActiveView === 'function') {{
+                      window.setActiveView(targetView);
+                    }}
+                  }} catch (e) {{}}
+                  setTimeout(function () {{
+                    var sections = document.querySelectorAll('section[id^="view-"]');
+                    var anyVisible = false;
+                    for (var i = 0; i < sections.length; i++) {{
+                      if (!sections[i].classList.contains('hidden') && sections[i].offsetHeight > 50) {{
+                        anyVisible = true;
+                        break;
+                      }}
+                    }}
+                    if (!anyVisible) {{
+                      var navBtn = document.querySelector('#mob-nav-home, [data-view="{home_view}"], [data-view="home"]');
+                      if (navBtn && typeof navBtn.click === 'function') {{
+                        navBtn.click();
+                      }}
+                    }}
+                    setTimeout(function () {{
+                      var s2 = document.querySelectorAll('section[id^="view-"]');
+                      var ok = false;
+                      for (var j = 0; j < s2.length; j++) {{
+                        if (!s2[j].classList.contains('hidden') && s2[j].offsetHeight > 50) {{
+                          ok = true;
+                          break;
+                        }}
+                      }}
+                      if (!ok) {{
+                        window.location.href = window.location.pathname;
+                      }}
+                    }}, 120);
+                  }}, 60);
+                  window.scrollTo({{ top: 0, behavior: 'smooth' }});
+                }});
+              }}
+              """
+
+          # Exact non-ambiguous boundary inside ensureBackBar()
+          m_block = re.search(
+              r"bar\.querySelector\('#wf-btn-back-home'\)\.addEventListener\(.*?bar\.style\.display\s*=\s*'flex';",
+              html,
+              re.S,
+          )
+          if m_block:
+              html = html[:m_block.start()] + new_back_js + "bar.style.display = 'flex';" + html[m_block.end():]
+              print("UPDATED_BACK_HOME_HANDLER_V139")
+          else:
+              print("WARN: #wf-btn-back-home boundary did not match")
+
+          # Also auto-hide #wf-back-home-bar when user taps any bottom nav tab
+          if "wf-back-bar-auto-hide" not in html and 'id="wf-store-click-handler"' in html:
+              auto_hide = """
+            document.addEventListener('click', function (ev) {
+              var nav = ev.target && ev.target.closest ? ev.target.closest('nav button, [data-view], #mob-nav-home, [id^="mob-nav-"]') : null;
+              if (!nav) return;
+              var bar = document.getElementById('wf-back-home-bar');
+              if (bar) bar.style.display = 'none';
+            });
+          """
+              m_end = re.search(r'(<script id="wf-store-click-handler">.*?)\}\)\(\);\s*</script>', html, re.S)
+              if m_end:
+                  insert_at = m_end.end(1)
+                  html = html[:insert_at] + "\n  /* wf-back-bar-auto-hide */\n" + auto_hide + "\n" + html[insert_at:]
+                  print("ADDED_AUTO_HIDE_ON_NAV_CLICK")
+
+          if html != orig:
+              with open("index.html", "w", encoding="utf-8") as f:
+                  f.write(html)
+              changed.append("index.html")
+
+          if changed and os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = m.group(0)
+                  new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  changed.append("sw.js")
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"V139_SUMMARY changed={changed}")
+          EOF
+
+      - name: Commit v139 back-to-home fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "fix(nav): detect real home view & prevent white screen on Back to Home (v139)"
+            git push
+          fi
