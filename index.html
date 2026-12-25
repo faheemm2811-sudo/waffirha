@@ -9576,7 +9576,7 @@ window.wfPickIcon = function (p) {
         '<button type="button" id="wf-btn-back-home" style="color:#ffffff !important;background:#059669 !important;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;">→ رجوع للرئيسية</button>' +
         '<span id="wf-active-store-label" style="color:#065f46 !important;font-size:12px;font-weight:800;"></span>';
       catSec.insertBefore(bar, catSec.firstChild);
-      bar.querySelector('#wf-btn-back-home').addEventListener('click', function () {
+            bar.querySelector('#wf-btn-back-home').addEventListener('click', function () {
         try {
           if (typeof window.clearAllCatalogFilters === 'function') {
             window.clearAllCatalogFilters();
@@ -9588,13 +9588,41 @@ window.wfPickIcon = function (p) {
           inp.dispatchEvent(new Event('input', { bubbles: true }));
         }
         bar.style.display = 'none';
-        if (typeof window.setActiveView === 'function') {
-          window.setActiveView('home');
-        } else {
-          var vh = document.getElementById('view-home');
-          if (vh) vh.classList.remove('hidden');
-          catSec.classList.add('hidden');
-        }
+        var targetView = 'deals';
+        try {
+          if (typeof window.setActiveView === 'function') {
+            window.setActiveView(targetView);
+          }
+        } catch (e) {}
+        setTimeout(function () {
+          var sections = document.querySelectorAll('section[id^="view-"]');
+          var anyVisible = false;
+          for (var i = 0; i < sections.length; i++) {
+            if (!sections[i].classList.contains('hidden') && sections[i].offsetHeight > 50) {
+              anyVisible = true;
+              break;
+            }
+          }
+          if (!anyVisible) {
+            var navBtn = document.querySelector('#mob-nav-home, [data-view="deals"], [data-view="home"]');
+            if (navBtn && typeof navBtn.click === 'function') {
+              navBtn.click();
+            }
+          }
+          setTimeout(function () {
+            var s2 = document.querySelectorAll('section[id^="view-"]');
+            var ok = false;
+            for (var j = 0; j < s2.length; j++) {
+              if (!s2[j].classList.contains('hidden') && s2[j].offsetHeight > 50) {
+                ok = true;
+                break;
+              }
+            }
+            if (!ok) {
+              window.location.href = window.location.pathname;
+            }
+          }, 120);
+        }, 60);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
@@ -9641,6 +9669,16 @@ window.wfPickIcon = function (p) {
     var lbl = (btn.textContent || '').trim();
     if (q) openStoreCatalog(q, lbl);
   });
+
+  /* wf-back-bar-auto-hide */
+
+  document.addEventListener('click', function (ev) {
+    var nav = ev.target && ev.target.closest ? ev.target.closest('nav button, [data-view], #mob-nav-home, [id^="mob-nav-"]') : null;
+    if (!nav) return;
+    var bar = document.getElementById('wf-back-home-bar');
+    if (bar) bar.style.display = 'none';
+  });
+
 })();
 </script>
 </body>
