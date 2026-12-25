@@ -1,0 +1,40 @@
+name: Inspect Real Catalog Switch & Store Filter Functions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print exact view-switch & catalog-search code in index.html
+        run: |
+          python3 - << 'EOF'
+          import re
+
+          with open("index.html", "r", encoding="utf-8", errors="ignore") as f:
+              lines = f.read().splitlines()
+
+          print("=== MOBILE_BOTTOM_NAV ===")
+          for i, ln in enumerate(lines, 1):
+              if "mobile-bottom-nav" in ln or "mob-nav" in ln:
+                  print(f"L{i}: {ln.strip()[:160]}")
+
+          print("=== VIEW_CATALOG_REF ===")
+          for i, ln in enumerate(lines, 1):
+              if "view-catalog" in ln or "catalog-search-input" in ln or "btn-order-now" in ln:
+                  print(f"L{i}: {ln.strip()[:160]}")
+
+          print("=== JS_FUNCTIONS_FOR_NAV_FILTER ===")
+          for i, ln in enumerate(lines, 1):
+              if re.search(r"function\s+[a-zA-Z0-9_]*(view|tab|nav|catalog|shop|store|render|filter)[a-zA-Z0-9_]*\s*\(", ln, re.I):
+                  print(f"L{i}: {ln.strip()[:160]}")
+
+          print("INSPECT_CATALOG_DONE")
+          EOF
