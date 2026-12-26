@@ -1,0 +1,83 @@
+name: Fix Catalog Retry When Empty (Never Stuck on 0)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-catalog-empty:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prevent dataLoaded=true when allItems is empty & show loading text
+        run: |
+          python3 - << 'EOF'
+          import re, subprocess, tempfile
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # 1) Never lock dataLoaded=true when 0 items were parsed
+          old_lock = "dataLoaded = true;\n                cb();"
+          new_lock = "if (allItems.length > 0) dataLoaded = true;\n                cb();"
+          if old_lock in html:
+              html = html.replace(old_lock, new_lock, 1)
+              print("FIXED_DATALOADED_LOCK=YES")
+          else:
+              html, n = re.subn(r'dataLoaded\s*=\s*true;', 'if (allItems.length > 0) dataLoaded = true;', html, count=1)
+              print(f"FIXED_DATALOADED_REGEX={n}")
+
+          # 2) In renderGrid(), show loading message instead of '0 منتج' while loading
+          old_empty = "grid.innerHTML = '<div class=\"cv-empty\">ما لقينا منتج مطابق للبحث. جرّب كلمة ثانية.</div>';"
+          new_empty = "grid.innerHTML = '<div class=\"cv-empty\">' + (!dataLoaded ? 'جاري تحميل المنتجات الحية من متاجر البحرين...' : 'ما لقينا منتج مطابق للبحث. جرّب كلمة ثانية.') + '</div>';"
+          if old_empty in html:
+              html = html.replace(old_empty, new_empty, 1)
+              print("FIXED_LOADING_TEXT=YES")
+
+          # 3) Always load when sort/search changes if still not loaded
+          old_sort_change = "sortBy = this.value || 'save';\n                shown = PAGE_SIZE;\n                renderGrid();"
+          new_sort_change = "sortBy = this.value || 'save';\n                shown = PAGE_SIZE;\n                if (!dataLoaded) { loadDataOnce(function () { renderChips(); renderGrid(); }); } else { renderGrid(); }"
+          if old_sort_change in html:
+              html = html.replace(old_sort_change, new_sort_change, 1)
+              print("FIXED_SORT_LOAD=YES")
+
+          # 4) Verify ALL inline scripts with node --check
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          new_sw, n = re.subn(r'waffirha-v\d+', 'waffirha-v161', sw, count=1)
+          if n == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(new_sw)
+              print("SW_BUMPED=waffirha-v161")
+          EOF
+
+      - name: Commit catalog retry fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "fix(catalog): retry fetch if empty and show loading state instead of 0 products"
+            git push
+          fi
