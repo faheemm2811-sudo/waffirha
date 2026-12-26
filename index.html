@@ -2612,6 +2612,19 @@ main.content {
     });
   }
 
+  window.wfShowCatalog = showCatalog;
+  (function () {
+    var cvObsEl = document.getElementById('catalog-view');
+    if (cvObsEl && typeof MutationObserver !== 'undefined') {
+      var mo = new MutationObserver(function () {
+        if (cvObsEl.classList.contains('active') && !dataLoaded) {
+          loadDataOnce(function () { renderChips(); renderGrid(); });
+        }
+      });
+      mo.observe(cvObsEl, { attributes: true, attributeFilter: ['class'] });
+    }
+  })();
+
   function hideCatalogToHome() {
     var hero = document.querySelector('header.hero');
     var main = document.querySelector('main.content');
@@ -2991,8 +3004,7 @@ main.content {
           if (main) main.style.display = 'none';
           if (bv) bv.classList.remove('active');
           if (dv) dv.classList.remove('active');
-          cv.classList.add('active');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (window.wfShowCatalog) { window.wfShowCatalog(); } else { cv.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         }
       } else {
         showDriver();
