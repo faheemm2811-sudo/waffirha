@@ -1,0 +1,304 @@
+name: Add 6 Verified Variety Electronics & Home Tech (84 -> 90)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-6-variety:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install image-fetch deps (curl_cffi)
+        run: pip install -q curl_cffi
+
+      - name: Append 6 verified zero-duplicate variety devices with official images
+        run: |
+          python3 - << 'EOF'
+          import json, os, re
+          from datetime import datetime, timezone
+
+          TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+          # Find electronics JSON file dynamically
+          json_candidates = [
+              "electronics_prices.json",
+              "data/electronics_prices.json",
+              "electronics.json",
+              "data/electronics.json",
+          ]
+          target_path = None
+          for p in json_candidates:
+              if os.path.exists(p):
+                  target_path = p
+                  break
+          if not target_path:
+              for root, _, files in os.walk("."):
+                  if ".git" in root:
+                      continue
+                  for fn in files:
+                      if "electronic" in fn.lower() and fn.endswith(".json"):
+                          target_path = os.path.join(root, fn)
+                          break
+                  if target_path:
+                      break
+
+          if not target_path:
+              raise SystemExit("ERROR: electronics JSON file not found")
+
+          print("TARGET_JSON:", target_path)
+          with open(target_path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          # Support both list and dict-wrapped schemas
+          if isinstance(data, dict) and "items" in data and isinstance(data["items"], list):
+              items = data["items"]
+          elif isinstance(data, dict) and "products" in data and isinstance(data["products"], list):
+              items = data["products"]
+          elif isinstance(data, list):
+              items = data
+          else:
+              raise SystemExit(f"ERROR: unexpected JSON top-level keys: {list(data.keys()) if isinstance(data, dict) else type(data)}")
+
+          existing_ids = {str(x.get("id", "")).strip().lower() for x in items if isinstance(x, dict)}
+          existing_cats = sorted({str(x.get("category", "")) for x in items if isinstance(x, dict)})
+          print("BEFORE_COUNT:", len(items))
+          print("EXISTING_CATS:", existing_cats)
+          if items:
+              print("SAMPLE_KEYS:", sorted(items[0].keys()))
+
+          def pick_cat(preferred_list, fallback="accessories"):
+              for p in preferred_list:
+                  if p in existing_cats:
+                      return p
+              return existing_cats[0] if existing_cats else fallback
+
+          # Helper to fetch real og:image from eXtra/LuLu via curl_cffi
+          def fetch_og_image(urls):
+              try:
+                  from curl_cffi import requests as creq
+              except Exception:
+                  return ""
+              for url in urls:
+                  if not url:
+                      continue
+                  try:
+                      r = creq.get(url, impersonate="chrome", timeout=15)
+                      if r.status_code == 200 and r.text:
+                          # Look for og:image
+                          for pat in (
+                              r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                              r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                              r'"image"\s*:\s*\[\s*"(https?://[^"]+)"',
+                              r'"image"\s*:\s*"(https?://[^"]+)"',
+                          ):
+                              m = re.search(pat, r.text, re.I)
+                              if m:
+                                  img = m.group(1).strip()
+                                  if img.startswith("//"):
+                                      img = "https:" + img
+                                  if img.startswith("http") and "logo" not in img.lower():
+                                      return img
+                  except Exception as e:
+                      print("IMG_FETCH_WARN:", url[:60], str(e)[:60])
+              return ""
+
+          new_devices = [
+              {
+                  "id": "sony-playstation-portal",
+                  "name": "Sony PlayStation Portal Remote Player (PS5)",
+                  "nameAr": "سوني بلايستيشن بورتال (لجهاز PS5)",
+                  "brand": "Sony",
+                  "category": pick_cat(["gaming", "consoles", "accessories"]),
+                  "prices": {
+                      "lulu": {
+                          "price": 110.990,
+                          "was": 0,
+                          "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-portal-remote-player-for-ps5-console-cfipsppo/p/2236026/",
+                          "updatedAt": TODAY,
+                      },
+                      "extra": {
+                          "price": 111.000,
+                          "was": 0,
+                          "url": "https://www.extra.com/en-bh/electronic-games/device/playstation/playstation-portal-remote-player-midnight-black/p/100393620",
+                          "updatedAt": TODAY,
+                      },
+                  },
+              },
+              {
+                  "id": "jbl-charge-6",
+                  "name": "JBL Charge 6 Portable Bluetooth Speaker (28h, IP68)",
+                  "nameAr": "سماعة JBL Charge 6 بلوتوث (28 ساعة، مقاومة للماء)",
+                  "brand": "JBL",
+                  "category": pick_cat(["audio", "speakers", "headphones", "accessories"]),
+                  "prices": {
+                      "lulu": {
+                          "price": 68.990,
+                          "was": 0,
+                          "url": "https://gcc.luluhypermarket.com/en-bh/jbl-charge-6-bluetooth-speaker-45w-red/p/2466700/",
+                          "updatedAt": TODAY,
+                      },
+                      "extra": {
+                          "price": 68.990,
+                          "was": 89.900,
+                          "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/speaker/jbl-charge-6-portable-wireless-speaker-28hrs-playtime-blue/p/100472354",
+                          "updatedAt": TODAY,
+                      },
+                  },
+              },
+              {
+                  "id": "samsung-55-q7f-qled",
+                  "name": 'Samsung 55" Q7F QLED 4K Smart TV (QA55Q7FAAUXZN)',
+                  "nameAr": "تلفزيون سامسونج 55 بوصة QLED ذكي 4K (Q7F)",
+                  "brand": "Samsung",
+                  "category": pick_cat(["tvs", "tv", "home", "appliances", "accessories"]),
+                  "prices": {
+                      "lulu": {
+                          "price": 174.900,
+                          "was": 0,
+                          "url": "https://gcc.luluhypermarket.com/en-bh/samsung-q7f-55-inches-4k-smart-qled-tv-2025-black-qa55q7faauxzn/p/2508014/",
+                          "updatedAt": TODAY,
+                      },
+                      "extra": {
+                          "price": 174.990,
+                          "was": 234.990,
+                          "url": "https://www.extra.com/en-bh/electronics/television/qled-tv/samsung-55-inch-qled-4k-smart-tv/p/100420555",
+                          "updatedAt": TODAY,
+                      },
+                  },
+              },
+              {
+                  "id": "philips-na350-9l-airfryer",
+                  "name": "Philips 3000 Series 9L Dual Basket Air Fryer (NA350/00)",
+                  "nameAr": "قلاية فيليبس الهوائية بسلتين 9 لتر (NA350/00)",
+                  "brand": "Philips",
+                  "category": pick_cat(["home", "appliances", "kitchen", "accessories"]),
+                  "prices": {
+                      "extra": {
+                          "price": 60.990,
+                          "was": 89.990,
+                          "url": "https://www.extra.com/en-bh/small-appliances/food-beverage-appliances/fryers/philips-air-fryer-dual-basket-9l-2750w-black/p/100397471",
+                          "updatedAt": TODAY,
+                      },
+                      "lulu": {
+                          "price": 60.990,
+                          "was": 0,
+                          "url": "https://gcc.luluhypermarket.com/en-bh/philips-3000-series-9l-dual-basket-air-fryer-2750w-black-charcoal-gray/p/2334178/",
+                          "updatedAt": TODAY,
+                      },
+                  },
+              },
+              {
+                  "id": "philips-na130-6.2l-airfryer",
+                  "name": "Philips 1000 Series 6.2L Air Fryer (NA130/09)",
+                  "nameAr": "قلاية فيليبس الهوائية 6.2 لتر (NA130/09)",
+                  "brand": "Philips",
+                  "category": pick_cat(["home", "appliances", "kitchen", "accessories"]),
+                  "prices": {
+                      "extra": {
+                          "price": 30.990,
+                          "was": 49.990,
+                          "url": "https://www.extra.com/en-bh/small-appliances/food-beverage-appliances/fryers/philips-6-2l-manual-1000-series-air-fryer-1700w-black/p/100375058",
+                          "updatedAt": TODAY,
+                      },
+                      "lulu": {
+                          "price": 31.990,
+                          "was": 0,
+                          "url": "https://gcc.luluhypermarket.com/en-bh/philips-1000-series-6-2l-airfryer-1700w-black-na130-09/p/2320074/",
+                          "updatedAt": TODAY,
+                      },
+                  },
+              },
+              {
+                  "id": "delonghi-ec890-dedica-duo",
+                  "name": "DeLonghi Dedica Duo Espresso & Cold Brew (EC890)",
+                  "nameAr": "آلة إسبريسو ديلونجي ديديكا ديو (حار وبارد، EC890)",
+                  "brand": "DeLonghi",
+                  "category": pick_cat(["home", "appliances", "kitchen", "accessories"]),
+                  "prices": {
+                      "lulu": {
+                          "price": 99.990,
+                          "was": 0,
+                          "url": "https://gcc.luluhypermarket.com/en-bh/delonghi-dedica-duo-coffee-machine-with-advanced-milk-steam-cold-brew/p/2540404/",
+                          "updatedAt": TODAY,
+                      },
+                      "extra": {
+                          "price": 102.990,
+                          "was": 113.990,
+                          "url": "https://www.extra.com/en-bh/small-appliances/food-beverage-appliances/coffee/delonghi-dedica-duo-espresso-machine-with-cold-brew-and-touch-screen-/p/100471246",
+                          "updatedAt": TODAY,
+                      },
+                  },
+              },
+          ]
+
+          # Detect whether existing items use 'image' or 'img' key
+          img_key = "image"
+          for x in items:
+              if isinstance(x, dict):
+                  if "image" in x:
+                      img_key = "image"
+                      break
+                  if "img" in x:
+                      img_key = "img"
+                      break
+
+          added = []
+          for dev in new_devices:
+              if dev["id"].lower() in existing_ids:
+                  print("SKIP_DUP:", dev["id"])
+                  continue
+              urls = [v.get("url", "") for v in dev["prices"].values()]
+              img = fetch_og_image(urls)
+              dev[img_key] = img
+              print(f"ADDED: {dev['id']} cat={dev['category']} img_ok={bool(img)}")
+              items.append(dev)
+              added.append(dev["id"])
+
+          if isinstance(data, dict):
+              data["updatedAt"] = TODAY
+              data["count"] = len(items)
+
+          changed = []
+          if added:
+              with open(target_path, "w", encoding="utf-8") as f:
+                  json.dump(data, f, ensure_ascii=False, indent=2)
+              changed.append(target_path)
+
+              if os.path.exists("sw.js"):
+                  with open("sw.js", "r", encoding="utf-8") as f:
+                      sw = f.read()
+                  m = re.search(r"waffirha-v(\d+)", sw)
+                  if m:
+                      old_v = m.group(0)
+                      new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                      sw = sw.replace(old_v, new_v)
+                      with open("sw.js", "w", encoding="utf-8") as f:
+                          f.write(sw)
+                      changed.append("sw.js")
+                      print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"AFTER_COUNT: {len(items)} added={len(added)} missing_img={[d['id'] for d in new_devices if d['id'] in added and not d.get(img_key)]}")
+          print(f"V143_SUMMARY changed={changed}")
+          EOF
+
+      - name: Commit 6 new verified variety electronics
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "feat(electronics): add 6 verified variety devices (PS Portal, JBL Charge 6, Samsung 55 QLED, Philips Air Fryers, DeLonghi Dedica Duo)"
+            git push
+          fi
