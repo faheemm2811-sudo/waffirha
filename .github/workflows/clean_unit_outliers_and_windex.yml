@@ -1,0 +1,219 @@
+name: Clean Unit-Mismatch Outliers & Windex Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Quarantine obvious unit-mismatch cells in prices.csv and clear wrong Windex image
+        run: |
+          python3 - << 'EOF'
+          import csv, json, os, re, statistics
+          from datetime import datetime, timezone
+
+          IGNORE_RE = re.compile(
+              r'^(id|sku|code|cat|category|unit|size|brand|image|img|url|updated|date|name_ar|name_en|ملاحظ|صورة|تصنيف|وحدة|رمز|باركود|name|product|اسم|المنتج)',
+              re.I
+          )
+
+          def parse_price(raw):
+              s = re.sub(r'[^0-9.]', '', str(raw or '').strip())
+              if not s:
+                  return None
+              try:
+                  v = float(s)
+                  return v if 0 < v < 200 else None
+              except Exception:
+                  return None
+
+          def count_over_60(rows, name_idx, store_idxs):
+              cnt = 0
+              samples = []
+              for row in rows:
+                  vals = []
+                  for idx, sname in store_idxs:
+                      if idx < len(row):
+                          v = parse_price(row[idx])
+                          if v is not None:
+                              vals.append((v, sname))
+                  if len(vals) >= 2:
+                      vals.sort(key=lambda x: x[0])
+                      mn, mn_s = vals[0]
+                      mx, mx_s = vals[-1]
+                      gap = (mx - mn) / mx if mx > 0 else 0
+                      if gap > 0.60:
+                          cnt += 1
+                          if len(samples) < 25:
+                              nm = row[name_idx].strip() if name_idx < len(row) else ''
+                              samples.append(f"{gap*100:.1f}% | {nm} | {mn:.3f} ({mn_s}) vs {mx:.3f} ({mx_s})")
+              return cnt, samples
+
+          # 1) Load prices.csv
+          with open('prices.csv', 'r', encoding='utf-8-sig', newline='') as f:
+              reader = list(csv.reader(f))
+
+          if len(reader) < 2:
+              raise SystemExit("prices.csv has fewer than 2 rows")
+
+          hdr = [h.strip() for h in reader[0]]
+          id_idx = hdr.index('id') if 'id' in hdr else -1
+          name_idx = hdr.index('name_ar') if 'name_ar' in hdr else 0
+          store_idxs = [
+              (i, h) for i, h in enumerate(hdr)
+              if i not in (id_idx, name_idx) and len(h) > 1 and not IGNORE_RE.match(h)
+          ]
+
+          body = reader[1:]
+          before_60, before_samples = count_over_60(body, name_idx, store_idxs)
+          print(f"BEFORE_OVER_60PCT={before_60}")
+
+          # 2) Quarantine clear single-vs-carton / unit-mismatch cells relative to row median
+          quarantined = []
+          cleared_cells = 0
+          now_iso = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+          for row in body:
+              nm = row[name_idx].strip() if name_idx < len(row) else ''
+              pid = row[id_idx].strip() if (id_idx >= 0 and id_idx < len(row)) else ''
+              priced = []
+              for idx, sname in store_idxs:
+                  if idx < len(row):
+                      v = parse_price(row[idx])
+                      if v is not None:
+                          priced.append((idx, sname, v))
+              if len(priced) < 3:
+                  continue
+
+              vals = [p[2] for p in priced]
+              med = statistics.median(vals)
+              if med <= 0:
+                  continue
+
+              for idx, sname, v in priced:
+                  # Obvious unit mismatch: < 35% of median or > 280% of median
+                  if v < med * 0.35 or v > med * 2.80:
+                      ratio = v / med
+                      old_raw = row[idx]
+                      row[idx] = ''
+                      cleared_cells += 1
+                      quarantined.append({
+                          'ts': now_iso,
+                          'id': pid,
+                          'name_ar': nm,
+                          'store': sname,
+                          'old_price': old_raw,
+                          'numeric_price': round(v, 3),
+                          'row_median': round(med, 3),
+                          'ratio_to_median': round(ratio, 3),
+                          'reason': 'unit_mismatch_vs_median'
+                      })
+
+          after_60, after_samples = count_over_60(body, name_idx, store_idxs)
+          print(f"CLEARED_OUTLIER_CELLS={cleared_cells}")
+          print(f"AFTER_OVER_60PCT={after_60}")
+          if after_samples:
+              print("REMAINING_OVER_60PCT_SAMPLES:")
+              for s in after_samples:
+                  print("  - " + s)
+
+          # Write updated prices.csv
+          with open('prices.csv', 'w', encoding='utf-8-sig', newline='') as f:
+              writer = csv.writer(f)
+              writer.writerow(reader[0])
+              writer.writerows(body)
+
+          # Append quarantine log safely
+          q_path = 'price_quarantine.json'
+          q_data = {}
+          if os.path.exists(q_path):
+              try:
+                  with open(q_path, 'r', encoding='utf-8') as f:
+                      q_data = json.load(f)
+              except Exception:
+                  q_data = {}
+          if isinstance(q_data, dict):
+              hist = q_data.get('unit_mismatch_cleanup', [])
+              if not isinstance(hist, list):
+                  hist = []
+              hist.extend(quarantined)
+              q_data['unit_mismatch_cleanup'] = hist[-500:]
+              q_data['last_unit_cleanup_at'] = now_iso
+          else:
+              q_data = {
+                  'legacy': q_data,
+                  'unit_mismatch_cleanup': quarantined[-500:],
+                  'last_unit_cleanup_at': now_iso
+              }
+          with open(q_path, 'w', encoding='utf-8') as f:
+              json.dump(q_data, f, ensure_ascii=False, indent=2)
+
+          # 3) Remove wrong Clorox bottle image mapped to Windex 750ml in images.json
+          img_path = 'images.json'
+          windex_fixed = 0
+          if os.path.exists(img_path):
+              with open(img_path, 'r', encoding='utf-8') as f:
+                  im = json.load(f)
+              im_map = im.get('images', im) if isinstance(im, dict) else {}
+              to_remove = []
+              for k, v in list(im_map.items()):
+                  url = v if isinstance(v, str) else (
+                      (v.get('url') or v.get('img') or v.get('image') or v.get('src') or '') if isinstance(v, dict) else ''
+                  )
+                  kl = str(k).lower()
+                  ul = str(url).lower()
+                  # Only clear when a Windex/منظف 750 item clearly points to Clorox
+                  if ('windex' in kl or 'ويندكس' in kl or 'منظف 750' in kl) and ('clorox' in ul or 'كلوركس' in ul):
+                      to_remove.append((k, url))
+              # Also check prices.csv row id for Windex
+              windex_ids = set()
+              for row in body:
+                  nm = row[name_idx].strip() if name_idx < len(row) else ''
+                  pid = row[id_idx].strip() if (id_idx >= 0 and id_idx < len(row)) else ''
+                  if 'windex' in nm.lower() or 'ويندكس' in nm:
+                      if pid:
+                          windex_ids.add(pid)
+                      windex_ids.add(nm)
+              for wid in windex_ids:
+                  if wid in im_map:
+                      v = im_map[wid]
+                      url = v if isinstance(v, str) else (
+                          (v.get('url') or v.get('img') or v.get('image') or v.get('src') or '') if isinstance(v, dict) else ''
+                      )
+                      if 'clorox' in str(url).lower():
+                          if (wid, url) not in to_remove:
+                              to_remove.append((wid, url))
+
+              for k, url in to_remove:
+                  print(f"WINDEX_IMAGE_CLEARED: key={k} | old_url={url}")
+                  del im_map[k]
+                  windex_fixed += 1
+
+              if windex_fixed > 0:
+                  if isinstance(im, dict) and 'images' in im:
+                      im['count'] = len(im['images'])
+                      im['updated_at'] = now_iso
+                  with open(img_path, 'w', encoding='utf-8') as f:
+                      json.dump(im, f, ensure_ascii=False, indent=2)
+
+          print(f"WINDEX_FIXED_COUNT={windex_fixed}")
+          EOF
+
+      - name: Commit cleaned data (index.html and preview-v2.html untouched)
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add prices.csv price_quarantine.json images.json
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "data: quarantine >3x unit-mismatch outlier cells & clear wrong Windex Clorox image"
+            git push
+          fi
