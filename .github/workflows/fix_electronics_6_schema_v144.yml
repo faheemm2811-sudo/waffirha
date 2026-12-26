@@ -1,0 +1,150 @@
+name: Fix Schema of 6 New Variety Electronics (v144)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-6-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Normalize the 6 new devices to exact electronics.json schema
+        run: |
+          python3 - << 'EOF'
+          import json, os, re
+
+          with open("electronics.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          # Print one existing item's full schema (safe sample) to confirm exact field names
+          sample = data[0] if isinstance(data, list) else data.get("items", data.get("products", []))[0]
+          print("EXISTING_SAMPLE_CAT:", repr(sample.get("cat")))
+          print("EXISTING_SAMPLE_KEYS:", sorted(sample.keys()))
+          items = data if isinstance(data, list) else data.get("items", data.get("products", []))
+
+          # Inspect unique 'cat' values across existing 84 items
+          cats = sorted({str(x.get("cat", "")) for x in items[:84] if isinstance(x, dict)})
+          print("REAL_EXISTING_CATS:", cats)
+
+          def pick_real_cat(hints, default_cat):
+              for h in hints:
+                  for c in cats:
+                      if h.lower() in c.lower():
+                          return c
+              return default_cat
+
+          meta_map = {
+              "sony-playstation-portal": {
+                  "cat": pick_real_cat(["gam", "play", "console", "ألعاب"], cats[0] if cats else "gaming"),
+                  "model": "CFI-Y1016 / CFI-PS-PPO",
+                  "specs": '8" LCD • 1080p 60fps • DualSense',
+                  "titleAr": "سوني بلايستيشن بورتال (PS5)",
+                  "titleEn": "Sony PlayStation Portal Remote Player (PS5)",
+              },
+              "jbl-charge-6": {
+                  "cat": pick_real_cat(["audio", "sound", "speak", "صوت", "سماع"], cats[0] if cats else "audio"),
+                  "model": "JBL Charge 6",
+                  "specs": "45W • 28h • IP68 • Bluetooth 5.4",
+                  "titleAr": "سماعة JBL Charge 6 بلوتوث",
+                  "titleEn": "JBL Charge 6 Portable Bluetooth Speaker",
+              },
+              "samsung-55-q7f-qled": {
+                  "cat": pick_real_cat(["tv", "تلفز", "شاش", "home", "منزل"], cats[0] if cats else "tv"),
+                  "model": "QA55Q7FAAUXZN",
+                  "specs": '55" QLED 4K • Tizen Smart TV • 50Hz',
+                  "titleAr": "تلفزيون سامسونج 55 بوصة QLED ذكي 4K (Q7F)",
+                  "titleEn": 'Samsung 55" Q7F QLED 4K Smart TV',
+              },
+              "philips-na350-9l-airfryer": {
+                  "cat": pick_real_cat(["home", "kitchen", "appli", "منزل", "مطبخ"], cats[0] if cats else "home"),
+                  "model": "NA350/00",
+                  "specs": "9L Dual Basket • 2750W • RapidAir Plus",
+                  "titleAr": "قلاية فيليبس الهوائية بسلتين 9 لتر",
+                  "titleEn": "Philips 3000 Series 9L Dual Basket Air Fryer",
+              },
+              "philips-na130-6.2l-airfryer": {
+                  "cat": pick_real_cat(["home", "kitchen", "appli", "منزل", "مطبخ"], cats[0] if cats else "home"),
+                  "model": "NA130/09",
+                  "specs": "6.2L • 1700W • 12-in-1 RapidAir",
+                  "titleAr": "قلاية فيليبس الهوائية 6.2 لتر",
+                  "titleEn": "Philips 1000 Series 6.2L Air Fryer",
+              },
+              "delonghi-ec890-dedica-duo": {
+                  "cat": pick_real_cat(["home", "kitchen", "coffee", "appli", "منزل", "قهوة"], cats[0] if cats else "home"),
+                  "model": "EC890",
+                  "specs": "Espresso & Cold Brew • Touch • Steam Wand",
+                  "titleAr": "آلة إسبريسو ديلونجي ديديكا ديو (حار وبارد)",
+                  "titleEn": "DeLonghi Dedica Duo Espresso & Cold Brew",
+              },
+          }
+
+          fixed = 0
+          for i, x in enumerate(items):
+              if not isinstance(x, dict):
+                  continue
+              did = str(x.get("id", ""))
+              if did not in meta_map:
+                  continue
+              m = meta_map[did]
+              prices = x.get("prices", {}) if isinstance(x.get("prices"), dict) else {}
+              new_obj = {
+                  "id": did,
+                  "cat": m["cat"],
+                  "brand": x.get("brand", ""),
+                  "model": m["model"],
+                  "specs": m["specs"],
+                  "titleAr": m["titleAr"],
+                  "titleEn": m["titleEn"],
+                  "img": x.get("img") or x.get("image") or "",
+                  "fallback": {},
+              }
+              # Copy store dicts directly to top level (exact native electronics.json format)
+              for sk, sv in prices.items():
+                  if isinstance(sv, dict):
+                      new_obj[sk] = sv
+              # Keep any already top-level store dicts if re-run
+              for sk in ("lulu", "extra", "sharaf", "jarir", "binhindi", "ansar"):
+                  if sk in x and isinstance(x[sk], dict):
+                      new_obj[sk] = x[sk]
+              items[i] = new_obj
+              fixed += 1
+              print(f"FIXED: {did} cat={new_obj['cat']} stores={[k for k in ('lulu','extra') if k in new_obj]} img_ok={bool(new_obj['img'])}")
+
+          changed = []
+          if fixed:
+              with open("electronics.json", "w", encoding="utf-8") as f:
+                  json.dump(data, f, ensure_ascii=False, indent=2)
+              changed.append("electronics.json")
+
+              if os.path.exists("sw.js"):
+                  with open("sw.js", "r", encoding="utf-8") as f:
+                      sw = f.read()
+                  msw = re.search(r"waffirha-v(\d+)", sw)
+                  if msw:
+                      old_v = msw.group(0)
+                      new_v = f"waffirha-v{int(msw.group(1)) + 1}"
+                      sw = sw.replace(old_v, new_v)
+                      with open("sw.js", "w", encoding="utf-8") as f:
+                          f.write(sw)
+                      changed.append("sw.js")
+                      print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"SCHEMA_FIX_SUMMARY fixed={fixed} total={len(items)} changed={changed}")
+          EOF
+
+      - name: Commit v144 schema fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add electronics.json sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "fix(electronics): normalize 6 new variety devices to exact electronics.json schema (v144)"
+            git push
+          fi
