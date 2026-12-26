@@ -1891,6 +1891,139 @@
         "url": "https://bahrain.sharafdg.com/product/11-inch-ipad-pro-m4-2024-wi-fi-256gb-with-standard-glass-space-black/",
         "updatedAt": "2026-12-25"
       }
+    },
+    {
+      "id": "sony-playstation-portal",
+      "name": "Sony PlayStation Portal Remote Player (PS5)",
+      "nameAr": "سوني بلايستيشن بورتال (لجهاز PS5)",
+      "brand": "Sony",
+      "category": "",
+      "prices": {
+        "lulu": {
+          "price": 110.99,
+          "was": 0,
+          "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-portal-remote-player-for-ps5-console-cfipsppo/p/2236026/",
+          "updatedAt": "2026-12-26"
+        },
+        "extra": {
+          "price": 111.0,
+          "was": 0,
+          "url": "https://www.extra.com/en-bh/electronic-games/device/playstation/playstation-portal-remote-player-midnight-black/p/100393620",
+          "updatedAt": "2026-12-26"
+        }
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/23/137296/7b528036-2a9b-43b1-b848-a1ce25f242bb.jpg"
+    },
+    {
+      "id": "jbl-charge-6",
+      "name": "JBL Charge 6 Portable Bluetooth Speaker (28h, IP68)",
+      "nameAr": "سماعة JBL Charge 6 بلوتوث (28 ساعة، مقاومة للماء)",
+      "brand": "JBL",
+      "category": "",
+      "prices": {
+        "lulu": {
+          "price": 68.99,
+          "was": 0,
+          "url": "https://gcc.luluhypermarket.com/en-bh/jbl-charge-6-bluetooth-speaker-45w-red/p/2466700/",
+          "updatedAt": "2026-12-26"
+        },
+        "extra": {
+          "price": 68.99,
+          "was": 89.9,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/speaker/jbl-charge-6-portable-wireless-speaker-28hrs-playtime-blue/p/100472354",
+          "updatedAt": "2026-12-26"
+        }
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2025/03/26/356873/8b95c2da-c1af-4e30-ad39-152dcc96f3fc.jpg"
+    },
+    {
+      "id": "samsung-55-q7f-qled",
+      "name": "Samsung 55\" Q7F QLED 4K Smart TV (QA55Q7FAAUXZN)",
+      "nameAr": "تلفزيون سامسونج 55 بوصة QLED ذكي 4K (Q7F)",
+      "brand": "Samsung",
+      "category": "",
+      "prices": {
+        "lulu": {
+          "price": 174.9,
+          "was": 0,
+          "url": "https://gcc.luluhypermarket.com/en-bh/samsung-q7f-55-inches-4k-smart-qled-tv-2025-black-qa55q7faauxzn/p/2508014/",
+          "updatedAt": "2026-12-26"
+        },
+        "extra": {
+          "price": 174.99,
+          "was": 234.99,
+          "url": "https://www.extra.com/en-bh/electronics/television/qled-tv/samsung-55-inch-qled-4k-smart-tv/p/100420555",
+          "updatedAt": "2026-12-26"
+        }
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2025/07/04/379976/084ec6e6-db04-4095-9e52-b2a099d7b65d.jpg"
+    },
+    {
+      "id": "philips-na350-9l-airfryer",
+      "name": "Philips 3000 Series 9L Dual Basket Air Fryer (NA350/00)",
+      "nameAr": "قلاية فيليبس الهوائية بسلتين 9 لتر (NA350/00)",
+      "brand": "Philips",
+      "category": "",
+      "prices": {
+        "extra": {
+          "price": 60.99,
+          "was": 89.99,
+          "url": "https://www.extra.com/en-bh/small-appliances/food-beverage-appliances/fryers/philips-air-fryer-dual-basket-9l-2750w-black/p/100397471",
+          "updatedAt": "2026-12-26"
+        },
+        "lulu": {
+          "price": 60.99,
+          "was": 0,
+          "url": "https://gcc.luluhypermarket.com/en-bh/philips-3000-series-9l-dual-basket-air-fryer-2750w-black-charcoal-gray/p/2334178/",
+          "updatedAt": "2026-12-26"
+        }
+      },
+      "img": "https://media.extra.com/s/aurora/100397471_800/Philips%2C-Air-Fryer%2C-Dual-Basket%2C-9L%2C-2750W%2C-Black?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "philips-na130-6.2l-airfryer",
+      "name": "Philips 1000 Series 6.2L Air Fryer (NA130/09)",
+      "nameAr": "قلاية فيليبس الهوائية 6.2 لتر (NA130/09)",
+      "brand": "Philips",
+      "category": "",
+      "prices": {
+        "extra": {
+          "price": 30.99,
+          "was": 49.99,
+          "url": "https://www.extra.com/en-bh/small-appliances/food-beverage-appliances/fryers/philips-6-2l-manual-1000-series-air-fryer-1700w-black/p/100375058",
+          "updatedAt": "2026-12-26"
+        },
+        "lulu": {
+          "price": 31.99,
+          "was": 0,
+          "url": "https://gcc.luluhypermarket.com/en-bh/philips-1000-series-6-2l-airfryer-1700w-black-na130-09/p/2320074/",
+          "updatedAt": "2026-12-26"
+        }
+      },
+      "img": "https://media.extra.com/s/aurora/100375058_800/Philips%2C-6-2L%2C-Manual-1000-Series-Air-Fryer%2C-1700W%2C-Black?locale=en-GB,en-*,*"
+    },
+    {
+      "id": "delonghi-ec890-dedica-duo",
+      "name": "DeLonghi Dedica Duo Espresso & Cold Brew (EC890)",
+      "nameAr": "آلة إسبريسو ديلونجي ديديكا ديو (حار وبارد، EC890)",
+      "brand": "DeLonghi",
+      "category": "",
+      "prices": {
+        "lulu": {
+          "price": 99.99,
+          "was": 0,
+          "url": "https://gcc.luluhypermarket.com/en-bh/delonghi-dedica-duo-coffee-machine-with-advanced-milk-steam-cold-brew/p/2540404/",
+          "updatedAt": "2026-12-26"
+        },
+        "extra": {
+          "price": 102.99,
+          "was": 113.99,
+          "url": "https://www.extra.com/en-bh/small-appliances/food-beverage-appliances/coffee/delonghi-dedica-duo-espresso-machine-with-cold-brew-and-touch-screen-/p/100471246",
+          "updatedAt": "2026-12-26"
+        }
+      },
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2025/08/19/610442/da916867-1bbf-48e0-af9d-59b8c327ad7d.jpg"
     }
-  ]
+  ],
+  "count": 90
 }
