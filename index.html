@@ -2251,6 +2251,20 @@ html, body {
     }
   }
 
+  function syncBasketFromStorage() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      var nextMap = {};
+      Object.keys(saved).forEach(function (k) {
+        var q = parseInt(saved[k], 10);
+        if (q > 0 && productsByKey[k]) {
+          nextMap[k] = Object.assign({ qty: q }, productsByKey[k]);
+        }
+      });
+      basketMap = nextMap;
+    } catch (e) {}
+  }
+
   function showBasket() {
     var hero = document.querySelector('header.hero');
     var main = document.querySelector('main.content');
@@ -2261,7 +2275,9 @@ html, body {
     document.querySelectorAll('.bottom-nav .nav-item').forEach(function (n) { n.classList.remove('active'); });
     var nb = document.getElementById('nav-basket-btn');
     if (nb) nb.classList.add('active');
-    renderBasketView();
+    syncBasketFromStorage();
+              updateBadgesAndSavings();
+              renderBasketView();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
