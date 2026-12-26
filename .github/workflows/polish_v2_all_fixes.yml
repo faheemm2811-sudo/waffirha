@@ -1,0 +1,520 @@
+name: Polish Waffirha v2 (Fix Gap + Voice + WhatsApp Paste + In-App Order)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  polish-v2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject layout fixes, Arabic Voice, WhatsApp Paste & In-App Order Confirmation
+        run: |
+          cat << 'CSSEOF' > /tmp/wf_v2_polish.css
+          <style id="wf-v2-polish-css">
+          /* 1) Eliminate huge white gap above sub-views & keep bottom nav cleanly on top */
+          #driver-view.active,
+          #catalog-view.active,
+          #basket-view.active {
+            display: block !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100% !important;
+            max-width: 480px !important;
+            margin: 0 auto !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            z-index: 45 !important;
+            background: #f6f4fa !important;
+            padding: 0 0 108px !important;
+          }
+          .bottom-nav, nav.bottom-nav {
+            z-index: 70 !important;
+          }
+
+          /* 2) More breathing room on Home screen */
+          header.hero {
+            padding-bottom: 22px !important;
+          }
+          main.content {
+            padding-left: 14px !important;
+            padding-right: 14px !important;
+            padding-bottom: 108px !important;
+            gap: 14px !important;
+          }
+
+          /* 3) WhatsApp Paste quick button & modal */
+          .wf-wa-trigger {
+            width: 100%;
+            margin-top: 8px;
+            border: 1px dashed #10b981;
+            background: #ecfdf5;
+            color: #065f46;
+            border-radius: 14px;
+            padding: 11px 14px;
+            font-size: 13.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            font-family: inherit;
+          }
+          #wf-wa-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 8, 32, 0.55);
+            z-index: 120;
+            align-items: flex-end;
+            justify-content: center;
+          }
+          #wf-wa-modal.open { display: flex; }
+          .wf-wa-sheet {
+            width: 100%;
+            max-width: 480px;
+            background: #ffffff;
+            border-radius: 22px 22px 0 0;
+            padding: 18px 16px 26px;
+            box-shadow: 0 -8px 30px rgba(46, 8, 84, 0.2);
+          }
+          .wf-wa-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+          }
+          .wf-wa-head h3 { margin: 0; font-size: 16px; color: #2e0854; font-weight: 800; }
+          .wf-wa-close {
+            border: none;
+            background: #ede9fe;
+            color: #4c1d95;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+          }
+          .wf-wa-ta {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #d8ccf2;
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 14px;
+            min-height: 110px;
+            font-family: inherit;
+            outline: none;
+            color: #1e1033;
+            background: #faf9fd;
+          }
+          .wf-wa-ta:focus { border-color: #5b21b6; background: #fff; }
+          .wf-wa-go {
+            width: 100%;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            background: linear-gradient(135deg, #2e0854 0%, #5b21b6 100%);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+          }
+          .wf-wa-res {
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #065f46;
+            font-weight: 700;
+            text-align: center;
+          }
+
+          /* 4) Voice toast */
+          #wf-voice-toast {
+            display: none;
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2e0854;
+            color: #ffffff;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 140;
+            box-shadow: 0 6px 18px rgba(46, 8, 84, 0.35);
+            white-space: nowrap;
+          }
+          #wf-voice-toast.show { display: block; }
+
+          /* 5) Clear tidy disclaimer box */
+          .wf-disclaimer-box {
+            margin: 10px 0 4px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: #ffffff;
+            border: 1px solid #e9e3f5;
+            font-size: 11.5px;
+            color: #475569;
+            line-height: 1.65;
+          }
+          .wf-disclaimer-box strong { color: #2e0854; }
+
+          /* 6) In-platform order confirmation & history */
+          .dv-order-ok {
+            display: none;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 1px solid #10b981;
+            border-radius: 14px;
+            padding: 12px;
+            color: #064e3b;
+            font-size: 13px;
+            line-height: 1.6;
+          }
+          .dv-order-ok.show { display: block; }
+          .dv-orders-hist {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #475569;
+          }
+          .dv-hist-item {
+            background: #faf9fd;
+            border: 1px solid #e9e3f5;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-top: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          }
+          </style>
+          CSSEOF
+
+          cat << 'HTMLEOF' > /tmp/wf_v2_wa_modal.html
+          <div id="wf-wa-modal" role="dialog" aria-label="الصق طلبك من واتساب">
+            <div class="wf-wa-sheet">
+              <div class="wf-wa-head">
+                <h3>الصق طلبك من واتساب</h3>
+                <button type="button" class="wf-wa-close" id="wf-wa-close">×</button>
+              </div>
+              <textarea id="wf-wa-ta" class="wf-wa-ta" placeholder="اكتب أو الصق قائمة مشترياتك، كل غرض في سطر أو بينهم فاصلة:&#10;حليب&#10;رز بسمتي&#10;دجاج&#10;معكرونة"></textarea>
+              <button type="button" class="wf-wa-go" id="wf-wa-match-btn">مطابقة وإضافة للسلة الذكية</button>
+              <div class="wf-wa-res" id="wf-wa-res"></div>
+            </div>
+          </div>
+          <div id="wf-voice-toast"></div>
+          HTMLEOF
+
+          cat << 'JSEOF' > /tmp/wf_v2_polish.js
+          (function () {
+            var BASKET_KEY = 'wf_v2_smart_basket';
+            var ORDERS_KEY = 'wf_v2_orders';
+            var cachedProds = null;
+
+            function toast(msg, ms) {
+              var el = document.getElementById('wf-voice-toast');
+              if (!el) return;
+              el.textContent = msg;
+              el.classList.add('show');
+              clearTimeout(el._t);
+              el._t = setTimeout(function () { el.classList.remove('show'); }, ms || 2200);
+            }
+
+            function parseCSV(text) {
+              var rows = [], row = [], cur = '', inQ = false;
+              for (var i = 0; i < text.length; i++) {
+                var ch = text[i];
+                if (inQ) {
+                  if (ch === '"' && text[i+1] === '"') { cur += '"'; i++; }
+                  else if (ch === '"') inQ = false;
+                  else cur += ch;
+                } else {
+                  if (ch === '"') inQ = true;
+                  else if (ch === ',') { row.push(cur); cur = ''; }
+                  else if (ch === '\n' || ch === '\r') {
+                    if (ch === '\r' && text[i+1] === '\n') i++;
+                    row.push(cur); cur = '';
+                    if (row.length > 1) rows.push(row);
+                    row = [];
+                  } else cur += ch;
+                }
+              }
+              if (cur || row.length) { row.push(cur); if (row.length > 1) rows.push(row); }
+              return rows;
+            }
+
+            function loadProds(cb) {
+              if (cachedProds) { cb(cachedProds); return; }
+              fetch('./prices.csv?t=' + Date.now())
+                .then(function (r) { return r.text(); })
+                .then(function (txt) {
+                  var rows = parseCSV(txt || '');
+                  var list = [];
+                  if (rows.length >= 2) {
+                    var hdr = rows[0].map(function (h) { return h.trim(); });
+                    var idIdx = hdr.indexOf('id');
+                    var nameIdx = hdr.indexOf('name_ar');
+                    if (nameIdx < 0) nameIdx = 0;
+                    for (var r = 1; r < rows.length; r++) {
+                      var cols = rows[r];
+                      var pid = idIdx >= 0 ? (cols[idIdx] || '').trim() : '';
+                      var nm = (cols[nameIdx] || '').trim();
+                      if (nm) list.push({ id: pid || nm, name: nm, low: nm.toLowerCase() });
+                    }
+                  }
+                  cachedProds = list;
+                  cb(list);
+                })
+                .catch(function () { cb([]); });
+            }
+
+            // 1) Inject "الصق طلبك من واتساب" button + clean disclaimer on Home
+            var calcBtn = document.getElementById('calc-btn');
+            if (calcBtn && !document.getElementById('wf-wa-open-btn')) {
+              var waBtn = document.createElement('button');
+              waBtn.type = 'button';
+              waBtn.id = 'wf-wa-open-btn';
+              waBtn.className = 'wf-wa-trigger';
+              waBtn.innerHTML = '📋 الصق طلبك من واتساب وأضفه للسلة';
+              calcBtn.parentNode.insertBefore(waBtn, calcBtn.nextSibling);
+            }
+
+            var mainEl = document.querySelector('main.content');
+            if (mainEl && !document.getElementById('wf-v2-disclaimer-box')) {
+              var dBox = document.createElement('div');
+              dBox.id = 'wf-v2-disclaimer-box';
+              dBox.className = 'wf-disclaimer-box';
+              dBox.innerHTML =
+                '<strong>تنويهات وَفّرها:</strong><br>' +
+                '• منصة مجانية مستقلة لمقارنة الأسعار في البحرين بدون رسوم خفية.<br>' +
+                '• الأسعار استرشادية من آخر تحديث يومي وقد تختلف قليلاً داخل المتجر.<br>' +
+                '• الاستعانة بمندوب توصيل اختيارية بالكامل حسب رغبتك.';
+              mainEl.appendChild(dBox);
+            }
+
+            // 2) Inject in-platform "تأكيد الطلب داخل المنصة" button & order history inside #driver-view
+            var waOrderBtn = document.getElementById('dv-wa-btn');
+            if (waOrderBtn && !document.getElementById('dv-save-order-btn')) {
+              var saveBtn = document.createElement('button');
+              saveBtn.type = 'button';
+              saveBtn.id = 'dv-save-order-btn';
+              saveBtn.className = 'dv-btn dv-btn-purple';
+              saveBtn.textContent = '✓ تأكيد الطلب وحفظه في المنصة';
+              waOrderBtn.parentNode.insertBefore(saveBtn, waOrderBtn);
+
+              var okBox = document.createElement('div');
+              okBox.id = 'dv-order-ok';
+              okBox.className = 'dv-order-ok';
+              waOrderBtn.parentNode.insertBefore(okBox, waOrderBtn);
+
+              var histBox = document.createElement('div');
+              histBox.id = 'dv-orders-hist';
+              histBox.className = 'dv-orders-hist';
+              waOrderBtn.parentNode.appendChild(histBox);
+            }
+
+            function renderOrderHistory() {
+              var hb = document.getElementById('dv-orders-hist');
+              if (!hb) return;
+              var orders = [];
+              try { orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (e) {}
+              if (!orders.length) { hb.innerHTML = ''; return; }
+              hb.innerHTML = '<strong style="color:#2e0854;">آخر طلباتك المحفوظة:</strong>' +
+                orders.slice(0, 3).map(function (o) {
+                  return '<div class="dv-hist-item"><span><strong>' + o.id + '</strong> • ' + o.count + ' صنف</span><span style="color:#059669;font-weight:800;">' + (o.total || 'قيد المراجعة') + '</span></div>';
+                }).join('');
+            }
+            renderOrderHistory();
+
+            // 3) Wire Arabic Voice button ("اطلب بصوتك")
+            function startVoice() {
+              var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+              if (!SR) {
+                toast('المتصفح ما يدعم الصوت — استخدم الكتابة أو لصق الواتساب', 2800);
+                return;
+              }
+              try {
+                var rec = new SR();
+                rec.lang = 'ar-BH';
+                rec.interimResults = false;
+                rec.maxAlternatives = 1;
+                toast('🎤 تكلّم الآن بأغراضك...', 3500);
+                rec.onresult = function (ev) {
+                  var spoken = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+                  if (!spoken) return;
+                  var inp = document.querySelector('input[type="search"], .search-input, #search-input');
+                  if (inp) {
+                    inp.value = spoken;
+                    inp.dispatchEvent(new Event('input', { bubbles: true }));
+                    inp.focus();
+                  }
+                  toast('تم التقاط: ' + spoken, 2200);
+                };
+                rec.onerror = function () {
+                  toast('ما قدرنا نسمع بوضوح — جرّب مرة ثانية', 2400);
+                };
+                rec.start();
+              } catch (e) {
+                toast('تعذّر تشغيل المايك', 2200);
+              }
+            }
+
+            // 4) Central click handler for WhatsApp Paste, Voice & In-App Order Save
+            document.addEventListener('click', function (e) {
+              var t = e.target;
+              if (!t || !t.closest) return;
+
+              if (t.closest('#wf-wa-open-btn')) {
+                var modal = document.getElementById('wf-wa-modal');
+                if (modal) modal.classList.add('open');
+                var resEl = document.getElementById('wf-wa-res');
+                if (resEl) resEl.textContent = '';
+                return;
+              }
+              if (t.closest('#wf-wa-close')) {
+                var m2 = document.getElementById('wf-wa-modal');
+                if (m2) m2.classList.remove('open');
+                return;
+              }
+              if (t.closest('#wf-wa-match-btn')) {
+                var ta = document.getElementById('wf-wa-ta');
+                var resOut = document.getElementById('wf-wa-res');
+                var raw = (ta ? ta.value : '').trim();
+                if (!raw) { if (resOut) resOut.textContent = 'اكتب أو الصق أغراضك أولاً.'; return; }
+                var terms = raw.split(/[\n،,;]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length >= 2; });
+                if (resOut) resOut.textContent = 'جاري المطابقة...';
+                loadProds(function (prods) {
+                  var basket = {};
+                  try { basket = JSON.parse(localStorage.getItem(BASKET_KEY) || '{}'); } catch (err) {}
+                  var matchedCount = 0;
+                  terms.forEach(function (term) {
+                    var tl = term.toLowerCase();
+                    var hit = null;
+                    for (var i = 0; i < prods.length; i++) {
+                      if (prods[i].low.indexOf(tl) !== -1) { hit = prods[i]; break; }
+                    }
+                    if (hit) {
+                      basket[hit.id] = (parseInt(basket[hit.id], 10) || 0) + 1;
+                      matchedCount++;
+                    }
+                  });
+                  localStorage.setItem(BASKET_KEY, JSON.stringify(basket));
+                  var total = 0;
+                  Object.keys(basket).forEach(function (k) { total += parseInt(basket[k], 10) || 0; });
+                  var nb = document.getElementById('nav-badge');
+                  if (nb) { nb.textContent = total; nb.classList.toggle('show', total > 0); }
+                  var bp = document.getElementById('basket-pill');
+                  if (bp) bp.textContent = total + ' منتجات في السلة';
+                  if (resOut) {
+                    resOut.textContent = matchedCount
+                      ? '✓ تمت إضافة ' + matchedCount + ' من أصل ' + terms.length + ' منتجات! افتح السلة لمقارنة الأسعار.'
+                      : 'ما لقينا مطابقة — جرّب أسماء أبسط (مثل: حليب، رز، دجاج).';
+                  }
+                });
+                return;
+              }
+              if (t.closest('#dv-save-order-btn')) {
+                var basketObj = {};
+                try { basketObj = JSON.parse(localStorage.getItem(BASKET_KEY) || '{}'); } catch (err) {}
+                var count = Object.keys(basketObj).filter(function (k) { return parseInt(basketObj[k], 10) > 0; }).length;
+                var totalTxt = (document.getElementById('dv-best-total') || {}).textContent || '';
+                var storeTxt = (document.getElementById('dv-best-store') || {}).textContent || '';
+                var orderId = 'WF-' + String(Date.now()).slice(-6);
+                var orders = [];
+                try { orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); } catch (err) {}
+                orders.unshift({ id: orderId, count: count, total: totalTxt, store: storeTxt, ts: new Date().toLocaleString('ar-BH') });
+                localStorage.setItem(ORDERS_KEY, JSON.stringify(orders.slice(0, 10)));
+                var ok = document.getElementById('dv-order-ok');
+                if (ok) {
+                  ok.innerHTML = '✓ <strong>تم حفظ طلبك داخل المنصة!</strong><br>رقم الطلب: <strong>' + orderId + '</strong> (' + count + ' أصناف)<br>يمكنك الآن إرساله لمندوب عبر واتساب أو الاحتفاظ به كقائمة.';
+                  ok.classList.add('show');
+                }
+                renderOrderHistory();
+                toast('✓ تم حفظ الطلب ' + orderId, 2400);
+                return;
+              }
+              var mic = t.closest('.mic-btn, #mic-btn, button[aria-label*="صوت"], button[aria-label*="mic"], button[title*="صوت"]');
+              if (mic) {
+                e.preventDefault();
+                e.stopPropagation();
+                startVoice();
+                return;
+              }
+            }, true);
+          })();
+          JSEOF
+
+          node --check /tmp/wf_v2_polish.js
+          echo "STANDALONE_POLISH_JS_CHECK: OK"
+
+          python3 - << 'EOF'
+          import re, subprocess, tempfile
+
+          with open("/tmp/wf_v2_polish.css", "r", encoding="utf-8") as f:
+              css = f.read()
+          with open("/tmp/wf_v2_wa_modal.html", "r", encoding="utf-8") as f:
+              modal_html = f.read()
+          with open("/tmp/wf_v2_polish.js", "r", encoding="utf-8") as f:
+              js = f.read()
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Idempotent cleanup
+          html = re.sub(r'<style id="wf-v2-polish-css">.*?</style>\s*', '', html, flags=re.S)
+          html = re.sub(r'<div id="wf-wa-modal".*?</div>\s*<div id="wf-voice-toast"></div>\s*', '', html, flags=re.S)
+          html = re.sub(r'<script id="wf-v2-polish-js">.*?</script>\s*', '', html, flags=re.S)
+
+          html = html.replace('</head>', css + '\n</head>', 1)
+          html = html.replace('</body>', modal_html + '\n<script id="wf-v2-polish-js">\n' + js + '\n</script>\n</body>', 1)
+
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js to waffirha-v156
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          new_sw, n = re.subn(r'waffirha-v\d+', 'waffirha-v156', sw, count=1)
+          if n == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(new_sw)
+              print("SW_BUMPED=waffirha-v156")
+
+          print("POLISH_V2_ALL_FIXES_OK")
+          EOF
+
+      - name: Commit polished v2 fixes
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "feat(v2): fix top gap, enable Arabic voice search, add WhatsApp paste modal, in-app order save & disclaimers"
+            git push
+          fi
