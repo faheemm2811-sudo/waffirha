@@ -1,0 +1,123 @@
+name: Sort Photos First in Catalog & Audit images.json
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  photos-first-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prioritize real photos in #catalog-view & print exact images.json coverage audit
+        run: |
+          python3 - << 'EOF'
+          import csv, json, re, subprocess, tempfile
+
+          # 1) Audit images.json vs prices.csv
+          with open("images.json", "r", encoding="utf-8") as f:
+              im = json.load(f)
+          im_map = im.get("images", im) if isinstance(im, dict) else {}
+
+          def img_url(v):
+              if isinstance(v, str) and v.startswith("http"):
+                  return v
+              if isinstance(v, dict):
+                  for k in ("url", "img", "image", "src"):
+                      u = v.get(k, "")
+                      if isinstance(u, str) and u.startswith("http"):
+                          return u
+              return ""
+
+          valid_imgs = {k: img_url(v) for k, v in im_map.items() if img_url(v)}
+          print(f"IMAGES_JSON_TOTAL_KEYS={len(im_map)}")
+          print(f"IMAGES_JSON_VALID_HTTP_URLS={len(valid_imgs)}")
+
+          with open("prices.csv", "r", encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.reader(f))
+
+          hdr = [h.strip() for h in rows[0]]
+          id_idx = hdr.index("id") if "id" in hdr else -1
+          name_idx = hdr.index("name_ar") if "name_ar" in hdr else 0
+
+          total_prod = 0
+          matched = 0
+          missing_samples = []
+          for r in rows[1:]:
+              pid = r[id_idx].strip() if (id_idx >= 0 and id_idx < len(r)) else ""
+              nm = r[name_idx].strip() if name_idx < len(r) else ""
+              if not nm:
+                  continue
+              total_prod += 1
+              if (pid and pid in valid_imgs) or (nm in valid_imgs):
+                  matched += 1
+              elif len(missing_samples) < 15:
+                  missing_samples.append(f"{pid} | {nm}")
+
+          print(f"CSV_TOTAL_PRODUCTS={total_prod}")
+          print(f"PRODUCTS_WITH_PHOTO={matched} ({(matched/total_prod*100):.1f}%)" if total_prod else "PRODUCTS_WITH_PHOTO=0")
+          print(f"PRODUCTS_MISSING_PHOTO={total_prod - matched}")
+          print("SAMPLE_MISSING_FIRST_15:")
+          for s in missing_samples:
+              print("  - " + s)
+
+          # 2) Patch #catalog-view JS sort so products WITH real photos always appear first
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          old_sort_1 = "list.sort(function (a, b) { return b.saveDiff - a.saveDiff; });"
+          new_sort_1 = "list.sort(function (a, b) { var ai = a.img ? 1 : 0, bi = b.img ? 1 : 0; if (bi !== ai) return bi - ai; return b.saveDiff - a.saveDiff; });"
+
+          old_sort_2 = "list.sort(function (a, b) { return a.min - b.min; });"
+          new_sort_2 = "list.sort(function (a, b) { var ai = a.img ? 1 : 0, bi = b.img ? 1 : 0; if (bi !== ai) return bi - ai; return a.min - b.min; });"
+
+          old_sort_3 = "list.sort(function (a, b) { return b.storeCount - a.storeCount || a.min - b.min; });"
+          new_sort_3 = "list.sort(function (a, b) { var ai = a.img ? 1 : 0, bi = b.img ? 1 : 0; if (bi !== ai) return bi - ai; return b.storeCount - a.storeCount || a.min - b.min; });"
+
+          patched = 0
+          for old_s, new_s in ((old_sort_1, new_sort_1), (old_sort_2, new_sort_2), (old_sort_3, new_sort_3)):
+              if old_s in html:
+                  html = html.replace(old_s, new_s, 1)
+                  patched += 1
+          print(f"CATALOG_SORT_PATCHED={patched}")
+
+          # Verify ALL inline scripts with node --check
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          if patched > 0:
+              with open("index.html", "w", encoding="utf-8") as f:
+                  f.write(html)
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              new_sw, n = re.subn(r'waffirha-v\d+', 'waffirha-v157', sw, count=1)
+              if n == 1:
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(new_sw)
+                  print("SW_BUMPED=waffirha-v157")
+          EOF
+
+      - name: Commit photos-first sort in index.html
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "ui(catalog): sort products with real photos first in #catalog-view"
+            git push
+          fi
