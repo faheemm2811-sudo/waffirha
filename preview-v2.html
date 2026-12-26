@@ -1031,8 +1031,9 @@
             }
           });
         } else {
-          Object.keys(im).forEach(function (k) {
-            var v = im[k];
+          var imSrc = (im.images && typeof im.images === 'object') ? im.images : im;
+                    Object.keys(imSrc).forEach(function (k) {
+            var v = imSrc[k];
             if (typeof v === 'string' && v.indexOf('http') === 0) imageMap[k] = v;
             else if (v && typeof v === 'object') {
               var u = v.url || v.img || v.image || v.src || '';
@@ -1050,7 +1051,7 @@
             else if (x && x.id) verifiedIds[String(x.id)] = true;
           });
         } else {
-          var src = (vf.items && typeof vf.items === 'object') ? vf.items : vf;
+          var src = (vf.verified && typeof vf.verified === 'object') ? vf.verified : ((vf.items && typeof vf.items === 'object') ? vf.items : vf);
           Object.keys(src).forEach(function (k) { verifiedIds[k] = true; });
         }
       }
