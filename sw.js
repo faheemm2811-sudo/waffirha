@@ -1,4 +1,4 @@
-const CACHE_NAME = 'waffirha-v152';
+const CACHE_NAME = 'waffirha-v153';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
