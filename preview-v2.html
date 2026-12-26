@@ -12,7 +12,6 @@
     :root {
       --p-deep: #2e0854;
       --p-main: #5b21b6;
-      --p-mid: #6d28d9;
       --p-soft: #f3e8ff;
       --e-main: #10b981;
       --e-dark: #059669;
@@ -23,9 +22,8 @@
       --surface: #ffffff;
       --bg: #f5f3ff;
       --line: #e9e5f5;
-      --radius: 22px;
-      --shadow: 0 12px 30px -14px rgba(46, 8, 84, 0.22);
-      --shadow-sm: 0 6px 18px -10px rgba(46, 8, 84, 0.16);
+      --shadow: 0 12px 28px -14px rgba(46, 8, 84, 0.22);
+      --shadow-sm: 0 6px 16px -10px rgba(46, 8, 84, 0.14);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -41,18 +39,17 @@
       min-height: 100vh;
       background: var(--bg);
       position: relative;
-      padding-bottom: 92px;
+      padding-bottom: 84px;
       overflow-x: hidden;
       box-shadow: 0 0 40px rgba(46, 8, 84, 0.14);
     }
 
-    /* Preview ribbon */
     .preview-pill {
       background: #1e1b4b;
       color: #e2e8f0;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 6px 14px;
+      padding: 5px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -65,32 +62,32 @@
       white-space: nowrap;
     }
 
-    /* Hero */
+    /* Compact Hero */
     .hero {
       position: relative;
-      background: radial-gradient(circle at 20% 20%, #7c3aed 0%, #4c1d95 45%, #2e0854 100%);
+      background: radial-gradient(circle at 18% 18%, #7c3aed 0%, #4c1d95 46%, #2e0854 100%);
       color: #ffffff;
-      padding: 16px 18px 66px;
+      padding: 12px 16px 52px;
       overflow: hidden;
-      border-bottom-left-radius: 30px;
-      border-bottom-right-radius: 30px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
     }
     .hero-skyline {
       position: absolute;
       left: -6px;
-      bottom: 24px;
-      width: 195px;
+      bottom: 18px;
+      width: 175px;
       opacity: 0.22;
       pointer-events: none;
     }
     .hero-glow {
       position: absolute;
-      left: 10px;
-      bottom: 34px;
-      width: 120px;
-      height: 120px;
+      left: 8px;
+      bottom: 24px;
+      width: 110px;
+      height: 110px;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, rgba(16, 185, 129, 0) 70%);
+      background: radial-gradient(circle, rgba(16,185,129,0.45) 0%, rgba(16,185,129,0) 70%);
       pointer-events: none;
     }
     .topbar {
@@ -101,8 +98,8 @@
       z-index: 2;
     }
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.12);
@@ -110,46 +107,43 @@
       display: grid;
       place-items: center;
       text-decoration: none;
-      font-size: 16px;
       backdrop-filter: blur(8px);
-      cursor: pointer;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 26px;
+      gap: 7px;
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: -0.3px;
     }
     .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
+      width: 31px;
+      height: 31px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #34d399 0%, #059669 100%);
       display: grid;
       place-items: center;
-      box-shadow: 0 6px 14px rgba(16,185,129,0.4);
+      box-shadow: 0 5px 12px rgba(16,185,129,0.4);
     }
     .live-strip {
-      margin: 12px auto 0;
+      margin: 8px auto 0;
       width: fit-content;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: rgba(15, 23, 42, 0.34);
       border: 1px solid rgba(255,255,255,0.18);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 11.5px;
+      padding: 4px 11px;
+      font-size: 11px;
       font-weight: 700;
       position: relative;
       z-index: 2;
       backdrop-filter: blur(8px);
     }
     .live-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
       background: #34d399;
       box-shadow: 0 0 0 4px rgba(52,211,153,0.22);
@@ -160,18 +154,18 @@
       50% { transform: scale(1.25); opacity: 0.7; }
     }
     .hero-copy {
-      margin-top: 18px;
+      margin-top: 12px;
       position: relative;
       z-index: 2;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
     .hero-copy h1 {
       margin: 0;
-      font-size: 27px;
-      line-height: 1.22;
+      font-size: 24px;
+      line-height: 1.18;
       font-weight: 900;
     }
     .hero-copy h1 span {
@@ -179,40 +173,39 @@
       display: block;
     }
     .hero-copy p {
-      margin: 6px 0 0;
-      font-size: 12.5px;
-      color: rgba(255,255,255,0.84);
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: rgba(255,255,255,0.85);
       font-weight: 500;
     }
     .hero-basket-orb {
-      width: 78px;
-      height: 78px;
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
-      border-radius: 24px;
+      border-radius: 20px;
       background: linear-gradient(145deg, rgba(255,255,255,0.2), rgba(255,255,255,0.06));
       border: 1.5px solid rgba(52,211,153,0.55);
-      box-shadow: 0 14px 26px rgba(0,0,0,0.26), 0 0 22px rgba(16,185,129,0.28);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.24), 0 0 18px rgba(16,185,129,0.24);
       display: grid;
       place-items: center;
       backdrop-filter: blur(8px);
     }
 
-    /* Main container overlapping hero */
     .content {
-      padding: 0 14px;
-      margin-top: -46px;
+      padding: 0 13px;
+      margin-top: -38px;
       position: relative;
       z-index: 3;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* Smart Basket Card */
     .smart-card {
       background: var(--surface);
-      border-radius: 24px;
-      padding: 14px;
+      border-radius: 22px;
+      padding: 12px 13px;
       box-shadow: var(--shadow);
       border: 1px solid #ede9fe;
     }
@@ -220,7 +213,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .smart-badge {
       display: inline-flex;
@@ -228,21 +221,21 @@
       gap: 5px;
       background: #f3e8ff;
       color: var(--p-main);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
     }
     .smart-sub {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
-      margin: 4px 0 10px;
+      margin: 3px 0 8px;
       font-weight: 600;
     }
     .smart-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
     .search-wrap {
       flex: 1;
@@ -253,10 +246,10 @@
       width: 100%;
       border: 1.5px solid #ddd6fe;
       background: #faf9ff;
-      border-radius: 14px;
-      padding: 11px 12px 11px 34px;
+      border-radius: 13px;
+      padding: 9.5px 11px 9.5px 34px;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--ink);
       outline: none;
@@ -268,16 +261,16 @@
     }
     .search-ico {
       position: absolute;
-      left: 11px;
+      left: 10px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--p-main);
-      font-size: 15px;
       pointer-events: none;
+      display: grid;
     }
     .mic-btn {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
       border-radius: 999px;
       border: none;
@@ -286,41 +279,42 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 0 0 6px #ede9fe, 0 8px 18px rgba(91,33,182,0.35);
+      box-shadow: 0 0 0 5px #ede9fe, 0 7px 16px rgba(91,33,182,0.34);
     }
     .mic-btn.listening {
       background: linear-gradient(145deg, #10b981 0%, #047857 100%);
-      box-shadow: 0 0 0 8px rgba(16,185,129,0.22);
+      box-shadow: 0 0 0 7px rgba(16,185,129,0.22);
     }
 
-    /* Search results dropdown */
     .search-results {
       margin-top: 8px;
       border: 1px solid #e9e5f5;
-      border-radius: 14px;
+      border-radius: 13px;
       background: #fff;
-      max-height: 220px;
+      max-height: 210px;
       overflow-y: auto;
       display: none;
     }
     .sr-item {
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-bottom: 1px solid #f1f5f9;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
     }
     .sr-item:last-child { border-bottom: none; }
-    .sr-name { font-weight: 700; color: var(--ink); line-height: 1.3; }
-    .sr-meta { font-size: 11px; color: var(--e-dark); font-weight: 700; }
+    .sr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sr-thumb { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; flex-shrink: 0; }
+    .sr-name { font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .sr-meta { font-size: 10.5px; color: var(--e-dark); font-weight: 700; }
     .sr-add {
       border: none;
       background: var(--e-soft);
       color: var(--e-deep);
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       padding: 5px 10px;
       border-radius: 999px;
@@ -329,155 +323,164 @@
     }
 
     .cta-btn {
-      margin-top: 12px;
+      margin-top: 10px;
       width: 100%;
       border: none;
-      border-radius: 16px;
-      padding: 13px 16px;
+      border-radius: 14px;
+      padding: 11px 14px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       color: #ffffff;
       background: linear-gradient(135deg, #5b21b6 0%, #3b0764 100%);
-      box-shadow: 0 10px 22px -10px rgba(76, 29, 149, 0.65);
+      box-shadow: 0 9px 20px -10px rgba(76, 29, 149, 0.65);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
     }
 
-    /* 2x2 Action Grid */
+    /* 2x2 Grid */
     .grid-2x2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
     .tile {
       background: var(--surface);
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 10px 11px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       text-decoration: none;
       color: var(--ink);
       box-shadow: var(--shadow-sm);
       border: 1px solid var(--line);
     }
     .tile-ico {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
-      border-radius: 13px;
+      border-radius: 12px;
       display: grid;
       place-items: center;
-      font-size: 18px;
     }
     .tile-ico.purple { background: #f3e8ff; color: #5b21b6; }
     .tile-ico.emerald { background: #ecfdf5; color: #059669; }
     .tile-ico.indigo { background: #eef2ff; color: #4338ca; }
     .tile-ico.teal { background: #f0fdfa; color: #0f766e; }
-    .tile-txt b { display: block; font-size: 13.5px; font-weight: 800; line-height: 1.2; }
-    .tile-txt span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .tile-txt b { display: block; font-size: 13px; font-weight: 800; line-height: 1.2; }
+    .tile-txt span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 1px; }
 
-    /* Emerald Savings Banner */
+    /* Compact Savings Strip */
     .savings-bar {
-      border-radius: 20px;
-      padding: 13px 16px;
+      border-radius: 18px;
+      padding: 10px 14px;
       background: linear-gradient(135deg, #d1fae5 0%, #6ee7b7 100%);
       border: 1px solid #34d399;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 10px 22px -14px rgba(5, 150, 105, 0.5);
     }
-    .savings-bar .lbl { font-size: 12px; color: #064e3b; font-weight: 700; }
-    .savings-bar .val { font-size: 22px; color: #2e0854; font-weight: 900; line-height: 1.15; }
-    .savings-bar .sub { font-size: 11px; color: #065f46; font-weight: 700; }
+    .savings-bar .lbl { font-size: 11px; color: #064e3b; font-weight: 700; }
+    .savings-bar .val { font-size: 19px; color: #2e0854; font-weight: 900; line-height: 1.15; }
+    .savings-bar .sub { font-size: 10.5px; color: #065f46; font-weight: 700; }
     .savings-chart {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: rgba(255,255,255,0.55);
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
-    /* Section Header */
     .sec-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 4px;
       padding: 0 2px;
     }
     .sec-head h2 {
       margin: 0;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .sec-head a {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--p-main);
       font-weight: 800;
       text-decoration: none;
     }
 
-    /* Horizontal Deals */
+    /* Deals Row with Real Photos */
     .deals-row {
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: 148px;
-      gap: 10px;
+      grid-auto-columns: 146px;
+      gap: 9px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
       scrollbar-width: none;
     }
     .deals-row::-webkit-scrollbar { display: none; }
     .deal-card {
       background: var(--surface);
-      border-radius: 18px;
+      border-radius: 16px;
       border: 1px solid var(--line);
-      padding: 10px;
+      padding: 8px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
-    .deal-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
+    .deal-img-box {
+      width: 100%;
+      height: 86px;
+      border-radius: 12px;
+      background: #f8fafc;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .deal-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
     }
     .disc-pill {
-      background: var(--e-soft);
-      color: var(--e-deep);
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: #ecfdf5;
+      color: #065f46;
       border: 1px solid #a7f3d0;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
     }
     .deal-name {
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
-      line-height: 1.3;
+      line-height: 1.28;
       color: var(--ink);
-      min-height: 33px;
+      min-height: 30px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
     .deal-store {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
       font-weight: 700;
       white-space: nowrap;
@@ -489,38 +492,37 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
     }
-    .price-new { font-size: 14px; font-weight: 900; color: var(--p-deep); }
-    .price-old { font-size: 10.5px; color: #94a3b8; text-decoration: line-through; font-weight: 700; }
+    .price-new { font-size: 13px; font-weight: 900; color: var(--p-deep); }
+    .price-old { font-size: 10px; color: #94a3b8; text-decoration: line-through; font-weight: 700; }
     .deal-add {
       width: 100%;
       border: none;
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #fff;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 7px;
-      border-radius: 11px;
+      padding: 6px;
+      border-radius: 10px;
       cursor: pointer;
     }
 
-    /* Disclaimer */
     .note-box {
       background: #ffffff;
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 11px 13px;
-      font-size: 11.5px;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 11px;
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.55;
       text-align: center;
       font-weight: 600;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
-    /* Basket Modal */
+    /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -535,8 +537,8 @@
       width: 100%;
       max-width: 480px;
       background: #fff;
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
       padding: 16px;
       max-height: 82vh;
       overflow-y: auto;
@@ -547,33 +549,30 @@
       justify-content: space-between;
       margin-bottom: 10px;
     }
-    .sheet-head h3 { margin: 0; font-size: 17px; font-weight: 900; color: var(--p-deep); }
+    .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 900; color: var(--p-deep); }
     .close-btn {
       border: none;
       background: #f1f5f9;
       color: var(--ink);
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 999px;
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
     }
     .store-rank {
       border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      border-radius: 13px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .store-rank.best {
-      background: #ecfdf5;
-      border-color: #10b981;
-    }
+    .store-rank.best { background: #ecfdf5; border-color: #10b981; }
 
-    /* Bottom Nav */
+    /* Bottom Nav with crisp SVG icons */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -586,7 +585,7 @@
       border-top: 1px solid #e9e5f5;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
       z-index: 30;
     }
     .nav-item {
@@ -595,8 +594,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 11.5px;
+      gap: 2px;
+      font-size: 11px;
       font-weight: 700;
       position: relative;
       background: none;
@@ -607,7 +606,7 @@
     .nav-item.active { color: var(--p-main); }
     .nav-item.active::after {
       content: "";
-      width: 24px;
+      width: 22px;
       height: 3px;
       border-radius: 999px;
       background: var(--p-main);
@@ -615,14 +614,14 @@
     }
     .nav-badge {
       position: absolute;
-      top: -2px;
+      top: -3px;
       right: 26%;
       background: #e11d48;
       color: #fff;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
-      min-width: 17px;
-      height: 17px;
+      min-width: 16px;
+      height: 16px;
       border-radius: 999px;
       display: none;
       place-items: center;
@@ -634,13 +633,12 @@
 <body>
   <div class="app">
     <div class="preview-pill">
-      <span>معاينة الهوية الجديدة (بيانات حية من المتاجر)</span>
-      <a href="./index.html">← النسخة الحالية</a>
+      <span>معاينة الهوية الجديدة — صور وعروض موثّقة فقط</span>
+      <a href="./index.html">← الأصلية</a>
     </div>
 
     <header class="hero">
       <div class="hero-glow"></div>
-      <!-- Subtle Bahrain World Trade Center silhouette -->
       <svg class="hero-skyline" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M52 120 L74 12 L84 120 Z" fill="#ffffff"/>
         <path d="M108 120 L118 12 L140 120 Z" fill="#ffffff"/>
@@ -655,14 +653,18 @@
       </svg>
 
       <div class="topbar">
-        <a href="./index.html" class="icon-btn" title="النسخة الحالية">🏠</a>
+        <a href="./index.html" class="icon-btn" aria-label="النسخة الحالية">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        </a>
         <div class="brand">
           <span class="brand-badge">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M9 14l2 2 4-4"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M9 14l2 2 4-4"/></svg>
           </span>
           <span>وَفّرها</span>
         </div>
-        <a href="./electronics.html" class="icon-btn" title="الإلكترونيات">⚡</a>
+        <a href="./electronics.html" class="icon-btn" aria-label="الإلكترونيات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </a>
       </div>
 
       <div class="live-strip">
@@ -676,7 +678,7 @@
           <p>قارن الأسعار والعروض في متاجر البحرين</p>
         </div>
         <div class="hero-basket-orb">
-          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 11h14l-1.5 9h-11L5 11z" fill="rgba(52,211,153,0.28)"/>
             <path d="M8 11l3-6m5 6l-3-6"/>
             <path d="M9 15l2 2 4-4" stroke="#6ee7b7" stroke-width="2.4"/>
@@ -686,57 +688,68 @@
     </header>
 
     <main class="content">
-      <!-- Smart Basket Centerpiece -->
       <section class="smart-card">
         <div class="smart-head">
-          <span class="smart-badge">✨ سلّتك الذكية</span>
-          <span id="basket-pill" style="font-size:12px;font-weight:800;color:#059669;">0 منتجات في السلة</span>
+          <span class="smart-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+            سلّتك الذكية
+          </span>
+          <span id="basket-pill" style="font-size:11.5px;font-weight:800;color:#059669;">0 منتجات في السلة</span>
         </div>
         <p class="smart-sub">ابحث أو تكلّم بأغراضك وسنجد لك أرخص سوبرماركت</p>
 
         <div class="smart-row">
           <div class="search-wrap">
-            <span class="search-ico">🔍</span>
+            <span class="search-ico">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+            </span>
             <input id="smart-search" type="search" placeholder="أضف منتجاً (حليب، رز، دجاج...)" autocomplete="off" />
           </div>
-          <button id="mic-btn" class="mic-btn" type="button" title="أضف بصوتك">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          <button id="mic-btn" class="mic-btn" type="button" aria-label="أضف بصوتك">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
           </button>
         </div>
         <div id="search-results" class="search-results"></div>
 
         <button id="calc-btn" class="cta-btn" type="button">
-          <span>⚡</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span>احسب أرخص سلة</span>
           <span>←</span>
         </button>
       </section>
 
-      <!-- Clean 2x2 Grid -->
       <section class="grid-2x2">
         <a class="tile" href="./electronics.html">
-          <div class="tile-ico purple">⚡</div>
+          <div class="tile-ico purple">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
           <div class="tile-txt">
             <b>الإلكترونيات</b>
             <span id="el-count-sub">مقارنة متاجر البحرين</span>
           </div>
         </a>
         <a class="tile" href="#deals-section">
-          <div class="tile-ico emerald">%</div>
+          <div class="tile-ico emerald">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+          </div>
           <div class="tile-txt">
-            <b>عروض اليوم</b>
-            <span id="deals-count-sub">أقوى الفروقات الحقيقية</span>
+            <b>عروض موثّقة</b>
+            <span id="deals-count-sub">بدون أخطاء كرتون</span>
           </div>
         </a>
         <a class="tile" href="./index.html">
-          <div class="tile-ico indigo">📖</div>
+          <div class="tile-ico indigo">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
           <div class="tile-txt">
             <b>النسخة الكاملة</b>
             <span>المجلة والمتاجر</span>
           </div>
         </a>
         <a class="tile" href="./index.html">
-          <div class="tile-ico teal">🛍️</div>
+          <div class="tile-ico teal">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </div>
           <div class="tile-txt">
             <b>كل الأقسام</b>
             <span id="prod-count-sub">تصفح السلع</span>
@@ -744,7 +757,6 @@
         </a>
       </section>
 
-      <!-- Clean Emerald Savings Strip (no cartoonish piggy bank) -->
       <section class="savings-bar">
         <div>
           <div class="lbl">توفيرك المحتمل في السلة الحالية</div>
@@ -752,17 +764,19 @@
           <div id="savings-sub" class="sub">أضف منتجات لمقارنة الفرق بين المتاجر</div>
         </div>
         <div class="savings-chart">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg>
         </div>
       </section>
 
-      <!-- Real Featured Deals -->
       <div id="deals-section" class="sec-head">
-        <h2>🔥 أقوى فروقات الأسعار الحقيقية</h2>
+        <h2>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#10b981"><path d="M12 2c.5 4.5 5 6 5 11a5 5 0 1 1-10 0c0-2.5 1.5-4.5 2.5-5.5.5 2 2 2.5 2.5 1.5C12.5 7.5 11.5 5 12 2z"/></svg>
+          عروض موثّقة بالصور
+        </h2>
         <a href="./index.html">عرض الكل ←</a>
       </div>
       <div id="deals-row" class="deals-row">
-        <div style="font-size:12.5px;color:#64748b;padding:10px;">جاري تحميل الأسعار الحقيقية...</div>
+        <div style="font-size:12px;color:#64748b;padding:10px;">جاري تحميل الصور والعروض الموثّقة...</div>
       </div>
 
       <div class="note-box">
@@ -772,22 +786,25 @@
 
     <nav class="bottom-nav">
       <a class="nav-item active" href="#">
-        <span>🏠</span><span>الرئيسية</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        <span>الرئيسية</span>
       </a>
       <a class="nav-item" href="./electronics.html">
-        <span>⚡</span><span>الإلكترونيات</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>الإلكترونيات</span>
       </a>
       <button class="nav-item" id="nav-basket-btn" type="button">
         <span id="nav-badge" class="nav-badge">0</span>
-        <span>🛒</span><span>السلة</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span>السلة</span>
       </button>
       <a class="nav-item" href="./index.html">
-        <span>🧾</span><span>المندوب</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>المندوب</span>
       </a>
     </nav>
   </div>
 
-  <!-- Cheapest Supermarket Modal -->
   <div id="modal-bg" class="modal-bg">
     <div class="modal-sheet">
       <div class="sheet-head">
@@ -803,10 +820,15 @@
     var products = [];
     var stores = [];
     var basket = [];
+    var imageMap = {};
+    var verifiedIds = {};
+
+    var FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>'
+    );
 
     function parseCSV(text) {
-      var rows = [];
-      var row = [], cur = '', inQ = false;
+      var rows = [], row = [], cur = '', inQ = false;
       for (var i = 0; i < text.length; i++) {
         var ch = text[i];
         if (inQ) {
@@ -828,17 +850,19 @@
       return rows;
     }
 
+    function getImgFor(p) {
+      if (p.id && imageMap[p.id]) return imageMap[p.id];
+      if (p.name && imageMap[p.name]) return imageMap[p.name];
+      return '';
+    }
+
     function updateBasketUI() {
       document.getElementById('basket-pill').textContent = basket.length + ' منتجات في السلة';
       var nb = document.getElementById('nav-badge');
       nb.textContent = basket.length;
       nb.classList.toggle('show', basket.length > 0);
-
       var totalMin = 0, totalMax = 0;
-      basket.forEach(function (p) {
-        totalMin += p.min;
-        totalMax += p.max;
-      });
+      basket.forEach(function (p) { totalMin += p.min; totalMax += p.max; });
       var diff = Math.max(0, totalMax - totalMin);
       document.getElementById('savings-val').textContent = diff.toFixed(3) + ' د.ب';
       document.getElementById('savings-sub').textContent = basket.length
@@ -846,27 +870,37 @@
         : 'أضف منتجات لمقارنة الفرق بين المتاجر';
     }
 
-    function addToBasket(p) {
-      basket.push(p);
-      updateBasketUI();
-    }
+    function addToBasket(p) { basket.push(p); updateBasketUI(); }
 
     function renderDeals() {
-      var deals = products
-        .filter(function (p) { return p.min > 0 && p.max > p.min && p.pct >= 12 && p.pct <= 70; })
-        .sort(function (a, b) { return b.pct - a.pct; })
-        .slice(0, 12);
+      // Honest deals ONLY: verified in verified.json (when available) AND sane 10%-50% cap
+      // to exclude single-bottle-vs-carton CSV mismatches
+      var candidates = products.filter(function (p) {
+        if (!(p.min > 0 && p.max > p.min)) return false;
+        if (p.pct < 10 || p.pct > 50) return false;
+        if (p.max > 15 && p.min < 0.35) return false;
+        return true;
+      });
+      // Prefer items that BOTH are verified AND have a real product photo
+      candidates.sort(function (a, b) {
+        var sa = (verifiedIds[a.id] ? 4 : 0) + (getImgFor(a) ? 2 : 0);
+        var sb = (verifiedIds[b.id] ? 4 : 0) + (getImgFor(b) ? 2 : 0);
+        if (sb !== sa) return sb - sa;
+        return b.pct - a.pct;
+      });
 
-      document.getElementById('deals-count-sub').textContent = deals.length + ' عرض بفرق واضح';
+      var deals = candidates.slice(0, 12);
+      document.getElementById('deals-count-sub').textContent = deals.length + ' عرض موثّق';
       var row = document.getElementById('deals-row');
       row.innerHTML = '';
       deals.forEach(function (p) {
+        var imgUrl = getImgFor(p) || FALLBACK_SVG;
         var card = document.createElement('div');
         card.className = 'deal-card';
         card.innerHTML =
-          '<div class="deal-top">' +
+          '<div class="deal-img-box">' +
             '<span class="disc-pill">-' + Math.round(p.pct) + '%</span>' +
-            '<span style="font-size:10px;color:#059669;font-weight:800;">✓ موثّق</span>' +
+            '<img src="' + imgUrl + '" alt="" loading="lazy" onerror="this.src=\'' + FALLBACK_SVG + '\'" />' +
           '</div>' +
           '<div class="deal-name">' + p.name + '</div>' +
           '<div class="deal-store">' + p.minStore + '</div>' +
@@ -874,12 +908,12 @@
             '<span class="price-new">' + p.min.toFixed(3) + ' د.ب</span>' +
             '<span class="price-old">' + p.max.toFixed(3) + '</span>' +
           '</div>' +
-          '<button class="deal-add" type="button">+ إضافة للسلة</button>';
+          '<button class="deal-add" type="button">+ إضافة</button>';
         card.querySelector('.deal-add').addEventListener('click', function () {
           addToBasket(p);
-          this.textContent = '✓ أُضيف';
           var b = this;
-          setTimeout(function () { b.textContent = '+ إضافة للسلة'; }, 900);
+          b.textContent = '✓ أُضيف';
+          setTimeout(function () { b.textContent = '+ إضافة'; }, 900);
         });
         row.appendChild(card);
       });
@@ -897,11 +931,15 @@
         box.innerHTML = '<div class="sr-item"><span class="sr-name">لا توجد نتائج مطابقة لـ «' + q + '»</span></div>';
       } else {
         matches.forEach(function (p) {
+          var imgUrl = getImgFor(p) || FALLBACK_SVG;
           var el = document.createElement('div');
           el.className = 'sr-item';
           el.innerHTML =
-            '<div><div class="sr-name">' + p.name + '</div>' +
-            '<div class="sr-meta">أرخص: ' + p.min.toFixed(3) + ' د.ب • ' + p.minStore + '</div></div>' +
+            '<div class="sr-left">' +
+              '<img class="sr-thumb" src="' + imgUrl + '" alt="" loading="lazy" onerror="this.src=\'' + FALLBACK_SVG + '\'" />' +
+              '<div><div class="sr-name">' + p.name + '</div>' +
+              '<div class="sr-meta">أرخص: ' + p.min.toFixed(3) + ' د.ب • ' + p.minStore + '</div></div>' +
+            '</div>' +
             '<button class="sr-add" type="button">+ أضف</button>';
           el.querySelector('.sr-add').addEventListener('click', function () {
             addToBasket(p);
@@ -916,7 +954,7 @@
     function showCheapestModal() {
       var body = document.getElementById('modal-body');
       if (!basket.length) {
-        body.innerHTML = '<p style="font-size:13.5px;color:#64748b;text-align:center;">أضف منتجاً واحداً على الأقل من البحث أو من شريط العروض لحساب أرخص سوبرماركت.</p>';
+        body.innerHTML = '<p style="font-size:13px;color:#64748b;text-align:center;">أضف منتجاً واحداً على الأقل من البحث أو من شريط العروض لحساب أرخص سوبرماركت.</p>';
       } else {
         var totals = [];
         stores.forEach(function (st) {
@@ -931,15 +969,15 @@
           if (b.covered !== a.covered) return b.covered - a.covered;
           return a.sum - b.sum;
         });
-        var html = '<div style="font-size:12px;color:#64748b;margin-bottom:10px;font-weight:700;">مقارنة ' + basket.length + ' منتجات في سلّتك:</div>';
+        var html = '<div style="font-size:12px;color:#64748b;margin-bottom:9px;font-weight:700;">مقارنة ' + basket.length + ' منتجات في سلّتك:</div>';
         totals.slice(0, 8).forEach(function (t, idx) {
           html += '<div class="store-rank ' + (idx === 0 ? 'best' : '') + '">' +
-            '<div><div style="font-weight:900;font-size:14px;">' + (idx === 0 ? '🏆 ' : '') + t.store + '</div>' +
+            '<div><div style="font-weight:900;font-size:13.5px;">' + (idx === 0 ? 'الأرخص • ' : '') + t.store + '</div>' +
             '<div style="font-size:11px;color:#64748b;">متوفر: ' + t.covered + ' / ' + basket.length + '</div></div>' +
-            '<div style="font-weight:900;font-size:15px;color:' + (idx === 0 ? '#047857' : '#2e0854') + ';">' + t.sum.toFixed(3) + ' د.ب</div>' +
+            '<div style="font-weight:900;font-size:14.5px;color:' + (idx === 0 ? '#047857' : '#2e0854') + ';">' + t.sum.toFixed(3) + ' د.ب</div>' +
           '</div>';
         });
-        html += '<button id="clear-basket" class="cta-btn" style="margin-top:10px;background:#f1f5f9;color:#0f172a;box-shadow:none;">تفريغ السلة</button>';
+        html += '<button id="clear-basket" class="cta-btn" style="margin-top:9px;background:#f1f5f9;color:#0f172a;box-shadow:none;">تفريغ السلة</button>';
         body.innerHTML = html;
         body.querySelector('#clear-basket').addEventListener('click', function () {
           basket = [];
@@ -950,26 +988,16 @@
       document.getElementById('modal-bg').classList.add('open');
     }
 
-    document.getElementById('smart-search').addEventListener('input', function () {
-      renderSearch(this.value);
-    });
+    document.getElementById('smart-search').addEventListener('input', function () { renderSearch(this.value); });
     document.getElementById('calc-btn').addEventListener('click', showCheapestModal);
     document.getElementById('nav-basket-btn').addEventListener('click', showCheapestModal);
-    document.getElementById('close-modal').addEventListener('click', function () {
-      document.getElementById('modal-bg').classList.remove('open');
-    });
-    document.getElementById('modal-bg').addEventListener('click', function (e) {
-      if (e.target === this) this.classList.remove('open');
-    });
+    document.getElementById('close-modal').addEventListener('click', function () { document.getElementById('modal-bg').classList.remove('open'); });
+    document.getElementById('modal-bg').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('open'); });
 
-    // Voice button
     var micBtn = document.getElementById('mic-btn');
     micBtn.addEventListener('click', function () {
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        document.getElementById('smart-search').focus();
-        return;
-      }
+      if (!SR) { document.getElementById('smart-search').focus(); return; }
       var rec = new SR();
       rec.lang = 'ar-BH';
       micBtn.classList.add('listening');
@@ -984,61 +1012,101 @@
       rec.start();
     });
 
-    // Load live prices.csv
-    fetch('./prices.csv?t=' + Date.now())
-      .then(function (r) { return r.text(); })
-      .then(function (txt) {
-        var rows = parseCSV(txt);
-        if (rows.length < 2) return;
-        var hdr = rows[0].map(function (h) { return h.trim(); });
-        var nameIdx = 0;
-        for (var hi = 0; hi < hdr.length; hi++) {
-          if (/name|product|المنتج|اسم/i.test(hdr[hi])) { nameIdx = hi; break; }
-        }
-        var ignoreRe = /^(id|sku|code|cat|category|unit|size|brand|image|img|url|updated|date|ملاحظ|صورة|تصنيف|وحدة|رمز|باركود|name|product|اسم|المنتج)/i;
-        var storeCols = [];
-        for (var c = 0; c < hdr.length; c++) {
-          if (c === nameIdx) continue;
-          if (!ignoreRe.test(hdr[c]) && hdr[c].length > 1) storeCols.push({ idx: c, name: hdr[c] });
-        }
-        stores = storeCols.map(function (s) { return s.name; });
+    var ts = Date.now();
+    var pImages = fetch('./images.json?t=' + ts).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    var pVerified = fetch('./verified.json?t=' + ts).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    var pCSV = fetch('./prices.csv?t=' + ts).then(function (r) { return r.text(); }).catch(function () { return ''; });
+    var pEl = fetch('./electronics.json?t=' + ts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
 
-        for (var r = 1; r < rows.length; r++) {
-          var cols = rows[r];
-          var name = (cols[nameIdx] || '').trim();
-          if (!name) continue;
-          var prices = {}, min = Infinity, max = 0, minStore = '';
-          storeCols.forEach(function (sc) {
-            var raw = String(cols[sc.idx] || '').replace(/[^0-9.]/g, '');
-            var val = parseFloat(raw);
-            if (!isNaN(val) && val > 0 && val < 200) {
-              prices[sc.name] = val;
-              if (val < min) { min = val; minStore = sc.name; }
-              if (val > max) { max = val; }
+    Promise.all([pImages, pVerified, pCSV, pEl]).then(function (res) {
+      var im = res[0], vf = res[1], txt = res[2], el = res[3];
+
+      // Parse images.json flexibly
+      if (im && typeof im === 'object') {
+        if (Array.isArray(im)) {
+          im.forEach(function (x) {
+            if (x && (x.img || x.image || x.url)) {
+              if (x.id) imageMap[String(x.id)] = x.img || x.image || x.url;
+              if (x.name_ar) imageMap[String(x.name_ar)] = x.img || x.image || x.url;
             }
           });
-          if (min < Infinity) {
-            var pct = max > min ? ((max - min) / max) * 100 : 0;
-            products.push({ name: name, prices: prices, min: min, max: max, minStore: minStore, pct: pct });
-          }
+        } else {
+          Object.keys(im).forEach(function (k) {
+            var v = im[k];
+            if (typeof v === 'string' && v.indexOf('http') === 0) imageMap[k] = v;
+            else if (v && typeof v === 'object') {
+              var u = v.url || v.img || v.image || v.src || '';
+              if (u && u.indexOf('http') === 0) imageMap[k] = u;
+            }
+          });
         }
-        document.getElementById('live-status-text').textContent =
-          'تحديث حي • ' + products.length + ' منتج | ' + stores.length + ' متجراً';
-        document.getElementById('prod-count-sub').textContent = products.length + ' منتج حي';
-        renderDeals();
-      })
-      .catch(function () {
-        document.getElementById('live-status-text').textContent = 'معاينة الهوية الجديدة';
-      });
+      }
 
-    // Load live electronics.json count
-    fetch('./electronics.json?t=' + Date.now())
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        var n = Array.isArray(d) ? d.length : ((d.items || d.products || []).length);
+      // Parse verified.json flexibly
+      if (vf && typeof vf === 'object') {
+        if (Array.isArray(vf)) {
+          vf.forEach(function (x) {
+            if (typeof x === 'string') verifiedIds[x] = true;
+            else if (x && x.id) verifiedIds[String(x.id)] = true;
+          });
+        } else {
+          var src = (vf.items && typeof vf.items === 'object') ? vf.items : vf;
+          Object.keys(src).forEach(function (k) { verifiedIds[k] = true; });
+        }
+      }
+
+      if (el) {
+        var n = Array.isArray(el) ? el.length : ((el.items || el.products || []).length);
         if (n > 0) document.getElementById('el-count-sub').textContent = n + ' جهازاً في البحرين';
-      })
-      .catch(function () {});
+      }
+
+      if (txt) {
+        var rows = parseCSV(txt);
+        if (rows.length >= 2) {
+          var hdr = rows[0].map(function (h) { return h.trim(); });
+          var idIdx = hdr.indexOf('id');
+          var nameIdx = hdr.indexOf('name_ar');
+          if (nameIdx < 0) {
+            for (var hi = 0; hi < hdr.length; hi++) {
+              if (/name|product|المنتج|اسم/i.test(hdr[hi])) { nameIdx = hi; break; }
+            }
+            if (nameIdx < 0) nameIdx = 0;
+          }
+          var ignoreRe = /^(id|sku|code|cat|category|unit|size|brand|image|img|url|updated|date|name_ar|name_en|ملاحظ|صورة|تصنيف|وحدة|رمز|باركود|name|product|اسم|المنتج)/i;
+          var storeCols = [];
+          for (var c = 0; c < hdr.length; c++) {
+            if (c === nameIdx || c === idIdx) continue;
+            if (!ignoreRe.test(hdr[c]) && hdr[c].length > 1) storeCols.push({ idx: c, name: hdr[c] });
+          }
+          stores = storeCols.map(function (s) { return s.name; });
+
+          for (var r = 1; r < rows.length; r++) {
+            var cols = rows[r];
+            var pid = idIdx >= 0 ? (cols[idIdx] || '').trim() : '';
+            var name = (cols[nameIdx] || '').trim();
+            if (!name) continue;
+            var prices = {}, min = Infinity, max = 0, minStore = '';
+            storeCols.forEach(function (sc) {
+              var raw = String(cols[sc.idx] || '').replace(/[^0-9.]/g, '');
+              var val = parseFloat(raw);
+              if (!isNaN(val) && val > 0 && val < 200) {
+                prices[sc.name] = val;
+                if (val < min) { min = val; minStore = sc.name; }
+                if (val > max) { max = val; }
+              }
+            });
+            if (min < Infinity) {
+              var pct = max > min ? ((max - min) / max) * 100 : 0;
+              products.push({ id: pid, name: name, prices: prices, min: min, max: max, minStore: minStore, pct: pct });
+            }
+          }
+          document.getElementById('live-status-text').textContent =
+            'تحديث حي • ' + products.length + ' منتج | ' + stores.length + ' متجراً';
+          document.getElementById('prod-count-sub').textContent = products.length + ' منتج حي';
+          renderDeals();
+        }
+      }
+    });
   })();
   </script>
 </body>
