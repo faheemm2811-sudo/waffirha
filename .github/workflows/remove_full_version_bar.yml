@@ -1,0 +1,81 @@
+name: Remove Top النسخة الكاملة Strip from Main App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  remove-strip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove top النسخة الكاملة bar from index.html & verify JS
+        run: |
+          python3 - << 'EOF'
+          import re, subprocess, tempfile
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Remove the top strip div containing "← النسخة الكاملة"
+          removed = 0
+          pat = re.compile(r'<div[^>]*>\s*(?:(?!</div>).)*?←\s*النسخة الكاملة(?:(?!</div>).)*?</div>\s*', re.S)
+          for m in list(pat.finditer(html)):
+              print("REMOVED_TOP_STRIP:", re.sub(r'\s+', ' ', m.group(0))[:200])
+              removed += 1
+          html = pat.sub('', html)
+
+          # Fallback: remove any standalone <a> with "← النسخة الكاملة"
+          if removed == 0:
+              pat2 = re.compile(r'<a[^>]*href=["\']\.?/?full\.html["\'][^>]*>\s*←\s*النسخة الكاملة\s*</a>\s*')
+              for m in list(pat2.finditer(html)):
+                  print("REMOVED_LINK:", m.group(0))
+                  removed += 1
+              html = pat2.sub('', html)
+
+          print(f"TOTAL_REMOVED={removed}")
+
+          # Verify ALL inline scripts with node --check
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js cache
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          new_sw, n = re.subn(r'waffirha-v(\d+)', lambda mm: f'waffirha-v{int(mm.group(1))+1}', sw, count=1)
+          if n == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(new_sw)
+              m_ver = re.search(r'waffirha-v\d+', new_sw)
+              print(f"SW_BUMPED={m_ver.group(0) if m_ver else 'yes'}")
+
+          print("REMOVE_TOP_STRIP_OK")
+          EOF
+
+      - name: Commit clean header without النسخة الكاملة strip
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "ui(v2): remove top النسخة الكاملة preview strip from main homepage"
+            git push
+          fi
