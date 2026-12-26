@@ -642,7 +642,7 @@ body {
 
     function matchesCategory(it, s) {
       if (state.cat === 'big') return s.diff >= 50;
-      if (['phone', 'laptop', 'watch', 'audio', 'tablet', 'gaming'].includes(state.cat)) return it.cat === state.cat;
+      if (['phone', 'laptop', 'watch', 'audio', 'home', 'tablet', 'gaming'].includes(state.cat)) return it.cat === state.cat;
       return true;
     }
 
@@ -729,8 +729,8 @@ body {
         : `Transparency note: LuLu, eXtra, Jarir Bookstore, Bin Hindi Samsung, and Ansar Gallery prices refresh daily from each product page when available. Sharaf DG prices are Google-indexed references${updatedAt ? ` (updated ${updatedAt})` : ''}. Out-of-stock listings are clearly flagged and excluded from active savings. Tap any store link to verify final price and stock before buying.`;
 
       const cats = isAr
-        ? [['all', 'الكل'], ['phone', 'جوالات'], ['laptop', 'لابتوبات'], ['watch', 'ساعات'], ['audio', 'سماعات'], ['tablet', 'أجهزة لوحية'], ['gaming', 'ألعاب'], ['big', 'فرق 50+ د.ب']]
-        : [['all', 'All'], ['phone', 'Phones'], ['laptop', 'Laptops'], ['watch', 'Watches'], ['audio', 'Audio'], ['tablet', 'Tablets'], ['gaming', 'Gaming'], ['big', 'Save 50+ BHD']];
+        ? [['all', 'الكل'], ['phone', 'جوالات'], ['laptop', 'لابتوبات'], ['watch', 'ساعات'], ['audio', 'home', 'سماعات'], ['tablet', 'أجهزة لوحية'], ['gaming', 'ألعاب'], ['big', 'فرق 50+ د.ب']]
+        : [['all', 'All'], ['phone', 'Phones'], ['laptop', 'Laptops'], ['watch', 'Watches'], ['audio', 'home', 'Audio'], ['tablet', 'Tablets'], ['gaming', 'Gaming'], ['big', 'Save 50+ BHD']];
       document.getElementById('catChips').innerHTML = cats.map(([v, l]) =>
         `<button class="chip ${state.cat === v ? 'active' : ''}" data-cat="${v}" type="button">${l}</button>`
       ).join('');

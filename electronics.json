@@ -1940,7 +1940,7 @@
     },
     {
       "id": "samsung-55-q7f-qled",
-      "cat": "audio",
+      "cat": "home",
       "brand": "Samsung",
       "model": "QA55Q7FAAUXZN",
       "specs": "55\" QLED 4K • Tizen Smart TV • 50Hz",
@@ -1963,7 +1963,7 @@
     },
     {
       "id": "philips-na350-9l-airfryer",
-      "cat": "audio",
+      "cat": "home",
       "brand": "Philips",
       "model": "NA350/00",
       "specs": "9L Dual Basket • 2750W • RapidAir Plus",
@@ -1986,7 +1986,7 @@
     },
     {
       "id": "philips-na130-6.2l-airfryer",
-      "cat": "audio",
+      "cat": "home",
       "brand": "Philips",
       "model": "NA130/09",
       "specs": "6.2L • 1700W • 12-in-1 RapidAir",
@@ -2009,7 +2009,7 @@
     },
     {
       "id": "delonghi-ec890-dedica-duo",
-      "cat": "audio",
+      "cat": "home",
       "brand": "DeLonghi",
       "model": "EC890",
       "specs": "Espresso & Cold Brew • Touch • Steam Wand",
