@@ -629,6 +629,187 @@
     }
     .nav-badge.show { display: grid; }
   </style>
+<style id="wf-v2-basket-css">
+  #basket-view {
+    display: none;
+    padding: 14px 13px 20px;
+  }
+  #basket-view.active { display: block; }
+  .bv-header {
+    background: linear-gradient(135deg, #2e0854 0%, #5b21b6 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 14px 15px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 12px 26px -14px rgba(46, 8, 84, 0.55);
+  }
+  .bv-header h2 { margin: 0; font-size: 19px; font-weight: 900; }
+  .bv-header p { margin: 2px 0 0; font-size: 11.5px; color: #d8b4fe; font-weight: 600; }
+  .bv-back {
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .bv-empty {
+    background: #fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 20px;
+    padding: 28px 16px;
+    text-align: center;
+    color: #64748b;
+  }
+  .bv-empty h3 { margin: 10px 0 4px; color: #0f172a; font-size: 16px; font-weight: 900; }
+  .bv-empty p { margin: 0 0 14px; font-size: 12.5px; font-weight: 600; }
+  .bv-winner {
+    border-radius: 22px;
+    padding: 14px 15px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%);
+    border: 1.5px solid #10b981;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 22px -14px rgba(5, 150, 105, 0.55);
+  }
+  .bv-win-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #065f46;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .bv-win-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .bv-win-store { font-size: 18px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+  .bv-win-cov { font-size: 11.5px; color: #065f46; font-weight: 700; margin-top: 2px; }
+  .bv-win-price { font-size: 22px; font-weight: 900; color: #2e0854; line-height: 1.1; text-align: left; }
+  .bv-win-save { font-size: 11.5px; color: #047857; font-weight: 800; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(6,95,70,0.18); }
+
+  .bv-card {
+    background: #fff;
+    border: 1px solid #e9e5f5;
+    border-radius: 18px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 16px -12px rgba(46, 8, 84, 0.16);
+  }
+  .bv-card-title {
+    margin: 0 0 9px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #2e0854;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bv-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .bv-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .bv-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: contain;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+    padding: 3px;
+  }
+  .bv-info { flex: 1; min-width: 0; }
+  .bv-name { font-size: 12.5px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+  .bv-meta { font-size: 11px; color: #059669; font-weight: 700; margin-top: 2px; }
+  .bv-qty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 999px;
+    padding: 2px 5px;
+    flex-shrink: 0;
+  }
+  .bv-qty button {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: none;
+    background: #fff;
+    color: #4c1d95;
+    font-size: 15px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+  }
+  .bv-qty span { font-size: 12.5px; font-weight: 900; min-width: 16px; text-align: center; color: #2e0854; }
+
+  .bv-store-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 6px;
+    background: #fafafe;
+  }
+  .bv-store-row.best { background: #ecfdf5; border-color: #10b981; }
+  .bv-store-row:last-child { margin-bottom: 0; }
+  .bv-st-name { font-size: 13px; font-weight: 800; color: #0f172a; }
+  .bv-st-cov { font-size: 10.5px; color: #64748b; font-weight: 700; }
+  .bv-st-price { font-size: 13.5px; font-weight: 900; color: #2e0854; text-align: left; }
+  .bv-st-diff { font-size: 10.5px; color: #dc2626; font-weight: 700; text-align: left; }
+  .bv-st-best { font-size: 10.5px; color: #059669; font-weight: 800; text-align: left; }
+
+  .bv-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .bv-btn {
+    border: none;
+    border-radius: 13px;
+    padding: 11px 10px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .bv-btn.primary { background: linear-gradient(135deg, #5b21b6 0%, #3b0764 100%); color: #fff; grid-column: span 2; font-size: 13.5px; padding: 12px; }
+  .bv-btn.emerald { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .bv-btn.ghost { background: #f1f5f9; color: #475569; }
+</style>
 </head>
 <body>
   <div class="app">
@@ -784,7 +965,18 @@
       </div>
     </main>
 
-    <nav class="bottom-nav">
+    <section id="basket-view" aria-label="السلة الذكية">
+  <div class="bv-header">
+    <div>
+      <h2>سلّتك الذكية</h2>
+      <p id="bv-sub">مقارنة أرخص سوبرماركت في البحرين</p>
+    </div>
+    <button type="button" class="bv-back" id="bv-back-home">← الرئيسية</button>
+  </div>
+  <div id="bv-content"></div>
+</section>
+
+              <nav class="bottom-nav">
       <a class="nav-item active" href="#">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
         <span>الرئيسية</span>
@@ -1110,5 +1302,369 @@
     });
   })();
   </script>
+<script id="wf-v2-basket-js">
+(function () {
+  var FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>'
+  );
+
+  // Standalone smart state reading prices.csv + images.json + localStorage
+  var STORAGE_KEY = 'wf_v2_smart_basket';
+  var basketMap = {}; // id/name -> { name, id, min, max, minStore, prices, qty, img }
+  var allStores = [];
+  var imageMap = {};
+  var productsByKey = {};
+
+  function saveBasket() {
+    try {
+      var slim = {};
+      Object.keys(basketMap).forEach(function (k) { slim[k] = basketMap[k].qty; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+    } catch (e) {}
+  }
+
+  function totalQty() {
+    var t = 0;
+    Object.keys(basketMap).forEach(function (k) { t += basketMap[k].qty; });
+    return t;
+  }
+
+  function keyForProduct(p) { return p.id || p.name; }
+
+  function updateBadgesAndSavings() {
+    var n = totalQty();
+    var bp = document.getElementById('basket-pill');
+    if (bp) bp.textContent = n + ' منتجات في السلة';
+    var nb = document.getElementById('nav-badge');
+    if (nb) {
+      nb.textContent = n;
+      nb.classList.toggle('show', n > 0);
+    }
+    var totalMin = 0, totalMax = 0;
+    Object.keys(basketMap).forEach(function (k) {
+      var it = basketMap[k];
+      totalMin += it.min * it.qty;
+      totalMax += it.max * it.qty;
+    });
+    var diff = Math.max(0, totalMax - totalMin);
+    var sv = document.getElementById('savings-val');
+    if (sv) sv.textContent = diff.toFixed(3) + ' د.ب';
+    var ss = document.getElementById('savings-sub');
+    if (ss) ss.textContent = n
+      ? 'أقل مجموع: ' + totalMin.toFixed(3) + ' د.ب بدلاً من ' + totalMax.toFixed(3) + ' د.ب'
+      : 'أضف منتجات لمقارنة الفرق بين المتاجر';
+  }
+
+  function renderBasketView() {
+    var box = document.getElementById('bv-content');
+    var sub = document.getElementById('bv-sub');
+    var keys = Object.keys(basketMap);
+    var tq = totalQty();
+    if (sub) sub.textContent = tq ? (tq + ' قطعة • ' + keys.length + ' أصناف') : 'مقارنة أرخص سوبرماركت في البحرين';
+
+    if (!keys.length) {
+      box.innerHTML =
+        '<div class="bv-empty">' +
+          '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>' +
+          '<h3>سلّتك الذكية فاضية</h3>' +
+          '<p>ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثّقة</p>' +
+          '<button type="button" class="bv-btn primary" id="bv-go-shop">تصفح وإضافة منتجات</button>' +
+        '</div>';
+      box.querySelector('#bv-go-shop').addEventListener('click', showHome);
+      return;
+    }
+
+    // Compute store rankings
+    var totals = [];
+    allStores.forEach(function (st) {
+      var sum = 0, covered = 0;
+      keys.forEach(function (k) {
+        var it = basketMap[k];
+        var v = it.prices && it.prices[st];
+        if (v > 0) { sum += v * it.qty; covered++; }
+      });
+      if (covered > 0) totals.push({ store: st, sum: sum, covered: covered });
+    });
+    totals.sort(function (a, b) {
+      if (b.covered !== a.covered) return b.covered - a.covered;
+      return a.sum - b.sum;
+    });
+
+    var out = '';
+    if (totals.length) {
+      var best = totals[0];
+      var sameCov = totals.filter(function (t) { return t.covered === best.covered; });
+      var worst = sameCov[sameCov.length - 1];
+      var save = Math.max(0, worst.sum - best.sum);
+      out +=
+        '<div class="bv-winner">' +
+          '<span class="bv-win-tag">أرخص سوبرماركت لسلّتك</span>' +
+          '<div class="bv-win-row">' +
+            '<div>' +
+              '<div class="bv-win-store">' + best.store + '</div>' +
+              '<div class="bv-win-cov">متوفر: ' + best.covered + ' / ' + keys.length + ' أصناف</div>' +
+            '</div>' +
+            '<div class="bv-win-price">' + best.sum.toFixed(3) + ' د.ب</div>' +
+          '</div>' +
+          (save > 0
+            ? '<div class="bv-win-save">توفير يصل إلى ' + save.toFixed(3) + ' د.ب مقارنة بأعلى متجر (' + worst.store + ')</div>'
+            : '<div class="bv-win-save">السعر موحّد حالياً بين المتاجر المغطاة</div>') +
+        '</div>';
+    }
+
+    // Items list with qty +/- controls
+    out += '<div class="bv-card"><h3 class="bv-card-title"><span>المنتجات في السلة</span><span style="font-size:11.5px;color:#059669;">' + tq + ' قطعة</span></h3>';
+    keys.forEach(function (k) {
+      var it = basketMap[k];
+      var img = it.img || imageMap[it.id] || imageMap[it.name] || FALLBACK_SVG;
+      out +=
+        '<div class="bv-item">' +
+          '<img class="bv-thumb" src="' + img + '" alt="" onerror="this.src='' + FALLBACK_SVG + ''" />' +
+          '<div class="bv-info">' +
+            '<div class="bv-name">' + it.name + '</div>' +
+            '<div class="bv-meta">' + (it.min * it.qty).toFixed(3) + ' د.ب • ' + it.minStore + '</div>' +
+          '</div>' +
+          '<div class="bv-qty">' +
+            '<button type="button" data-act="inc" data-key="' + k.replace(/"/g, '&quot;') + '">+</button>' +
+            '<span>' + it.qty + '</span>' +
+            '<button type="button" data-act="dec" data-key="' + k.replace(/"/g, '&quot;') + '">−</button>' +
+          '</div>' +
+        '</div>';
+    });
+    out += '</div>';
+
+    // Ranked stores card
+    if (totals.length) {
+      var bestSum = totals[0].sum;
+      var bestCov = totals[0].covered;
+      out += '<div class="bv-card"><h3 class="bv-card-title"><span>ترتيب السوبرماركت</span><span style="font-size:11px;color:#64748b;">حسب التغطية ثم الأرخص</span></h3>';
+      totals.slice(0, 8).forEach(function (t, i) {
+        var diff = t.sum - bestSum;
+        out +=
+          '<div class="bv-store-row ' + (i === 0 ? 'best' : '') + '">' +
+            '<div><div class="bv-st-name">' + (i + 1) + '. ' + t.store + '</div>' +
+            '<div class="bv-st-cov">متوفر: ' + t.covered + ' / ' + keys.length + '</div></div>' +
+            '<div>' +
+              '<div class="bv-st-price">' + t.sum.toFixed(3) + ' د.ب</div>' +
+              (i === 0
+                ? '<div class="bv-st-best">الأرخص</div>'
+                : (t.covered === bestCov && diff > 0
+                    ? '<div class="bv-st-diff">+' + diff.toFixed(3) + ' د.ب</div>'
+                    : '<div class="bv-st-cov">تغطية أقل</div>')) +
+            '</div>' +
+          '</div>';
+      });
+      out += '</div>';
+    }
+
+    // Actions (copy list, optional driver via index.html, clear)
+    out +=
+      '<div class="bv-actions">' +
+        '<a href="./index.html" class="bv-btn primary">متابعة لتنفيذ الطلب / المندوب (اختياري) ←</a>' +
+        '<button type="button" class="bv-btn emerald" id="bv-copy-btn">نسخ القائمة</button>' +
+        '<button type="button" class="bv-btn ghost" id="bv-clear-btn">تفريغ السلة</button>' +
+      '</div>';
+
+    box.innerHTML = out;
+
+    // Bind qty buttons
+    box.querySelectorAll('[data-act]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var act = this.getAttribute('data-act');
+        var k = this.getAttribute('data-key');
+        if (!basketMap[k]) return;
+        if (act === 'inc') basketMap[k].qty += 1;
+        else {
+          basketMap[k].qty -= 1;
+          if (basketMap[k].qty <= 0) delete basketMap[k];
+        }
+        saveBasket();
+        updateBadgesAndSavings();
+        renderBasketView();
+      });
+    });
+
+    var copyBtn = box.querySelector('#bv-copy-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var lines = ['قائمة مشتريات وَفّرها:'];
+        Object.keys(basketMap).forEach(function (k) {
+          var it = basketMap[k];
+          lines.push('- ' + it.name + ' (×' + it.qty + ') — من ' + it.minStore + ' (' + (it.min * it.qty).toFixed(3) + ' د.ب)');
+        });
+        if (totals.length) lines.push('', 'أرخص سوبرماركت: ' + totals[0].store + ' (' + totals[0].sum.toFixed(3) + ' د.ب)');
+        var txt = lines.join('
+');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            copyBtn.textContent = '✓ تم النسخ';
+            setTimeout(function () { copyBtn.textContent = 'نسخ القائمة'; }, 1400);
+          });
+        }
+      });
+    }
+
+    var clrBtn = box.querySelector('#bv-clear-btn');
+    if (clrBtn) {
+      clrBtn.addEventListener('click', function () {
+        basketMap = {};
+        saveBasket();
+        updateBadgesAndSavings();
+        renderBasketView();
+      });
+    }
+  }
+
+  function showBasket() {
+    var hero = document.querySelector('header.hero');
+    var main = document.querySelector('main.content');
+    var bv = document.getElementById('basket-view');
+    if (hero) hero.style.display = 'none';
+    if (main) main.style.display = 'none';
+    if (bv) bv.classList.add('active');
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(function (n) { n.classList.remove('active'); });
+    var nb = document.getElementById('nav-basket-btn');
+    if (nb) nb.classList.add('active');
+    renderBasketView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showHome() {
+    var hero = document.querySelector('header.hero');
+    var main = document.querySelector('main.content');
+    var bv = document.getElementById('basket-view');
+    if (hero) hero.style.display = '';
+    if (main) main.style.display = '';
+    if (bv) bv.classList.remove('active');
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(function (n) { n.classList.remove('active'); });
+    var homeNav = document.querySelector('.bottom-nav a.nav-item');
+    if (homeNav) homeNav.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], cur = '', inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQ) {
+        if (ch === '"' && text[i+1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '
+' || ch === '') {
+          if (ch === '' && text[i+1] === '
+') i++;
+          row.push(cur); cur = '';
+          if (row.length > 1) rows.push(row);
+          row = [];
+        } else cur += ch;
+      }
+    }
+    if (cur || row.length) { row.push(cur); if (row.length > 1) rows.push(row); }
+    return rows;
+  }
+
+  // Override calc-btn & nav-basket-btn clicks cleanly (capture phase) to open full Smart Basket view
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#calc-btn') || t.closest('#nav-basket-btn')) {
+      e.preventDefault();
+      e.stopPropagation();
+      showBasket();
+      return;
+    }
+    if (t.closest('#bv-back-home') || (t.closest('.bottom-nav a.nav-item') && t.closest('.bottom-nav a.nav-item').getAttribute('href') === '#')) {
+      e.preventDefault();
+      e.stopPropagation();
+      showHome();
+      return;
+    }
+    // Sync '+ إضافة' / '+ أضف' button clicks into basketMap with real qty merging
+    var addBtn = t.closest('.deal-add, .sr-add');
+    if (addBtn) {
+      var card = addBtn.closest('.deal-card, .sr-item');
+      var nameEl = card ? card.querySelector('.deal-name, .sr-name') : null;
+      var nm = nameEl ? (nameEl.textContent || '').trim() : '';
+      if (nm && productsByKey[nm]) {
+        var p = productsByKey[nm];
+        var k = keyForProduct(p);
+        if (!basketMap[k]) basketMap[k] = Object.assign({ qty: 0 }, p);
+        basketMap[k].qty += 1;
+        saveBasket();
+        setTimeout(updateBadgesAndSavings, 10);
+      }
+    }
+  }, true);
+
+  // Load live data for basket engine & restore saved basket
+  var ts = Date.now();
+  Promise.all([
+    fetch('./images.json?t=' + ts).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+    fetch('./prices.csv?t=' + ts).then(function (r) { return r.text(); }).catch(function () { return ''; })
+  ]).then(function (res) {
+    var im = res[0] || {};
+    var imSrc = (im.images && typeof im.images === 'object') ? im.images : im;
+    Object.keys(imSrc).forEach(function (k) {
+      var v = imSrc[k];
+      if (typeof v === 'string' && v.indexOf('http') === 0) imageMap[k] = v;
+      else if (v && typeof v === 'object') {
+        var u = v.url || v.img || v.image || v.src || '';
+        if (u && u.indexOf('http') === 0) imageMap[k] = u;
+      }
+    });
+
+    var rows = parseCSV(res[1] || '');
+    if (rows.length >= 2) {
+      var hdr = rows[0].map(function (h) { return h.trim(); });
+      var idIdx = hdr.indexOf('id');
+      var nameIdx = hdr.indexOf('name_ar');
+      if (nameIdx < 0) nameIdx = 0;
+      var ignoreRe = /^(id|sku|code|cat|category|unit|size|brand|image|img|url|updated|date|name_ar|name_en|ملاحظ|صورة|تصنيف|وحدة|رمز|باركود|name|product|اسم|المنتج)/i;
+      var storeCols = [];
+      for (var c = 0; c < hdr.length; c++) {
+        if (c === nameIdx || c === idIdx) continue;
+        if (!ignoreRe.test(hdr[c]) && hdr[c].length > 1) storeCols.push({ idx: c, name: hdr[c] });
+      }
+      allStores = storeCols.map(function (s) { return s.name; });
+      for (var r = 1; r < rows.length; r++) {
+        var cols = rows[r];
+        var pid = idIdx >= 0 ? (cols[idIdx] || '').trim() : '';
+        var name = (cols[nameIdx] || '').trim();
+        if (!name) continue;
+        var prices = {}, min = Infinity, max = 0, minStore = '';
+        storeCols.forEach(function (sc) {
+          var val = parseFloat(String(cols[sc.idx] || '').replace(/[^0-9.]/g, ''));
+          if (!isNaN(val) && val > 0 && val < 200) {
+            prices[sc.name] = val;
+            if (val < min) { min = val; minStore = sc.name; }
+            if (val > max) { max = val; }
+          }
+        });
+        if (min < Infinity) {
+          var prod = { id: pid, name: name, prices: prices, min: min, max: max, minStore: minStore, img: imageMap[pid] || imageMap[name] || '' };
+          productsByKey[name] = prod;
+          if (pid) productsByKey[pid] = prod;
+        }
+      }
+    }
+
+    // Restore saved basket from localStorage
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      Object.keys(saved).forEach(function (k) {
+        var q = parseInt(saved[k], 10);
+        if (q > 0 && productsByKey[k]) {
+          basketMap[k] = Object.assign({ qty: q }, productsByKey[k]);
+        }
+      });
+    } catch (e) {}
+    updateBadgesAndSavings();
+  });
+})();
+</script>
 </body>
 </html>
