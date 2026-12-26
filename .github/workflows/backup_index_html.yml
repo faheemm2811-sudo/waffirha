@@ -1,0 +1,43 @@
+name: Backup index.html to index-backup.html
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy index.html to index-backup.html and verify checksum
+        run: |
+          cp -f index.html index-backup.html
+          SRC_BYTES=$(wc -c < index.html)
+          DST_BYTES=$(wc -c < index-backup.html)
+          SRC_SHA=$(sha256sum index.html | awk '{print $1}')
+          DST_SHA=$(sha256sum index-backup.html | awk '{print $1}')
+          echo "INDEX_BYTES=$SRC_BYTES"
+          echo "BACKUP_BYTES=$DST_BYTES"
+          echo "INDEX_SHA256=$SRC_SHA"
+          echo "BACKUP_SHA256=$DST_SHA"
+          if [ "$SRC_SHA" != "$DST_SHA" ]; then
+            echo "ERROR: Checksum mismatch!"
+            exit 1
+          fi
+          echo "BACKUP_VERIFIED_IDENTICAL=YES"
+
+      - name: Commit index-backup.html (index.html untouched)
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index-backup.html
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "chore: save identical backup index-backup.html before v2 migration"
+            git push
+          fi
