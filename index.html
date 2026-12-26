@@ -3439,8 +3439,12 @@ main.content {
 
     if (t.closest('#wf-top-order-btn')) {
       e.preventDefault();
-      var navDr = document.getElementById('nav-driver-btn');
-      if (navDr) navDr.click();
+      var catLink = document.getElementById('open-catalog-btn');
+      if (catLink) { catLink.click(); return; }
+      var tiles = document.querySelectorAll('main.content a, main.content button');
+      for (var i = 0; i < tiles.length; i++) {
+        if ((tiles[i].textContent || '').indexOf('كل الأقسام') !== -1) { tiles[i].click(); return; }
+      }
       return;
     }
     if (t.closest('#wf-top-budget-btn')) {
