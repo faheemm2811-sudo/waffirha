@@ -1,0 +1,138 @@
+name: Fix Text Clarity & Screen Fit (No Horizontal Clip)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-clarity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Tighten mobile viewport fit, prevent horizontal clip & boost text contrast
+        run: |
+          cat << 'CSSEOF' > /tmp/wf_v2_clarity.css
+          <style id="wf-v2-clarity-css">
+          html, body {
+            max-width: 100vw !important;
+            overflow-x: hidden !important;
+          }
+          #catalog-view, #catalog-view *,
+          #basket-view, #basket-view *,
+          #driver-view, #driver-view * {
+            box-sizing: border-box !important;
+          }
+          #catalog-view.active,
+          #basket-view.active,
+          #driver-view.active {
+            width: 100vw !important;
+            max-width: 480px !important;
+            overflow-x: hidden !important;
+          }
+          .cv-grid {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+            gap: 8px !important;
+            padding: 0 10px !important;
+            width: 100% !important;
+          }
+          .cv-card {
+            min-width: 0 !important;
+            padding: 9px !important;
+          }
+          .cv-name {
+            color: #11061f !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            line-height: 1.4 !important;
+          }
+          .cv-store {
+            color: #334155 !important;
+            font-size: 11.5px !important;
+            font-weight: 600 !important;
+          }
+          .cv-old {
+            color: #64748b !important;
+            font-size: 11.5px !important;
+            font-weight: 600 !important;
+          }
+          .cv-price {
+            color: #2e0854 !important;
+            font-size: 15px !important;
+            font-weight: 900 !important;
+          }
+          .cv-count {
+            color: #334155 !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+          }
+          .cv-badge {
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            color: #065f46 !important;
+          }
+          </style>
+          CSSEOF
+
+          python3 - << 'EOF'
+          import re, subprocess, tempfile
+
+          with open("/tmp/wf_v2_clarity.css", "r", encoding="utf-8") as f:
+              css = f.read()
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          html = re.sub(r'<style id="wf-v2-clarity-css">.*?</style>\s*', '', html, flags=re.S)
+          html = html.replace('</head>', css + '\n</head>', 1)
+
+          # Ensure clean mobile viewport meta tag
+          if re.search(r'<meta[^>]+name=["\']viewport["\']', html, re.I):
+              html = re.sub(
+                  r'<meta[^>]+name=["\']viewport["\'][^>]*>',
+                  '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">',
+                  html,
+                  count=1,
+                  flags=re.I
+              )
+              print("VIEWPORT_UPDATED=YES")
+
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          new_sw, n = re.subn(r'waffirha-v\d+', 'waffirha-v162', sw, count=1)
+          if n == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(new_sw)
+              print("SW_BUMPED=waffirha-v162")
+          print("CLARITY_FIT_FIX_OK")
+          EOF
+
+      - name: Commit clarity & fit CSS fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "ui(v2): boost card text contrast & prevent horizontal clipping on Android"
+            git push
+          fi
