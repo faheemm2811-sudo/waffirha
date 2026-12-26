@@ -2330,11 +2330,11 @@ main.content {
       return true;
     });
     if (sortBy === 'save') {
-      list.sort(function (a, b) { return b.saveDiff - a.saveDiff; });
+      list.sort(function (a, b) { var ai = a.img ? 1 : 0, bi = b.img ? 1 : 0; if (bi !== ai) return bi - ai; return b.saveDiff - a.saveDiff; });
     } else if (sortBy === 'low') {
-      list.sort(function (a, b) { return a.min - b.min; });
+      list.sort(function (a, b) { var ai = a.img ? 1 : 0, bi = b.img ? 1 : 0; if (bi !== ai) return bi - ai; return a.min - b.min; });
     } else {
-      list.sort(function (a, b) { return b.storeCount - a.storeCount || a.min - b.min; });
+      list.sort(function (a, b) { var ai = a.img ? 1 : 0, bi = b.img ? 1 : 0; if (bi !== ai) return bi - ai; return b.storeCount - a.storeCount || a.min - b.min; });
     }
     return list;
   }
