@@ -5,7 +5,7 @@
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#4C1D95" />
+  <meta name="theme-color" content="#2e0854" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="وَفّرها" />
@@ -33,6 +33,103 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- === WF_FLAGSHIP_FONT_END === -->
+<style id="wf-v2-theme">
+/* Waffirha v2 Identity: Deep Purple (#2e0854 / #5b21b6) + Smart Emerald (#10b981 / #059669) */
+:root {
+  --wf2-purple-deep: #2e0854;
+  --wf2-purple: #5b21b6;
+  --wf2-purple-soft: #ede9fe;
+  --wf2-emerald: #10b981;
+  --wf2-emerald-dark: #059669;
+  --wf2-emerald-soft: #d1fae5;
+  --wf2-bg: #f6f4fa;
+  --wf2-ink: #1e1033;
+
+}
+
+html, body {
+  background-color: var(--wf2-bg) !important;
+  color: var(--wf2-ink);
+}
+
+/* Top header / app bar */
+header, .topbar, .app-header, .site-header, .hero, .hero-card {
+  background: linear-gradient(135deg, #2e0854 0%, #4c1d95 55%, #5b21b6 100%) !important;
+  color: #ffffff !important;
+  border-bottom-color: rgba(255,255,255,0.12) !important;
+}
+header a, .topbar a, .app-header a, .hero a {
+  color: #ffffff;
+}
+header .brand-sub, .app-header .sub, .hero .subtitle, .hero p {
+  color: rgba(255,255,255,0.86) !important;
+}
+
+/* Cards & soft purple-tinted shadows */
+.card, .panel, .sheet, .product-card, .deal-card, .store-card, .summary-card, .home-card {
+  border-color: #e9e3f5 !important;
+  box-shadow: 0 4px 16px rgba(46, 8, 84, 0.06) !important;
+  border-radius: 16px;
+}
+
+/* Primary CTA buttons -> Deep Purple gradient */
+.btn-primary, button.primary, .cta-btn, .calc-btn, #calc-btn, [type="submit"].btn {
+  background: linear-gradient(135deg, #2e0854 0%, #5b21b6 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 18px rgba(91, 33, 182, 0.25) !important;
+}
+
+/* Savings / Emerald accents */
+.btn-success, .save-badge, .savings-badge, .badge-save, .best-badge, .cheapest-badge, .discount-badge {
+  background-color: #059669 !important;
+  color: #ffffff !important;
+}
+.savings-card, .best-store-card, .winner-card {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+  border-color: #10b981 !important;
+  color: #064e3b !important;
+}
+
+/* Chips & filter tabs */
+.chip.active, .tab.active, .cat-chip.active, .filter-btn.active, button[aria-pressed="true"].chip {
+  background: linear-gradient(135deg, #2e0854 0%, #5b21b6 100%) !important;
+  color: #ffffff !important;
+  border-color: #5b21b6 !important;
+}
+
+/* Bottom navigation bar */
+nav.bottom-nav, .bottom-nav, .tabbar {
+  background: rgba(255,255,255,0.96) !important;
+  border-top: 1px solid #e9e3f5 !important;
+  box-shadow: 0 -4px 20px rgba(46, 8, 84, 0.08) !important;
+}
+.bottom-nav .active, .tabbar .active, nav.bottom-nav a.active, nav.bottom-nav button.active {
+  color: #5b21b6 !important;
+}
+.bottom-nav .badge, .tabbar .badge, .cart-badge {
+  background-color: #059669 !important;
+  color: #ffffff !important;
+}
+
+/* Search inputs & focus rings */
+input[type="search"]:focus, input[type="text"]:focus, textarea:focus, select:focus {
+  border-color: #5b21b6 !important;
+  box-shadow: 0 0 0 3px rgba(91, 33, 182, 0.14) !important;
+  outline: none !important;
+}
+
+/* Preserve dark mode legibility if toggled */
+body.dark, body[data-theme="dark"], html.dark body {
+  background-color: #120820 !important;
+  color: #f3efff !important;
+}
+body.dark .card, body[data-theme="dark"] .card {
+  background-color: #1f1035 !important;
+  border-color: #352059 !important;
+  color: #f3efff !important;
+}
+</style>
 </head>
 <body class="text-slate-100 antialiased min-h-screen flex flex-col bg-gradient-to-b from-[#090512] via-[#120924] to-[#080410] pb-32 sm:pb-0">
 
