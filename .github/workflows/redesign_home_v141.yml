@@ -1,0 +1,399 @@
+name: Unified Global Home Redesign (v141)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  redesign-home-v141:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Apply unified emerald design system & compact above-the-fold layout (v141)
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          changed = []
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          orig = html
+
+          # 1) Fix truncated electronics subtitle cleanly if present
+          old_el_sub_patterns = [
+              r'لولو\s*[×x]\s*إكسترا\s*[×x]\s*بن هندي\s*[×x]\s*شرف دي جي\s*[-–—]\s*وفّر حتى[^<"\']*',
+              r'لولو\s*[×x]\s*إكسترا\s*[×x]\s*بن هندي\s*[×x]\s*شرف دي جي[^<"\']*',
+          ]
+          for pat in old_el_sub_patterns:
+              m = re.search(pat, html)
+              if m:
+                  html = html[:m.start()] + "84 جهازاً • 5 متاجر في البحرين" + html[m.end():]
+                  print("FIXED_ELECTRONICS_SUBTITLE:", m.group(0)[:60])
+                  break
+
+          # 2) Build clean, cohesive global-app stylesheet (Emerald #059669 + White/Slate + Subtle Coral only for deals)
+          #    Remove any previous #wf-home-v141 tag first for idempotency
+          html = re.sub(r'\s*<style id="wf-home-v141">.*?</style>\s*', '\n', html, flags=re.S)
+
+          v141_css = """
+          <style id="wf-home-v141">
+          :root {
+            --wf-brand: #059669;
+            --wf-brand-dark: #047857;
+            --wf-brand-soft: #ecfdf5;
+            --wf-brand-border: #a7f3d0;
+            --wf-ink: #0f172a;
+            --wf-muted: #64748b;
+            --wf-surface: #ffffff;
+            --wf-bg: #f6f8f7;
+            --wf-deal-bg: #fff1f2;
+            --wf-deal-ink: #be123c;
+          }
+
+          /* Unified calm background & clean typography */
+          body {
+            background-color: var(--wf-bg) !important;
+          }
+
+          /* Unified Emerald primary brand on Home header & order button */
+          #btn-order-now,
+          [id="btn-order-now"] {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            border: 1px solid #047857 !important;
+            box-shadow: 0 8px 20px -8px rgba(5, 150, 105, 0.45) !important;
+            border-radius: 16px !important;
+            padding: 12px 14px !important;
+          }
+          #btn-order-now * {
+            color: #ffffff !important;
+          }
+          #btn-order-now #btn-order-now-sub {
+            color: #d1fae5 !important;
+          }
+
+          /* Neutralize loud purple classes inside Home hero/links to Emerald */
+          header .text-purple-600,
+          header .text-purple-700,
+          header .text-violet-600,
+          header .text-violet-700,
+          #view-home .text-purple-600,
+          #view-home .text-purple-700,
+          #view-home .text-violet-600,
+          #view-home .text-violet-700,
+          main .text-purple-700,
+          main .text-violet-700 {
+            color: #059669 !important;
+          }
+          #view-home .text-purple-500,
+          #view-home .text-purple-400,
+          #view-home .text-violet-500,
+          #view-home .text-violet-400 {
+            color: #10b981 !important;
+          }
+          #view-home .bg-purple-50,
+          #view-home .bg-purple-100,
+          #view-home .bg-violet-50,
+          #view-home .bg-violet-100 {
+            background-color: #ecfdf5 !important;
+          }
+          #view-home .border-purple-200,
+          #view-home .border-purple-300,
+          #view-home .border-violet-200,
+          #view-home .border-violet-300 {
+            border-color: #a7f3d0 !important;
+          }
+
+          /* Calm the loud bright-orange weekly flyer banner to sleek white/emerald-accent card */
+          a[href*="bulletin"],
+          button[onclick*="Bulletin"],
+          button[onclick*="bulletin"],
+          [id*="bulletin-banner"],
+          [id*="btn-bulletin"],
+          .from-orange-500,
+          .bg-orange-500,
+          .bg-gradient-to-r.from-orange-500,
+          .bg-gradient-to-l.from-orange-500 {
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%) !important;
+            border: 1.5px solid #a7f3d0 !important;
+            box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.16) !important;
+            border-radius: 16px !important;
+            padding: 11px 14px !important;
+          }
+          .from-orange-500 *,
+          .bg-orange-500 * {
+            color: #0f172a !important;
+          }
+          .from-orange-500 button,
+          .bg-orange-500 button,
+          .from-orange-500 .bg-white,
+          .bg-orange-500 .bg-white {
+            background: #059669 !important;
+            color: #ffffff !important;
+            border-radius: 999px !important;
+          }
+
+          /* Compact electronics entry card to match the same rhythm */
+          a[href*="electronics.html"] {
+            border-radius: 16px !important;
+            border: 1px solid #e2e8f0 !important;
+            background: #ffffff !important;
+            box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.12) !important;
+            padding: 11px 14px !important;
+          }
+
+          /* Compact vertical spacing so Deals shelf appears higher above the fold */
+          #view-home.space-y-4 > :not([hidden]) ~ :not([hidden]),
+          #view-home.space-y-5 > :not([hidden]) ~ :not([hidden]),
+          #view-home.space-y-3 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 10px !important;
+          }
+
+          /* Clean unified deal badges */
+          #view-home .bg-amber-50,
+          #view-home .bg-yellow-50,
+          #view-home .bg-amber-100,
+          #view-home .bg-yellow-100 {
+            background-color: #ecfdf5 !important;
+            border-color: #a7f3d0 !important;
+          }
+          #view-home .text-amber-700,
+          #view-home .text-amber-800,
+          #view-home .text-yellow-700,
+          #view-home .text-yellow-800 {
+            color: #065f46 !important;
+          }
+
+          /* Sleek search input focus ring */
+          #view-home input[type="search"],
+          #view-home input[type="text"],
+          #home-search-input,
+          #search-input {
+            border-color: #cbd5e1 !important;
+            border-radius: 14px !important;
+          }
+          #view-home input[type="search"]:focus,
+          #view-home input[type="text"]:focus,
+          #home-search-input:focus,
+          #search-input:focus {
+            border-color: #059669 !important;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14) !important;
+            outline: none !important;
+          }
+
+          /* Compact 3-up action row when wrapper is tagged by JS */
+          .wf-v141-action-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            align-items: stretch !important;
+          }
+          .wf-v141-action-grid > * {
+            margin: 0 !important;
+            padding: 10px 8px !important;
+            min-height: 76px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            text-align: center !important;
+            gap: 4px !important;
+            border-radius: 16px !important;
+          }
+          .wf-v141-action-grid > * .text-base,
+          .wf-v141-action-grid > * .text-sm,
+          .wf-v141-action-grid > * h3,
+          .wf-v141-action-grid > * [id$="-title"] {
+            font-size: 12.5px !important;
+            line-height: 1.25 !important;
+            font-weight: 800 !important;
+          }
+          .wf-v141-action-grid > * [id$="-sub"],
+          .wf-v141-action-grid > * p,
+          .wf-v141-action-grid > * .text-\[11px\] {
+            display: -webkit-box !important;
+            -webkit-line-clamp: 1 !important;
+            -webkit-box-orient: vertical !important;
+            overflow: hidden !important;
+            font-size: 10px !important;
+            line-height: 1.2 !important;
+            opacity: 0.9 !important;
+          }
+          .wf-v141-action-grid > * [id$="-arrow"],
+          .wf-v141-action-grid > * .shrink-0 {
+            display: none !important;
+          }
+          /* Clean compact icon badge inside 3-up tiles */
+          .wf-v141-action-grid #btn-order-now {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            border: 1px solid #047857 !important;
+          }
+          .wf-v141-action-grid #btn-order-now #btn-order-now-title {
+            color: #ffffff !important;
+          }
+          .wf-v141-action-grid #btn-order-now #btn-order-now-sub {
+            color: #d1fae5 !important;
+          }
+
+          /* Deal cards: balanced compact height & crisp spacing */
+          #view-home [class*="overflow-x-auto"] > div,
+          #view-home [class*="overflow-x-auto"] > article,
+          #view-home [class*="overflow-x-auto"] > button {
+            border-radius: 16px !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 3px 10px -6px rgba(15, 23, 42, 0.12) !important;
+          }
+
+          /* Make sure Hot Deals header & brand wordmark use emerald */
+          [id*="brand"],
+          .wf-brand-wordmark {
+            color: #059669 !important;
+          }
+          </style>
+          """.strip()
+
+          if "</head>" in html:
+              html = html.replace("</head>", v141_css + "\n</head>", 1)
+              print("INJECTED_WF_HOME_V141_CSS")
+
+          # 3) Add tiny safe DOM script to:
+          #    - Recolor the top brand wordmark 'وَفّرها' in header to Emerald
+          #    - Group the 3 stacked banners (مجلة عروض الأسبوع + اطلب الآن + قارن الإلكترونيات)
+          #      into a clean 3-column grid ONLY if they share the same parent container (zero broken handlers!)
+          html = re.sub(r'\s*<script id="wf-home-v141-layout">.*?</script>\s*', '\n', html, flags=re.S)
+
+          v141_js = """
+          <script id="wf-home-v141-layout">
+          (function () {
+            function applyHomeV141() {
+              try {
+                // 1) Brand wordmark -> Emerald
+                var header = document.querySelector('header');
+                if (header) {
+                  var nodes = header.querySelectorAll('span, h1, div, a');
+                  for (var i = 0; i < nodes.length; i++) {
+                    var txt = (nodes[i].textContent || '').trim();
+                    if (nodes[i].children.length === 0 && (txt === 'وَفّرها' || txt === 'وفرها' || txt === 'Waffirha')) {
+                      nodes[i].classList.add('wf-brand-wordmark');
+                    }
+                  }
+                }
+
+                // 2) Safely group the 3 main banners into a compact 3-column row if they share a parent
+                var orderBtn = document.getElementById('btn-order-now');
+                var elLink = document.querySelector('a[href*="electronics.html"]');
+                var bulBtn = document.querySelector('#btn-bulletin, [onclick*="renderBulletin"], [onclick*="bulletin"], [onclick*="Bulletin"], a[href*="bulletin"]');
+                if (!bulBtn) {
+                  var allBtns = document.querySelectorAll('button, a');
+                  for (var k = 0; k < allBtns.length; k++) {
+                    if ((allBtns[k].textContent || '').indexOf('مجلة عروض الأسبوع') !== -1) {
+                      bulBtn = allBtns[k];
+                      break;
+                    }
+                  }
+                }
+
+                if (orderBtn && elLink && bulBtn) {
+                  // Find direct child wrappers sharing the exact same parent
+                  function climbToCommon(a, b, c) {
+                    var pA = a;
+                    for (var d1 = 0; d1 < 4 && pA && pA.parentElement; d1++) {
+                      var par = pA.parentElement;
+                      var wB = b;
+                      while (wB && wB.parentElement && wB.parentElement !== par) wB = wB.parentElement;
+                      var wC = c;
+                      while (wC && wC.parentElement && wC.parentElement !== par) wC = wC.parentElement;
+                      if (wB && wC && wB.parentElement === par && wC.parentElement === par && pA !== wB && pA !== wC && wB !== wC) {
+                        return { parent: par, nodes: [pA, wB, wC] };
+                      }
+                      pA = par;
+                    }
+                    return null;
+                  }
+
+                  if (!document.getElementById('wf-v141-3up')) {
+                    var match = climbToCommon(orderBtn, bulBtn, elLink);
+                    if (match && match.parent) {
+                      var grid = document.createElement('div');
+                      grid.id = 'wf-v141-3up';
+                      grid.className = 'wf-v141-action-grid';
+                      // Insert grid at the position of the earliest element
+                      var firstIdx = 9999;
+                      var children = Array.prototype.slice.call(match.parent.children);
+                      match.nodes.forEach(function (n) {
+                        var idx = children.indexOf(n);
+                        if (idx >= 0 && idx < firstIdx) firstIdx = idx;
+                      });
+                      var refNode = children[firstIdx] || null;
+                      match.parent.insertBefore(grid, refNode);
+                      // Keep clean visual order: اطلب الآن | مجلة العروض | الإلكترونيات
+                      grid.appendChild(match.nodes[0]);
+                      grid.appendChild(match.nodes[1]);
+                      grid.appendChild(match.nodes[2]);
+                      // Shorten only the subtitle text of the 3 tiles so they look crisp on mobile
+                      var elSub = elLink.querySelector('p, .text-xs, .text-\\[11px\\], span:last-child');
+                      if (elSub && (elSub.textContent || '').length > 18 && elSub.textContent.indexOf('قارن') === -1) {
+                        elSub.textContent = '84 جهاز • 5 متاجر';
+                      }
+                    }
+                  }
+                }
+              } catch (e) {}
+            }
+
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', applyHomeV141);
+            } else {
+              applyHomeV141();
+            }
+            setTimeout(applyHomeV141, 350);
+          })();
+          </script>
+          """.strip()
+
+          if "</body>" in html:
+              html = html.replace("</body>", v141_js + "\n</body>", 1)
+              print("INJECTED_WF_HOME_V141_JS")
+
+          # Sanity counts for the Actions log
+          print("CHECK_BTN_ORDER_NOW:", html.count('id="btn-order-now"'))
+          print("CHECK_BULLETIN_TEXT:", html.count("مجلة عروض الأسبوع"))
+          print("CHECK_ELECTRONICS_LINK:", html.count("electronics.html"))
+          print("CHECK_VIEW_HOME:", html.count('id="view-home"'))
+
+          if html != orig:
+              with open("index.html", "w", encoding="utf-8") as f:
+                  f.write(html)
+              changed.append("index.html")
+
+          if changed and os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  old_v = m.group(0)
+                  new_v = f"waffirha-v{int(m.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  changed.append("sw.js")
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"V141_SUMMARY changed={changed}")
+          EOF
+
+      - name: Commit v141 unified home redesign
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "style(home): unified emerald design system & compact 3-up action row above the fold (v141)"
+            git push
+          fi
