@@ -1014,8 +1014,121 @@
 }
 </style>
 
+<style id="wf-v2-driver-css">
+#driver-view {
+  display: none;
+  min-height: 100vh;
+  background: #f6f4fa;
+  padding: 0 0 96px;
+  font-family: inherit;
+}
+#driver-view.active { display: block; }
+.dv-header {
+  background: linear-gradient(135deg, #2e0854 0%, #4c1d95 55%, #5b21b6 100%);
+  color: #ffffff;
+  padding: 16px 16px 20px;
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 6px 20px rgba(46, 8, 84, 0.18);
+}
+.dv-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dv-title { font-size: 20px; font-weight: 800; margin: 0; }
+.dv-sub { font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 3px; }
+.dv-back {
+  background: rgba(255,255,255,0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dv-body { padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
+.dv-card {
+  background: #ffffff;
+  border: 1px solid #e9e3f5;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 3px 12px rgba(46, 8, 84, 0.05);
+}
+.dv-card h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #2e0854;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dv-summary-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #334155;
+  padding: 5px 0;
+  border-bottom: 1px dashed #ece7f6;
+}
+.dv-summary-line:last-child { border-bottom: none; }
+.dv-total-box {
+  margin-top: 8px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 1px solid #10b981;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #064e3b;
+  font-weight: 800;
+  font-size: 14px;
+}
+.dv-field { margin-bottom: 10px; }
+.dv-field:last-child { margin-bottom: 0; }
+.dv-label { display: block; font-size: 12.5px; font-weight: 700; color: #2e0854; margin-bottom: 5px; }
+.dv-input, .dv-select, .dv-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ddd3f2;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #1e1033;
+  background: #faf9fd;
+  outline: none;
+  font-family: inherit;
+}
+.dv-input:focus, .dv-select:focus, .dv-textarea:focus {
+  border-color: #5b21b6;
+  box-shadow: 0 0 0 3px rgba(91, 33, 182, 0.14);
+  background: #ffffff;
+}
+.dv-note { font-size: 11.5px; color: #64748b; text-align: center; line-height: 1.5; padding: 2px 6px; }
+.dv-btn {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dv-btn-wa {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+}
+.dv-btn-purple { background: linear-gradient(135deg, #2e0854 0%, #5b21b6 100%); color: #ffffff; }
+.dv-btn-ghost { background: #ede9fe; color: #4c1d95; }
+.dv-empty { text-align: center; color: #64748b; font-size: 13px; padding: 12px 0; }
+</style>
+
 </head>
 <body>
+<div class="app">
   <header class="hero">
       <div class="hero-glow"></div>
       <svg class="hero-skyline" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1032,7 +1145,7 @@
       </svg>
 
       <div class="topbar">
-        <a href="./full.html" class="icon-btn" aria-label="النسخة الحالية">
+        <a href="#driver" class="icon-btn" aria-label="النسخة الحالية">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
         </a>
         <div class="brand">
@@ -1116,12 +1229,12 @@
             <span id="deals-count-sub">بدون أخطاء كرتون</span>
           </div>
         </a>
-        <a class="tile" href="./full.html">
+        <a class="tile" href="#driver">
           <div class="tile-ico indigo">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           </div>
           <div class="tile-txt">
-            <b>النسخة الكاملة</b>
+            <b>الطلب والمندوب</b>
             <span>المجلة والمتاجر</span>
           </div>
         </a>
@@ -1152,7 +1265,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="#10b981"><path d="M12 2c.5 4.5 5 6 5 11a5 5 0 1 1-10 0c0-2.5 1.5-4.5 2.5-5.5.5 2 2 2.5 2.5 1.5C12.5 7.5 11.5 5 12 2z"/></svg>
           عروض موثّقة بالصور
         </h2>
-        <a href="./full.html">عرض الكل ←</a>
+        <a href="#catalog">عرض الكل ←</a>
       </div>
       <div id="deals-row" class="deals-row">
         <div style="font-size:12px;color:#64748b;padding:10px;">جاري تحميل الصور والعروض الموثّقة...</div>
@@ -1188,7 +1301,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
         <span>السلة</span>
       </button>
-      <a class="nav-item" href="./full.html">
+      <a id="nav-driver-btn" class="nav-item" href="#driver">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span>المندوب</span>
       </a>
@@ -1659,7 +1772,7 @@
 
     out +=
       '<div class="bv-actions">' +
-        '<a href="./full.html" class="bv-btn primary">متابعة لتنفيذ الطلب / المندوب (اختياري) ←</a>' +
+        '<a href="#driver" class="bv-btn primary">متابعة لتنفيذ الطلب / المندوب (اختياري) ←</a>' +
         '<button type="button" class="bv-btn emerald" id="bv-copy-btn">نسخ القائمة</button>' +
         '<button type="button" class="bv-btn ghost" id="bv-clear-btn">تفريغ السلة</button>' +
       '</div>';
@@ -2198,6 +2311,336 @@
     if (t.closest('#nav-basket-btn') || t.closest('#calc-btn') || (t.closest('.bottom-nav a.nav-item') && t.closest('.bottom-nav a.nav-item').getAttribute('href') === '#')) {
       var cv = document.getElementById('catalog-view');
       if (cv) cv.classList.remove('active');
+    }
+  }, true);
+})();
+
+</script>
+<section id="driver-view" aria-label="تنفيذ الطلب والمندوب">
+  <div class="dv-header">
+    <div class="dv-top">
+      <div>
+        <h2 class="dv-title">تنفيذ الطلب والمندوب</h2>
+        <div class="dv-sub" id="dv-sub">خدمة اختيارية — أرسل قائمتك بسهولة</div>
+      </div>
+      <button type="button" class="dv-back" id="dv-back-home">← الرئيسية</button>
+    </div>
+  </div>
+
+  <div class="dv-body">
+    <div class="dv-card">
+      <h3>
+        <span>ملخص سلّتك</span>
+        <span id="dv-item-count" style="font-size:12px;color:#059669;">0 منتجات</span>
+      </h3>
+      <div id="dv-summary-list"><div class="dv-empty">جاري تحميل السلّة...</div></div>
+      <div class="dv-total-box" id="dv-total-box" style="display:none;">
+        <span id="dv-best-store">أرخص متجر</span>
+        <span id="dv-best-total">0.000 د.ب</span>
+      </div>
+    </div>
+
+    <div class="dv-card">
+      <h3><span>بيانات التوصيل (اختياري)</span></h3>
+      <div class="dv-field">
+        <label class="dv-label" for="dv-name">الاسم</label>
+        <input type="text" id="dv-name" class="dv-input" placeholder="مثال: أحمد محمد" />
+      </div>
+      <div class="dv-field">
+        <label class="dv-label" for="dv-phone">رقم الجوال / واتساب</label>
+        <input type="tel" id="dv-phone" class="dv-input" placeholder="مثال: 3xxxxxxx" />
+      </div>
+      <div class="dv-field">
+        <label class="dv-label" for="dv-area">المنطقة في البحرين</label>
+        <select id="dv-area" class="dv-select">
+          <option value="">اختر المنطقة</option>
+          <option>المنامة</option>
+          <option>المحرق</option>
+          <option>الرفاع الشرقي</option>
+          <option>الرفاع الغربي</option>
+          <option>مدينة عيسى</option>
+          <option>مدينة حمد</option>
+          <option>سترة</option>
+          <option>سار</option>
+          <option>البديع</option>
+          <option>جدعلي / توبلي</option>
+          <option>الجفير / العدلية</option>
+          <option>الحد</option>
+          <option>الزلاق / عسكر</option>
+          <option>منطقة أخرى</option>
+        </select>
+      </div>
+      <div class="dv-field">
+        <label class="dv-label" for="dv-notes">ملاحظات إضافية</label>
+        <textarea id="dv-notes" class="dv-textarea" rows="2" placeholder="وقت التوصيل المفضل أو أي بديل مقبول..."></textarea>
+      </div>
+    </div>
+
+    <button type="button" class="dv-btn dv-btn-wa" id="dv-wa-btn">إرسال الطلب عبر واتساب</button>
+    <button type="button" class="dv-btn dv-btn-purple" id="dv-copy-btn">نسخ تفاصيل الطلب</button>
+    <button type="button" class="dv-btn dv-btn-ghost" id="dv-back-basket">← العودة للسلة الذكية</button>
+
+    <div class="dv-note">وَفّرها أداة مجانية مستقلة لمقارنة الأسعار في البحرين — الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث.</div>
+  </div>
+</section>
+
+<script id="wf-v2-driver-js">
+(function () {
+  var STORAGE_KEY = 'wf_v2_smart_basket';
+  var currentLines = [];
+  var bestStoreName = '';
+  var bestStoreTotal = 0;
+
+  function parseCSV(text) {
+    var rows = [], row = [], cur = '', inQ = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQ) {
+        if (ch === '"' && text[i+1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i+1] === '\n') i++;
+          row.push(cur); cur = '';
+          if (row.length > 1) rows.push(row);
+          row = [];
+        } else cur += ch;
+      }
+    }
+    if (cur || row.length) { row.push(cur); if (row.length > 1) rows.push(row); }
+    return rows;
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function loadBasketSummary() {
+    var listEl = document.getElementById('dv-summary-list');
+    var cntEl = document.getElementById('dv-item-count');
+    var totBox = document.getElementById('dv-total-box');
+    var stEl = document.getElementById('dv-best-store');
+    var totEl = document.getElementById('dv-best-total');
+    if (!listEl) return;
+
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+    var keys = Object.keys(saved).filter(function (k) { return parseInt(saved[k], 10) > 0; });
+    if (!keys.length) {
+      currentLines = [];
+      bestStoreName = '';
+      bestStoreTotal = 0;
+      if (cntEl) cntEl.textContent = '0 منتجات';
+      if (totBox) totBox.style.display = 'none';
+      listEl.innerHTML = '<div class="dv-empty">سلّتك فاضية حالياً. تقدر تكتب طلبك في الملاحظات أو تضيف منتجات من الرئيسية.</div>';
+      return;
+    }
+
+    fetch('./prices.csv?t=' + Date.now())
+      .then(function (r) { return r.text(); })
+      .then(function (csv) {
+        var rows = parseCSV(csv || '');
+        var byKey = {};
+        var stores = [];
+        if (rows.length >= 2) {
+          var hdr = rows[0].map(function (h) { return h.trim(); });
+          var idIdx = hdr.indexOf('id');
+          var nameIdx = hdr.indexOf('name_ar');
+          if (nameIdx < 0) nameIdx = 0;
+          var ignoreRe = /^(id|sku|code|cat|category|unit|size|brand|image|img|url|updated|date|name_ar|name_en|ملاحظ|صورة|تصنيف|وحدة|رمز|باركود|name|product|اسم|المنتج)/i;
+          var storeCols = [];
+          for (var c = 0; c < hdr.length; c++) {
+            if (c === nameIdx || c === idIdx) continue;
+            if (!ignoreRe.test(hdr[c]) && hdr[c].length > 1) storeCols.push({ idx: c, name: hdr[c] });
+          }
+          stores = storeCols.map(function (s) { return s.name; });
+          for (var r = 1; r < rows.length; r++) {
+            var cols = rows[r];
+            var pid = idIdx >= 0 ? (cols[idIdx] || '').trim() : '';
+            var nm = (cols[nameIdx] || '').trim();
+            if (!nm) continue;
+            var prices = {}, min = Infinity, minStore = '';
+            storeCols.forEach(function (sc) {
+              var v = parseFloat(String(cols[sc.idx] || '').replace(/[^0-9.]/g, ''));
+              if (!isNaN(v) && v > 0 && v < 200) {
+                prices[sc.name] = v;
+                if (v < min) { min = v; minStore = sc.name; }
+              }
+            });
+            if (min < Infinity) {
+              var p = { id: pid || nm, name: nm, prices: prices, min: min, minStore: minStore };
+              byKey[nm] = p;
+              if (pid) byKey[pid] = p;
+            }
+          }
+        }
+
+        var matched = [];
+        var totalPieces = 0;
+        keys.forEach(function (k) {
+          var q = parseInt(saved[k], 10) || 0;
+          if (q > 0 && byKey[k]) {
+            matched.push({ p: byKey[k], qty: q });
+            totalPieces += q;
+          }
+        });
+
+        currentLines = matched;
+        if (cntEl) cntEl.textContent = totalPieces + ' قطعة • ' + matched.length + ' أصناف';
+        if (!matched.length) {
+          if (totBox) totBox.style.display = 'none';
+          listEl.innerHTML = '<div class="dv-empty">ما لقينا تفاصيل المنتجات المحفوظة. جرّب أضفها من جديد.</div>';
+          return;
+        }
+
+        var totals = [];
+        stores.forEach(function (st) {
+          var sum = 0, cov = 0;
+          matched.forEach(function (m) {
+            var v = m.p.prices[st];
+            if (v > 0) { sum += v * m.qty; cov++; }
+          });
+          if (cov > 0) totals.push({ store: st, sum: sum, cov: cov });
+        });
+        totals.sort(function (a, b) { return b.cov - a.cov || a.sum - b.sum; });
+
+        listEl.innerHTML = matched.map(function (m) {
+          return '<div class="dv-summary-line"><span>' + esc(m.p.name) + ' (×' + m.qty + ')</span><strong>' + (m.p.min * m.qty).toFixed(3) + ' د.ب</strong></div>';
+        }).join('');
+
+        if (totals.length) {
+          bestStoreName = totals[0].store;
+          bestStoreTotal = totals[0].sum;
+          if (stEl) stEl.textContent = 'أرخص متجر: ' + bestStoreName;
+          if (totEl) totEl.textContent = bestStoreTotal.toFixed(3) + ' د.ب';
+          if (totBox) totBox.style.display = 'flex';
+        }
+      })
+      .catch(function () {
+        listEl.innerHTML = '<div class="dv-empty">تعذّر تحميل الأسعار حالياً.</div>';
+      });
+  }
+
+  function buildOrderText() {
+    var nm = (document.getElementById('dv-name') || {}).value || '';
+    var ph = (document.getElementById('dv-phone') || {}).value || '';
+    var ar = (document.getElementById('dv-area') || {}).value || '';
+    var nt = (document.getElementById('dv-notes') || {}).value || '';
+    var lines = ['طلب جديد من تطبيق وَفّرها (البحرين):'];
+    if (currentLines.length) {
+      lines.push('');
+      currentLines.forEach(function (m) {
+        lines.push('- ' + m.p.name + ' (×' + m.qty + ')');
+      });
+      if (bestStoreName) {
+        lines.push('', 'أرخص سوبرماركت: ' + bestStoreName + ' (' + bestStoreTotal.toFixed(3) + ' د.ب تقريباً)');
+      }
+    }
+    if (nm || ph || ar || nt) lines.push('');
+    if (nm) lines.push('الاسم: ' + nm);
+    if (ph) lines.push('الجوال: ' + ph);
+    if (ar) lines.push('المنطقة: ' + ar);
+    if (nt) lines.push('ملاحظات: ' + nt);
+    return lines.join('\n');
+  }
+
+  function showDriver() {
+    var hero = document.querySelector('header.hero');
+    var main = document.querySelector('main.content');
+    var bv = document.getElementById('basket-view');
+    var cv = document.getElementById('catalog-view');
+    var dv = document.getElementById('driver-view');
+    if (hero) hero.style.display = 'none';
+    if (main) main.style.display = 'none';
+    if (bv) bv.classList.remove('active');
+    if (cv) cv.classList.remove('active');
+    if (dv) dv.classList.add('active');
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(function (n) { n.classList.remove('active'); });
+    var navDr = document.getElementById('nav-driver-btn');
+    if (navDr) navDr.classList.add('active');
+    loadBasketSummary();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showHome() {
+    var hero = document.querySelector('header.hero');
+    var main = document.querySelector('main.content');
+    var bv = document.getElementById('basket-view');
+    var cv = document.getElementById('catalog-view');
+    var dv = document.getElementById('driver-view');
+    if (bv) bv.classList.remove('active');
+    if (cv) cv.classList.remove('active');
+    if (dv) dv.classList.remove('active');
+    if (hero) hero.style.display = '';
+    if (main) main.style.display = '';
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(function (n) { n.classList.remove('active'); });
+    var hNav = document.querySelector('.bottom-nav a.nav-item');
+    if (hNav) hNav.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openBasket() {
+    var dv = document.getElementById('driver-view');
+    if (dv) dv.classList.remove('active');
+    var nb = document.getElementById('nav-basket-btn');
+    if (nb) nb.click();
+    else showHome();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#dv-back-home')) { e.preventDefault(); e.stopPropagation(); showHome(); return; }
+    if (t.closest('#dv-back-basket')) { e.preventDefault(); e.stopPropagation(); openBasket(); return; }
+    if (t.closest('#dv-wa-btn')) {
+      e.preventDefault();
+      var txt = buildOrderText();
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+      return;
+    }
+    if (t.closest('#dv-copy-btn')) {
+      e.preventDefault();
+      var btn = t.closest('#dv-copy-btn');
+      var text = buildOrderText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '✓ تم نسخ تفاصيل الطلب';
+          setTimeout(function () { btn.textContent = 'نسخ تفاصيل الطلب'; }, 1500);
+        });
+      }
+      return;
+    }
+    var el = t.closest('#nav-driver-btn, a[href="#driver"], a[href="#catalog"]');
+    if (el) {
+      var href = el.getAttribute('href') || '';
+      var lbl = (el.textContent || '').trim();
+      e.preventDefault();
+      e.stopPropagation();
+      if (href === '#catalog' || lbl.indexOf('عرض الكل') !== -1 || lbl.indexOf('كل الأقسام') !== -1) {
+        var cv = document.getElementById('catalog-view');
+        var hero = document.querySelector('header.hero');
+        var main = document.querySelector('main.content');
+        var bv = document.getElementById('basket-view');
+        var dv = document.getElementById('driver-view');
+        if (cv) {
+          if (hero) hero.style.display = 'none';
+          if (main) main.style.display = 'none';
+          if (bv) bv.classList.remove('active');
+          if (dv) dv.classList.remove('active');
+          cv.classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else {
+        showDriver();
+      }
+      return;
+    }
+    if (t.closest('#nav-basket-btn') || t.closest('#calc-btn') || (t.closest('.bottom-nav a.nav-item') && t.closest('.bottom-nav a.nav-item').getAttribute('href') === '#')) {
+      var dv2 = document.getElementById('driver-view');
+      if (dv2) dv2.classList.remove('active');
     }
   }, true);
 })();
