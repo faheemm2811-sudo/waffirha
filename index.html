@@ -2482,7 +2482,7 @@ main.content {
           }
         }
       }
-      dataLoaded = true;
+      if (allItems.length > 0) dataLoaded = true;
       cb();
     });
   }
@@ -2563,7 +2563,7 @@ main.content {
     var list = getFiltered();
     if (cnt) cnt.textContent = 'عرض ' + Math.min(shown, list.length) + ' من أصل ' + list.length + ' منتج';
     if (!list.length) {
-      grid.innerHTML = '<div class="cv-empty">ما لقينا منتج مطابق للبحث. جرّب كلمة ثانية.</div>';
+      grid.innerHTML = '<div class="cv-empty">' + (!dataLoaded ? 'جاري تحميل المنتجات الحية من متاجر البحرين...' : 'ما لقينا منتج مطابق للبحث. جرّب كلمة ثانية.') + '</div>';
       if (moreWrap) moreWrap.style.display = 'none';
       return;
     }
