@@ -1,0 +1,633 @@
+name: Add All Categories Screen (كل الأقسام) to Waffirha v2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-catalog-v2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Write clean Catalog CSS/JS via literal heredoc, inject into index.html & verify with node --check
+        run: |
+          cat << 'CSSEOF' > /tmp/wf_v2_catalog.css
+          <style id="wf-v2-catalog-css">
+          #catalog-view {
+            display: none;
+            min-height: 100vh;
+            background: #f6f4fa;
+            padding: 0 0 96px;
+            font-family: inherit;
+          }
+          #catalog-view.active { display: block; }
+          .cv-header {
+            background: linear-gradient(135deg, #2e0854 0%, #4c1d95 55%, #5b21b6 100%);
+            color: #ffffff;
+            padding: 16px 16px 18px;
+            border-radius: 0 0 22px 22px;
+            box-shadow: 0 6px 20px rgba(46, 8, 84, 0.18);
+          }
+          .cv-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+          }
+          .cv-title { font-size: 20px; font-weight: 800; margin: 0; }
+          .cv-sub { font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 2px; }
+          .cv-back {
+            background: rgba(255,255,255,0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.28);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+          }
+          .cv-search-wrap {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+          }
+          .cv-search {
+            flex: 1;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 14px;
+            font-size: 14px;
+            background: #ffffff;
+            color: #1e1033;
+            outline: none;
+          }
+          .cv-sort {
+            border: none;
+            border-radius: 14px;
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #ede9fe;
+            color: #2e0854;
+            max-width: 124px;
+          }
+          .cv-chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 14px 4px;
+            scrollbar-width: none;
+          }
+          .cv-chips::-webkit-scrollbar { display: none; }
+          .cv-chip {
+            flex: 0 0 auto;
+            background: #ffffff;
+            color: #2e0854;
+            border: 1px solid #e2daf3;
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+          }
+          .cv-chip.active {
+            background: linear-gradient(135deg, #2e0854 0%, #5b21b6 100%);
+            color: #ffffff;
+            border-color: #5b21b6;
+          }
+          .cv-count {
+            font-size: 12px;
+            color: #64748b;
+            padding: 6px 16px 8px;
+            font-weight: 600;
+          }
+          .cv-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            padding: 0 12px;
+          }
+          .cv-card {
+            background: #ffffff;
+            border: 1px solid #e9e3f5;
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 3px 12px rgba(46, 8, 84, 0.05);
+            position: relative;
+          }
+          .cv-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+          }
+          .cv-img-box {
+            height: 92px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #faf9fd;
+            border-radius: 12px;
+            overflow: hidden;
+          }
+          .cv-img-box img {
+            max-width: 84%;
+            max-height: 84%;
+            object-fit: contain;
+          }
+          .cv-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #1e1033;
+            line-height: 1.35;
+            min-height: 34px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
+          .cv-store {
+            font-size: 11px;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .cv-price-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 4px;
+          }
+          .cv-price {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #2e0854;
+          }
+          .cv-old {
+            font-size: 10.5px;
+            color: #94a3b8;
+            text-decoration: line-through;
+          }
+          .cv-add {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 8px;
+            font-size: 12.5px;
+            font-weight: 800;
+            background: #059669;
+            color: #ffffff;
+            cursor: pointer;
+          }
+          .cv-add.added {
+            background: #2e0854;
+          }
+          .cv-more-wrap {
+            padding: 14px 12px 4px;
+            text-align: center;
+          }
+          .cv-more {
+            width: 100%;
+            border: 1px solid #d8ccf2;
+            background: #ffffff;
+            color: #4c1d95;
+            border-radius: 12px;
+            padding: 11px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+          }
+          .cv-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #64748b;
+            padding: 36px 16px;
+            font-size: 14px;
+          }
+          </style>
+          CSSEOF
+
+          cat << 'HTMLEOF' > /tmp/wf_v2_catalog.html
+          <section id="catalog-view" aria-label="كل الأقسام">
+            <div class="cv-header">
+              <div class="cv-top">
+                <div>
+                  <h2 class="cv-title">كل الأقسام</h2>
+                  <div class="cv-sub" id="cv-sub">تحميل المنتجات الحية...</div>
+                </div>
+                <button type="button" class="cv-back" id="cv-back-home">← الرئيسية</button>
+              </div>
+              <div class="cv-search-wrap">
+                <input type="search" id="cv-search" class="cv-search" placeholder="ابحث عن منتج (حليب، رز، دجاج...)" />
+                <select id="cv-sort" class="cv-sort" aria-label="ترتيب">
+                  <option value="save">أكبر فرق</option>
+                  <option value="low">الأرخص</option>
+                  <option value="stores">الأكثر متاجر</option>
+                </select>
+              </div>
+            </div>
+            <div class="cv-chips" id="cv-chips"></div>
+            <div class="cv-count" id="cv-count"></div>
+            <div class="cv-grid" id="cv-grid"></div>
+            <div class="cv-more-wrap" id="cv-more-wrap" style="display:none;">
+              <button type="button" class="cv-more" id="cv-more-btn">عرض المزيد</button>
+            </div>
+          </section>
+          HTMLEOF
+
+          cat << 'JSEOF' > /tmp/wf_v2_catalog.js
+          (function () {
+            var FALLBACK_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+              '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>'
+            );
+            var STORAGE_KEY = 'wf_v2_smart_basket';
+            var PAGE_SIZE = 30;
+            var allItems = [];
+            var imageMap = {};
+            var activeCat = 'الكل';
+            var sortBy = 'save';
+            var query = '';
+            var shown = PAGE_SIZE;
+            var dataLoaded = false;
+
+            function esc(s) {
+              return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+
+            function guessCat(name) {
+              var n = String(name || '');
+              if (/(مياه|ماء|عصير|بيبسي|كولا|شاي|قهوة|نسكافيه|كوفي|مشروب|رد بول|لبن عيران)/.test(n)) return 'مشروبات';
+              if (/(حليب|زبادي|جبن|جبنة|زبدة|لبنة|قشطة|كريم|موزاريلا|شيدر|بيض)/.test(n)) return 'ألبان وأجبان';
+              if (/(دجاج|لحم|سمك|تونة|سردين|ناجتس|برجر|نقانق|روبيان|فيلية|ستيك)/.test(n)) return 'لحوم ومجمدات';
+              if (/(أرز|ارز|رز |زيت|معكرونة|باستا|سكر|دقيق|طحين|شوفان|معجون طماطم|طماطم معجون|تونة|فول|عدس|حمص)/.test(n)) return 'مواد غذائية';
+              if (/(منظف|صابون|شامبو|مسحوق غسيل|كلور|فيري|ديتول|مناديل|فوط|معجون أسنان|فرشاة|غسول|سائل جلي|حفاضات)/.test(n)) return 'تنظيف وعناية';
+              if (/(شوكولاتة|بسكويت|كيك|شيبس|بطاطس مقرمش|حلوى|كورن فليكس|عسل|مربى|زبدة فول)/.test(n)) return 'وجبات وحلويات';
+              return 'متنوعة';
+            }
+
+            function parseCSV(text) {
+              var rows = [], row = [], cur = '', inQ = false;
+              for (var i = 0; i < text.length; i++) {
+                var ch = text[i];
+                if (inQ) {
+                  if (ch === '"' && text[i+1] === '"') { cur += '"'; i++; }
+                  else if (ch === '"') inQ = false;
+                  else cur += ch;
+                } else {
+                  if (ch === '"') inQ = true;
+                  else if (ch === ',') { row.push(cur); cur = ''; }
+                  else if (ch === '\n' || ch === '\r') {
+                    if (ch === '\r' && text[i+1] === '\n') i++;
+                    row.push(cur); cur = '';
+                    if (row.length > 1) rows.push(row);
+                    row = [];
+                  } else cur += ch;
+                }
+              }
+              if (cur || row.length) { row.push(cur); if (row.length > 1) rows.push(row); }
+              return rows;
+            }
+
+            function loadDataOnce(cb) {
+              if (dataLoaded) { cb(); return; }
+              var ts = Date.now();
+              Promise.all([
+                fetch('./images.json?t=' + ts).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+                fetch('./prices.csv?t=' + ts).then(function (r) { return r.text(); }).catch(function () { return ''; })
+              ]).then(function (res) {
+                var im = res[0] || {};
+                var imSrc = (im.images && typeof im.images === 'object') ? im.images : im;
+                Object.keys(imSrc).forEach(function (k) {
+                  var v = imSrc[k];
+                  if (typeof v === 'string' && v.indexOf('http') === 0) imageMap[k] = v;
+                  else if (v && typeof v === 'object') {
+                    var u = v.url || v.img || v.image || v.src || '';
+                    if (u && u.indexOf('http') === 0) imageMap[k] = u;
+                  }
+                });
+
+                var rows = parseCSV(res[1] || '');
+                allItems = [];
+                if (rows.length >= 2) {
+                  var hdr = rows[0].map(function (h) { return h.trim(); });
+                  var idIdx = hdr.indexOf('id');
+                  var nameIdx = hdr.indexOf('name_ar');
+                  if (nameIdx < 0) nameIdx = 0;
+                  var catIdx = hdr.indexOf('cat');
+                  if (catIdx < 0) catIdx = hdr.indexOf('category');
+                  var ignoreRe = /^(id|sku|code|cat|category|unit|size|brand|image|img|url|updated|date|name_ar|name_en|ملاحظ|صورة|تصنيف|وحدة|رمز|باركود|name|product|اسم|المنتج)/i;
+                  var storeCols = [];
+                  for (var c = 0; c < hdr.length; c++) {
+                    if (c === nameIdx || c === idIdx || c === catIdx) continue;
+                    if (!ignoreRe.test(hdr[c]) && hdr[c].length > 1) storeCols.push({ idx: c, name: hdr[c] });
+                  }
+
+                  for (var r = 1; r < rows.length; r++) {
+                    var cols = rows[r];
+                    var pid = idIdx >= 0 ? (cols[idIdx] || '').trim() : '';
+                    var nm = (cols[nameIdx] || '').trim();
+                    if (!nm) continue;
+                    var min = Infinity, max = 0, minStore = '', storeCount = 0;
+                    storeCols.forEach(function (sc) {
+                      var val = parseFloat(String(cols[sc.idx] || '').replace(/[^0-9.]/g, ''));
+                      if (!isNaN(val) && val > 0 && val < 200) {
+                        storeCount++;
+                        if (val < min) { min = val; minStore = sc.name; }
+                        if (val > max) { max = val; }
+                      }
+                    });
+                    if (min < Infinity) {
+                      var pct = max > min ? Math.round(((max - min) / max) * 100) : 0;
+                      var rawCat = (catIdx >= 0 ? (cols[catIdx] || '').trim() : '');
+                      var cat = rawCat && rawCat.length > 1 ? rawCat : guessCat(nm);
+                      allItems.push({
+                        id: pid || nm,
+                        name: nm,
+                        cat: cat,
+                        min: min,
+                        max: max,
+                        minStore: minStore,
+                        storeCount: storeCount,
+                        pct: pct,
+                        saveDiff: max - min,
+                        img: imageMap[pid] || imageMap[nm] || ''
+                      });
+                    }
+                  }
+                }
+                dataLoaded = true;
+                cb();
+              });
+            }
+
+            function getCategories() {
+              var counts = { 'الكل': allItems.length };
+              allItems.forEach(function (it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+              var keys = Object.keys(counts).filter(function (k) { return k !== 'الكل'; });
+              keys.sort(function (a, b) { return counts[b] - counts[a]; });
+              return ['الكل'].concat(keys.slice(0, 12)).map(function (k) {
+                return { name: k, count: counts[k] || 0 };
+              });
+            }
+
+            function getFiltered() {
+              var q = query.trim().toLowerCase();
+              var list = allItems.filter(function (it) {
+                if (activeCat !== 'الكل' && it.cat !== activeCat) return false;
+                if (q && it.name.toLowerCase().indexOf(q) === -1 && it.minStore.toLowerCase().indexOf(q) === -1) return false;
+                return true;
+              });
+              if (sortBy === 'save') {
+                list.sort(function (a, b) { return b.saveDiff - a.saveDiff; });
+              } else if (sortBy === 'low') {
+                list.sort(function (a, b) { return a.min - b.min; });
+              } else {
+                list.sort(function (a, b) { return b.storeCount - a.storeCount || a.min - b.min; });
+              }
+              return list;
+            }
+
+            function addToBasket(itemKey, btnEl) {
+              try {
+                var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                saved[itemKey] = (parseInt(saved[itemKey], 10) || 0) + 1;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+                var total = 0;
+                Object.keys(saved).forEach(function (k) { total += parseInt(saved[k], 10) || 0; });
+                var nb = document.getElementById('nav-badge');
+                if (nb) { nb.textContent = total; nb.classList.toggle('show', total > 0); }
+                var bp = document.getElementById('basket-pill');
+                if (bp) bp.textContent = total + ' منتجات في السلة';
+              } catch (e) {}
+              if (btnEl) {
+                btnEl.classList.add('added');
+                btnEl.textContent = '✓ أُضيف';
+                setTimeout(function () {
+                  btnEl.classList.remove('added');
+                  btnEl.textContent = '+ إضافة';
+                }, 900);
+              }
+            }
+
+            function renderChips() {
+              var box = document.getElementById('cv-chips');
+              if (!box) return;
+              var cats = getCategories();
+              box.innerHTML = cats.map(function (c) {
+                return '<button type="button" class="cv-chip ' + (c.name === activeCat ? 'active' : '') + '" data-cat="' + esc(c.name) + '">' + esc(c.name) + ' (' + c.count + ')</button>';
+              }).join('');
+              box.querySelectorAll('.cv-chip').forEach(function (b) {
+                b.addEventListener('click', function () {
+                  activeCat = this.getAttribute('data-cat') || 'الكل';
+                  shown = PAGE_SIZE;
+                  renderChips();
+                  renderGrid();
+                });
+              });
+            }
+
+            function renderGrid() {
+              var grid = document.getElementById('cv-grid');
+              var cnt = document.getElementById('cv-count');
+              var sub = document.getElementById('cv-sub');
+              var moreWrap = document.getElementById('cv-more-wrap');
+              if (!grid) return;
+              if (sub) sub.textContent = allItems.length + ' منتج حي من متاجر البحرين';
+              var list = getFiltered();
+              if (cnt) cnt.textContent = 'عرض ' + Math.min(shown, list.length) + ' من أصل ' + list.length + ' منتج';
+              if (!list.length) {
+                grid.innerHTML = '<div class="cv-empty">ما لقينا منتج مطابق للبحث. جرّب كلمة ثانية.</div>';
+                if (moreWrap) moreWrap.style.display = 'none';
+                return;
+              }
+              var slice = list.slice(0, shown);
+              grid.innerHTML = slice.map(function (it) {
+                var showBadge = it.pct >= 5 && it.pct <= 65 && it.storeCount >= 2;
+                var img = it.img || FALLBACK_SVG;
+                return (
+                  '<div class="cv-card">' +
+                    (showBadge ? '<span class="cv-badge">-' + it.pct + '%</span>' : '') +
+                    '<div class="cv-img-box"><img src="' + esc(img) + '" alt="" loading="lazy" data-cvfb="1" /></div>' +
+                    '<div class="cv-name">' + esc(it.name) + '</div>' +
+                    '<div class="cv-store">' + esc(it.minStore) + ' • ' + it.storeCount + ' متاجر</div>' +
+                    '<div class="cv-price-row">' +
+                      '<span class="cv-price">' + it.min.toFixed(3) + ' د.ب</span>' +
+                      (it.max > it.min ? '<span class="cv-old">' + it.max.toFixed(3) + '</span>' : '') +
+                    '</div>' +
+                    '<button type="button" class="cv-add" data-add="' + esc(it.id) + '">+ إضافة</button>' +
+                  '</div>'
+                );
+              }).join('');
+              grid.querySelectorAll('img[data-cvfb]').forEach(function (imEl) {
+                imEl.addEventListener('error', function () { this.src = FALLBACK_SVG; }, { once: true });
+              });
+              grid.querySelectorAll('button[data-add]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                  addToBasket(this.getAttribute('data-add'), this);
+                });
+              });
+              if (moreWrap) moreWrap.style.display = list.length > shown ? 'block' : 'none';
+            }
+
+            function showCatalog() {
+              var hero = document.querySelector('header.hero');
+              var main = document.querySelector('main.content');
+              var bv = document.getElementById('basket-view');
+              var cv = document.getElementById('catalog-view');
+              if (hero) hero.style.display = 'none';
+              if (main) main.style.display = 'none';
+              if (bv) bv.classList.remove('active');
+              if (cv) cv.classList.add('active');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              loadDataOnce(function () {
+                renderChips();
+                renderGrid();
+              });
+            }
+
+            function hideCatalogToHome() {
+              var hero = document.querySelector('header.hero');
+              var main = document.querySelector('main.content');
+              var cv = document.getElementById('catalog-view');
+              if (cv) cv.classList.remove('active');
+              if (hero) hero.style.display = '';
+              if (main) main.style.display = '';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            document.addEventListener('click', function (e) {
+              var t = e.target;
+              if (!t || !t.closest) return;
+              if (t.closest('#cv-back-home')) {
+                e.preventDefault();
+                hideCatalogToHome();
+                return;
+              }
+              if (t.closest('#cv-more-btn')) {
+                shown += PAGE_SIZE;
+                renderGrid();
+                return;
+              }
+              // Intercept click on the "كل الأقسام" quick-action card so it stays inside the new v2 design
+              var el = t.closest('a, button, .quick-card, .qa-card, .action-card');
+              if (el) {
+                var txt = (el.textContent || '').trim();
+                if (txt.indexOf('كل الأقسام') !== -1 && el.closest('main.content')) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  showCatalog();
+                  return;
+                }
+              }
+            }, true);
+
+            var searchEl = document.getElementById('cv-search');
+            if (searchEl) {
+              searchEl.addEventListener('input', function () {
+                query = this.value || '';
+                shown = PAGE_SIZE;
+                renderGrid();
+              });
+            }
+            var sortEl = document.getElementById('cv-sort');
+            if (sortEl) {
+              sortEl.addEventListener('change', function () {
+                sortBy = this.value || 'save';
+                shown = PAGE_SIZE;
+                renderGrid();
+              });
+            }
+
+            // Hide catalog if user taps Home or Basket in bottom nav
+            document.addEventListener('click', function (e) {
+              var t = e.target;
+              if (!t || !t.closest) return;
+              if (t.closest('#nav-basket-btn') || t.closest('#calc-btn') || (t.closest('.bottom-nav a.nav-item') && t.closest('.bottom-nav a.nav-item').getAttribute('href') === '#')) {
+                var cv = document.getElementById('catalog-view');
+                if (cv) cv.classList.remove('active');
+              }
+            }, true);
+          })();
+          JSEOF
+
+          node --check /tmp/wf_v2_catalog.js
+          echo "STANDALONE_CATALOG_JS_CHECK: OK"
+
+          python3 - << 'EOF'
+          import re, subprocess, tempfile
+
+          with open("/tmp/wf_v2_catalog.css", "r", encoding="utf-8") as f:
+              css = f.read()
+          with open("/tmp/wf_v2_catalog.html", "r", encoding="utf-8") as f:
+              sec = f.read()
+          with open("/tmp/wf_v2_catalog.js", "r", encoding="utf-8") as f:
+              js = f.read()
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Idempotent cleanup if re-run
+          html = re.sub(r'<style id="wf-v2-catalog-css">.*?</style>\s*', '', html, flags=re.S)
+          html = re.sub(r'<section id="catalog-view".*?</section>\s*', '', html, flags=re.S)
+          html = re.sub(r'<script id="wf-v2-catalog-js">.*?</script>\s*', '', html, flags=re.S)
+
+          if '</head>' not in html or '</body>' not in html:
+              raise SystemExit("Missing </head> or </body> in index.html")
+
+          html = html.replace('</head>', css + '\n</head>', 1)
+          html = html.replace('</body>', sec + '\n<script id="wf-v2-catalog-js">\n' + js + '\n</script>\n</body>', 1)
+
+          # Verify ALL inline scripts in index.html with node --check
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js cache
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          new_sw, n = re.subn(r'waffirha-v(\d+)', lambda mm: f'waffirha-v{int(mm.group(1))+1}', sw, count=1)
+          if n == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(new_sw)
+              m_ver = re.search(r'waffirha-v\d+', new_sw)
+              print(f"SW_BUMPED={m_ver.group(0) if m_ver else 'yes'}")
+
+          print("CATALOG_VIEW_INJECTED_AND_VERIFIED_OK")
+          EOF
+
+      - name: Commit All Categories screen (full.html untouched)
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "feat(v2): add full All Categories (كل الأقسام) screen inside index.html"
+            git push
+          fi
