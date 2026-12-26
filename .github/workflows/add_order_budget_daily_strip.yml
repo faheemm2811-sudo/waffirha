@@ -1,0 +1,487 @@
+name: Add Top Order Button, Budget Basket & Daily Update Strip
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-home-features:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject top Order CTA, Budget Basket modal & live Daily Update strip
+        run: |
+          cat << 'CSSEOF' > /tmp/wf_v2_topfeatures.css
+          <style id="wf-v2-topfeatures-css">
+          .wf-daily-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            margin: 8px auto 10px;
+            width: fit-content;
+            max-width: 96%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .wf-daily-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #34d399;
+            box-shadow: 0 0 8px #34d399;
+            flex: 0 0 auto;
+          }
+          .wf-top-cta-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+          }
+          .wf-top-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 11px 10px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+          }
+          .wf-top-btn-order {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            box-shadow: 0 5px 14px rgba(5, 150, 105, 0.3);
+          }
+          .wf-top-btn-budget {
+            background: #ffffff;
+            color: #2e0854;
+            border: 1px solid #d8ccf2;
+          }
+          #wf-budget-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 8, 32, 0.58);
+            z-index: 125;
+            align-items: flex-end;
+            justify-content: center;
+          }
+          #wf-budget-modal.open { display: flex; }
+          .wf-bud-sheet {
+            width: 100%;
+            max-width: 480px;
+            max-height: 86vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 22px 22px 0 0;
+            padding: 18px 16px 26px;
+            box-shadow: 0 -8px 30px rgba(46, 8, 84, 0.22);
+          }
+          .wf-bud-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+          }
+          .wf-bud-head h3 { margin: 0; font-size: 16px; color: #2e0854; font-weight: 800; }
+          .wf-bud-close {
+            border: none;
+            background: #ede9fe;
+            color: #4c1d95;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+          }
+          .wf-bud-presets {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+          }
+          .wf-bud-pill {
+            border: 1px solid #d8ccf2;
+            background: #faf9fd;
+            color: #2e0854;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+          }
+          .wf-bud-pill.active {
+            background: #2e0854;
+            color: #ffffff;
+            border-color: #2e0854;
+          }
+          .wf-bud-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+          }
+          .wf-bud-input {
+            flex: 1;
+            border: 1px solid #d8ccf2;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e1033;
+            outline: none;
+          }
+          .wf-bud-build {
+            border: none;
+            border-radius: 12px;
+            padding: 0 16px;
+            background: linear-gradient(135deg, #2e0854 0%, #5b21b6 100%);
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+          }
+          .wf-bud-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #ece7f6;
+            color: #1e1033;
+          }
+          .wf-bud-line:last-child { border-bottom: none; }
+          .wf-bud-summary {
+            margin: 10px 0;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 1px solid #10b981;
+            border-radius: 12px;
+            padding: 10px 12px;
+            color: #064e3b;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+          }
+          .wf-bud-apply {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            background: #059669;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+          }
+          </style>
+          CSSEOF
+
+          cat << 'HTMLEOF' > /tmp/wf_v2_budget_modal.html
+          <div id="wf-budget-modal" role="dialog" aria-label="سلتك حسب ميزانيتك">
+            <div class="wf-bud-sheet">
+              <div class="wf-bud-head">
+                <h3>سلتك حسب ميزانيتك</h3>
+                <button type="button" class="wf-bud-close" id="wf-bud-close">×</button>
+              </div>
+              <div class="wf-bud-presets">
+                <button type="button" class="wf-bud-pill" data-bud="5">5 د.ب</button>
+                <button type="button" class="wf-bud-pill active" data-bud="10">10 د.ب</button>
+                <button type="button" class="wf-bud-pill" data-bud="20">20 د.ب</button>
+                <button type="button" class="wf-bud-pill" data-bud="30">30 د.ب</button>
+              </div>
+              <div class="wf-bud-input-row">
+                <input type="number" id="wf-bud-input" class="wf-bud-input" min="1" max="200" step="0.5" value="10" placeholder="الميزانية بالدينار" />
+                <button type="button" id="wf-bud-build" class="wf-bud-build">اقترح سلة</button>
+              </div>
+              <div id="wf-bud-result"></div>
+            </div>
+          </div>
+          HTMLEOF
+
+          cat << 'JSEOF' > /tmp/wf_v2_topfeatures.js
+          (function () {
+            var BASKET_KEY = 'wf_v2_smart_basket';
+            var suggestedIds = [];
+            var cachedItems = null;
+
+            function esc(s) {
+              return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+
+            function parseCSV(text) {
+              var rows = [], row = [], cur = '', inQ = false;
+              for (var i = 0; i < text.length; i++) {
+                var ch = text[i];
+                if (inQ) {
+                  if (ch === '"' && text[i+1] === '"') { cur += '"'; i++; }
+                  else if (ch === '"') inQ = false;
+                  else cur += ch;
+                } else {
+                  if (ch === '"') inQ = true;
+                  else if (ch === ',') { row.push(cur); cur = ''; }
+                  else if (ch === '\n' || ch === '\r') {
+                    if (ch === '\r' && text[i+1] === '\n') i++;
+                    row.push(cur); cur = '';
+                    if (row.length > 1) rows.push(row);
+                    row = [];
+                  } else cur += ch;
+                }
+              }
+              if (cur || row.length) { row.push(cur); if (row.length > 1) rows.push(row); }
+              return rows;
+            }
+
+            // 1) Inject live Daily Update strip inside hero
+            var hero = document.querySelector('header.hero');
+            if (hero && !document.getElementById('wf-daily-strip')) {
+              var strip = document.createElement('div');
+              strip.id = 'wf-daily-strip';
+              strip.className = 'wf-daily-strip';
+              strip.innerHTML = '<span class="wf-daily-dot"></span><span id="wf-daily-txt">تحديث يومي مباشر • جاري تحميل التاريخ...</span>';
+              hero.insertBefore(strip, hero.firstChild.nextSibling || hero.firstChild);
+            }
+
+            // 2) Inject top "اطلب الآن" + "سلتك حسب ميزانيتك" row right under smart-card button
+            var anchor = document.getElementById('wf-wa-open-btn') || document.getElementById('calc-btn');
+            if (anchor && !document.getElementById('wf-top-cta-row')) {
+              var row = document.createElement('div');
+              row.id = 'wf-top-cta-row';
+              row.className = 'wf-top-cta-row';
+              row.innerHTML =
+                '<button type="button" id="wf-top-order-btn" class="wf-top-btn wf-top-btn-order">⚡ اطلب الآن</button>' +
+                '<button type="button" id="wf-top-budget-btn" class="wf-top-btn wf-top-btn-budget">💰 سلتك حسب ميزانيتك</button>';
+              anchor.parentNode.insertBefore(row, anchor.nextSibling);
+            }
+
+            // Fetch live updated_at from verified.json + product count from prices.csv
+            var ts = Date.now();
+            Promise.all([
+              fetch('./verified.json?t=' + ts).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+              fetch('./prices.csv?t=' + ts).then(function (r) { return r.text(); }).catch(function () { return ''; })
+            ]).then(function (res) {
+              var vf = res[0] || {};
+              var rawDate = String(vf.updated_at || '').slice(0, 10);
+              var rows = parseCSV(res[1] || '');
+              var count = Math.max(0, rows.length - 1);
+              var dtEl = document.getElementById('wf-daily-txt');
+              if (dtEl) {
+                dtEl.textContent = 'تحديث يومي: ' + (rawDate || 'اليوم') + (count ? ' • ' + count + ' منتج حي' : '');
+              }
+            });
+
+            function loadBudgetItems(cb) {
+              if (cachedItems) { cb(cachedItems); return; }
+              fetch('./prices.csv?t=' + Date.now())
+                .then(function (r) { return r.text(); })
+                .then(function (txt) {
+                  var rows = parseCSV(txt || '');
+                  var list = [];
+                  if (rows.length >= 2) {
+                    var hdr = rows[0].map(function (h) { return h.trim(); });
+                    var idIdx = hdr.indexOf('id');
+                    var nameIdx = hdr.indexOf('name_ar');
+                    if (nameIdx < 0) nameIdx = 0;
+                    var ignoreRe = /^(id|sku|code|cat|category|unit|size|brand|image|img|url|updated|date|name_ar|name_en|ملاحظ|صورة|تصنيف|وحدة|رمز|باركود|name|product|اسم|المنتج)/i;
+                    var storeCols = [];
+                    for (var c = 0; c < hdr.length; c++) {
+                      if (c === nameIdx || c === idIdx) continue;
+                      if (!ignoreRe.test(hdr[c]) && hdr[c].length > 1) storeCols.push({ idx: c, name: hdr[c] });
+                    }
+                    var essentialsRe = /(حليب|أرز|ارز|رز |دجاج|بيض|خبز|ماء|مياه|زيت|معكرونة|سكر|جبن|زبادي|طماطم|شاي|قهوة|تونة|صابون)/;
+                    for (var r = 1; r < rows.length; r++) {
+                      var cols = rows[r];
+                      var pid = idIdx >= 0 ? (cols[idIdx] || '').trim() : '';
+                      var nm = (cols[nameIdx] || '').trim();
+                      if (!nm) continue;
+                      var min = Infinity, minStore = '', cov = 0;
+                      storeCols.forEach(function (sc) {
+                        var v = parseFloat(String(cols[sc.idx] || '').replace(/[^0-9.]/g, ''));
+                        if (!isNaN(v) && v > 0 && v < 30) {
+                          cov++;
+                          if (v < min) { min = v; minStore = sc.name; }
+                        }
+                      });
+                      if (min < Infinity && cov >= 3) {
+                        list.push({ id: pid || nm, name: nm, min: min, minStore: minStore, cov: cov, ess: essentialsRe.test(nm) ? 1 : 0 });
+                      }
+                    }
+                  }
+                  cachedItems = list;
+                  cb(list);
+                })
+                .catch(function () { cb([]); });
+            }
+
+            function buildBudgetBasket(budget) {
+              var out = document.getElementById('wf-bud-result');
+              if (!out) return;
+              out.innerHTML = '<div style="text-align:center;padding:12px;color:#64748b;">جاري اختيار أفضل أساسيات ضمن ميزانيتك...</div>';
+              loadBudgetItems(function (items) {
+                if (!items.length) {
+                  out.innerHTML = '<div style="text-align:center;padding:12px;color:#64748b;">تعذّر تحميل المنتجات حالياً.</div>';
+                  return;
+                }
+                var pool = items.slice().sort(function (a, b) {
+                  if (b.ess !== a.ess) return b.ess - a.ess;
+                  return b.cov - a.cov || a.min - b.min;
+                });
+                var picked = [];
+                var usedKeywords = {};
+                var sum = 0;
+                for (var i = 0; i < pool.length; i++) {
+                  var it = pool[i];
+                  if (sum + it.min > budget) continue;
+                  var firstWord = it.name.split(/\s+/)[0];
+                  if (usedKeywords[firstWord]) continue;
+                  picked.push(it);
+                  usedKeywords[firstWord] = true;
+                  sum += it.min;
+                  if (picked.length >= 16 || budget - sum < 0.25) break;
+                }
+                suggestedIds = picked.map(function (p) { return p.id; });
+                if (!picked.length) {
+                  out.innerHTML = '<div style="text-align:center;padding:12px;color:#64748b;">جرّب ميزانية أكبر (مثلاً 5 د.ب).</div>';
+                  return;
+                }
+                out.innerHTML =
+                  '<div class="wf-bud-summary"><span>' + picked.length + ' منتجات أساسية</span><span>' + sum.toFixed(3) + ' من ' + budget.toFixed(3) + ' د.ب</span></div>' +
+                  picked.map(function (p) {
+                    return '<div class="wf-bud-line"><span>' + esc(p.name) + ' <small style="color:#64748b;">(' + esc(p.minStore) + ')</small></span><strong>' + p.min.toFixed(3) + ' د.ب</strong></div>';
+                  }).join('') +
+                  '<button type="button" id="wf-bud-apply-btn" class="wf-bud-apply">إضافة هذه السلة إلى سلّتي الذكية</button>';
+              });
+            }
+
+            document.addEventListener('click', function (e) {
+              var t = e.target;
+              if (!t || !t.closest) return;
+
+              if (t.closest('#wf-top-order-btn')) {
+                e.preventDefault();
+                var navDr = document.getElementById('nav-driver-btn');
+                if (navDr) navDr.click();
+                return;
+              }
+              if (t.closest('#wf-top-budget-btn')) {
+                e.preventDefault();
+                var bm = document.getElementById('wf-budget-modal');
+                if (bm) bm.classList.add('open');
+                buildBudgetBasket(parseFloat((document.getElementById('wf-bud-input') || {}).value) || 10);
+                return;
+              }
+              if (t.closest('#wf-bud-close')) {
+                var bm2 = document.getElementById('wf-budget-modal');
+                if (bm2) bm2.classList.remove('open');
+                return;
+              }
+              var pill = t.closest('.wf-bud-pill');
+              if (pill) {
+                document.querySelectorAll('.wf-bud-pill').forEach(function (p) { p.classList.remove('active'); });
+                pill.classList.add('active');
+                var v = parseFloat(pill.getAttribute('data-bud')) || 10;
+                var inp = document.getElementById('wf-bud-input');
+                if (inp) inp.value = v;
+                buildBudgetBasket(v);
+                return;
+              }
+              if (t.closest('#wf-bud-build')) {
+                var val = parseFloat((document.getElementById('wf-bud-input') || {}).value) || 10;
+                buildBudgetBasket(Math.max(1, val));
+                return;
+              }
+              if (t.closest('#wf-bud-apply-btn')) {
+                if (!suggestedIds.length) return;
+                var basket = {};
+                try { basket = JSON.parse(localStorage.getItem(BASKET_KEY) || '{}'); } catch (err) {}
+                suggestedIds.forEach(function (id) { basket[id] = (parseInt(basket[id], 10) || 0) + 1; });
+                localStorage.setItem(BASKET_KEY, JSON.stringify(basket));
+                var total = 0;
+                Object.keys(basket).forEach(function (k) { total += parseInt(basket[k], 10) || 0; });
+                var nb = document.getElementById('nav-badge');
+                if (nb) { nb.textContent = total; nb.classList.toggle('show', total > 0); }
+                var bp = document.getElementById('basket-pill');
+                if (bp) bp.textContent = total + ' منتجات في السلة';
+                var bm3 = document.getElementById('wf-budget-modal');
+                if (bm3) bm3.classList.remove('open');
+                var nbBtn = document.getElementById('nav-basket-btn');
+                if (nbBtn) nbBtn.click();
+              }
+            }, true);
+          })();
+          JSEOF
+
+          node --check /tmp/wf_v2_topfeatures.js
+          echo "STANDALONE_TOPFEATURES_JS_CHECK: OK"
+
+          python3 - << 'EOF'
+          import re, subprocess, tempfile
+
+          with open("/tmp/wf_v2_topfeatures.css", "r", encoding="utf-8") as f:
+              css = f.read()
+          with open("/tmp/wf_v2_budget_modal.html", "r", encoding="utf-8") as f:
+              modal = f.read()
+          with open("/tmp/wf_v2_topfeatures.js", "r", encoding="utf-8") as f:
+              js = f.read()
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          html = re.sub(r'<style id="wf-v2-topfeatures-css">.*?</style>\s*', '', html, flags=re.S)
+          html = re.sub(r'<div id="wf-budget-modal".*?</div>\s*', '', html, flags=re.S)
+          html = re.sub(r'<script id="wf-v2-topfeatures-js">.*?</script>\s*', '', html, flags=re.S)
+
+          html = html.replace('</head>', css + '\n</head>', 1)
+          html = html.replace('</body>', modal + '\n<script id="wf-v2-topfeatures-js">\n' + js + '\n</script>\n</body>', 1)
+
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          new_sw, n = re.subn(r'waffirha-v\d+', 'waffirha-v158', sw, count=1)
+          if n == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(new_sw)
+              print("SW_BUMPED=waffirha-v158")
+
+          print("TOP_FEATURES_ADDED_OK")
+          EOF
+
+      - name: Commit top Order button, Budget Basket & Daily Update strip
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "feat(v2): add top اطلب الآن button, Budget Basket modal & live daily update strip"
+            git push
+          fi
