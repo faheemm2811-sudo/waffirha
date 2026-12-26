@@ -1308,12 +1308,15 @@
     '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>'
   );
 
-  // Standalone smart state reading prices.csv + images.json + localStorage
   var STORAGE_KEY = 'wf_v2_smart_basket';
-  var basketMap = {}; // id/name -> { name, id, min, max, minStore, prices, qty, img }
+  var basketMap = {};
   var allStores = [];
   var imageMap = {};
   var productsByKey = {};
+
+  function escAttr(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
 
   function saveBasket() {
     try {
@@ -1358,6 +1361,7 @@
   function renderBasketView() {
     var box = document.getElementById('bv-content');
     var sub = document.getElementById('bv-sub');
+    if (!box) return;
     var keys = Object.keys(basketMap);
     var tq = totalQty();
     if (sub) sub.textContent = tq ? (tq + ' قطعة • ' + keys.length + ' أصناف') : 'مقارنة أرخص سوبرماركت في البحرين';
@@ -1370,11 +1374,11 @@
           '<p>ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثّقة</p>' +
           '<button type="button" class="bv-btn primary" id="bv-go-shop">تصفح وإضافة منتجات</button>' +
         '</div>';
-      box.querySelector('#bv-go-shop').addEventListener('click', showHome);
+      var gs = box.querySelector('#bv-go-shop');
+      if (gs) gs.addEventListener('click', showHome);
       return;
     }
 
-    // Compute store rankings
     var totals = [];
     allStores.forEach(function (st) {
       var sum = 0, covered = 0;
@@ -1401,39 +1405,37 @@
           '<span class="bv-win-tag">أرخص سوبرماركت لسلّتك</span>' +
           '<div class="bv-win-row">' +
             '<div>' +
-              '<div class="bv-win-store">' + best.store + '</div>' +
+              '<div class="bv-win-store">' + escAttr(best.store) + '</div>' +
               '<div class="bv-win-cov">متوفر: ' + best.covered + ' / ' + keys.length + ' أصناف</div>' +
             '</div>' +
             '<div class="bv-win-price">' + best.sum.toFixed(3) + ' د.ب</div>' +
           '</div>' +
           (save > 0
-            ? '<div class="bv-win-save">توفير يصل إلى ' + save.toFixed(3) + ' د.ب مقارنة بأعلى متجر (' + worst.store + ')</div>'
+            ? '<div class="bv-win-save">توفير يصل إلى ' + save.toFixed(3) + ' د.ب مقارنة بأعلى متجر (' + escAttr(worst.store) + ')</div>'
             : '<div class="bv-win-save">السعر موحّد حالياً بين المتاجر المغطاة</div>') +
         '</div>';
     }
 
-    // Items list with qty +/- controls
     out += '<div class="bv-card"><h3 class="bv-card-title"><span>المنتجات في السلة</span><span style="font-size:11.5px;color:#059669;">' + tq + ' قطعة</span></h3>';
     keys.forEach(function (k) {
       var it = basketMap[k];
       var img = it.img || imageMap[it.id] || imageMap[it.name] || FALLBACK_SVG;
       out +=
         '<div class="bv-item">' +
-          '<img class="bv-thumb" src="' + img + '" alt="" onerror="this.src='' + FALLBACK_SVG + ''" />' +
+          '<img class="bv-thumb" src="' + escAttr(img) + '" alt="" data-fb="1" />' +
           '<div class="bv-info">' +
-            '<div class="bv-name">' + it.name + '</div>' +
-            '<div class="bv-meta">' + (it.min * it.qty).toFixed(3) + ' د.ب • ' + it.minStore + '</div>' +
+            '<div class="bv-name">' + escAttr(it.name) + '</div>' +
+            '<div class="bv-meta">' + (it.min * it.qty).toFixed(3) + ' د.ب • ' + escAttr(it.minStore) + '</div>' +
           '</div>' +
           '<div class="bv-qty">' +
-            '<button type="button" data-act="inc" data-key="' + k.replace(/"/g, '&quot;') + '">+</button>' +
+            '<button type="button" data-act="inc" data-key="' + escAttr(k) + '">+</button>' +
             '<span>' + it.qty + '</span>' +
-            '<button type="button" data-act="dec" data-key="' + k.replace(/"/g, '&quot;') + '">−</button>' +
+            '<button type="button" data-act="dec" data-key="' + escAttr(k) + '">−</button>' +
           '</div>' +
         '</div>';
     });
     out += '</div>';
 
-    // Ranked stores card
     if (totals.length) {
       var bestSum = totals[0].sum;
       var bestCov = totals[0].covered;
@@ -1442,7 +1444,7 @@
         var diff = t.sum - bestSum;
         out +=
           '<div class="bv-store-row ' + (i === 0 ? 'best' : '') + '">' +
-            '<div><div class="bv-st-name">' + (i + 1) + '. ' + t.store + '</div>' +
+            '<div><div class="bv-st-name">' + (i + 1) + '. ' + escAttr(t.store) + '</div>' +
             '<div class="bv-st-cov">متوفر: ' + t.covered + ' / ' + keys.length + '</div></div>' +
             '<div>' +
               '<div class="bv-st-price">' + t.sum.toFixed(3) + ' د.ب</div>' +
@@ -1457,7 +1459,6 @@
       out += '</div>';
     }
 
-    // Actions (copy list, optional driver via index.html, clear)
     out +=
       '<div class="bv-actions">' +
         '<a href="./index.html" class="bv-btn primary">متابعة لتنفيذ الطلب / المندوب (اختياري) ←</a>' +
@@ -1467,7 +1468,10 @@
 
     box.innerHTML = out;
 
-    // Bind qty buttons
+    box.querySelectorAll('img[data-fb]').forEach(function (imEl) {
+      imEl.addEventListener('error', function () { this.src = FALLBACK_SVG; }, { once: true });
+    });
+
     box.querySelectorAll('[data-act]').forEach(function (b) {
       b.addEventListener('click', function () {
         var act = this.getAttribute('data-act');
@@ -1493,8 +1497,7 @@
           lines.push('- ' + it.name + ' (×' + it.qty + ') — من ' + it.minStore + ' (' + (it.min * it.qty).toFixed(3) + ' د.ب)');
         });
         if (totals.length) lines.push('', 'أرخص سوبرماركت: ' + totals[0].store + ' (' + totals[0].sum.toFixed(3) + ' د.ب)');
-        var txt = lines.join('
-');
+        var txt = lines.join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(function () {
             copyBtn.textContent = '✓ تم النسخ';
@@ -1553,10 +1556,8 @@
       } else {
         if (ch === '"') inQ = true;
         else if (ch === ',') { row.push(cur); cur = ''; }
-        else if (ch === '
-' || ch === '') {
-          if (ch === '' && text[i+1] === '
-') i++;
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i+1] === '\n') i++;
           row.push(cur); cur = '';
           if (row.length > 1) rows.push(row);
           row = [];
@@ -1567,7 +1568,6 @@
     return rows;
   }
 
-  // Override calc-btn & nav-basket-btn clicks cleanly (capture phase) to open full Smart Basket view
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
@@ -1583,7 +1583,6 @@
       showHome();
       return;
     }
-    // Sync '+ إضافة' / '+ أضف' button clicks into basketMap with real qty merging
     var addBtn = t.closest('.deal-add, .sr-add');
     if (addBtn) {
       var card = addBtn.closest('.deal-card, .sr-item');
@@ -1600,7 +1599,6 @@
     }
   }, true);
 
-  // Load live data for basket engine & restore saved basket
   var ts = Date.now();
   Promise.all([
     fetch('./images.json?t=' + ts).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
@@ -1652,7 +1650,6 @@
       }
     }
 
-    // Restore saved basket from localStorage
     try {
       var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       Object.keys(saved).forEach(function (k) {
@@ -1665,6 +1662,7 @@
     updateBadgesAndSavings();
   });
 })();
+
 </script>
 </body>
 </html>
