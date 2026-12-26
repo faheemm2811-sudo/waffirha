@@ -1238,5 +1238,294 @@
       "reason": "low_outlier",
       "quarantined_at": "2026-12-20 18:10 UTC"
     }
-  ]
+  ],
+  "unit_mismatch_cleanup": [
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p71",
+      "name_ar": "مياه شرب أروى (24×500 مل)",
+      "store": "هايبر ماكس",
+      "old_price": "0.070",
+      "numeric_price": 0.07,
+      "row_median": 1.207,
+      "ratio_to_median": 0.058,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p100",
+      "name_ar": "صابون يدين لايفبوي سائل 500 مل",
+      "store": "أنصار جاليري",
+      "old_price": "3.825",
+      "numeric_price": 3.825,
+      "row_median": 1.054,
+      "ratio_to_median": 3.629,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p172",
+      "name_ar": "مياه شرب أروى (40×330 مل)",
+      "store": "هايبر ماكس",
+      "old_price": "0.060",
+      "numeric_price": 0.06,
+      "row_median": 1.457,
+      "ratio_to_median": 0.041,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p173",
+      "name_ar": "مياه شرب العين (40×330 مل)",
+      "store": "هايبر ماكس",
+      "old_price": "0.065",
+      "numeric_price": 0.065,
+      "row_median": 1.369,
+      "ratio_to_median": 0.047,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p239",
+      "name_ar": "مياه شرب مسافي كبيرة (6×1.5 لتر)",
+      "store": "هايبر ماكس",
+      "old_price": "0.215",
+      "numeric_price": 0.215,
+      "row_median": 1.172,
+      "ratio_to_median": 0.183,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p406",
+      "name_ar": "تفاح أحمر أمريكي (1 كجم)",
+      "store": "أنصار جاليري",
+      "old_price": "0.195",
+      "numeric_price": 0.195,
+      "row_median": 0.912,
+      "ratio_to_median": 0.214,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p826",
+      "name_ar": "مياه شرب أروى (40×330 مل)",
+      "store": "أنصار جاليري",
+      "old_price": "0.595",
+      "numeric_price": 0.595,
+      "row_median": 1.96,
+      "ratio_to_median": 0.304,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p1248",
+      "name_ar": "طماطم معجون كي دي دي 135 جم",
+      "store": "أنصار جاليري",
+      "old_price": "0.225",
+      "numeric_price": 0.225,
+      "row_median": 1.383,
+      "ratio_to_median": 0.163,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p1300",
+      "name_ar": "طماطم معجون العلالي 130 جم",
+      "store": "أنصار جاليري",
+      "old_price": "0.325",
+      "numeric_price": 0.325,
+      "row_median": 2.085,
+      "ratio_to_median": 0.156,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p1321",
+      "name_ar": "طماطم صلصة حدائق كاليفورنيا 220 جم",
+      "store": "أنصار جاليري",
+      "old_price": "1.650",
+      "numeric_price": 1.65,
+      "row_median": 0.397,
+      "ratio_to_median": 4.156,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p1672",
+      "name_ar": "حليب بالشوكولاتة قليل الدسم كي دي دي (6×125 مل)",
+      "store": "أنصار جاليري",
+      "old_price": "0.150",
+      "numeric_price": 0.15,
+      "row_median": 0.762,
+      "ratio_to_median": 0.197,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p1718",
+      "name_ar": "قهوة نسكافيه 20 جم (Nescafe)",
+      "store": "أنصار جاليري",
+      "old_price": "0.150",
+      "numeric_price": 0.15,
+      "row_median": 3.016,
+      "ratio_to_median": 0.05,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p1726",
+      "name_ar": "مياه شرب أكوافينا 1500 مل",
+      "store": "هايبر ماكس",
+      "old_price": "0.125",
+      "numeric_price": 0.125,
+      "row_median": 0.601,
+      "ratio_to_median": 0.208,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p1726",
+      "name_ar": "مياه شرب أكوافينا 1500 مل",
+      "store": "أنصار جاليري",
+      "old_price": "0.125",
+      "numeric_price": 0.125,
+      "row_median": 0.601,
+      "ratio_to_median": 0.208,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p2545",
+      "name_ar": "زبدة المراعي 100 جم (Almarai)",
+      "store": "أنصار جاليري",
+      "old_price": "2.250",
+      "numeric_price": 2.25,
+      "row_median": 0.6,
+      "ratio_to_median": 3.75,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p2765",
+      "name_ar": "طماطم معجون 135 جم",
+      "store": "أنصار جاليري",
+      "old_price": "1.190",
+      "numeric_price": 1.19,
+      "row_median": 0.165,
+      "ratio_to_median": 7.212,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p2944",
+      "name_ar": "نودلز دجاج 87 جم (Mie)",
+      "store": "أنصار جاليري",
+      "old_price": "0.250",
+      "numeric_price": 0.25,
+      "row_median": 1.104,
+      "ratio_to_median": 0.226,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p2974",
+      "name_ar": "قهوة 30×20 جم (Alicafe)",
+      "store": "هايبر ماكس",
+      "old_price": "0.175",
+      "numeric_price": 0.175,
+      "row_median": 2.498,
+      "ratio_to_median": 0.07,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p2997",
+      "name_ar": "شوكولاتة حبوب إفطار نسكويك 25 جم",
+      "store": "أنصار جاليري",
+      "old_price": "0.325",
+      "numeric_price": 0.325,
+      "row_median": 1.609,
+      "ratio_to_median": 0.202,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p3029",
+      "name_ar": "مسحوق غسيل بودرة أريال 3 كجم",
+      "store": "هايبر ماكس",
+      "old_price": "1.850",
+      "numeric_price": 1.85,
+      "row_median": 6.431,
+      "ratio_to_median": 0.288,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p3142",
+      "name_ar": "مياه شرب أروى 330 مل",
+      "store": "أنصار جاليري",
+      "old_price": "0.050",
+      "numeric_price": 0.05,
+      "row_median": 0.495,
+      "ratio_to_median": 0.101,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p3807",
+      "name_ar": "مسحوق غسيل بودرة داوني 2.25 كجم",
+      "store": "هايبر ماكس",
+      "old_price": "1.590",
+      "numeric_price": 1.59,
+      "row_median": 4.674,
+      "ratio_to_median": 0.34,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p3851",
+      "name_ar": "لبن 180 مل (Activia)",
+      "store": "أنصار جاليري",
+      "old_price": "1.250",
+      "numeric_price": 1.25,
+      "row_median": 0.202,
+      "ratio_to_median": 6.188,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p3861",
+      "name_ar": "طعام قطط شيبا تونة وسلمون 85 جم",
+      "store": "أنصار جاليري",
+      "old_price": "3.495",
+      "numeric_price": 3.495,
+      "row_median": 0.75,
+      "ratio_to_median": 4.66,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p3908",
+      "name_ar": "زبدة 100 جم (Amul)",
+      "store": "هايبر ماكس",
+      "old_price": "2.590",
+      "numeric_price": 2.59,
+      "row_median": 0.55,
+      "ratio_to_median": 4.709,
+      "reason": "unit_mismatch_vs_median"
+    },
+    {
+      "ts": "2026-12-26T13:18:12Z",
+      "id": "p3987",
+      "name_ar": "فطر شوربة ماجي 54 جم",
+      "store": "أنصار جاليري",
+      "old_price": "0.875",
+      "numeric_price": 0.875,
+      "row_median": 8.716,
+      "ratio_to_median": 0.1,
+      "reason": "unit_mismatch_vs_median"
+    }
+  ],
+  "last_unit_cleanup_at": "2026-12-26T13:18:12Z"
 }
