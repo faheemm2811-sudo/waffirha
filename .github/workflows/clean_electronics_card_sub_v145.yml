@@ -1,0 +1,80 @@
+name: Remove Hardcoded Subtitle Under Compare Electronics (v145)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean-el-sub-v145:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove the green subtitle line under قارن الإلكترونيات in index.html
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          changed = []
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          orig = html
+
+          # Remove the exact element containing "84 جهازاً • 5 متاجر في البحرين"
+          pat_elem = re.compile(
+              r'\s*<(div|p|span)\b[^>]*>\s*84\s*جهازاً?\s*[•·\-]\s*5\s*متاجر\s*في\s*البحرين\s*</\1>\s*',
+              re.I
+          )
+          html, n1 = pat_elem.subn('\n', html)
+          if n1:
+              print(f"REMOVED_FULL_SUBTITLE_ELEMENT count={n1}")
+          else:
+              # Fallback: remove raw text if nested inside another tag
+              html, n2 = re.subn(
+                  r'84\s*جهازاً?\s*[•·\-]\s*5\s*متاجر\s*في\s*البحرين',
+                  '',
+                  html
+              )
+              if n2:
+                  print(f"REMOVED_RAW_SUBTITLE_TEXT count={n2}")
+              else:
+                  print("WARN: subtitle pattern not found, printing context around electronics.html")
+                  for m in re.finditer(r'قارن الإلكترونيات', html):
+                      print("CTX:", repr(html[max(0, m.start()-40):m.end()+220]))
+
+          if html != orig:
+              with open("index.html", "w", encoding="utf-8") as f:
+                  f.write(html)
+              changed.append("index.html")
+
+          if changed and os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              msw = re.search(r"waffirha-v(\d+)", sw)
+              if msw:
+                  old_v = msw.group(0)
+                  new_v = f"waffirha-v{int(msw.group(1)) + 1}"
+                  sw = sw.replace(old_v, new_v)
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  changed.append("sw.js")
+                  print(f"SW_BUMP: {old_v} -> {new_v}")
+
+          print(f"V145_SUMMARY changed={changed}")
+          EOF
+
+      - name: Commit v145 clean electronics card
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "chore(home): remove hardcoded count subtitle under Compare Electronics card (v145)"
+            git push
+          fi
