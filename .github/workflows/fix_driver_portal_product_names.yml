@@ -1,0 +1,245 @@
+name: Fix Driver Portal Product Names (Arabic Names)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-names:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve product IDs to Arabic names in Driver Portal & Firestore save
+        run: |
+          python3 - << 'PYEOF'
+          import re, subprocess, tempfile, os, sys
+
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          orig = html
+
+          # 1. Build a lightweight global product-name resolver injected before </body>
+          resolver_js = r"""<script id="wf-product-name-resolver">
+          (function(){
+            window._wfNameMap = window._wfNameMap || {};
+            var loading = false;
+            var callbacks = [];
+
+            function isRawId(s){
+              return !s || /^p\d+$/i.test(String(s).trim());
+            }
+
+            function harvestGlobals(){
+              var keys = ['PRODUCTS','ALL_PRODUCTS','products','catalog','ITEMS'];
+              for (var k = 0; k < keys.length; k++){
+                var arr = window[keys[k]];
+                if (Array.isArray(arr) && arr.length){
+                  for (var i = 0; i < arr.length; i++){
+                    var p = arr[i];
+                    if (p && p.id){
+                      var nm = p.name_ar || p.nameAr || p.ar || p.name || p.title || '';
+                      if (nm && !isRawId(nm)) window._wfNameMap[String(p.id).trim()] = String(nm).trim();
+                    }
+                  }
+                }
+              }
+            }
+
+            function parseCsvLine(line){
+              var out = [], cur = '', q = false;
+              for (var i = 0; i < line.length; i++){
+                var ch = line[i];
+                if (ch === '"'){
+                  if (q && line[i+1] === '"'){ cur += '"'; i++; }
+                  else { q = !q; }
+                } else if (ch === ',' && !q){
+                  out.push(cur); cur = '';
+                } else {
+                  cur += ch;
+                }
+              }
+              out.push(cur);
+              return out;
+            }
+
+            window._wfLoadNameMap = function(cb){
+              harvestGlobals();
+              if (Object.keys(window._wfNameMap).length > 100){
+                if (cb) cb(window._wfNameMap);
+                return;
+              }
+              if (cb) callbacks.push(cb);
+              if (loading) return;
+              loading = true;
+              fetch('./prices.csv', {cache: 'no-cache'})
+                .then(function(r){ return r.text(); })
+                .then(function(txt){
+                  var lines = txt.split(/\r?\n/);
+                  if (lines.length > 1){
+                    var hdr = parseCsvLine(lines[0]).map(function(h){ return h.trim().toLowerCase(); });
+                    var idIdx = hdr.indexOf('id');
+                    var arIdx = hdr.indexOf('name_ar');
+                    if (arIdx < 0) arIdx = hdr.indexOf('ar');
+                    if (arIdx < 0) arIdx = hdr.indexOf('arabic_name');
+                    var nmIdx = hdr.indexOf('name');
+                    if (nmIdx < 0) nmIdx = hdr.indexOf('name_en');
+                    if (idIdx >= 0 && (arIdx >= 0 || nmIdx >= 0)){
+                      for (var i = 1; i < lines.length; i++){
+                        if (!lines[i]) continue;
+                        var cols = parseCsvLine(lines[i]);
+                        var id = (cols[idIdx] || '').trim();
+                        var nm = (arIdx >= 0 ? (cols[arIdx] || '').trim() : '') || (nmIdx >= 0 ? (cols[nmIdx] || '').trim() : '');
+                        if (id && nm && !isRawId(nm)) window._wfNameMap[id] = nm;
+                      }
+                    }
+                  }
+                })
+                .catch(function(){})
+                .finally(function(){
+                  loading = false;
+                  var cbs = callbacks.slice();
+                  callbacks = [];
+                  for (var j = 0; j < cbs.length; j++){
+                    try { cbs[j](window._wfNameMap); } catch(e){}
+                  }
+                });
+            };
+
+            window._wfResolveItemName = function(it){
+              if (!it) return '';
+              var nm = (typeof it === 'string') ? it : (it.name || it.name_ar || it.title || '');
+              var id = (typeof it === 'object' && it.id) ? String(it.id).trim() : (isRawId(nm) ? String(nm).trim() : '');
+              if (nm && !isRawId(nm)) return String(nm).trim();
+              harvestGlobals();
+              if (id && window._wfNameMap[id]) return window._wfNameMap[id];
+              return nm || id || 'منتج';
+            };
+
+            // Auto-replace any rendered "• p1234 × 1" spans inside the Driver Portal overlay
+            function patchPortalDom(){
+              window._wfLoadNameMap(function(map){
+                var els = document.querySelectorAll('li, div, span, p');
+                for (var i = 0; i < els.length; i++){
+                  var el = els[i];
+                  if (el.children.length > 0) continue;
+                  var t = el.textContent || '';
+                  if (!/\bp\d{1,6}\b/i.test(t)) continue;
+                  var nt = t.replace(/\b(p\d{1,6})\b/gi, function(m){
+                    return map[m] || map[m.toLowerCase()] || map[m.toUpperCase()] || m;
+                  });
+                  if (nt !== t) el.textContent = nt;
+                }
+              });
+            }
+
+            // Warm map early & watch DOM updates inside driver portal
+            setTimeout(function(){ window._wfLoadNameMap(patchPortalDom); }, 400);
+            try {
+              var mo = new MutationObserver(function(muts){
+                for (var i = 0; i < muts.length; i++){
+                  if (muts[i].addedNodes && muts[i].addedNodes.length){
+                    var txt = muts[i].target && muts[i].target.textContent || '';
+                    if (/\bp\d{1,6}\b/i.test(txt)){
+                      patchPortalDom();
+                      break;
+                    }
+                  }
+                }
+              });
+              mo.observe(document.documentElement, {childList: true, subtree: true});
+            } catch(e){}
+          })();
+          </script>
+          """
+
+          if 'id="wf-product-name-resolver"' in html:
+              html = re.sub(r'<script id="wf-product-name-resolver">[\s\S]*?</script>\s*', resolver_js, html, count=1)
+              print("RESOLVER_UPDATED=YES")
+          else:
+              # Insert right before the first <script> referencing wf-v2-firestore-orders or before </body>
+              if 'id="wf-v2-firestore-orders"' in html:
+                  html = html.replace('<script id="wf-v2-firestore-orders">', resolver_js + '\n<script id="wf-v2-firestore-orders">', 1)
+                  print("RESOLVER_INJECTED_BEFORE_FIRESTORE=YES")
+              else:
+                  html = html.replace("</body>", resolver_js + "\n</body>", 1)
+                  print("RESOLVER_INJECTED_BEFORE_BODY=YES")
+
+          # 2. Patch new Firestore order saves so items[].name saves real Arabic name
+          save_patched = False
+          def patch_item_name(m):
+              global save_patched
+              save_patched = True
+              return "name: (window._wfResolveItemName ? window._wfResolveItemName(" + m.group(1) + ") : (" + m.group(2) + "))"
+
+          # Look inside wf-v2-firestore-orders script only
+          m_fs = re.search(r'(<script id="wf-v2-firestore-orders">[\s\S]*?</script>)', html)
+          if m_fs:
+              blk = m_fs.group(1)
+              print("FIRESTORE_SCRIPT_FOUND=YES")
+              for line in blk.splitlines():
+                  if "name:" in line and ("item" in line or "it" in line or "p." in line or "id" in line):
+                      print("  SAMPLE_SAVE_LINE:", line.strip()[:140])
+              new_blk = re.sub(
+                  r'name\s*:\s*([a-zA-Z0-9_$.]+\.name\s*\|\|\s*[a-zA-Z0-9_$.]+\.id[^,\n}]*)',
+                  lambda m: "name: (window._wfResolveItemName ? window._wfResolveItemName({id: (" + m.group(1).split('||')[-1].strip() + "), name: (" + m.group(1).split('||')[0].strip() + ")}) : (" + m.group(1) + "))",
+                  blk
+              )
+              if new_blk != blk:
+                  html = html.replace(blk, new_blk, 1)
+                  print("SAVE_HOOK_PATCHED=YES")
+              else:
+                  print("SAVE_HOOK_UNCHANGED=YES (will rely on DOM resolver + print above)")
+          else:
+              print("FIRESTORE_SCRIPT_FOUND=NO")
+
+          # 3. Validate every inline <script> with node --check
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html)
+          ok = True
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc)
+                  tname = tf.name
+              res = subprocess.run(["node", "--check", tname], capture_output=True, text=True)
+              os.unlink(tname)
+              if res.returncode != 0:
+                  print(f"JS_CHECK script#{idx}: FAIL\n{res.stderr[:500]}")
+                  ok = False
+              else:
+                  print(f"JS_CHECK script#{idx}: OK")
+          if not ok:
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # 4. Bump sw.js cache version
+          sw_path = "sw.js"
+          if os.path.exists(sw_path):
+              with open(sw_path, "r", encoding="utf-8") as f:
+                  sw = f.read()
+              m_sw = re.search(r'waffirha-v(\d+)', sw)
+              if m_sw:
+                  new_v = int(m_sw.group(1)) + 1
+                  sw2 = re.sub(r'waffirha-v\d+', f'waffirha-v{new_v}', sw)
+                  with open(sw_path, "w", encoding="utf-8") as f:
+                      f.write(sw2)
+                  print(f"SW_BUMPED=waffirha-v{new_v}")
+
+          print("FIX_NAMES_OK")
+          PYEOF
+
+      - name: Commit product name resolver fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "fix(portal): resolve product IDs (pXXXX) to Arabic names from prices.csv"
+          git push
