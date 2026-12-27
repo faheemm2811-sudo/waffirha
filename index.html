@@ -3408,8 +3408,7 @@ function _wfCleanWaQuery(s){
   if (aliases[t]) t = aliases[t];
   return t;
 }
-window._wfFindProdMatch = _wfFindProdMatch;
-  function _wfFindProdMatch(prods, rawLine){
+function _wfFindProdMatch(prods, rawLine){
   var q = _wfCleanWaQuery(rawLine);
   if (!q || q.length < 2) return null;
   var qToks = q.split(' ').filter(function(w){ return w.length >= 2; });
@@ -3454,6 +3453,7 @@ window._wfFindProdMatch = _wfFindProdMatch;
   return best;
 }
 
+  window._wfFindProdMatch = _wfFindProdMatch;
   function loadProds(cb) {
     if (cachedProds) { cb(cachedProds); return; }
     fetch('./prices.csv?t=' + Date.now())
@@ -3598,17 +3598,15 @@ window._wfFindProdMatch = _wfFindProdMatch;
         var basket = {};
         try { basket = JSON.parse(localStorage.getItem(BASKET_KEY) || '{}'); } catch (err) {}
         var matchedCount = 0;
-        terms.forEach(function (term) {
-          var tl = term.toLowerCase();
-          var hit = null;
-          for (var i = 0; i < prods.length; i++) {
-            if (prods[i].low.indexOf(tl) !== -1) { hit = prods[i]; break; }
-          }
-          if (hit) {
-            basket[hit.id] = (parseInt(basket[hit.id], 10) || 0) + 1;
-            matchedCount++;
-          }
-        });
+        var seenMatchedIds = {};
+            terms.forEach(function (term) {
+              var hit = (window._wfFindProdMatch || _wfFindProdMatch)(prods, term);
+              if (hit && !seenMatchedIds[hit.id]) {
+                seenMatchedIds[hit.id] = true;
+                if (!basket[hit.id]) basket[hit.id] = 1;
+                matchedCount++;
+              }
+            });
         localStorage.setItem(BASKET_KEY, JSON.stringify(basket));
         var total = 0;
         Object.keys(basket).forEach(function (k) { total += parseInt(basket[k], 10) || 0; });
