@@ -1620,6 +1620,10 @@ html, body {
     text-align: center;
   }
 </style>
+<!-- WF_V2_FIRESTORE_SDK_START -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<!-- WF_V2_FIRESTORE_SDK_END -->
 </head>
 <body>
 <div class="app">
@@ -3922,5 +3926,122 @@ html, body {
 })();
 </script>
 <!-- WF_V2_EMPTY_CTA_END -->
+<!-- WF_V2_FIRESTORE_START -->
+<script id="wf-v2-firestore-orders-js">
+(function () {
+  const WAFFIRHA_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDO5eRPpaCEsZgj_1uFlsIAYJV1-e4eySw",
+      authDomain: "waffirha-e154f.firebaseapp.com",
+      projectId: "waffirha-e154f",
+      storageBucket: "waffirha-e154f.firebasestorage.app",
+      messagingSenderId: "1068553797397",
+      appId: "1:1068553797397:web:3b68747d507f6c69dcf31c"
+    };
+  var ORDERS_COLLECTION = 'orders';
+  var _db = null;
+
+  function getDb() {
+    try {
+      if (_db) return _db;
+      if (!window.firebase || typeof window.firebase.firestore !== 'function') return null;
+      var app = (window.firebase.apps && window.firebase.apps.length)
+        ? window.firebase.app()
+        : window.firebase.initializeApp(WAFFIRHA_FIREBASE_CONFIG);
+      _db = window.firebase.firestore(app);
+      return _db;
+    } catch (e) {
+      console.warn('Waffirha Firestore init warning:', e);
+      return null;
+    }
+  }
+
+  function cleanObj(obj) {
+    var out = {};
+    Object.keys(obj || {}).forEach(function (k) {
+      var v = obj[k];
+      if (v === undefined) return;
+      out[k] = v;
+    });
+    return out;
+  }
+
+  function readLatestLocalOrder() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('wf_v2_orders') || '[]');
+      if (Array.isArray(arr) && arr.length > 0) return arr[0];
+    } catch (e) {}
+    return null;
+  }
+
+  function showCloudBadge(msg, ok) {
+    var old = document.getElementById('wf-cloud-save-toast');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.id = 'wf-cloud-save-toast';
+    el.textContent = msg;
+    el.style.cssText =
+      'position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:99999;' +
+      'background:' + (ok ? '#059669' : '#b45309') + ';color:#fff;padding:10px 16px;' +
+      'border-radius:12px;font-size:13px;font-weight:700;direction:rtl;' +
+      'box-shadow:0 8px 20px rgba(0,0,0,.22);max-width:90vw;text-align:center;';
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 3600);
+  }
+
+  function syncOrderToFirestore(orderObj) {
+    var db = getDb();
+    if (!db || !orderObj) {
+      showCloudBadge('تم الحفظ محلياً (تعذّر الاتصال بالسحابة حالياً)', false);
+      return Promise.resolve(false);
+    }
+    var docId = String(orderObj.id || ('WF-' + Date.now()));
+    var payload = cleanObj({
+      id: docId,
+      createdAt: orderObj.createdAt || new Date().toISOString(),
+      name: orderObj.name || '',
+      phone: orderObj.phone || '',
+      area: orderObj.area || '',
+      notes: orderObj.notes || '',
+      items: Array.isArray(orderObj.items) ? orderObj.items : [],
+      totalQty: Number(orderObj.totalQty || 0),
+      source: 'waffirha-v2',
+      status: orderObj.status || 'new'
+    });
+    return db.collection(ORDERS_COLLECTION).doc(docId).set(payload, { merge: true })
+      .then(function () {
+        showCloudBadge('✓ تم حفظ الطلب ' + docId + ' في Firestore السحابي', true);
+        return true;
+      })
+      .catch(function (err) {
+        console.warn('Firestore save failed:', err);
+        showCloudBadge('تم الحفظ محلياً (تحقق من صلاحيات Firestore)', false);
+        return false;
+      });
+  }
+
+  window.wfSyncOrderToFirestore = syncOrderToFirestore;
+  window.wfGetFirestoreDb = getDb;
+
+  // Initialize cleanly on load
+  setTimeout(getDb, 600);
+
+  // Hook confirm-order click inside #driver-view without breaking existing local save
+  var lastSyncedId = '';
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (txt.indexOf('تأكيد الطلب') === -1) return;
+    setTimeout(function () {
+      var latest = readLatestLocalOrder();
+      if (!latest) return;
+      if (latest.id && latest.id === lastSyncedId) return;
+      lastSyncedId = latest.id || '';
+      syncOrderToFirestore(latest);
+    }, 350);
+  }, false);
+})();
+</script>
+<!-- WF_V2_FIRESTORE_END -->
 </body>
 </html>
