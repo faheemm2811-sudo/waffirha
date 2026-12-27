@@ -1,0 +1,200 @@
+name: Add Driver New-Order Alerts (WhatsApp + Portal Chime)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add WhatsApp driver alert button & live Driver Portal chime
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, subprocess, sys, tempfile
+
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          alert_js = r"""<script id="wf-driver-new-order-alerts">
+          (function(){
+            var DRIVER_WA = '97333349882';
+            var seenOrders = null;
+
+            function playChime(){
+              try {
+                var Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                var ctx = new Ctx();
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1175, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.36);
+              } catch(e){}
+            }
+
+            function buildWaDriverMsg(){
+              var dv = document.getElementById('driver-view');
+              if (!dv) return '';
+              var okBox = document.getElementById('dv-order-ok');
+              var okTxt = okBox ? (okBox.textContent || '') : '';
+              var idM = okTxt.match(/WF-\d+/);
+              var oid = idM ? idM[0] : 'WF-NEW';
+
+              var inputs = dv.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])');
+              var name = '', phone = '';
+              for (var i = 0; i < inputs.length; i++){
+                var inp = inputs[i];
+                var ph = (inp.getAttribute('placeholder') || '');
+                var tp = (inp.getAttribute('type') || '').toLowerCase();
+                if (tp === 'tel' || ph.indexOf('3') === 0 || ph.indexOf('xxx') !== -1 || ph.indexOf('جوال') !== -1){
+                  phone = (inp.value || '').trim();
+                } else if (!name && (ph.indexOf('أحمد') !== -1 || ph.indexOf('اسم') !== -1 || tp === 'text' || tp === '')){
+                  name = (inp.value || '').trim();
+                }
+              }
+              var sel = dv.querySelector('select');
+              var gov = (sel && sel.selectedIndex >= 0) ? (sel.options[sel.selectedIndex].text || '').trim() : '';
+              var noteEl = dv.querySelector('textarea');
+              var note = noteEl ? (noteEl.value || '').trim() : '';
+
+              var dvTxt = dv.textContent || '';
+              var stM = dvTxt.match(/أرخص متجر:\s*([^\n\d]+)/);
+              var store = stM ? stM[1].trim() : 'وفّرها';
+              var prM = dvTxt.match(/(\d+\.\d{3})\s*د\.ب/);
+              var total = prM ? (prM[1] + ' د.ب') : '';
+
+              var lines = [
+                'طلب توصيل جديد من وفّرها (' + oid + ')',
+                'السوبرماركت: ' + store + (total ? ' — ' + total : ''),
+              ];
+              if (name) lines.push('العميل: ' + name);
+              if (phone) lines.push('الجوال: ' + phone);
+              if (gov && gov.indexOf('اختر') === -1) lines.push('المنطقة: ' + gov);
+              if (note) lines.push('ملاحظات: ' + note);
+              lines.push('افتح الطلب في بوابة المندوب: https://waffirha-1.vercel.app/');
+              return lines.join('\n');
+            }
+
+            // 1. Add/update crisp "📲 تنبيه المندوب بالواتساب" button inside #dv-order-ok after order submit
+            function attachOrderWaButton(){
+              var okBox = document.getElementById('dv-order-ok');
+              if (!okBox || !okBox.textContent || okBox.textContent.indexOf('WF-') === -1) return;
+              if (document.getElementById('wf-alert-driver-wa-btn')) return;
+              var btn = document.createElement('a');
+              btn.id = 'wf-alert-driver-wa-btn';
+              btn.target = '_blank';
+              btn.rel = 'noopener';
+              btn.style.cssText = 'display:block;margin-top:10px;background:#25D366;color:#fff;text-decoration:none;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;text-align:center;';
+              btn.textContent = 'تنبيه المندوب عبر واتساب الآن';
+              btn.href = 'https://wa.me/' + DRIVER_WA + '?text=' + encodeURIComponent(buildWaDriverMsg());
+              btn.addEventListener('click', function(){
+                btn.href = 'https://wa.me/' + DRIVER_WA + '?text=' + encodeURIComponent(buildWaDriverMsg());
+              });
+              okBox.appendChild(btn);
+            }
+
+            // 2. Watch Driver Portal for newly arrived "طلب جديد" cards -> banner + chime
+            function checkPortalNewOrders(){
+              var portal = document.getElementById('wf-driver-portal-overlay') || document.getElementById('wf-dp-overlay');
+              if (!portal || portal.style.display === 'none') return;
+              var text = portal.textContent || '';
+              var matches = text.match(/WF-\d+/g) || [];
+              var uniq = {};
+              for (var i = 0; i < matches.length; i++) uniq[matches[i]] = true;
+              var ids = Object.keys(uniq);
+
+              if (seenOrders === null){
+                seenOrders = uniq;
+                return;
+              }
+              var newlyAdded = [];
+              for (var j = 0; j < ids.length; j++){
+                if (!seenOrders[ids[j]]){
+                  seenOrders[ids[j]] = true;
+                  newlyAdded.push(ids[j]);
+                }
+              }
+              if (newlyAdded.length > 0){
+                playChime();
+                var banner = document.getElementById('wf-dp-new-banner');
+                if (!banner){
+                  banner = document.createElement('div');
+                  banner.id = 'wf-dp-new-banner';
+                  banner.style.cssText = 'position:sticky;top:0;z-index:10;background:#10b981;color:#fff;padding:10px 14px;border-radius:12px;margin:8px 12px;font-weight:800;font-size:14px;text-align:center;box-shadow:0 4px 12px rgba(16,185,129,0.35);';
+                  portal.insertBefore(banner, portal.firstChild);
+                }
+                banner.textContent = 'وصل طلب جديد: ' + newlyAdded.join('، ');
+                setTimeout(function(){
+                  if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+                }, 9000);
+              }
+            }
+
+            setInterval(function(){
+              attachOrderWaButton();
+              checkPortalNewOrders();
+            }, 1500);
+          })();
+          </script>
+          """
+
+          html = re.sub(r'<script id="wf-driver-new-order-alerts">[\s\S]*?</script>\s*', '', html)
+          html = html.replace('</body>', alert_js + '\n</body>', 1)
+          print("ALERTS_INJECTED=YES")
+
+          # Validate all inline scripts
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html)
+          ok = True
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc)
+                  tname = tf.name
+              res = subprocess.run(["node", "--check", tname], capture_output=True, text=True)
+              os.unlink(tname)
+              if res.returncode != 0:
+                  print(f"JS_CHECK script#{idx}: FAIL\n{res.stderr[:400]}")
+                  ok = False
+              else:
+                  print(f"JS_CHECK script#{idx}: OK")
+          if not ok:
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js
+          sw_path = "sw.js"
+          if os.path.exists(sw_path):
+              sw = open(sw_path, "r", encoding="utf-8").read()
+              msw = re.search(r"waffirha-v(\d+)", sw)
+              if msw:
+                  nv = int(msw.group(1)) + 1
+                  sw2 = re.sub(r"waffirha-v\d+", f"waffirha-v{nv}", sw)
+                  open(sw_path, "w", encoding="utf-8").write(sw2)
+                  print(f"SW_BUMPED=waffirha-v{nv}")
+          print("ALERTS_OK")
+          PYEOF
+
+      - name: Commit driver new-order alerts
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "feat(alerts): add WhatsApp driver alert button & live Driver Portal chime"
+          git push
