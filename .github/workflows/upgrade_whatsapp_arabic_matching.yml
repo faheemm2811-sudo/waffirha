@@ -1,0 +1,204 @@
+name: Upgrade WhatsApp Arabic Fuzzy Matching
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade-ar-match:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add Arabic normalization & token matching to WhatsApp paste modal
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, subprocess, sys, tempfile
+
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # 1. Inject _wfNormAr + Gulf colloquial aliases right after loadProds or inside the WA script
+          helper_code = r"""function _wfNormAr(s){
+            return String(s || '')
+              .toLowerCase()
+              .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+              .replace(/[أإآٱ]/g, 'ا')
+              .replace(/ة/g, 'ه')
+              .replace(/ى/g, 'ي')
+              .replace(/ؤ/g, 'و')
+              .replace(/ئ/g, 'ي')
+              .replace(/[^\u0621-\u064Aa-z0-9\s]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+          }
+          function _wfCleanWaQuery(s){
+            var t = _wfNormAr(s)
+              .replace(/^[\d]+\s*(x|×|حبه|كيس|علبه|كرتون|كجم|كيلو|جم|جرام|لتر|مل)?\s+/g, '')
+              .replace(/\b(للاكل|للطعام|طعام|من|في|و|او|عدد|حبات|كبار|صغار|كبير|صغير|ممتاز|اصلي|طازج)\b/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+            var aliases = {
+              'عيش': 'ارز',
+              'روب': 'زبادي',
+              'معجون طماط': 'معجون طماطم',
+              'قشطه قيمر': 'قشطه',
+              'قيمر': 'قشطه',
+              'سفره اكل': 'سفره',
+              'سفره للاكل': 'سفره',
+              'مفارش سفره': 'سفره',
+              'كلينكس': 'مناديل',
+              'صمون': 'خبز',
+              'روتي': 'خبز',
+              'بصل احمر': 'بصل',
+              'حليب سائل': 'حليب',
+              'ماء': 'مياه'
+            };
+            if (aliases[t]) t = aliases[t];
+            return t;
+          }
+          function _wfFindProdMatch(prods, rawLine){
+            var q = _wfCleanWaQuery(rawLine);
+            if (!q || q.length < 2) return null;
+            var qToks = q.split(' ').filter(function(w){ return w.length >= 2; });
+            if (!qToks.length) return null;
+            // Pass 1: normalized substring match (prefer shortest product name for relevance)
+            var best = null, bestLen = 1e9;
+            for (var i = 0; i < prods.length; i++){
+              var p = prods[i];
+              var pl = p.norm || _wfNormAr(p.name);
+              if (pl.indexOf(q) !== -1 && pl.length < bestLen){
+                best = p; bestLen = pl.length;
+              }
+            }
+            if (best) return best;
+            // Pass 2: all query tokens present anywhere in product name
+            best = null; bestLen = 1e9;
+            for (var j = 0; j < prods.length; j++){
+              var p2 = prods[j];
+              var pl2 = p2.norm || _wfNormAr(p2.name);
+              var allOk = true;
+              for (var k = 0; k < qToks.length; k++){
+                if (pl2.indexOf(qToks[k]) === -1){ allOk = false; break; }
+              }
+              if (allOk && pl2.length < bestLen){
+                best = p2; bestLen = pl2.length;
+              }
+            }
+            if (best) return best;
+            // Pass 3: match strongest first token (len >= 3) if multi-word query failed
+            if (qToks.length >= 2){
+              var t0 = qToks[0];
+              if (t0.length >= 3){
+                for (var m = 0; m < prods.length; m++){
+                  var p3 = prods[m];
+                  var pl3 = p3.norm || _wfNormAr(p3.name);
+                  if (pl3.indexOf(t0) !== -1 && pl3.length < bestLen){
+                    best = p3; bestLen = pl3.length;
+                  }
+                }
+              }
+            }
+            return best;
+          }
+          """
+
+          target_line = "if (nm) list.push({ id: pid || nm, name: nm, low: nm.toLowerCase() });"
+          if target_line in html:
+              html = html.replace(
+                  target_line,
+                  "if (nm) list.push({ id: pid || nm, name: nm, low: nm.toLowerCase(), norm: _wfNormAr(nm) });",
+                  1
+              )
+              print("LIST_NORM_ADDED=YES")
+          else:
+              print("LIST_NORM_TARGET_NOT_FOUND")
+
+          # Place helper_code right before function loadProds(cb)
+          if "function _wfNormAr(" not in html and "function loadProds(cb)" in html:
+              html = html.replace("function loadProds(cb)", helper_code + "\n  function loadProds(cb)", 1)
+              print("HELPER_INJECTED=YES")
+          else:
+              print("HELPER_ALREADY_OR_NO_TARGET")
+
+          # Inspect matching loop lines after L3430 to patch safely
+          lines = html.splitlines()
+          patched_find = False
+          for idx, ln in enumerate(lines):
+              if "indexOf(" in ln and ("low" in ln or "prods[" in ln):
+                  # Only inside WA modal area
+                  if 3350 <= idx + 1 <= 3600:
+                      print(f"MATCH_CAND L{idx+1}: {ln.strip()[:140]}")
+
+          # Patch exact common pattern: prods.find(function (p) { return p.low.indexOf(...) !== -1; })
+          new_html, cnt = re.subn(
+              r'prods\.find\(\s*function\s*\(\s*(\w+)\s*\)\s*\{\s*return\s+\1\.low\.indexOf\([^)]+\)\s*!==?\s*-1;\s*\}\s*\)',
+              '_wfFindProdMatch(prods, line)',
+              html
+          )
+          if cnt > 0:
+              html = new_html
+              patched_find = True
+              print(f"MATCH_LOOP_PATCHED_COUNT={cnt}")
+          else:
+              # Try alternate pattern with variable name q/item/txt
+              new_html2, cnt2 = re.subn(
+                  r'prods\.find\(\s*function\s*\(\s*(\w+)\s*\)\s*\{\s*return\s+\1\.low\.includes\([^)]+\);\s*\}\s*\)',
+                  '_wfFindProdMatch(prods, line)',
+                  html
+              )
+              if cnt2 > 0:
+                  html = new_html2
+                  patched_find = True
+                  print(f"MATCH_LOOP_PATCHED_INCLUDES={cnt2}")
+              else:
+                  print("MATCH_LOOP_NOT_AUTO_PATCHED (helper injected; print L3430-L3510 below)")
+                  for i in range(3430, min(3515, len(lines))):
+                      print(f"L{i+1}: {lines[i][:160]}")
+
+          # Validate all inline scripts
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html)
+          ok = True
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc)
+                  tname = tf.name
+              res = subprocess.run(["node", "--check", tname], capture_output=True, text=True)
+              os.unlink(tname)
+              if res.returncode != 0:
+                  print(f"JS_CHECK script#{idx}: FAIL\n{res.stderr[:400]}")
+                  ok = False
+              else:
+                  print(f"JS_CHECK script#{idx}: OK")
+          if not ok:
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js
+          sw_path = "sw.js"
+          if os.path.exists(sw_path):
+              sw = open(sw_path, "r", encoding="utf-8").read()
+              m = re.search(r"waffirha-v(\d+)", sw)
+              if m:
+                  nv = int(m.group(1)) + 1
+                  sw2 = re.sub(r"waffirha-v\d+", f"waffirha-v{nv}", sw)
+                  open(sw_path, "w", encoding="utf-8").write(sw2)
+                  print(f"SW_BUMPED=waffirha-v{nv}")
+          print("UPGRADE_AR_MATCH_OK")
+          PYEOF
+
+      - name: Commit Arabic matching upgrade
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "feat(whatsapp): add Arabic normalization, Gulf aliases & token matching"
+          git push
