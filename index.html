@@ -1963,7 +1963,102 @@ html, body {
     </div>
   </div>
 
-  <script>
+  <script id="wf-require-checkout-fields">
+(function(){
+  function showErr(btn, msg){
+    var box = document.getElementById('wf-checkout-val-err');
+    if (!box){
+      box = document.createElement('div');
+      box.id = 'wf-checkout-val-err';
+      box.style.cssText = 'background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;margin:0 0 10px 0;font-size:13px;font-weight:700;text-align:center;line-height:1.5;';
+      if (btn && btn.parentNode) btn.parentNode.insertBefore(box, btn);
+    }
+    box.textContent = msg;
+    box.style.display = 'block';
+  }
+  function hideErr(){
+    var box = document.getElementById('wf-checkout-val-err');
+    if (box) box.style.display = 'none';
+  }
+  function markInvalid(el){
+    if (!el) return;
+    el.style.borderColor = '#dc2626';
+    el.style.boxShadow = '0 0 0 2px rgba(220,38,38,0.18)';
+    el.addEventListener('input', function clear(){
+      el.style.borderColor = '';
+      el.style.boxShadow = '';
+      el.removeEventListener('input', clear);
+    });
+    el.addEventListener('change', function clearC(){
+      el.style.borderColor = '';
+      el.style.boxShadow = '';
+      el.removeEventListener('change', clearC);
+    });
+  }
+
+  document.addEventListener('click', function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest('#dv-save-order-btn, button') : null;
+    if (!btn) return;
+    var inDriver = btn.closest('#driver-view');
+    if (!inDriver) return;
+    var txt = (btn.textContent || '').trim();
+    if (btn.id !== 'dv-save-order-btn' && txt.indexOf('تأكيد وإرسال الطلب') === -1) return;
+
+    var inputs = inDriver.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])');
+    var nameEl = null, phoneEl = null;
+    for (var i = 0; i < inputs.length; i++){
+      var inp = inputs[i];
+      var ph = (inp.getAttribute('placeholder') || '');
+      var tp = (inp.getAttribute('type') || '').toLowerCase();
+      var id = (inp.id || '').toLowerCase();
+      if (tp === 'tel' || id.indexOf('phone') !== -1 || id.indexOf('tel') !== -1 || ph.indexOf('3') === 0 || ph.indexOf('xxx') !== -1 || ph.indexOf('جوال') !== -1){
+        phoneEl = inp;
+      } else if (!nameEl && (id.indexOf('name') !== -1 || ph.indexOf('أحمد') !== -1 || ph.indexOf('اسم') !== -1 || tp === 'text' || tp === '')){
+        nameEl = inp;
+      }
+    }
+    var areaEl = inDriver.querySelector('select');
+
+    var missing = [];
+    var firstBad = null;
+
+    if (!nameEl || nameEl.value.trim().length < 2){
+      missing.push('الاسم');
+      markInvalid(nameEl);
+      if (!firstBad) firstBad = nameEl;
+    }
+    var digits = phoneEl ? phoneEl.value.replace(/\D/g, '') : '';
+    if (!phoneEl || digits.length < 8){
+      missing.push('رقم الجوال (8 أرقام على الأقل)');
+      markInvalid(phoneEl);
+      if (!firstBad) firstBad = phoneEl;
+    }
+    var areaVal = areaEl ? (areaEl.value || '').trim() : '';
+    var areaTxt = (areaEl && areaEl.selectedIndex >= 0) ? (areaEl.options[areaEl.selectedIndex].text || '').trim() : '';
+    if (!areaEl || !areaVal || areaTxt.indexOf('اختر') !== -1){
+      missing.push('المنطقة');
+      markInvalid(areaEl);
+      if (!firstBad) firstBad = areaEl;
+    }
+
+    if (missing.length > 0){
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+      showErr(btn, 'يرجى تعبئة: ' + missing.join('، ') + ' قبل إرسال الطلب للمندوب.');
+      if (firstBad){
+        try {
+          firstBad.scrollIntoView({behavior: 'smooth', block: 'center'});
+          firstBad.focus();
+        } catch(e){}
+      }
+      return false;
+    }
+    hideErr();
+  }, true);
+})();
+</script>
+
+<script>
   (function () {
     var products = [];
     var stores = [];
@@ -3015,7 +3110,7 @@ html, body {
     </div>
 
     <div class="dv-card">
-      <h3><span>بيانات التوصيل (اختياري)</span></h3>
+      <h3><span>بيانات التوصيل (مطلوبة)</span></h3>
       <div class="dv-field">
         <label class="dv-label" for="dv-name">الاسم</label>
         <input type="text" id="dv-name" class="dv-input" placeholder="مثال: أحمد محمد" />
