@@ -1,0 +1,41 @@
+name: Scan Old App for Existing Driver Auth / Login
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Search full.html, index-backup.html & index.html for auth/driver login
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+
+          targets = ["full.html", "index-backup.html", "index.html"]
+          patterns = re.compile(
+              r"(firebase-auth|signInWith|createUserWith|onAuthStateChanged|firebase\.auth|drivers[\'\"]?\)|driverPin|driverPass|driverLogin|بوابة المندوب|دخول المندوب|كلمة المرور|الرمز السري|pin\s*[:=])",
+              re.I
+          )
+
+          for path in targets:
+              if not os.path.exists(path):
+                  print(f"=== {path}: NOT FOUND ===")
+                  continue
+              lines = open(path, "r", encoding="utf-8", errors="replace").read().splitlines()
+              hits = []
+              for i, ln in enumerate(lines, 1):
+                  if patterns.search(ln):
+                      hits.append((i, ln.strip()[:160]))
+              print(f"\n=== {path} ({len(hits)} hits) ===")
+              for ln_no, txt in hits[:30]:
+                  print(f"  L{ln_no}: {txt}")
+              if len(hits) > 30:
+                  print(f"  ... ({len(hits) - 30} more)")
+          PYEOF
