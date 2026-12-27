@@ -1,0 +1,52 @@
+name: Inspect Electronics Daily Pipeline & Scripts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-electronics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect workflows and scripts for electronics
+        run: |
+          python3 - << 'PYEOF'
+          import os, json, re
+
+          print("=== WORKFLOWS ===")
+          wf_dir = ".github/workflows"
+          if os.path.isdir(wf_dir):
+              for fn in sorted(os.listdir(wf_dir)):
+                  p = os.path.join(wf_dir, fn)
+                  txt = open(p, "r", encoding="utf-8", errors="replace").read()
+                  if "electr" in fn.lower() or "electr" in txt.lower() or "cron" in txt.lower():
+                      crons = re.findall(r"cron:\s*['\"]?([^'\"\n]+)", txt)
+                      print(f"  {fn}  | crons={crons} | has_electr={'electr' in txt.lower()}")
+
+          print("\n=== SCRIPTS ===")
+          if os.path.isdir("scripts"):
+              for fn in sorted(os.listdir("scripts")):
+                  if "electr" in fn.lower() or "extra" in fn.lower() or "sharaf" in fn.lower() or "lulu" in fn.lower():
+                      p = os.path.join("scripts", fn)
+                      print(f"  scripts/{fn} ({os.path.getsize(p)} bytes)")
+
+          print("\n=== ELECTRONICS.JSON SUMMARY ===")
+          if os.path.exists("electronics.json"):
+              data = json.load(open("electronics.json", "r", encoding="utf-8"))
+              items = data if isinstance(data, list) else data.get("items") or data.get("products") or data.get("devices") or []
+              print(f"  TOP_TYPE={type(data).__name__} COUNT={len(items)}")
+              if isinstance(data, dict):
+                  print(f"  TOP_KEYS={list(data.keys())}")
+              if items and isinstance(items[0], dict):
+                  print(f"  SAMPLE_KEYS={list(items[0].keys())}")
+                  print(f"  SAMPLE_0={json.dumps(items[0], ensure_ascii=False)[:400]}")
+              else:
+                  print("  NO_ITEMS_LIST")
+          else:
+              print("  electronics.json NOT FOUND")
+          PYEOF
