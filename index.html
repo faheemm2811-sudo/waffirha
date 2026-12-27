@@ -3370,6 +3370,89 @@ html, body {
     return rows;
   }
 
+  function _wfNormAr(s){
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/[^\u0621-\u064Aa-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function _wfCleanWaQuery(s){
+  var t = _wfNormAr(s)
+    .replace(/^[\d]+\s*(x|×|حبه|كيس|علبه|كرتون|كجم|كيلو|جم|جرام|لتر|مل)?\s+/g, '')
+    .replace(/\b(للاكل|للطعام|طعام|من|في|و|او|عدد|حبات|كبار|صغار|كبير|صغير|ممتاز|اصلي|طازج)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  var aliases = {
+    'عيش': 'ارز',
+    'روب': 'زبادي',
+    'معجون طماط': 'معجون طماطم',
+    'قشطه قيمر': 'قشطه',
+    'قيمر': 'قشطه',
+    'سفره اكل': 'سفره',
+    'سفره للاكل': 'سفره',
+    'مفارش سفره': 'سفره',
+    'كلينكس': 'مناديل',
+    'صمون': 'خبز',
+    'روتي': 'خبز',
+    'بصل احمر': 'بصل',
+    'حليب سائل': 'حليب',
+    'ماء': 'مياه'
+  };
+  if (aliases[t]) t = aliases[t];
+  return t;
+}
+function _wfFindProdMatch(prods, rawLine){
+  var q = _wfCleanWaQuery(rawLine);
+  if (!q || q.length < 2) return null;
+  var qToks = q.split(' ').filter(function(w){ return w.length >= 2; });
+  if (!qToks.length) return null;
+  // Pass 1: normalized substring match (prefer shortest product name for relevance)
+  var best = null, bestLen = 1e9;
+  for (var i = 0; i < prods.length; i++){
+    var p = prods[i];
+    var pl = p.norm || _wfNormAr(p.name);
+    if (pl.indexOf(q) !== -1 && pl.length < bestLen){
+      best = p; bestLen = pl.length;
+    }
+  }
+  if (best) return best;
+  // Pass 2: all query tokens present anywhere in product name
+  best = null; bestLen = 1e9;
+  for (var j = 0; j < prods.length; j++){
+    var p2 = prods[j];
+    var pl2 = p2.norm || _wfNormAr(p2.name);
+    var allOk = true;
+    for (var k = 0; k < qToks.length; k++){
+      if (pl2.indexOf(qToks[k]) === -1){ allOk = false; break; }
+    }
+    if (allOk && pl2.length < bestLen){
+      best = p2; bestLen = pl2.length;
+    }
+  }
+  if (best) return best;
+  // Pass 3: match strongest first token (len >= 3) if multi-word query failed
+  if (qToks.length >= 2){
+    var t0 = qToks[0];
+    if (t0.length >= 3){
+      for (var m = 0; m < prods.length; m++){
+        var p3 = prods[m];
+        var pl3 = p3.norm || _wfNormAr(p3.name);
+        if (pl3.indexOf(t0) !== -1 && pl3.length < bestLen){
+          best = p3; bestLen = pl3.length;
+        }
+      }
+    }
+  }
+  return best;
+}
+
   function loadProds(cb) {
     if (cachedProds) { cb(cachedProds); return; }
     fetch('./prices.csv?t=' + Date.now())
@@ -3386,7 +3469,7 @@ html, body {
             var cols = rows[r];
             var pid = idIdx >= 0 ? (cols[idIdx] || '').trim() : '';
             var nm = (cols[nameIdx] || '').trim();
-            if (nm) list.push({ id: pid || nm, name: nm, low: nm.toLowerCase() });
+            if (nm) list.push({ id: pid || nm, name: nm, low: nm.toLowerCase(), norm: _wfNormAr(nm) });
           }
         }
         cachedProds = list;
