@@ -3292,7 +3292,7 @@ html, body {
     saveBtn.type = 'button';
     saveBtn.id = 'dv-save-order-btn';
     saveBtn.className = 'dv-btn dv-btn-purple';
-    saveBtn.textContent = '✓ تأكيد الطلب وحفظه في المنصة';
+    saveBtn.textContent = '✓ تأكيد وإرسال الطلب';
     waOrderBtn.parentNode.insertBefore(saveBtn, waOrderBtn);
 
     var okBox = document.createElement('div');
@@ -3419,7 +3419,7 @@ html, body {
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders.slice(0, 10)));
       var ok = document.getElementById('dv-order-ok');
       if (ok) {
-        ok.innerHTML = '✓ <strong>تم حفظ طلبك داخل المنصة!</strong><br>رقم الطلب: <strong>' + orderId + '</strong> (' + count + ' أصناف)<br>يمكنك الآن إرساله لمندوب عبر واتساب أو الاحتفاظ به كقائمة.';
+        ok.innerHTML = '✓ <strong>تم استلام طلبك بنجاح!</strong><br>رقم الطلب: <strong>' + orderId + '</strong> (' + count + ' أصناف)<br>يمكنك الآن إرساله لمندوب عبر واتساب أو الاحتفاظ به كقائمة.';
         ok.classList.add('show');
       }
       renderOrderHistory();
@@ -4031,7 +4031,7 @@ html, body {
     var btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
     if (!btn) return;
     var txt = (btn.textContent || '').trim();
-    if (txt.indexOf('تأكيد الطلب') === -1) return;
+    if (txt.indexOf('تأكيد وإرسال الطلب') === -1) return;
     setTimeout(function () {
       var latest = readLatestLocalOrder();
       if (!latest) return;
