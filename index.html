@@ -5171,5 +5171,134 @@ function _wfFindProdMatch(prods, rawLine){
 })();
 </script>
 
+<script id="wf-driver-new-order-alerts">
+(function(){
+  var DRIVER_WA = '97333349882';
+  var seenOrders = null;
+
+  function playChime(){
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1175, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch(e){}
+  }
+
+  function buildWaDriverMsg(){
+    var dv = document.getElementById('driver-view');
+    if (!dv) return '';
+    var okBox = document.getElementById('dv-order-ok');
+    var okTxt = okBox ? (okBox.textContent || '') : '';
+    var idM = okTxt.match(/WF-\d+/);
+    var oid = idM ? idM[0] : 'WF-NEW';
+
+    var inputs = dv.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])');
+    var name = '', phone = '';
+    for (var i = 0; i < inputs.length; i++){
+      var inp = inputs[i];
+      var ph = (inp.getAttribute('placeholder') || '');
+      var tp = (inp.getAttribute('type') || '').toLowerCase();
+      if (tp === 'tel' || ph.indexOf('3') === 0 || ph.indexOf('xxx') !== -1 || ph.indexOf('جوال') !== -1){
+        phone = (inp.value || '').trim();
+      } else if (!name && (ph.indexOf('أحمد') !== -1 || ph.indexOf('اسم') !== -1 || tp === 'text' || tp === '')){
+        name = (inp.value || '').trim();
+      }
+    }
+    var sel = dv.querySelector('select');
+    var gov = (sel && sel.selectedIndex >= 0) ? (sel.options[sel.selectedIndex].text || '').trim() : '';
+    var noteEl = dv.querySelector('textarea');
+    var note = noteEl ? (noteEl.value || '').trim() : '';
+
+    var dvTxt = dv.textContent || '';
+    var stM = dvTxt.match(/أرخص متجر:\s*([^\n\d]+)/);
+    var store = stM ? stM[1].trim() : 'وفّرها';
+    var prM = dvTxt.match(/(\d+\.\d{3})\s*د\.ب/);
+    var total = prM ? (prM[1] + ' د.ب') : '';
+
+    var lines = [
+      'طلب توصيل جديد من وفّرها (' + oid + ')',
+      'السوبرماركت: ' + store + (total ? ' — ' + total : ''),
+    ];
+    if (name) lines.push('العميل: ' + name);
+    if (phone) lines.push('الجوال: ' + phone);
+    if (gov && gov.indexOf('اختر') === -1) lines.push('المنطقة: ' + gov);
+    if (note) lines.push('ملاحظات: ' + note);
+    lines.push('افتح الطلب في بوابة المندوب: https://waffirha-1.vercel.app/');
+    return lines.join('\n');
+  }
+
+  // 1. Add/update crisp "📲 تنبيه المندوب بالواتساب" button inside #dv-order-ok after order submit
+  function attachOrderWaButton(){
+    var okBox = document.getElementById('dv-order-ok');
+    if (!okBox || !okBox.textContent || okBox.textContent.indexOf('WF-') === -1) return;
+    if (document.getElementById('wf-alert-driver-wa-btn')) return;
+    var btn = document.createElement('a');
+    btn.id = 'wf-alert-driver-wa-btn';
+    btn.target = '_blank';
+    btn.rel = 'noopener';
+    btn.style.cssText = 'display:block;margin-top:10px;background:#25D366;color:#fff;text-decoration:none;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;text-align:center;';
+    btn.textContent = 'تنبيه المندوب عبر واتساب الآن';
+    btn.href = 'https://wa.me/' + DRIVER_WA + '?text=' + encodeURIComponent(buildWaDriverMsg());
+    btn.addEventListener('click', function(){
+      btn.href = 'https://wa.me/' + DRIVER_WA + '?text=' + encodeURIComponent(buildWaDriverMsg());
+    });
+    okBox.appendChild(btn);
+  }
+
+  // 2. Watch Driver Portal for newly arrived "طلب جديد" cards -> banner + chime
+  function checkPortalNewOrders(){
+    var portal = document.getElementById('wf-driver-portal-overlay') || document.getElementById('wf-dp-overlay');
+    if (!portal || portal.style.display === 'none') return;
+    var text = portal.textContent || '';
+    var matches = text.match(/WF-\d+/g) || [];
+    var uniq = {};
+    for (var i = 0; i < matches.length; i++) uniq[matches[i]] = true;
+    var ids = Object.keys(uniq);
+
+    if (seenOrders === null){
+      seenOrders = uniq;
+      return;
+    }
+    var newlyAdded = [];
+    for (var j = 0; j < ids.length; j++){
+      if (!seenOrders[ids[j]]){
+        seenOrders[ids[j]] = true;
+        newlyAdded.push(ids[j]);
+      }
+    }
+    if (newlyAdded.length > 0){
+      playChime();
+      var banner = document.getElementById('wf-dp-new-banner');
+      if (!banner){
+        banner = document.createElement('div');
+        banner.id = 'wf-dp-new-banner';
+        banner.style.cssText = 'position:sticky;top:0;z-index:10;background:#10b981;color:#fff;padding:10px 14px;border-radius:12px;margin:8px 12px;font-weight:800;font-size:14px;text-align:center;box-shadow:0 4px 12px rgba(16,185,129,0.35);';
+        portal.insertBefore(banner, portal.firstChild);
+      }
+      banner.textContent = 'وصل طلب جديد: ' + newlyAdded.join('، ');
+      setTimeout(function(){
+        if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+      }, 9000);
+    }
+  }
+
+  setInterval(function(){
+    attachOrderWaButton();
+    checkPortalNewOrders();
+  }, 1500);
+})();
+</script>
+
 </body>
 </html>
