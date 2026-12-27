@@ -1624,6 +1624,140 @@ html, body {
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <!-- WF_V2_FIRESTORE_SDK_END -->
+<style id="wf-v2-live-portal-css">
+  #wf-live-track-box {
+    margin: 14px 0;
+    padding: 14px;
+    background: #f8f5ff;
+    border: 1.5px solid #e2d9f3;
+    border-radius: 16px;
+    direction: rtl;
+    text-align: right;
+  }
+  #wf-live-track-box h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: #2e0854;
+    font-weight: 800;
+  }
+  .wf-track-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #1f2937;
+  }
+  .wf-track-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .wf-st-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #ede9fe;
+    color: #5b21b6;
+  }
+  .wf-st-accepted { background: #dbeafe; color: #1d4ed8; }
+  .wf-st-shopping { background: #fef3c7; color: #b45309; }
+  .wf-st-delivering { background: #d1fae5; color: #047857; }
+  .wf-st-delivered { background: #059669; color: #fff; }
+  #wf-open-driver-portal-btn {
+    width: 100%;
+    margin: 10px 0 6px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid #5b21b6;
+    background: #ffffff;
+    color: #2e0854;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #wf-driver-portal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: #f5f3ff;
+    direction: rtl;
+    overflow-y: auto;
+    display: none;
+    padding-bottom: 40px;
+  }
+  #wf-driver-portal-overlay.open { display: block; }
+  .wf-dp-head {
+    background: linear-gradient(135deg, #2e0854, #5b21b6);
+    color: #fff;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .wf-dp-head h3 { margin: 0; font-size: 17px; }
+  .wf-dp-close {
+    background: rgba(255,255,255,.18);
+    color: #fff;
+    border: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wf-dp-body { padding: 14px; max-width: 640px; margin: 0 auto; }
+  .wf-dp-card {
+    background: #fff;
+    border: 1px solid #e2d9f3;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(46,8,84,.06);
+  }
+  .wf-dp-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .wf-dp-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .wf-dp-btn {
+    flex: 1 1 46%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: #5b21b6;
+  }
+  .wf-dp-btn.emerald { background: #059669; }
+  .wf-dp-btn.amber { background: #d97706; }
+  .wf-dp-btn.blue { background: #2563eb; }
+  .wf-dp-items {
+    margin: 8px 0 0 0;
+    padding: 0 16px 0 0;
+    font-size: 12.5px;
+    color: #374151;
+  }
+</style>
 </head>
 <body>
 <div class="app">
@@ -4100,5 +4234,278 @@ html, body {
 })();
 </script>
 <!-- WF_V2_FIRESTORE_END -->
+<!-- WF_V2_LIVE_PORTAL_START -->
+<div id="wf-driver-portal-overlay" aria-hidden="true">
+  <div class="wf-dp-head">
+    <h3>بوابة المندوب المباشرة</h3>
+    <button type="button" class="wf-dp-close" id="wf-dp-close-btn">إغلاق ×</button>
+  </div>
+  <div class="wf-dp-body" id="wf-dp-body"></div>
+</div>
+<script id="wf-v2-live-portal-js">
+(function () {
+  var DRIVER_PIN = '2026';
+  var DRIVER_KEY = 'wf_v2_driver_profile';
+  var STATUS_LABEL = {
+    'new': 'طلب جديد',
+    'accepted': 'تم القبول',
+    'shopping': 'قيد الشراء',
+    'delivering': 'في الطريق',
+    'delivered': 'تم التوصيل'
+  };
+  var _unsubPortal = null;
+  var _trackedUnsubs = {};
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getDb() {
+    if (typeof window.wfGetFirestoreDb === 'function') return window.wfGetFirestoreDb();
+    try {
+      if (window.firebase && window.firebase.apps && window.firebase.apps.length) {
+        return window.firebase.firestore(window.firebase.app());
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function stBadge(st) {
+    var key = STATUS_LABEL[st] ? st : 'new';
+    return '<span class="wf-st-badge wf-st-' + key + '">' + STATUS_LABEL[key] + '</span>';
+  }
+
+  function getLocalOrders() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('wf_v2_orders') || '[]');
+      return Array.isArray(arr) ? arr.slice(0, 3) : [];
+    } catch (e) { return []; }
+  }
+
+  function getDriverProfile() {
+    try {
+      return JSON.parse(localStorage.getItem(DRIVER_KEY) || 'null');
+    } catch (e) { return null; }
+  }
+
+  function saveDriverProfile(p) {
+    try { localStorage.setItem(DRIVER_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+
+  // Inject Customer Tracking Box + Driver Portal Button inside #driver-view
+  function mountIntoDriverView() {
+    var dv = document.getElementById('driver-view');
+    if (!dv) return;
+    if (!document.getElementById('wf-live-track-box')) {
+      var box = document.createElement('div');
+      box.id = 'wf-live-track-box';
+      box.innerHTML =
+        '<h4>متابعة حالة طلبك مباشرة (Firestore)</h4>' +
+        '<div id="wf-live-track-list" style="font-size:13px;color:#4b5563;">جاري التحقق من آخر طلباتك...</div>' +
+        '<button type="button" id="wf-open-driver-portal-btn">بوابة المندوبين (عرض الطلبات المباشرة)</button>';
+      dv.appendChild(box);
+      document.getElementById('wf-open-driver-portal-btn').addEventListener('click', openPortal);
+    }
+    subscribeCustomerOrders();
+  }
+
+  var _trackState = {};
+  function renderCustomerTrack() {
+    var listEl = document.getElementById('wf-live-track-list');
+    if (!listEl) return;
+    var keys = Object.keys(_trackState);
+    if (!keys.length) {
+      listEl.innerHTML = 'ما فيه طلبات مسجّلة للمتابعة الحين.';
+      return;
+    }
+    var html = '';
+    keys.forEach(function (id) {
+      var d = _trackState[id];
+      if (!d) return;
+      html += '<div class="wf-track-card">' +
+        '<div class="wf-track-row"><strong>' + esc(id) + '</strong>' + stBadge(d.status || 'new') + '</div>';
+      if (d.driverName) {
+        html += '<div style="margin-top:6px;font-size:12.5px;color:#374151;">المندوب: <strong>' + esc(d.driverName) + '</strong>';
+        if (d.driverPhone) {
+          html += ' — <a href="tel:' + esc(d.driverPhone) + '" style="color:#059669;font-weight:700;">' + esc(d.driverPhone) + '</a>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+    });
+    listEl.innerHTML = html || 'ما فيه طلبات ظاهرة في السحابة للحين.';
+  }
+
+  function subscribeCustomerOrders() {
+    var db = getDb();
+    if (!db) {
+      setTimeout(subscribeCustomerOrders, 1200);
+      return;
+    }
+    var orders = getLocalOrders();
+    if (!orders.length) {
+      renderCustomerTrack();
+      return;
+    }
+    orders.forEach(function (o) {
+      var id = o && o.id ? String(o.id) : '';
+      if (!id || _trackedUnsubs[id]) return;
+      try {
+        _trackedUnsubs[id] = db.collection('orders').doc(id).onSnapshot(function (doc) {
+          if (doc.exists) {
+            _trackState[id] = doc.data();
+          }
+          renderCustomerTrack();
+        }, function () {});
+      } catch (e) {}
+    });
+  }
+
+  function openPortal() {
+    var ov = document.getElementById('wf-driver-portal-overlay');
+    if (!ov) return;
+    ov.classList.add('open');
+    ov.setAttribute('aria-hidden', 'false');
+    var prof = getDriverProfile();
+    if (!prof || !prof.unlocked) {
+      renderPinScreen();
+    } else {
+      renderOrdersFeed(prof);
+    }
+  }
+
+  function closePortal() {
+    var ov = document.getElementById('wf-driver-portal-overlay');
+    if (ov) {
+      ov.classList.remove('open');
+      ov.setAttribute('aria-hidden', 'true');
+    }
+    if (_unsubPortal) {
+      try { _unsubPortal(); } catch (e) {}
+      _unsubPortal = null;
+    }
+  }
+
+  function renderPinScreen() {
+    var body = document.getElementById('wf-dp-body');
+    if (!body) return;
+    body.innerHTML =
+      '<div class="wf-dp-card">' +
+      '<h4 style="margin:0 0 10px 0;color:#2e0854;">دخول المندوب</h4>' +
+      '<input id="wf-dp-name" class="wf-dp-input" placeholder="اسم المندوب">' +
+      '<input id="wf-dp-phone" class="wf-dp-input" placeholder="رقم الجوال / واتساب (3xxxxxxx)">' +
+      '<input id="wf-dp-pin" class="wf-dp-input" type="password" inputmode="numeric" placeholder="رمز الدخول">' +
+      '<button type="button" id="wf-dp-login-btn" class="wf-dp-btn emerald" style="width:100%;">دخول وعرض الطلبات</button>' +
+      '<div id="wf-dp-err" style="color:#b91c1c;font-size:12.5px;margin-top:8px;"></div>' +
+      '</div>';
+    document.getElementById('wf-dp-login-btn').addEventListener('click', function () {
+      var name = (document.getElementById('wf-dp-name').value || '').trim();
+      var phone = (document.getElementById('wf-dp-phone').value || '').trim();
+      var pin = (document.getElementById('wf-dp-pin').value || '').trim();
+      var err = document.getElementById('wf-dp-err');
+      if (pin !== DRIVER_PIN) {
+        err.textContent = 'رمز الدخول غير صحيح.';
+        return;
+      }
+      if (!name) {
+        err.textContent = 'أدخل اسم المندوب.';
+        return;
+      }
+      var prof = { unlocked: true, name: name, phone: phone };
+      saveDriverProfile(prof);
+      renderOrdersFeed(prof);
+    });
+  }
+
+  function updateOrderStatus(orderId, nextStatus, prof) {
+    var db = getDb();
+    if (!db) return;
+    var patch = { status: nextStatus, updatedAt: Date.now() };
+    if (nextStatus === 'accepted') {
+      patch.driverName = prof.name || '';
+      patch.driverPhone = prof.phone || '';
+    }
+    db.collection('orders').doc(orderId).set(patch, { merge: true }).catch(function (e) {
+      alert('تعذّر تحديث الحالة: ' + (e && e.code ? e.code : 'خطأ'));
+    });
+  }
+
+  function renderOrdersFeed(prof) {
+    var body = document.getElementById('wf-dp-body');
+    if (!body) return;
+    body.innerHTML = '<div class="wf-dp-card" style="text-align:center;">جاري جلب الطلبات المباشرة...</div>';
+    var db = getDb();
+    if (!db) {
+      body.innerHTML = '<div class="wf-dp-card">تعذّر الاتصال بـ Firestore حالياً.</div>';
+      return;
+    }
+    if (_unsubPortal) { try { _unsubPortal(); } catch (e) {} }
+    _unsubPortal = db.collection('orders').orderBy('createdAt', 'desc').limit(30).onSnapshot(function (snap) {
+      if (snap.empty) {
+        body.innerHTML = '<div class="wf-dp-card">لا توجد طلبات حالياً.</div>';
+        return;
+      }
+      var html = '<div style="font-size:13px;color:#4b5563;margin-bottom:10px;">مرحباً <strong>' + esc(prof.name) + '</strong> — عدد الطلبات المعروضة: ' + snap.size + '</div>';
+      snap.forEach(function (doc) {
+        var d = doc.data() || {};
+        var oid = doc.id;
+        var items = Array.isArray(d.items) ? d.items : [];
+        html += '<div class="wf-dp-card">' +
+          '<div class="wf-track-row"><strong>' + esc(oid) + '</strong>' + stBadge(d.status || 'new') + '</div>' +
+          '<div style="font-size:13px;margin-top:6px;color:#374151;">' +
+            'العميل: <strong>' + esc(d.customerName || 'غير محدد') + '</strong> · المنطقة: ' + esc(d.gov || d.address || '-') +
+          '</div>';
+        if (d.customerPhone) {
+          html += '<div style="font-size:12.5px;margin-top:4px;">جوال العميل: <a href="tel:' + esc(d.customerPhone) + '" style="color:#059669;font-weight:700;">' + esc(d.customerPhone) + '</a></div>';
+        }
+        if (d.deliveryTime) {
+          html += '<div style="font-size:12.5px;margin-top:4px;color:#4b5563;">ملاحظات: ' + esc(d.deliveryTime) + '</div>';
+        }
+        if (d.driverName) {
+          html += '<div style="font-size:12.5px;margin-top:4px;color:#5b21b6;">المندوب المستلم: <strong>' + esc(d.driverName) + '</strong></div>';
+        }
+        if (items.length) {
+          html += '<ul class="wf-dp-items">';
+          items.slice(0, 8).forEach(function (it) {
+            html += '<li>' + esc(it.name || it.id || '') + ' × ' + esc(it.qty || 1) + '</li>';
+          });
+          if (items.length > 8) html += '<li>... +' + (items.length - 8) + ' أصناف إضافية</li>';
+          html += '</ul>';
+        }
+        html += '<div class="wf-dp-actions">' +
+          '<button type="button" class="wf-dp-btn blue" data-oid="' + esc(oid) + '" data-st="accepted">قبول الطلب</button>' +
+          '<button type="button" class="wf-dp-btn amber" data-oid="' + esc(oid) + '" data-st="shopping">قيد الشراء</button>' +
+          '<button type="button" class="wf-dp-btn" data-oid="' + esc(oid) + '" data-st="delivering">في الطريق</button>' +
+          '<button type="button" class="wf-dp-btn emerald" data-oid="' + esc(oid) + '" data-st="delivered">تم التوصيل</button>' +
+          '</div></div>';
+      });
+      body.innerHTML = html;
+      body.querySelectorAll('button[data-oid]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          updateOrderStatus(b.getAttribute('data-oid'), b.getAttribute('data-st'), prof);
+        });
+      });
+    }, function (err) {
+      body.innerHTML = '<div class="wf-dp-card">تعذّر قراءة الطلبات: ' + esc(err && err.code ? err.code : 'خطأ اتصال') + '</div>';
+    });
+  }
+
+  var closeBtn = document.getElementById('wf-dp-close-btn');
+  if (closeBtn) closeBtn.addEventListener('click', closePortal);
+
+  // Mount cleanly on load and whenever DOM updates
+  setTimeout(mountIntoDriverView, 900);
+  setInterval(function () {
+    if (document.getElementById('driver-view') && !document.getElementById('wf-live-track-box')) {
+      mountIntoDriverView();
+    }
+  }, 2500);
+})();
+</script>
+<!-- WF_V2_LIVE_PORTAL_END -->
 </body>
 </html>
