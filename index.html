@@ -4639,5 +4639,33 @@ html, body {
 })();
 </script>
 
+<script id="wf-wa-paste-dedup-guard">
+(function(){
+  var lastPasteAt = 0;
+  var lastPasteText = '';
+  // Intercept click on any button inside paste modal / submitting pasted list
+  document.addEventListener('click', function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button, a') : null;
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    // Only guard the modal submit action (add pasted items to basket)
+    var inModal = btn.closest('[id*="paste"], [class*="paste"], [id*="wa-"], [role="dialog"]');
+    if (!inModal) return;
+    if (/إضافة|أضف|تحليل|حساب/.test(txt)){
+      var ta = inModal.querySelector('textarea');
+      var cur = ta ? ta.value.trim() : '';
+      var now = Date.now();
+      if (now - lastPasteAt < 1200 && cur === lastPasteText){
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        return;
+      }
+      lastPasteAt = now;
+      lastPasteText = cur;
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
