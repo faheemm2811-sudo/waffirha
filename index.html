@@ -4507,5 +4507,137 @@ html, body {
 })();
 </script>
 <!-- WF_V2_LIVE_PORTAL_END -->
+<script id="wf-product-name-resolver">
+(function(){
+  window._wfNameMap = window._wfNameMap || {};
+  var loading = false;
+  var callbacks = [];
+
+  function isRawId(s){
+    return !s || /^p\d+$/i.test(String(s).trim());
+  }
+
+  function harvestGlobals(){
+    var keys = ['PRODUCTS','ALL_PRODUCTS','products','catalog','ITEMS'];
+    for (var k = 0; k < keys.length; k++){
+      var arr = window[keys[k]];
+      if (Array.isArray(arr) && arr.length){
+        for (var i = 0; i < arr.length; i++){
+          var p = arr[i];
+          if (p && p.id){
+            var nm = p.name_ar || p.nameAr || p.ar || p.name || p.title || '';
+            if (nm && !isRawId(nm)) window._wfNameMap[String(p.id).trim()] = String(nm).trim();
+          }
+        }
+      }
+    }
+  }
+
+  function parseCsvLine(line){
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++){
+      var ch = line[i];
+      if (ch === '"'){
+        if (q && line[i+1] === '"'){ cur += '"'; i++; }
+        else { q = !q; }
+      } else if (ch === ',' && !q){
+        out.push(cur); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur);
+    return out;
+  }
+
+  window._wfLoadNameMap = function(cb){
+    harvestGlobals();
+    if (Object.keys(window._wfNameMap).length > 100){
+      if (cb) cb(window._wfNameMap);
+      return;
+    }
+    if (cb) callbacks.push(cb);
+    if (loading) return;
+    loading = true;
+    fetch('./prices.csv', {cache: 'no-cache'})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var lines = txt.split(/\r?\n/);
+        if (lines.length > 1){
+          var hdr = parseCsvLine(lines[0]).map(function(h){ return h.trim().toLowerCase(); });
+          var idIdx = hdr.indexOf('id');
+          var arIdx = hdr.indexOf('name_ar');
+          if (arIdx < 0) arIdx = hdr.indexOf('ar');
+          if (arIdx < 0) arIdx = hdr.indexOf('arabic_name');
+          var nmIdx = hdr.indexOf('name');
+          if (nmIdx < 0) nmIdx = hdr.indexOf('name_en');
+          if (idIdx >= 0 && (arIdx >= 0 || nmIdx >= 0)){
+            for (var i = 1; i < lines.length; i++){
+              if (!lines[i]) continue;
+              var cols = parseCsvLine(lines[i]);
+              var id = (cols[idIdx] || '').trim();
+              var nm = (arIdx >= 0 ? (cols[arIdx] || '').trim() : '') || (nmIdx >= 0 ? (cols[nmIdx] || '').trim() : '');
+              if (id && nm && !isRawId(nm)) window._wfNameMap[id] = nm;
+            }
+          }
+        }
+      })
+      .catch(function(){})
+      .finally(function(){
+        loading = false;
+        var cbs = callbacks.slice();
+        callbacks = [];
+        for (var j = 0; j < cbs.length; j++){
+          try { cbs[j](window._wfNameMap); } catch(e){}
+        }
+      });
+  };
+
+  window._wfResolveItemName = function(it){
+    if (!it) return '';
+    var nm = (typeof it === 'string') ? it : (it.name || it.name_ar || it.title || '');
+    var id = (typeof it === 'object' && it.id) ? String(it.id).trim() : (isRawId(nm) ? String(nm).trim() : '');
+    if (nm && !isRawId(nm)) return String(nm).trim();
+    harvestGlobals();
+    if (id && window._wfNameMap[id]) return window._wfNameMap[id];
+    return nm || id || 'منتج';
+  };
+
+  // Auto-replace any rendered "• p1234 × 1" spans inside the Driver Portal overlay
+  function patchPortalDom(){
+    window._wfLoadNameMap(function(map){
+      var els = document.querySelectorAll('li, div, span, p');
+      for (var i = 0; i < els.length; i++){
+        var el = els[i];
+        if (el.children.length > 0) continue;
+        var t = el.textContent || '';
+        if (!/\bp\d{1,6}\b/i.test(t)) continue;
+        var nt = t.replace(/\b(p\d{1,6})\b/gi, function(m){
+          return map[m] || map[m.toLowerCase()] || map[m.toUpperCase()] || m;
+        });
+        if (nt !== t) el.textContent = nt;
+      }
+    });
+  }
+
+  // Warm map early & watch DOM updates inside driver portal
+  setTimeout(function(){ window._wfLoadNameMap(patchPortalDom); }, 400);
+  try {
+    var mo = new MutationObserver(function(muts){
+      for (var i = 0; i < muts.length; i++){
+        if (muts[i].addedNodes && muts[i].addedNodes.length){
+          var txt = muts[i].target && muts[i].target.textContent || '';
+          if (/\bp\d{1,6}\b/i.test(txt)){
+            patchPortalDom();
+            break;
+          }
+        }
+      }
+    });
+    mo.observe(document.documentElement, {childList: true, subtree: true});
+  } catch(e){}
+})();
+</script>
+
 </body>
 </html>
