@@ -3402,7 +3402,7 @@ html, body {
     waBtn.type = 'button';
     waBtn.id = 'wf-wa-open-btn';
     waBtn.className = 'wf-wa-trigger';
-    waBtn.innerHTML = '📋 الصق طلبك من واتساب وأضفه للسلة';
+    waBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366" style="vertical-align:middle;margin-left:6px;flex-shrink:0" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .14 5.34.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.34 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.9-9.9a9.85 9.85 0 0 1 7 2.9 9.85 9.85 0 0 1 2.9 7c0 5.46-4.44 9.88-9.9 9.88zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg> الصق طلبك من واتساب وأضفه للسلة';
     calcBtn.parentNode.insertBefore(waBtn, calcBtn.nextSibling);
   }
 
@@ -4639,31 +4639,75 @@ html, body {
 })();
 </script>
 
-<script id="wf-wa-paste-dedup-guard">
+<script id="wf-wa-paste-complete-fix">
 (function(){
-  var lastPasteAt = 0;
-  var lastPasteText = '';
-  // Intercept click on any button inside paste modal / submitting pasted list
-  document.addEventListener('click', function(ev){
-    var btn = ev.target && ev.target.closest ? ev.target.closest('button, a') : null;
-    if (!btn) return;
-    var txt = (btn.textContent || '').trim();
-    // Only guard the modal submit action (add pasted items to basket)
-    var inModal = btn.closest('[id*="paste"], [class*="paste"], [id*="wa-"], [role="dialog"]');
-    if (!inModal) return;
-    if (/إضافة|أضف|تحليل|حساب/.test(txt)){
-      var ta = inModal.querySelector('textarea');
-      var cur = ta ? ta.value.trim() : '';
-      var now = Date.now();
-      if (now - lastPasteAt < 1200 && cur === lastPasteText){
-        ev.stopImmediatePropagation();
-        ev.preventDefault();
+  var lastText = '';
+  var lastAt = 0;
+
+  function openFullBasket(){
+    var modal = document.getElementById('wf-wa-modal');
+    if (modal){
+      modal.classList.remove('open', 'show', 'active');
+      modal.style.display = 'none';
+    }
+    // Click the bottom-nav Basket tab so the app uses its exact native router
+    var navBtns = document.querySelectorAll('nav button, nav a, .bottom-nav button, .bottom-nav a, [data-view="basket-view"], [href="#basket-view"]');
+    for (var i = 0; i < navBtns.length; i++){
+      var el = navBtns[i];
+      var t = (el.textContent || '').trim();
+      if (el.getAttribute('data-view') === 'basket-view' || el.getAttribute('href') === '#basket-view' || t.indexOf('السلة') !== -1){
+        el.click();
+        window.scrollTo({top: 0, behavior: 'smooth'});
         return;
       }
-      lastPasteAt = now;
-      lastPasteText = cur;
     }
+    // Fallback: switch hash directly
+    location.hash = '#basket-view';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  // Capture-phase protection: stop repeated double/triple clicks from stacking qty=3x/4x
+  document.addEventListener('click', function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!btn) return;
+    var modal = btn.closest('#wf-wa-modal');
+    if (!modal) return;
+    var txt = (btn.textContent || '').trim();
+    if (!/مطابقة|إضافة للسلة/.test(txt)) return;
+
+    var ta = modal.querySelector('textarea');
+    var cur = ta ? ta.value.trim() : '';
+    var now = Date.now();
+
+    // Block duplicate submit of the exact same pasted list inside 10 seconds
+    if (cur && cur === lastText && (now - lastAt) < 10000){
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+      openFullBasket();
+      return;
+    }
+    lastText = cur;
+    lastAt = now;
+
+    // Allow native handler to match & save, then auto-close modal & open full Basket view
+    setTimeout(function(){
+      openFullBasket();
+    }, 450);
   }, true);
+
+  // Ensure Home button always shows WhatsApp icon if recreated dynamically
+  setInterval(function(){
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++){
+      var b = btns[i];
+      if (b.textContent && b.textContent.indexOf('الصق طلبك من واتساب') !== -1 && !b.querySelector('svg')){
+        b.innerHTML = b.innerHTML.replace('📋', '') ;
+        var wrap = document.createElement('span');
+        wrap.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="#25D366" style="vertical-align:middle;margin-left:6px"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .14 5.34.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.34 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.52-5.25c0-5.46 4.44-9.9 9.9-9.9a9.85 9.85 0 0 1 7 2.9 9.85 9.85 0 0 1 2.9 7c0 5.46-4.44 9.88-9.9 9.88zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>';
+        b.insertBefore(wrap.firstChild, b.firstChild);
+      }
+    }
+  }, 800);
 })();
 </script>
 
