@@ -1,0 +1,125 @@
+name: Fix fetch_images.py v2 (404 URLs + Windex Guard)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-fetch-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Patch scripts/fetch_images.py & images.json cleanly
+        run: |
+          python3 - << 'EOF'
+          import json, py_compile, re
+
+          # 1. Remove wrong Clorox match for p1740 from images.json
+          img_path = "images.json"
+          with open(img_path, "r", encoding="utf-8") as f:
+              images = json.load(f)
+
+          print("BEFORE p1383:", images.get("p1383"))
+          print("BEFORE p1740:", images.get("p1740"))
+
+          cleared = 0
+          if "p1740" in images:
+              print(f"CLEARED p1740: {images['p1740']}")
+              del images["p1740"]
+              cleared += 1
+
+          p1383_val = str(images.get("p1383", ""))
+          if "75053/cda77dda" in p1383_val:
+              del images["p1383"]
+              cleared += 1
+              print("CLEARED p1383 (clorox hash)")
+
+          with open(img_path, "w", encoding="utf-8") as f:
+              json.dump(images, f, ensure_ascii=False, indent=2)
+          print(f"IMAGES_JSON_CLEARED={cleared} TOTAL_CACHED={len(images)}")
+
+          # 2. Comment out the 4 confirmed 404 base URLs in scripts/fetch_images.py
+          py_path = "scripts/fetch_images.py"
+          with open(py_path, "r", encoding="utf-8") as f:
+              src = f.read()
+
+          dead_urls = [
+              "https://gcc.luluhypermarket.com/en-bh/fresh-food-dairy-eggs/",
+              "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-snacks/",
+              "https://www.alosraonline.com/snacks-confectionery.html",
+              "https://www.alosraonline.com/meat-poultry.html",
+          ]
+
+          removed_lines = 0
+          new_lines = []
+          for line in src.splitlines(keepends=True):
+              stripped = line.strip()
+              if not stripped.startswith("#") and any(u in line for u in dead_urls):
+                  indent = line[:len(line) - len(line.lstrip())]
+                  new_lines.append(f"{indent}# REMOVED_404: {stripped}\n")
+                  removed_lines += 1
+                  print(f"COMMENTED_DEAD_URL: {stripped}")
+              else:
+                  new_lines.append(line)
+
+          src = "".join(new_lines)
+          print(f"DEAD_BASE_URLS_COMMENTED={removed_lines}")
+
+          # 3. Add brand-mismatch guard helper once
+          if "# WAFFIRHA_BRAND_GUARD" not in src:
+              guard_helper = (
+                  "\n# WAFFIRHA_BRAND_GUARD\n"
+                  "def _wf_brand_ok(pid, matched_title):\n"
+                  "    t = (matched_title or '').lower()\n"
+                  "    if pid in ('p1383', 'p1740'):\n"
+                  "        if 'windex' not in t or 'clorox' in t:\n"
+                  "            return False\n"
+                  "    return True\n\n"
+              )
+              m_def = re.search(r'^def ', src, flags=re.M)
+              if m_def:
+                  src = src[:m_def.start()] + guard_helper + src[m_def.start():]
+              else:
+                  src = guard_helper + src
+              print("ADDED_GUARD_HELPER=YES")
+
+          # 4. Exact hook inside IMG_MATCH block using clean `title_raw`
+          old_block = (
+              "if hits >= min(3, len(req_tokens)) or (len(req_tokens) == 2 and hits == 2):\n"
+          )
+          new_line_pat = r'(^(\s+)if hits >= min\(3, len\(req_tokens\)\) or \(len\(req_tokens\) == 2 and hits == 2\):\n)'
+          m = re.search(new_line_pat, src, flags=re.M)
+          if m and "_wf_brand_ok(pid, title_raw)" not in src:
+              ind = m.group(2)
+              replacement = f"{m.group(1)}{ind}    if not _wf_brand_ok(pid, title_raw):\n{ind}        continue\n"
+              src = src[:m.start()] + replacement + src[m.end():]
+              print("HOOKED_BRAND_GUARD_EXACT=YES")
+          else:
+              print("HOOKED_BRAND_GUARD_EXACT=ALREADY_OR_NOT_FOUND")
+
+          with open(py_path, "w", encoding="utf-8") as f:
+              f.write(src)
+
+          py_compile.compile(py_path, doraise=True)
+          print("PY_COMPILE_OK")
+
+          with open(img_path, "r", encoding="utf-8") as f:
+              json.load(f)
+          print("IMAGES_JSON_VALID_OK")
+          EOF
+
+      - name: Commit fixes
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add scripts/fetch_images.py images.json
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "fix(images): remove dead 404 Lulu/Alosra URLs, clear p1740 Clorox mismatch, add Windex brand guard"
+            git push
+          fi
