@@ -1,0 +1,166 @@
+name: Clean Nested p1740 + Audit 24 Price Gaps & Labels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit-clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clear nested p1740, audit >60% gaps & inspect/clean unit labels
+        run: |
+          python3 - << 'EOF'
+          import csv, json, statistics
+
+          # 1. Clear p1740 (Clorox mismatch) recursively inside images.json
+          img_path = "images.json"
+          with open(img_path, "r", encoding="utf-8") as f:
+              images_data = json.load(f)
+
+          print("IMAGES_JSON_TOP_KEYS:", list(images_data.keys()) if isinstance(images_data, dict) else type(images_data).__name__)
+          cleared = 0
+
+          def _clean_nested(obj, path="root"):
+              global cleared
+              if isinstance(obj, dict):
+                  for k in list(obj.keys()):
+                      if k == "p1740":
+                          print(f"FOUND_AND_CLEARED {path}.{k}: {obj[k]}")
+                          del obj[k]
+                          cleared += 1
+                      elif k == "p1383" and "75053/cda77dda" in str(obj[k]):
+                          print(f"FOUND_AND_CLEARED {path}.{k}: {obj[k]}")
+                          del obj[k]
+                          cleared += 1
+                      else:
+                          _clean_nested(obj[k], f"{path}.{k}")
+              elif isinstance(obj, list):
+                  for i, item in enumerate(obj):
+                      _clean_nested(item, f"{path}[{i}]")
+
+          _clean_nested(images_data)
+          with open(img_path, "w", encoding="utf-8") as f:
+              json.dump(images_data, f, ensure_ascii=False, indent=2)
+          print(f"IMAGES_NESTED_CLEARED={cleared}")
+
+          # Verify images.json parses cleanly
+          with open(img_path, "r", encoding="utf-8") as f:
+              check_img = json.load(f)
+          if isinstance(check_img, dict) and "images" in check_img and isinstance(check_img["images"], dict):
+              print("IMAGES_INNER_COUNT:", len(check_img["images"]))
+              print("AFTER_p1383:", check_img["images"].get("p1383"))
+              print("AFTER_p1740:", check_img["images"].get("p1740"))
+
+          # 2. Audit prices.csv & fix clearly wrong diaper unit ("16 كجم")
+          csv_path = "prices.csv"
+          with open(csv_path, "r", encoding="utf-8-sig", newline="") as f:
+              reader = csv.reader(f)
+              rows = list(reader)
+
+          if not rows:
+              raise SystemExit("prices.csv is empty!")
+
+          header = rows[0]
+          print("CSV_ROWS_INCLUDING_HEADER:", len(rows))
+          print("CSV_HEADER:", header)
+
+          # Identify likely store price columns (skip id/name/category/size/unit/date cols)
+          skip_tokens = ("id", "name", "product", "title", "category", "cat", "unit", "size", "brand", "date", "updated", "url", "link", "image", "img", "note", "الاسم", "المنتج", "القسم", "الوحدة", "الحجم")
+          price_cols = []
+          for idx, col in enumerate(header):
+              cl = col.strip().lower()
+              if not any(tok in cl for tok in skip_tokens):
+                  # Confirm column has numeric values in sample
+                  nums = 0
+                  for r in rows[1:60]:
+                      if idx < len(r):
+                          try:
+                              v = float(r[idx].strip())
+                              if v > 0:
+                                  nums += 1
+                          except Exception:
+                              pass
+                  if nums >= 3:
+                      price_cols.append((idx, col))
+
+          print("DETECTED_STORE_COLS:", [c for _, c in price_cols])
+
+          # Find name column
+          name_idx = 0
+          for idx, col in enumerate(header):
+              cl = col.strip().lower()
+              if any(k in cl for k in ("name", "product", "title", "الاسم", "المنتج")):
+                  name_idx = idx
+                  break
+          print(f"NAME_COL={name_idx} ({header[name_idx]})")
+
+          changed_labels = 0
+          gaps = []
+          print("=== SPECIAL LABELS CHECK ===")
+          for r_idx in range(1, len(rows)):
+              r = rows[r_idx]
+              if name_idx >= len(r):
+                  continue
+              name = r[name_idx]
+              if "بامبرز" in name and "كجم" in name:
+                  print(f"DIAPER_BEFORE row={r_idx}: {name}")
+                  new_name = name.replace("16 كجم", "عبوة")
+                  if new_name != name:
+                      r[name_idx] = new_name
+                      changed_labels += 1
+                      print(f"DIAPER_AFTER row={r_idx}: {new_name}")
+              if "singleton" in name.lower() or "زنجبيل" in name and "جبن" in name:
+                  print(f"SINGLETONS_ROW row={r_idx}: {r}")
+
+              # Compute min/max gap
+              vals = []
+              for idx, col in price_cols:
+                  if idx < len(r):
+                      s = r[idx].strip()
+                      if s:
+                          try:
+                              v = float(s)
+                              if v > 0:
+                                  vals.append((v, col))
+                          except Exception:
+                              pass
+              if len(vals) >= 2:
+                  vals.sort(key=lambda x: x[0])
+                  lo, lo_c = vals[0]
+                  hi, hi_c = vals[-1]
+                  if lo > 0 and (hi - lo) / hi > 0.60:
+                      med = statistics.median([x[0] for x in vals])
+                      gaps.append(((hi - lo) / hi, lo, lo_c, hi, hi_c, med, name, r[0] if r else ""))
+
+          print(f"=== LABELS_CHANGED={changed_labels} ===")
+          gaps.sort(reverse=True)
+          print(f"=== REMAINING_GAPS_OVER_60PCT={len(gaps)} ===")
+          for pct, lo, lo_c, hi, hi_c, med, name, pid in gaps:
+              print(f"- {pct*100:.0f}% | {pid} | {name} | min={lo:.3f} ({lo_c}) | med={med:.3f} | max={hi:.3f} ({hi_c})")
+
+          if changed_labels > 0:
+              with open(csv_path, "w", encoding="utf-8", newline="") as f:
+                  writer = csv.writer(f)
+                  writer.writerows(rows)
+              print("PRICES_CSV_UPDATED=YES")
+          else:
+              print("PRICES_CSV_UPDATED=NO")
+          EOF
+
+      - name: Commit cleanup changes
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add images.json prices.csv
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "fix(data): clear nested p1740 Clorox image and fix Pampers 16kg unit label"
+            git push
+          fi
