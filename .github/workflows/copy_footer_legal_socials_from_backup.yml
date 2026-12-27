@@ -1,0 +1,221 @@
+name: Add Copyright, Legal Disclaimers & Real Social Links (from Backup)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-legal-footer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract real Instagram/TikTok from index-backup.html and inject legal footer into index.html
+        run: |
+          python3 - << 'EOF'
+          import os, re, subprocess, tempfile
+
+          backup_path = "index-backup.html" if os.path.exists("index-backup.html") else "full.html"
+          with open(backup_path, "r", encoding="utf-8", errors="ignore") as f:
+              old_html = f.read()
+
+          ig_matches = sorted(set(re.findall(r'https?://(?:www\.)?instagram\.com/[A-Za-z0-9_.\-]+/?', old_html)))
+          tt_matches = sorted(set(re.findall(r'https?://(?:www\.)?tiktok\.com/@?[A-Za-z0-9_.\-]+/?', old_html)))
+
+          print("BACKUP_SOURCE:", backup_path)
+          print("FOUND_INSTAGRAM:", ig_matches)
+          print("FOUND_TIKTOK:", tt_matches)
+
+          ig_url = ig_matches[0] if ig_matches else ""
+          tt_url = tt_matches[0] if tt_matches else ""
+
+          # Also print copyright line from backup for audit
+          for line in old_html.splitlines():
+              if "©" in line or "جميع الحقوق محفوظة" in line:
+                  print("BACKUP_COPYRIGHT_LINE:", line.strip()[:160])
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Remove existing footer block if re-running
+          html = re.sub(
+              r'<!-- WF_V2_LEGAL_FOOTER_START -->.*?<!-- WF_V2_LEGAL_FOOTER_END -->\s*',
+              '',
+              html,
+              flags=re.S
+          )
+          html = re.sub(
+              r'<style id="wf-v2-legal-footer-css">.*?</style>\s*',
+              '',
+              html,
+              flags=re.S
+          )
+
+          # Build social buttons HTML using exact extracted URLs
+          social_btns = []
+          if ig_url:
+              social_btns.append(
+                  f'<a href="{ig_url}" target="_blank" rel="noopener noreferrer" class="wf-social-btn wf-social-ig">'
+                  f'<span>إنستغرام</span>'
+                  f'</a>'
+              )
+          if tt_url:
+              social_btns.append(
+                  f'<a href="{tt_url}" target="_blank" rel="noopener noreferrer" class="wf-social-btn wf-social-tt">'
+                  f'<span>تيك توك</span>'
+                  f'</a>'
+              )
+
+          socials_html = ""
+          if social_btns:
+              socials_html = (
+                  '<div class="wf-footer-socials">'
+                  '<div class="wf-footer-socials-title">تابع وفّرها</div>'
+                  '<div class="wf-social-row">' + "".join(social_btns) + '</div>'
+                  '</div>'
+              )
+
+          footer_css = """<style id="wf-v2-legal-footer-css">
+            #wf-v2-legal-footer {
+              margin: 18px 0 110px 0;
+              padding: 16px;
+              background: #f8f5ff;
+              border: 1.5px solid #e2d9f3;
+              border-radius: 18px;
+              color: #2e1b4e;
+              font-size: 13px;
+              line-height: 1.7;
+              direction: rtl;
+              text-align: right;
+              box-sizing: border-box;
+            }
+            #wf-v2-legal-footer .wf-footer-socials {
+              margin-bottom: 14px;
+              padding-bottom: 12px;
+              border-bottom: 1px solid #e2d9f3;
+            }
+            #wf-v2-legal-footer .wf-footer-socials-title {
+              font-weight: 800;
+              font-size: 14px;
+              color: #2e0854;
+              margin-bottom: 8px;
+            }
+            #wf-v2-legal-footer .wf-social-row {
+              display: flex;
+              gap: 10px;
+              flex-wrap: wrap;
+            }
+            #wf-v2-legal-footer .wf-social-btn {
+              flex: 1 1 120px;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              padding: 10px 14px;
+              border-radius: 12px;
+              font-weight: 700;
+              font-size: 14px;
+              text-decoration: none;
+              color: #ffffff;
+            }
+            #wf-v2-legal-footer .wf-social-ig {
+              background: linear-gradient(135deg, #c13584, #833ab4);
+            }
+            #wf-v2-legal-footer .wf-social-tt {
+              background: #111827;
+            }
+            #wf-v2-legal-footer .wf-legal-title {
+              font-weight: 800;
+              font-size: 14px;
+              color: #2e0854;
+              margin: 0 0 6px 0;
+            }
+            #wf-v2-legal-footer ul {
+              margin: 0 0 12px 0;
+              padding: 0 18px 0 0;
+              color: #374151;
+              font-size: 12.5px;
+            }
+            #wf-v2-legal-footer li {
+              margin-bottom: 4px;
+            }
+            #wf-v2-legal-footer .wf-copyright {
+              padding-top: 10px;
+              border-top: 1px solid #e2d9f3;
+              font-size: 12.5px;
+              font-weight: 700;
+              color: #2e0854;
+              text-align: center;
+            }
+          </style>
+          """
+
+          footer_html = (
+              "\n<!-- WF_V2_LEGAL_FOOTER_START -->\n"
+              '<footer id="wf-v2-legal-footer">\n'
+              f'  {socials_html}\n'
+              '  <div class="wf-legal-title">تنويه قانوني مهم</div>\n'
+              '  <ul>\n'
+              '    <li>وفّرها منصة مستقلة لمقارنة الأسعار ولا تمثّل أي سوبرماركت أو متجر إلكترونيات، وجميع العلامات التجارية مملوكة لأصحابها.</li>\n'
+              '    <li>الأسعار مستندة إلى مصادر منشورة علناً وتُحدّث دورياً، وقد تختلف وقت الشراء بسبب العروض أو نفاد الكمية أو تحديثات المتجر.</li>\n'
+              '    <li>خدمة الطلب والتوصيل عبر المندوب اختيارية، وتُراجَع وتُؤكَّد الفاتورة النهائية قبل الشراء.</li>\n'
+              '  </ul>\n'
+              '  <div class="wf-copyright">© 2026 وفّرها (Waffirha) · البحرين — جميع الحقوق محفوظة</div>\n'
+              '</footer>\n'
+              "<!-- WF_V2_LEGAL_FOOTER_END -->\n"
+          )
+
+          if "</head>" not in html:
+              raise SystemExit("Could not find </head> in index.html")
+          html = html.replace("</head>", footer_css + "</head>", 1)
+
+          if "</main>" in html:
+              html = html.replace("</main>", footer_html + "</main>", 1)
+              print("INSERTED_BEFORE=</main>")
+          elif "</body>" in html:
+              html = html.replace("</body>", footer_html + "</body>", 1)
+              print("INSERTED_BEFORE=</body>")
+          else:
+              raise SystemExit("Could not find </main> or </body> in index.html")
+
+          # Verify all inline scripts still pass node --check
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump service worker cache to v164
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          new_sw, n = re.subn(r'waffirha-v\d+', 'waffirha-v164', sw, count=1)
+          if n == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(new_sw)
+              print("SW_BUMPED=waffirha-v164")
+
+          print("LEGAL_FOOTER_DONE_OK")
+          EOF
+
+      - name: Commit legal footer & social links
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "feat(footer): add real Instagram/TikTok links from backup, legal disclaimers & copyright"
+            git push
+          fi
