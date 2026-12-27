@@ -1,0 +1,35 @@
+name: Inspect Working Ansar & Hypermax Endpoints (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Print real ansargallery & hypermax endpoints from scripts/
+        run: |
+          python3 - << 'EOF'
+          import glob, os
+
+          for path in sorted(glob.glob("scripts/*.py")):
+              with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                  lines = f.read().splitlines()
+              hits = []
+              for i, ln in enumerate(lines, 1):
+                  ll = ln.lower()
+                  if any(k in ll for k in ("ansargallery", "ansar_gallery", "hypermax", "image_url", "thumbnail", "media_gallery")):
+                      hits.append((i, ln))
+              if hits:
+                  print(f"\n=== FILE: {path} ({len(hits)} matches) ===")
+                  for i, ln in hits[:45]:
+                      print(f"{i}: {ln[:140]}")
+                  if len(hits) > 45:
+                      print(f"... ({len(hits) - 45} more matches omitted)")
+          EOF
