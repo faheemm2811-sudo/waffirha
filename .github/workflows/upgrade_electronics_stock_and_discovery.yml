@@ -1,0 +1,236 @@
+name: Upgrade Daily Electronics Bot (Auto Stock + New Model Discovery)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade-electronics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add scripts/check_electronics_stock.py & wire into update_electronics.yml
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, subprocess, sys
+
+          script_path = "scripts/check_electronics_stock.py"
+          script_code = r'''import json, os, re, sys, urllib.request, datetime
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+
+          DATA_PATH = "electronics.json"
+          CAND_PATH = "electronics_new_candidates.json"
+
+          HEADERS = {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+              "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+              "Accept-Language": "en-US,en;q=0.9,ar;q=0.8",
+          }
+
+          OOS_PATTERNS = [
+              r"schema\.org/OutOfStock",
+              r'"availability"\s*:\s*"[^"]*OutOfStock',
+              r'"inStock"\s*:\s*false',
+              r'"in_stock"\s*:\s*false',
+              r"\bout\s+of\s+stock\b",
+              r"\bsold\s+out\b",
+              r"نفذت\s*الكمية",
+              r"غير\s*متوفر\s*حالياً",
+          ]
+          IN_STOCK_PATTERNS = [
+              r"schema\.org/InStock",
+              r'"availability"\s*:\s*"[^"]*InStock',
+              r'"inStock"\s*:\s*true',
+              r'"in_stock"\s*:\s*true',
+          ]
+          OOS_RE = re.compile("|".join(OOS_PATTERNS), re.I)
+          IN_RE = re.compile("|".join(IN_STOCK_PATTERNS), re.I)
+
+          def fetch_text(url, timeout=15):
+              if not url or not url.startswith("http"):
+                  return ""
+              try:
+                  req = urllib.request.Request(url, headers=HEADERS)
+                  with urllib.request.urlopen(req, timeout=timeout) as r:
+                      return r.read().decode("utf-8", errors="replace")
+              except Exception:
+                  return ""
+
+          def detect_stock(html):
+              if not html:
+                  return None
+              # Prefer structured JSON-LD availability first
+              jsonld_blocks = re.findall(r'<script[^>]*application/ld\+json[^>]*>([\s\S]*?)</script>', html, re.I)
+              for blk in jsonld_blocks:
+                  if re.search(r"OutOfStock", blk, re.I):
+                      return True  # is out of stock
+                  if re.search(r"InStock", blk, re.I):
+                      return False
+              # Fallback to body signals
+              if OOS_RE.search(html):
+                  return True
+              if IN_RE.search(html):
+                  return False
+              return None
+
+          def check_one(args):
+              idx, store, url = args
+              html = fetch_text(url)
+              if not html:
+                  return (idx, store, None)
+              return (idx, store, detect_stock(html))
+
+          def discover_new_models(existing_titles):
+              # Safe discovery from public eXtra category/search pages -> writes candidates file for review
+              queries = [
+                  ("phone", "https://www.extra.com/en-bh/mobiles-tablets/mobiles/c/2-201"),
+                  ("laptop", "https://www.extra.com/en-bh/computer/laptops/c/3-301"),
+                  ("tablet", "https://www.extra.com/en-bh/mobiles-tablets/tablets/c/2-202"),
+              ]
+              flagship_re = re.compile(
+                  r"(iphone\s*(?:16|17|18)|galaxy\s*s(?:24|25|26)|macbook\s*(?:air|pro)\s*m(?:3|4|5)|ipad\s*(?:air|pro)\s*m(?:2|3|4)|playstation\s*5)",
+                  re.I
+              )
+              seen = set(t.lower() for t in existing_titles)
+              found = []
+              for cat, url in queries:
+                  html = fetch_text(url, timeout=18)
+                  if not html:
+                      continue
+                  for m in re.finditer(r'href="(/en-bh/[^"]*?/p/\d+)"[^>]*>\s*([^<]{10,120})<', html):
+                      path, title = m.group(1), re.sub(r"\s+", " ", m.group(2)).strip()
+                      if not flagship_re.search(title):
+                          continue
+                      tl = title.lower()
+                      if any(tl[:22] in ex or ex[:22] in tl for ex in seen):
+                          continue
+                      seen.add(tl)
+                      found.append({
+                          "cat": cat,
+                          "title": title,
+                          "store": "extra",
+                          "url": "https://www.extra.com" + path,
+                          "foundAt": datetime.date.today().isoformat(),
+                      })
+                      if len(found) >= 25:
+                          return found
+              return found
+
+          def main():
+              if not os.path.exists(DATA_PATH):
+                  print("ELECTRONICS_JSON_MISSING")
+                  return 0
+
+              with open(DATA_PATH, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+
+              items = data.get("items", [])
+              tasks = []
+              existing_titles = []
+              for idx, it in enumerate(items):
+                  if it.get("titleEn"):
+                      existing_titles.append(str(it["titleEn"]))
+                  for store in ("extra", "binhindi"):
+                      obj = it.get(store)
+                      if isinstance(obj, dict) and obj.get("url"):
+                          tasks.append((idx, store, obj["url"]))
+
+              checked = 0
+              changed = 0
+              marked_oos = 0
+              marked_in = 0
+              today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+              with ThreadPoolExecutor(max_workers=6) as ex:
+                  futs = [ex.submit(check_one, t) for t in tasks]
+                  for fut in as_completed(futs):
+                      idx, store, is_oos = fut.result()
+                      if is_oos is None:
+                          continue
+                      checked += 1
+                      obj = items[idx][store]
+                      old = obj.get("outOfStock")
+                      if old != is_oos:
+                          obj["outOfStock"] = bool(is_oos)
+                          obj["updatedAt"] = today
+                          changed += 1
+                      if is_oos:
+                          marked_oos += 1
+                      else:
+                          marked_in += 1
+
+              if changed > 0:
+                  data["updatedAt"] = today
+                  with open(DATA_PATH, "w", encoding="utf-8") as f:
+                      json.dump(data, f, ensure_ascii=False, indent=2)
+
+              cands = discover_new_models(existing_titles)
+              with open(CAND_PATH, "w", encoding="utf-8") as f:
+                  json.dump({
+                      "updatedAt": today,
+                      "count": len(cands),
+                      "candidates": cands,
+                  }, f, ensure_ascii=False, indent=2)
+
+              print(f"STOCK_CHECKED={checked}/{len(tasks)} CHANGED={changed} OOS={marked_oos} IN_STOCK={marked_in}")
+              print(f"NEW_CANDIDATES_FOUND={len(cands)}")
+              for c in cands[:8]:
+                  print(f"  [NEW] {c['cat']}: {c['title']} -> {c['url']}")
+              return 0
+
+          if __name__ == "__main__":
+              sys.exit(main())
+          '''
+
+          os.makedirs("scripts", exist_ok=True)
+          with open(script_path, "w", encoding="utf-8") as f:
+              f.write(script_code.lstrip("\n"))
+
+          res = subprocess.run(["python3", "-m", "py_compile", script_path], capture_output=True, text=True)
+          if res.returncode != 0:
+              print("PY_COMPILE_FAIL:", res.stderr)
+              sys.exit(1)
+          print("PY_COMPILE_OK=YES")
+
+          # Wire into .github/workflows/update_electronics.yml cleanly
+          wf_path = ".github/workflows/update_electronics.yml"
+          if os.path.exists(wf_path):
+              wf = open(wf_path, "r", encoding="utf-8").read()
+              if "check_electronics_stock.py" not in wf:
+                  step_block = (
+                      "\n      - name: Check electronics stock & discover new models\n"
+                      "        continue-on-error: true\n"
+                      "        run: python3 scripts/check_electronics_stock.py\n"
+                  )
+                  # Insert right before git add / commit step if present, else append
+                  m_git = re.search(r"\n(\s*-\s*name:.*(?:Commit|Push).*)", wf, re.I)
+                  if m_git:
+                      wf = wf[:m_git.start()] + step_block + wf[m_git.start():]
+                  else:
+                      wf = wf.rstrip() + "\n" + step_block
+                  # Ensure electronics_new_candidates.json is committed if present
+                  wf = wf.replace("git add electronics.json", "git add electronics.json electronics_new_candidates.json")
+                  with open(wf_path, "w", encoding="utf-8") as f:
+                      f.write(wf)
+                  print("WF_WIRED_OK=YES")
+              else:
+                  print("WF_ALREADY_WIRED=YES")
+          else:
+              print("WF_NOT_FOUND")
+          PYEOF
+
+      - name: Run first live stock check & new model scan right now
+        continue-on-error: true
+        run: python3 scripts/check_electronics_stock.py
+
+      - name: Commit upgraded daily electronics bot & first scan results
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add scripts/check_electronics_stock.py .github/workflows/update_electronics.yml electronics.json electronics_new_candidates.json
+          git diff --cached --quiet || git commit -m "feat(electronics): auto-check outOfStock & discover new flagship models daily"
+          git push
