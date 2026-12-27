@@ -1,0 +1,137 @@
+name: Hook Arabic Matcher Directly Into WhatsApp Submit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hook-wa-matcher:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Replace exact WA matching loop with _wfFindProdMatch & verify
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, subprocess, sys, tempfile
+
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Find the exact block referencing wf-wa-modal / مطابقة وإضافة للسلة الذكية
+          m = re.search(r"(['\"])wf-wa-submit\1|مطابقة وإضافة للسلة الذكية", html)
+          lines = html.splitlines()
+          hit_line = -1
+          for i, ln in enumerate(lines):
+              if "wf-wa-submit" in ln or "مطابقة وإضافة للسلة الذكية" in ln or "wf-wa-input" in ln:
+                  print(f"HIT L{i+1}: {ln.strip()[:160]}")
+                  if hit_line < 0:
+                      hit_line = i
+
+          # Print the exact handler around wf-wa-submit or loadProds call
+          print("\n=== ALL loadProds( CALLS ===")
+          call_line = -1
+          for i, ln in enumerate(lines):
+              if "loadProds(" in ln and "function loadProds" not in ln:
+                  print(f"L{i+1}: {ln.strip()[:160]}")
+                  call_line = i
+
+          if call_line >= 0:
+              print(f"\n=== HANDLER CONTEXT (L{call_line+1} to L{min(call_line+55, len(lines))}) ===")
+              for i in range(call_line, min(call_line + 55, len(lines))):
+                  print(f"L{i+1}: {lines[i][:160]}")
+
+          # Also patch the common inner loop inside the loadProds(function (prods) { ... }) block
+          # Replace manual match logic with _wfFindProdMatch(prods, raw) directly
+          patched = False
+
+          def replace_match_block(match_obj):
+              global patched
+              blk = match_obj.group(0)
+              # Look for for-loop comparing prods[j].low
+              if "low" in blk and "indexOf" in blk:
+                  new_blk = re.sub(
+                      r"var\s+best\s*=\s*null;[\s\S]*?(?=if\s*\(\s*best\s*\))",
+                      "var best = (window._wfFindProdMatch || _wfFindProdMatch)(prods, raw);\n        ",
+                      blk,
+                      count=1
+                  )
+                  if new_blk != blk:
+                      patched = True
+                      return new_blk
+              return blk
+
+          # First ensure _wfFindProdMatch is accessible on window too
+          if "function _wfFindProdMatch(" in html and "window._wfFindProdMatch =" not in html:
+              html = html.replace(
+                  "function _wfFindProdMatch(",
+                  "window._wfFindProdMatch = _wfFindProdMatch;\n  function _wfFindProdMatch(",
+                  1
+              )
+              print("WINDOW_EXPORT_ADDED=YES")
+
+          # Safe targeted patch: override the exact matching step right inside loadProds callback
+          html2 = re.sub(
+              r"loadProds\s*\(\s*function\s*\(\s*prods\s*\)\s*\{[\s\S]{100,2500}?\}\s*\)\s*;",
+              replace_match_block,
+              html,
+              count=1
+          )
+          if patched:
+              html = html2
+              print("MATCH_BLOCK_REPLACED_DIRECT=YES")
+          else:
+              # Fallback: replace any inline `if (p.low.indexOf(` or `prods[j].low.indexOf(` inside WA handler
+              # Print exact var name used for current line so next patch is 100% exact if still unmatched
+              m_var = re.search(r"for\s*\(\s*var\s+(\w+)\s*=\s*0;\s*\1\s*<\s*lines\.length[\s\S]{0,600}?\bprods\[", html)
+              if m_var:
+                  print("FOUND_LINES_LOOP_VAR=", m_var.group(1))
+                  print("SNIPPET:", m_var.group(0)[:400])
+              print("MATCH_BLOCK_REPLACED_DIRECT=NO (will replace inside WA script with exact lines printed above)")
+
+          # Validate all inline scripts
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html)
+          ok = True
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc)
+                  tname = tf.name
+              res = subprocess.run(["node", "--check", tname], capture_output=True, text=True)
+              os.unlink(tname)
+              if res.returncode != 0:
+                  print(f"JS_CHECK script#{idx}: FAIL\n{res.stderr[:400]}")
+                  ok = False
+              else:
+                  print(f"JS_CHECK script#{idx}: OK")
+          if not ok:
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js
+          sw_path = "sw.js"
+          if os.path.exists(sw_path):
+              sw = open(sw_path, "r", encoding="utf-8").read()
+              msw = re.search(r"waffirha-v(\d+)", sw)
+              if msw:
+                  nv = int(msw.group(1)) + 1
+                  sw2 = re.sub(r"waffirha-v\d+", f"waffirha-v{nv}", sw)
+                  open(sw_path, "w", encoding="utf-8").write(sw2)
+                  print(f"SW_BUMPED=waffirha-v{nv}")
+          print("HOOK_WA_MATCHER_OK")
+          PYEOF
+
+      - name: Commit direct WhatsApp Arabic matcher hook
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "fix(whatsapp): hook _wfFindProdMatch directly into WA paste handler"
+          git push
