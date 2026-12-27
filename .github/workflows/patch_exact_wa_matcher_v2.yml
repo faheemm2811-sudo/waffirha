@@ -1,0 +1,111 @@
+name: Patch Exact WhatsApp Arabic Matcher Loop (v176)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch-wa-exact:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Replace exact terms.forEach matching loop with _wfFindProdMatch
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, subprocess, sys, tempfile
+
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          pattern = re.compile(
+              r"terms\.forEach\(function\s*\(\s*term\s*\)\s*\{\s*"
+              r"var\s+tl\s*=\s*term\.toLowerCase\(\);\s*"
+              r"var\s+hit\s*=\s*null;\s*"
+              r"for\s*\(\s*var\s+i\s*=\s*0;\s*i\s*<\s*prods\.length;\s*i\+\+\s*\)\s*\{\s*"
+              r"if\s*\(\s*prods\[i\]\.low\.indexOf\(tl\)\s*!==?\s*-1\s*\)\s*\{\s*hit\s*=\s*prods\[i\];\s*break;\s*\}\s*"
+              r"\}\s*"
+              r"if\s*\(\s*hit\s*\)\s*\{\s*"
+              r"basket\[hit\.id\]\s*=\s*\(parseInt\(basket\[hit\.id\],\s*10\)\s*\|\|\s*0\)\s*\+\s*1;\s*"
+              r"matchedCount\+\+;\s*"
+              r"\}\s*"
+              r"\}\);",
+              re.MULTILINE
+          )
+
+          replacement = (
+              "var seenMatchedIds = {};\n"
+              "            terms.forEach(function (term) {\n"
+              "              var hit = (window._wfFindProdMatch || _wfFindProdMatch)(prods, term);\n"
+              "              if (hit && !seenMatchedIds[hit.id]) {\n"
+              "                seenMatchedIds[hit.id] = true;\n"
+              "                if (!basket[hit.id]) basket[hit.id] = 1;\n"
+              "                matchedCount++;\n"
+              "              }\n"
+              "            });"
+          )
+
+          new_html, n = pattern.subn(replacement, html, count=1)
+          print(f"EXACT_REPLACE_COUNT={n}")
+          if n != 1:
+              print("EXACT_REPLACE_FAILED")
+              sys.exit(1)
+
+          # Also ensure no stray window._wfFindProdMatch reference before function declaration (hoisting fix)
+          new_html = new_html.replace(
+              "window._wfFindProdMatch = _wfFindProdMatch;\n  function _wfFindProdMatch(",
+              "function _wfFindProdMatch("
+          )
+          if "window._wfFindProdMatch = _wfFindProdMatch;" not in new_html:
+              new_html = new_html.replace(
+                  "function loadProds(cb)",
+                  "window._wfFindProdMatch = _wfFindProdMatch;\n  function loadProds(cb)",
+                  1
+              )
+
+          # Validate all inline scripts
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', new_html)
+          ok = True
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc)
+                  tname = tf.name
+              res = subprocess.run(["node", "--check", tname], capture_output=True, text=True)
+              os.unlink(tname)
+              if res.returncode != 0:
+                  print(f"JS_CHECK script#{idx}: FAIL\n{res.stderr[:400]}")
+                  ok = False
+              else:
+                  print(f"JS_CHECK script#{idx}: OK")
+          if not ok:
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(new_html)
+
+          # Bump sw.js
+          sw_path = "sw.js"
+          if os.path.exists(sw_path):
+              sw = open(sw_path, "r", encoding="utf-8").read()
+              msw = re.search(r"waffirha-v(\d+)", sw)
+              if msw:
+                  nv = int(msw.group(1)) + 1
+                  sw2 = re.sub(r"waffirha-v\d+", f"waffirha-v{nv}", sw)
+                  open(sw_path, "w", encoding="utf-8").write(sw2)
+                  print(f"SW_BUMPED=waffirha-v{nv}")
+          print("PATCH_EXACT_WA_OK")
+          PYEOF
+
+      - name: Commit exact WhatsApp Arabic matcher patch
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "fix(whatsapp): wire _wfFindProdMatch directly & prevent duplicate qty stacking"
+          git push
