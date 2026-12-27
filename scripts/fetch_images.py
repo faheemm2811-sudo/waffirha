@@ -23,7 +23,7 @@ HEADERS = {
 LULU_URLS = [
     "https://gcc.luluhypermarket.com/en-bh/grocery/",
     "https://gcc.luluhypermarket.com/en-bh/fresh-food/",
-    "https://gcc.luluhypermarket.com/en-bh/fresh-food-dairy-eggs/",
+    # REMOVED_404: "https://gcc.luluhypermarket.com/en-bh/fresh-food-dairy-eggs/",
     "https://gcc.luluhypermarket.com/en-bh/fresh-food-fruits-vegetables/",
     "https://gcc.luluhypermarket.com/en-bh/fresh-food-fresh-meat-poultry-fresh-chicken/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-rice-pasta-noodles/",
@@ -33,7 +33,7 @@ LULU_URLS = [
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-breakfast-spreads/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-canned-foods/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-biscuits-confectionery/",
-    "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-snacks/",
+    # REMOVED_404: "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-snacks/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-frozen-food-ready-meals-snacks/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-household-laundry-essentials/",
     "https://gcc.luluhypermarket.com/en-bh/grocery-household-cleaning-essentials/",
@@ -52,8 +52,8 @@ ALOSRA_BASES = [
     ("https://www.alosraonline.com/fruits.html", 3),
     ("https://www.alosraonline.com/bakery.html", 3),
     ("https://www.alosraonline.com/fresh-chilled.html", 3),
-    ("https://www.alosraonline.com/snacks-confectionery.html", 3),
-    ("https://www.alosraonline.com/meat-poultry.html", 2),
+    # REMOVED_404: ("https://www.alosraonline.com/snacks-confectionery.html", 3),
+    # REMOVED_404: ("https://www.alosraonline.com/meat-poultry.html", 2),
     ("https://www.alosraonline.com/baby-care.html", 2),
 ]
 
@@ -84,6 +84,15 @@ UNIT_GROUPS = {
 
 BAD_IMG_RE = re.compile(r'(?:placeholder|default|banner|promo|collage|lifestyle|family[_-]?pack[_-]?banner)', re.IGNORECASE)
 
+
+
+# WAFFIRHA_BRAND_GUARD
+def _wf_brand_ok(pid, matched_title):
+    t = (matched_title or '').lower()
+    if pid in ('p1383', 'p1740'):
+        if 'windex' not in t or 'clorox' in t:
+            return False
+    return True
 
 def time_left():
     return MAX_RUNTIME_SEC - (time.time() - START_TIME)
@@ -249,6 +258,8 @@ def match_candidates(candidates, matchers, images_map):
                 continue
             hits = sum(1 for tok in req_tokens if tok in c_words)
             if hits >= min(3, len(req_tokens)) or (len(req_tokens) == 2 and hits == 2):
+                if not _wf_brand_ok(pid, title_raw):
+                    continue
                 images_map[pid] = img_url
                 matched += 1
                 print(f"IMG_MATCH {pid}: {title_raw[:50]} -> {img_url[:70]}")
