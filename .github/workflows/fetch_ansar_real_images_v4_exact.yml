@@ -1,0 +1,263 @@
+name: Fetch Real Missing Photos from Ansar Gallery API v4 (Exact query+limit=50)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-ansar-v4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Query Ansar Gallery POST API with exact payload (query, page, limit=50)
+        run: |
+          python3 - << 'PYEOF'
+          import csv, json, os, re, sys, urllib.request
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+
+          API_URL = "https://www.ansargallery.bh/api/en/products/search"
+          HEADERS = {
+              "Accept": "application/json, text/plain, */*",
+              "Content-Type": "application/json",
+              "Origin": "https://www.ansargallery.bh",
+              "Referer": "https://www.ansargallery.bh/en/grocery",
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          }
+
+          def search_ansar(q, page=1, limit=50):
+              body = json.dumps({"query": q, "page": page, "limit": limit}).encode("utf-8")
+              req = urllib.request.Request(API_URL, data=body, headers=HEADERS, method="POST")
+              try:
+                  with urllib.request.urlopen(req, timeout=12) as resp:
+                      data = json.loads(resp.read().decode("utf-8", errors="replace"))
+                      if isinstance(data, list):
+                          return data
+                      if isinstance(data, dict):
+                          for k in ("products", "items", "data", "results"):
+                              if isinstance(data.get(k), list):
+                                  return data[k]
+                              if isinstance(data.get(k), dict):
+                                  for kk in ("products", "items", "data", "results"):
+                                      if isinstance(data[k].get(kk), list):
+                                          return data[k][kk]
+              except Exception:
+                  return []
+              return []
+
+          def build_img_url(item):
+              for key in ("image", "thumbnail"):
+                  val = (item.get(key) or "").strip()
+                  if not val or "no_selection" in val or "placeholder" in val:
+                      continue
+                  if val.startswith("http"):
+                      return val
+                  if not val.startswith("/"):
+                      val = "/" + val
+                  return "https://media.ansargallery.bh/media/catalog/product" + val
+              return ""
+
+          # HARD PROBE: abort immediately if search isn't actually filtering!
+          probe = search_ansar("nutella", page=1, limit=10)
+          print(f"PROBE_NUTELLA_COUNT={len(probe)}")
+          if not probe:
+              print("PROBE_EMPTY_ABORT")
+              sys.exit(0)
+          probe_names = [str(p.get("name", "")) for p in probe[:5]]
+          print("PROBE_TOP5:", probe_names)
+          if not any("nutella" in nm.lower() for nm in probe_names):
+              print("PROBE_FILTER_FAILED_ABORT")
+              sys.exit(0)
+          print("PROBE_VERIFIED_OK=YES")
+
+          # Load images.json (preserve nested structure)
+          img_path = "images.json"
+          with open(img_path, "r", encoding="utf-8") as f:
+              raw_img = json.load(f)
+          if isinstance(raw_img, dict) and isinstance(raw_img.get("images"), dict):
+              nested = True
+              img_map = raw_img["images"]
+          else:
+              nested = False
+              img_map = raw_img
+
+          before_count = len([k for k, v in img_map.items() if v])
+          print(f"IMAGES_BEFORE={before_count} (nested={nested})")
+
+          # Load missing products from prices.csv
+          missing = []
+          with open("prices.csv", "r", encoding="utf-8-sig") as f:
+              for row in csv.DictReader(f):
+                  pid = (row.get("id") or "").strip()
+                  if not pid or img_map.get(pid):
+                      continue
+                  name_en = (row.get("name_en") or row.get("name") or row.get("title") or "").strip()
+                  if name_en:
+                      missing.append((pid, name_en))
+
+          print(f"MISSING_PRODUCTS={len(missing)}")
+
+          STOP_WORDS = {
+              "the", "and", "with", "for", "from", "of", "in", "by", "pack", "pcs", "pc",
+              "piece", "pieces", "bag", "box", "bottle", "jar", "can", "pouch", "sachet",
+              "tin", "carton", "tray", "roll", "rolls", "fresh", "premium", "original",
+              "classic", "new", "value", "family", "size", "plus", "extra", "super",
+          }
+          SIZE_RE = re.compile(r"(?<!\d)(\d+(?:\.\d+)?)\s*(kg|g|gm|gms|gram|grams|ml|l|ltr|litre|liter|pcs|pc|pack|s)\b", re.I)
+
+          def norm_unit(num_str, unit):
+              val = float(num_str)
+              u = unit.lower()
+              if u == "kg":
+                  return ("g", round(val * 1000))
+              if u in ("g", "gm", "gms", "gram", "grams"):
+                  return ("g", round(val))
+              if u in ("l", "ltr", "litre", "liter"):
+                  return ("ml", round(val * 1000))
+              if u == "ml":
+                  return ("ml", round(val))
+              return ("cnt", round(val))
+
+          def extract_sizes(text):
+              return {norm_unit(m.group(1), m.group(2)) for m in SIZE_RE.finditer(text or "")}
+
+          def tokenize(text):
+              t = re.sub(r"[^a-z0-9]+", " ", (text or "").lower())
+              return [w for w in t.split() if len(w) >= 2 and w not in STOP_WORDS and not w.isdigit()]
+
+          # Strict brand guard: first non-stopword token MUST match when it's a known brand
+          CRITICAL_BRANDS = {
+              "windex", "clorox", "dettol", "fairy", "tide", "ariel", "persil", "downy", "comfort",
+              "pampers", "huggies", "nido", "almarai", "nadec", "puck", "kdd", "pepsi", "coca",
+              "mirinda", "sprite", "nescafe", "lipton", "nutella", "kraft", "tilda", "indomie",
+              "maggi", "knorr", "colgate", "sensodyne", "dove", "pantene", "pringles", "lays",
+              "rainbow", "anchor", "emborg", "vimto", "tang", "toblerone", "garnier", "johnson",
+              "johnsons", "nivea", "loreal", "olay", "vaseline", "gillette", "always", "kotex",
+              "fam", "sunsilk", "lifebuoy", "lux", "palmolive", "signal", "crest", "oral", "listerine",
+              "bounty", "snickers", "mars", "twix", "kitkat", "oreo", "cadbury", "lindt", "ferrero",
+              "raffaello", "kinder", "milka", "haribo", "doritos", "cheetos", "kellogg", "kelloggs",
+              "quaker", "heinz", "hellmann", "hellmanns", "tabasco", "sriracha", "kikkoman",
+              "barilla", "sanita", "kleenex", "fine", "bambi", "sebamet", "sebamed", "cetaphil",
+              "cerave", "bioderma", "neutrogena", "alokozay", "ahmad", "dilmah", "twinings", "kabous",
+              "alwazah", "rabea", "selsabil", "arwa", "masafi", "aquafina", "evian", "fiji", "volvic",
+              "lurpak", "president", "kiri", "philadelphia", "babybel", "lavache", "baladna", "awal",
+              "delmon", "alyoum", "tanmiah", "sadia", "americana", "sear", "alislami", "sunwhite",
+              "india", "gate", "daawat", "kohinoor", "abu", "shasha", "al", "noor", "afya", "mazola",
+              "rahma", "rs", "basso", "colavita", "borges", "filippo", "berio",
+          }
+
+          def build_query(name_en):
+              cleaned = re.sub(r"\([^)]*\)", " ", name_en)
+              cleaned = SIZE_RE.sub(" ", cleaned)
+              toks = [w for w in re.sub(r"[^a-zA-Z0-9\s]+", " ", cleaned).split() if len(w) >= 2]
+              return " ".join(toks[:4])
+
+          def score_candidate(target_en, cand_name):
+              t_list = tokenize(target_en)
+              c_list = tokenize(cand_name)
+              if not t_list or not c_list:
+                  return 0.0
+              t_toks = set(t_list)
+              c_toks = set(c_list)
+              # Guard 1: known brands must agree
+              t_brands = t_toks & CRITICAL_BRANDS
+              c_brands = c_toks & CRITICAL_BRANDS
+              if t_brands and not (t_brands & c_brands):
+                  return 0.0
+              if c_brands and not (t_brands & c_brands):
+                  return 0.0
+              # Guard 2: first brand-like word check if both start differently
+              if t_list[0] not in c_toks and len(t_list[0]) >= 4:
+                  return 0.0
+              overlap = len(t_toks & c_toks)
+              if overlap < 2 and not (overlap == 1 and len(t_toks) == 1):
+                  return 0.0
+              recall = overlap / len(t_toks)
+              precision = overlap / len(c_toks)
+              # Guard 3: size matching
+              t_sizes = extract_sizes(target_en)
+              c_sizes = extract_sizes(cand_name)
+              size_bonus = 0.0
+              if t_sizes and c_sizes:
+                  matched_size = False
+                  for tu, tv in t_sizes:
+                      for cu, cv in c_sizes:
+                          if tu == cu and tv > 0:
+                              ratio = cv / tv
+                              if 0.90 <= ratio <= 1.12:
+                                  matched_size = True
+                              elif ratio < 0.72 or ratio > 1.38:
+                                  return 0.0
+                  if matched_size:
+                      size_bonus = 0.15
+              return (0.65 * recall + 0.35 * precision) + size_bonus
+
+          def worker(entry):
+              pid, name_en = entry
+              q = build_query(name_en)
+              if len(q) < 3:
+                  return None
+              items = search_ansar(q, page=1, limit=25)
+              if not items:
+                  return None
+              best_score, best_url, best_name = 0.0, "", ""
+              for it in items:
+                  cname = (it.get("name") or "").strip()
+                  url = build_img_url(it)
+                  if not cname or not url:
+                      continue
+                  sc = score_candidate(name_en, cname)
+                  if sc > best_score:
+                      best_score, best_url, best_name = sc, url, cname
+              if best_score >= 0.78 and best_url:
+                  return (pid, name_en, best_name, best_url, round(best_score, 3))
+              return None
+
+          found = {}
+          samples = []
+          checked = 0
+          with ThreadPoolExecutor(max_workers=8) as ex:
+              futs = [ex.submit(worker, e) for e in missing]
+              for fut in as_completed(futs):
+                  checked += 1
+                  try:
+                      res = fut.result()
+                      if res:
+                          pid, t_en, c_name, url, sc = res
+                          found[pid] = url
+                          if len(samples) < 15:
+                              samples.append(f"  [MATCH {sc}] {pid}: {t_en} == {c_name}")
+                  except Exception:
+                      pass
+
+          print(f"CHECKED={checked} NEW_FOUND={len(found)}")
+          for s in samples:
+              print(s)
+
+          if found:
+              for pid, url in found.items():
+                  img_map[pid] = url
+              if nested:
+                  raw_img["images"] = img_map
+                  out_obj = raw_img
+              else:
+                  out_obj = img_map
+              after_count = len([k for k, v in img_map.items() if v])
+              with open(img_path, "w", encoding="utf-8") as f:
+                  json.dump(out_obj, f, ensure_ascii=False, indent=2)
+              print(f"IMAGES_AFTER={after_count} (+{after_count - before_count})")
+          else:
+              print("NO_NEW_MATCHES_NO_WRITE")
+          PYEOF
+
+      - name: Commit verified Ansar Gallery product photos (v4)
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add images.json
+          git diff --cached --quiet || git commit -m "chore(images): add verified Ansar Gallery photos (v4 exact query)"
+          git push
