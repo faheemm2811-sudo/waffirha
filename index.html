@@ -3408,7 +3408,8 @@ function _wfCleanWaQuery(s){
   if (aliases[t]) t = aliases[t];
   return t;
 }
-function _wfFindProdMatch(prods, rawLine){
+window._wfFindProdMatch = _wfFindProdMatch;
+  function _wfFindProdMatch(prods, rawLine){
   var q = _wfCleanWaQuery(rawLine);
   if (!q || q.length < 2) return null;
   var qToks = q.split(' ').filter(function(w){ return w.length >= 2; });
