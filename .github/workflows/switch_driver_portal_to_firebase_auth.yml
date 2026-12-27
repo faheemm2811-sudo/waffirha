@@ -1,0 +1,239 @@
+name: Switch Driver Portal to Firebase Auth (Email/Password)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  switch-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add Firebase Auth SDK & replace PIN 2026 login in Driver Portal
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, subprocess, sys, tempfile
+
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # 1. Load firebase-auth-compat.js 10.14.1 right after firebase-firestore-compat.js
+          auth_cdn = '<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>'
+          if "firebase-auth-compat.js" not in html:
+              fs_cdn = "firebase-firestore-compat.js"
+              if fs_cdn in html:
+                  html = re.sub(
+                      r'(<script[^>]*firebase-firestore-compat\.js[^>]*></script>)',
+                      r'\1\n' + auth_cdn,
+                      html,
+                      count=1
+                  )
+                  print("AUTH_SDK_ADDED=YES")
+              else:
+                  html = html.replace("</head>", auth_cdn + "\n</head>", 1)
+                  print("AUTH_SDK_ADDED_HEAD=YES")
+          else:
+              print("AUTH_SDK_ALREADY_PRESENT=YES")
+
+          # 2. Neutralize hardcoded DRIVER_PIN check (never grant access via hardcoded '2026')
+          if "var DRIVER_PIN = '2026';" in html:
+              html = html.replace("var DRIVER_PIN = '2026';", "var DRIVER_PIN = null; /* Disabled: using Firebase Auth */")
+              print("PIN_DISABLED=YES")
+
+          # 3. Inject clean Firebase Auth modal & session gate intercepting #wf-open-driver-portal-btn
+          auth_js = r"""<script id="wf-driver-firebase-auth">
+          (function(){
+            function getAuth(){
+              try {
+                if (typeof firebase !== 'undefined' && typeof firebase.auth === 'function' && firebase.apps && firebase.apps.length){
+                  return firebase.auth();
+                }
+              } catch(e){}
+              return null;
+            }
+
+            function ensureAuthModal(){
+              var m = document.getElementById('wf-auth-modal');
+              if (m) return m;
+              m = document.createElement('div');
+              m.id = 'wf-auth-modal';
+              m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.62);z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;direction:rtl;';
+              m.innerHTML =
+                '<div style="background:#fff;width:100%;max-width:360px;border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.28);">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+                    '<h3 style="margin:0;color:#2e0854;font-size:18px;font-weight:800;">دخول المندوب الرسمي</h3>' +
+                    '<button type="button" id="wf-auth-close" style="background:#f1f5f9;border:0;border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer;">إغلاق ×</button>' +
+                  '</div>' +
+                  '<p style="margin:0 0 12px;color:#475569;font-size:13px;">سجّل دخولك بحساب المندوب لإدارة الطلبات المباشرة وتحديث حالتها.</p>' +
+                  '<label style="display:block;font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;">البريد الإلكتروني</label>' +
+                  '<input id="wf-auth-email" type="email" autocomplete="username" placeholder="driver@waffirha.com" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:14px;margin-bottom:10px;direction:ltr;text-align:left;" />' +
+                  '<label style="display:block;font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px;">كلمة المرور</label>' +
+                  '<input id="wf-auth-pass" type="password" autocomplete="current-password" placeholder="••••••••" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:14px;margin-bottom:10px;direction:ltr;text-align:left;" />' +
+                  '<div id="wf-auth-err" style="display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-bottom:10px;text-align:center;"></div>' +
+                  '<button type="button" id="wf-auth-submit" style="width:100%;background:#5b21b6;color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;">تسجيل الدخول</button>' +
+                '</div>';
+              document.body.appendChild(m);
+              document.getElementById('wf-auth-close').onclick = function(){ m.style.display = 'none'; };
+              document.getElementById('wf-auth-submit').onclick = function(){
+                var email = (document.getElementById('wf-auth-email').value || '').trim();
+                var pass = document.getElementById('wf-auth-pass').value || '';
+                var err = document.getElementById('wf-auth-err');
+                var btn = document.getElementById('wf-auth-submit');
+                err.style.display = 'none';
+                if (!email || !pass){
+                  err.textContent = 'يرجى إدخال البريد الإلكتروني وكلمة المرور.';
+                  err.style.display = 'block';
+                  return;
+                }
+                var auth = getAuth();
+                if (!auth){
+                  err.textContent = 'تعذر تحميل خدمة الدخول، أعد تحديث الصفحة.';
+                  err.style.display = 'block';
+                  return;
+                }
+                btn.disabled = true;
+                btn.textContent = 'جاري التحقق...';
+                auth.signInWithEmailAndPassword(email, pass)
+                  .then(function(){
+                    m.style.display = 'none';
+                    document.getElementById('wf-auth-pass').value = '';
+                    openPortalOverlay();
+                  })
+                  .catch(function(){
+                    err.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+                    err.style.display = 'block';
+                  })
+                  .finally(function(){
+                    btn.disabled = false;
+                    btn.textContent = 'تسجيل الدخول';
+                  });
+              };
+              return m;
+            }
+
+            function injectLogoutBtn(){
+              var portals = document.querySelectorAll('[id*="driver-portal"], [id*="dp-overlay"]');
+              for (var i = 0; i < portals.length; i++){
+                var p = portals[i];
+                if (p.querySelector('#wf-auth-logout-btn')) continue;
+                var hdr = p.querySelector('h3, h2, .dp-header') || p.firstElementChild;
+                if (!hdr) continue;
+                var lb = document.createElement('button');
+                lb.id = 'wf-auth-logout-btn';
+                lb.type = 'button';
+                lb.textContent = 'تسجيل خروج';
+                lb.style.cssText = 'margin:6px 8px;background:#ef4444;color:#fff;border:0;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;';
+                lb.onclick = function(){
+                  var auth = getAuth();
+                  if (auth) auth.signOut();
+                  var ov = document.getElementById('wf-driver-portal-overlay') || document.getElementById('wf-dp-overlay');
+                  if (ov) ov.style.display = 'none';
+                };
+                hdr.appendChild(lb);
+              }
+            }
+
+            function openPortalOverlay(){
+              // Trigger native portal open button while bypassing PIN prompt
+              window._wfAuthVerified = true;
+              var btn = document.getElementById('wf-open-driver-portal-btn');
+              if (btn){
+                setTimeout(function(){
+                  window._wfSkipAuthGate = true;
+                  btn.click();
+                  window._wfSkipAuthGate = false;
+                  // Auto-fill and unlock if old PIN input modal still briefly appears
+                  setTimeout(function(){
+                    var pinBox = document.getElementById('wf-dp-pin');
+                    if (pinBox){
+                      var par = pinBox.closest('div[style*="position"]') || pinBox.parentElement;
+                      if (par) par.style.display = 'none';
+                    }
+                    injectLogoutBtn();
+                  }, 150);
+                }, 50);
+              }
+            }
+
+            // Capture-phase gate on #wf-open-driver-portal-btn
+            document.addEventListener('click', function(ev){
+              if (window._wfSkipAuthGate) return;
+              var btn = ev.target && ev.target.closest ? ev.target.closest('#wf-open-driver-portal-btn') : null;
+              if (!btn) return;
+              var auth = getAuth();
+              var user = auth ? auth.currentUser : null;
+              if (!user){
+                ev.stopImmediatePropagation();
+                ev.preventDefault();
+                var m = ensureAuthModal();
+                m.style.display = 'flex';
+              } else {
+                setTimeout(injectLogoutBtn, 250);
+              }
+            }, true);
+
+            // Also monitor auth state changes cleanly
+            setTimeout(function(){
+              var auth = getAuth();
+              if (auth){
+                auth.onAuthStateChanged(function(u){
+                  window._wfAuthVerified = !!u;
+                  if (u) setTimeout(injectLogoutBtn, 300);
+                });
+              }
+            }, 800);
+          })();
+          </script>
+          """
+
+          html = re.sub(r'<script id="wf-driver-firebase-auth">[\s\S]*?</script>\s*', '', html)
+          html = html.replace('</body>', auth_js + '\n</body>', 1)
+          print("AUTH_GATE_INJECTED=YES")
+
+          # Validate all inline scripts
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html)
+          ok = True
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc)
+                  tname = tf.name
+              res = subprocess.run(["node", "--check", tname], capture_output=True, text=True)
+              os.unlink(tname)
+              if res.returncode != 0:
+                  print(f"JS_CHECK script#{idx}: FAIL\n{res.stderr[:400]}")
+                  ok = False
+              else:
+                  print(f"JS_CHECK script#{idx}: OK")
+          if not ok:
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js
+          sw_path = "sw.js"
+          if os.path.exists(sw_path):
+              sw = open(sw_path, "r", encoding="utf-8").read()
+              msw = re.search(r"waffirha-v(\d+)", sw)
+              if msw:
+                  nv = int(msw.group(1)) + 1
+                  sw2 = re.sub(r"waffirha-v\d+", f"waffirha-v{nv}", sw)
+                  open(sw_path, "w", encoding="utf-8").write(sw2)
+                  print(f"SW_BUMPED=waffirha-v{nv}")
+          print("SWITCH_AUTH_OK")
+          PYEOF
+
+      - name: Commit Firebase Auth driver login
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "feat(auth): replace driver PIN 2026 with Firebase Auth email/password login"
+          git push
