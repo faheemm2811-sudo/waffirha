@@ -3862,5 +3862,65 @@ html, body {
 </script>
 <!-- === WF_V86_END === -->
 
+<!-- WF_V2_EMPTY_CTA_START -->
+<script id="wf-v2-empty-cta-js">
+(function () {
+  function getBasketCount() {
+    try {
+      var saved = JSON.parse(localStorage.getItem('wf_v2_smart_basket') || '{}');
+      var total = 0;
+      Object.keys(saved).forEach(function (k) {
+        var q = parseInt(saved[k], 10);
+        if (q > 0) total += q;
+      });
+      return total;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function showToast(msg) {
+    var old = document.getElementById('wf-v2-toast');
+    if (old) old.remove();
+    var t = document.createElement('div');
+    t.id = 'wf-v2-toast';
+    t.textContent = msg;
+    t.style.cssText =
+      'position:fixed;top:18px;left:50%;transform:translateX(-50%);' +
+      'z-index:99999;background:#2e0854;color:#fff;padding:12px 18px;' +
+      'border-radius:14px;font-size:14px;font-weight:700;direction:rtl;' +
+      'box-shadow:0 8px 24px rgba(46,8,84,.28);max-width:90vw;text-align:center;' +
+      'border:1px solid rgba(255,255,255,.18);';
+    document.body.appendChild(t);
+    setTimeout(function () {
+      if (t.parentNode) t.remove();
+    }, 3200);
+  }
+
+  function goToCatalog() {
+    if (typeof window.wfShowCatalog === 'function') {
+      window.wfShowCatalog();
+    } else {
+      var catLink = document.querySelector('a[href="#catalog"], [data-view="catalog"]');
+      if (catLink) catLink.click();
+      else window.location.hash = '#catalog';
+    }
+  }
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('button, a') : null;
+    if (!el) return;
+    var txt = (el.textContent || '').trim();
+    if (txt.indexOf('احسب أرخص سلة') === -1) return;
+    if (getBasketCount() > 0) return; // Has items -> normal Smart Basket behavior
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
+    goToCatalog();
+    showToast('أضف منتج واحد على الأقل عشان نحسب لك أرخص سلة');
+  }, true);
+})();
+</script>
+<!-- WF_V2_EMPTY_CTA_END -->
 </body>
 </html>
