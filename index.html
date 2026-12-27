@@ -4481,7 +4481,7 @@ function _wfFindProdMatch(prods, rawLine){
       var box = document.createElement('div');
       box.id = 'wf-live-track-box';
       box.innerHTML =
-        '<h4>متابعة حالة طلبك مباشرة (Firestore)</h4>' +
+        '<h4>متابعة حالة طلبك مباشرة</h4>' +
         '<div id="wf-live-track-list" style="font-size:13px;color:#4b5563;">جاري التحقق من آخر طلباتك...</div>' +
         '<button type="button" id="wf-open-driver-portal-btn">بوابة المندوبين (عرض الطلبات المباشرة)</button>';
       dv.appendChild(box);
@@ -4885,6 +4885,144 @@ function _wfFindProdMatch(prods, rawLine){
       }
     }
   }, 800);
+})();
+</script>
+
+<script id="wf-driver-summary-fix">
+(function(){
+  var busy = false;
+  var cachedRows = null;
+
+  function getBasket(){
+    try {
+      var raw = localStorage.getItem('wf_v2_smart_basket') || '{}';
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch(e){ return {}; }
+  }
+
+  function parseCsvLine(line){
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++){
+      var ch = line[i];
+      if (ch === '"'){
+        if (q && line[i+1] === '"'){ cur += '"'; i++; }
+        else q = !q;
+      } else if (ch === ',' && !q){
+        out.push(cur); cur = '';
+      } else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function loadCsv(cb){
+    if (cachedRows){ cb(cachedRows); return; }
+    if (busy) return;
+    busy = true;
+    fetch('./prices.csv?t=' + Date.now(), {cache: 'no-cache'})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var lines = txt.split(/\r?\n/);
+        if (lines.length < 2){ cb(null); return; }
+        var hdr = parseCsvLine(lines[0]).map(function(h){ return h.trim(); });
+        var idIdx = hdr.indexOf('id');
+        var arIdx = hdr.indexOf('name_ar');
+        if (arIdx < 0) arIdx = hdr.indexOf('name');
+        var stores = hdr.slice(4).filter(function(h){ return h && h.toLowerCase() !== 'category'; });
+        var map = {};
+        for (var i = 1; i < lines.length; i++){
+          if (!lines[i]) continue;
+          var cols = parseCsvLine(lines[i]);
+          var pid = (cols[idIdx] || '').trim();
+          if (!pid) continue;
+          var prices = {};
+          for (var s = 0; s < stores.length; s++){
+            var cIdx = hdr.indexOf(stores[s]);
+            var v = parseFloat(cols[cIdx] || '');
+            if (!isNaN(v) && v > 0) prices[stores[s]] = v;
+          }
+          map[pid] = { name: (cols[arIdx] || pid).trim(), prices: prices };
+        }
+        cachedRows = { map: map, stores: stores };
+        cb(cachedRows);
+      })
+      .catch(function(){ cb(null); })
+      .finally(function(){ busy = false; });
+  }
+
+  function repairSummaryIfBroken(){
+    var dv = document.getElementById('driver-view');
+    if (!dv) return;
+    var basket = getBasket();
+    var keys = Object.keys(basket).filter(function(k){ return (parseInt(basket[k], 10) || 0) > 0; });
+    if (!keys.length) return;
+
+    var txt = dv.textContent || '';
+    var broken = (txt.indexOf('تعذر تحميل الأسعار حالياً') !== -1) || (txt.indexOf('0 منتجات') !== -1);
+    if (!broken) return;
+
+    // Find the summary card inside #driver-view
+    var cards = dv.querySelectorAll('div, section');
+    var targetCard = null;
+    for (var i = 0; i < cards.length; i++){
+      var c = cards[i];
+      if (c.textContent && c.textContent.indexOf('تعذر تحميل الأسعار حالياً') !== -1 && c.children.length <= 6){
+        targetCard = c;
+      }
+    }
+    if (!targetCard) return;
+
+    loadCsv(function(data){
+      if (!data) return;
+      var map = data.map, stores = data.stores;
+      var totalQty = 0;
+      var itemRows = '';
+      var storeTotals = {};
+      var storeCovers = {};
+      for (var k = 0; k < keys.length; k++){
+        var id = keys[k];
+        var qty = parseInt(basket[id], 10) || 1;
+        totalQty += qty;
+        var info = map[id] || { name: id, prices: {} };
+        var minP = Infinity;
+        for (var s = 0; s < stores.length; s++){
+          var st = stores[s];
+          var pv = info.prices[st];
+          if (pv > 0){
+            if (pv < minP) minP = pv;
+            storeTotals[st] = (storeTotals[st] || 0) + pv * qty;
+            storeCovers[st] = (storeCovers[st] || 0) + 1;
+          }
+        }
+        var linePrice = (minP < Infinity) ? (minP * qty).toFixed(3) + ' د.ب' : '—';
+        itemRows += '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:13px;">' +
+          '<span style="color:#1e293b;">' + info.name + ' (×' + qty + ')</span>' +
+          '<span style="font-weight:700;color:#059669;white-space:nowrap;">' + linePrice + '</span></div>';
+      }
+      var bestStore = '', bestSum = Infinity, bestCov = 0;
+      Object.keys(storeTotals).forEach(function(st){
+        var cov = storeCovers[st] || 0;
+        if (cov > bestCov || (cov === bestCov && storeTotals[st] < bestSum)){
+          bestCov = cov; bestSum = storeTotals[st]; bestStore = st;
+        }
+      });
+      var pill = document.getElementById('dv-count-pill') || dv.querySelector('span');
+      if (pill && pill.textContent && pill.textContent.indexOf('0 منتجات') !== -1){
+        pill.textContent = totalQty + ' قطعة • ' + keys.length + ' أصناف';
+      }
+      var bestHtml = bestStore
+        ? '<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;display:flex;justify-content:space-between;font-weight:800;color:#065f46;"><span>أرخص متجر: ' + bestStore + '</span><span>' + bestSum.toFixed(3) + ' د.ب</span></div>'
+        : '';
+      targetCard.innerHTML = itemRows + bestHtml;
+    });
+  }
+
+  setInterval(repairSummaryIfBroken, 900);
+  document.addEventListener('click', function(){
+    setTimeout(repairSummaryIfBroken, 250);
+    setTimeout(repairSummaryIfBroken, 900);
+  });
 })();
 </script>
 
