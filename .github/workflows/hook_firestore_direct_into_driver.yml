@@ -1,0 +1,106 @@
+name: Hook Firestore Directly Into Driver Order Save (v169)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hook-direct:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect exact wf_v2_orders save code & hook Firestore directly
+        run: |
+          python3 - << 'EOF'
+          import re, subprocess, tempfile
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          lines = html.splitlines()
+          print("=== ALL wf_v2_orders OCCURRENCES ===")
+          for i, ln in enumerate(lines, 1):
+              if "wf_v2_orders" in ln:
+                  print(f"{i}: {ln.strip()[:140]}")
+                  if "setItem" in ln:
+                      lo, hi = max(0, i - 10), min(len(lines), i + 6)
+                      print(f"--- CONTEXT ({lo+1}-{hi}) ---")
+                      for k in range(lo, hi):
+                          print(f"  {k+1}: {lines[k][:140]}")
+
+          # 1. Switch existing click listener in wf-v2-firestore-orders-js to CAPTURE phase (true)
+          #    so ev.stopPropagation() inside #driver-view can NEVER block it!
+          patched_capture = False
+          old_listener_end = "}, 350);\n            }, false);"
+          if old_listener_end in html:
+              html = html.replace(old_listener_end, "}, 400);\n            }, true);", 1)
+              patched_capture = True
+          else:
+              html, n = re.subn(
+                  r'(if \(latest\.id && latest\.id === lastSyncedId\) return;\s*lastSyncedId = latest\.id \|\| \'\';\s*syncOrderToFirestore\(latest\);\s*\}, \d+\);\s*\}, )false(\);)',
+                  r'\1true\2',
+                  html,
+                  count=1
+              )
+              patched_capture = (n == 1)
+          print(f"CAPTURE_PHASE_HOOK={patched_capture}")
+
+          # 2. Also hook directly right after localStorage.setItem('wf_v2_orders', ...)
+          m_set = re.search(r'(localStorage\.setItem\((["\'])wf_v2_orders\2\s*,\s*JSON\.stringify\(([a-zA-Z_]\w*)\)\s*\)\s*;)', html)
+          hooked_direct = False
+          if m_set and "wfSyncOrderToFirestore(" not in html[m_set.end():m_set.end() + 260]:
+              arr_var = m_set.group(3)
+              inject = (
+                  f"\n              try {{\n"
+                  f"                if (window.wfSyncOrderToFirestore && Array.isArray({arr_var}) && {arr_var}.length) {{\n"
+                  f"                  window.wfSyncOrderToFirestore({arr_var}[0]);\n"
+                  f"                }}\n"
+                  f"              }} catch (_e) {{}}\n"
+              )
+              html = html[:m_set.end()] + inject + html[m_set.end():]
+              hooked_direct = True
+              print(f"DIRECT_SAVE_HOOK=YES (var={arr_var})")
+          else:
+              print("DIRECT_SAVE_HOOK=NOT_MATCHED_OR_ALREADY")
+
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                  tf.write(sc)
+                  sp = tf.name
+              res = subprocess.run(["node", "--check", sp], capture_output=True, text=True)
+              if res.returncode != 0:
+                  raise SystemExit(f"JS_CHECK script#{idx} FAILED: {res.stderr.strip()}")
+              print(f"JS_CHECK script#{idx}: OK")
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          new_sw, n = re.subn(r'waffirha-v\d+', 'waffirha-v169', sw, count=1)
+          if n == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(new_sw)
+              print("SW_BUMPED=waffirha-v169")
+
+          print("HOOK_DIRECT_OK")
+          EOF
+
+      - name: Commit direct Firestore hook
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "fix(cloud): hook Firestore directly after localStorage wf_v2_orders save & use capture phase"
+            git push
+          fi
