@@ -22,5 +22,395 @@
     "store": "سوبرماركت الجزيرة",
     "price": 3.05,
     "reason": "manual_audit_2026-12-27: med=1.511 (Barilla 500g)"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p5",
+    "name_ar": "زيت دوار الشمس نور 1.5 لتر",
+    "store": "أسواق الأسرة",
+    "bad_price": 3.19,
+    "median": 1.644,
+    "ratio": 1.94,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p10",
+    "name_ar": "سكر أبيض ناعم الأسرة 2 كجم",
+    "store": "داي تو داي",
+    "bad_price": 1.795,
+    "median": 0.905,
+    "ratio": 1.98,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p17",
+    "name_ar": "طماطم مقشرة سيريو 400 جم",
+    "store": "لولو هايبرماركت",
+    "bad_price": 1.02,
+    "median": 0.494,
+    "ratio": 2.06,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p42",
+    "name_ar": "لبنة تركية بينار 400 جم",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 2.49,
+    "median": 1.203,
+    "ratio": 2.07,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p90",
+    "name_ar": "مبيض ومطهر كلوركس 1 لتر",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 1.35,
+    "median": 0.702,
+    "ratio": 1.92,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p127",
+    "name_ar": "فراولة طازجة (250 جم)",
+    "store": "ميغامارت",
+    "bad_price": 1.595,
+    "median": 0.79,
+    "ratio": 2.02,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p180",
+    "name_ar": "ماء جوز الهند كوكو زون 1 لتر",
+    "store": "طلال ماركت",
+    "bad_price": 2.49,
+    "median": 1.31,
+    "ratio": 1.9,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p185",
+    "name_ar": "شوكولاتة جالكسي سموث ميلك (5×36 جم)",
+    "store": "بحرين برايد",
+    "bad_price": 2.49,
+    "median": 1.307,
+    "ratio": 1.91,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p230",
+    "name_ar": "قهوة نسكافيه جولد 200 جم",
+    "store": "هايبر ماكس",
+    "bad_price": 6.84,
+    "median": 3.468,
+    "ratio": 1.97,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p250",
+    "name_ar": "شامبو هيربل إيسنز 400 مل",
+    "store": "لولو هايبرماركت",
+    "bad_price": 3.49,
+    "median": 1.673,
+    "ratio": 2.09,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p251",
+    "name_ar": "معجون أسنان سنسوداين 75 مل",
+    "store": "أنصار جاليري",
+    "bad_price": 3.995,
+    "median": 1.658,
+    "ratio": 2.41,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p289",
+    "name_ar": "معكرونة بيني باريلا 500 جم",
+    "store": "هايبر ماكس",
+    "bad_price": 1.55,
+    "median": 0.64,
+    "ratio": 2.42,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p338",
+    "name_ar": "دجاج كامل مجمد ساديا 1.3 كجم",
+    "store": "طلال ماركت",
+    "bad_price": 2.999,
+    "median": 1.505,
+    "ratio": 1.99,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p342",
+    "name_ar": "ستربس دجاج مقرمش أمريكانا 750 جم",
+    "store": "لولو هايبرماركت",
+    "bad_price": 3.835,
+    "median": 1.861,
+    "ratio": 2.06,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p501",
+    "name_ar": "بصل أبيض حلو (1 كجم)",
+    "store": "طلال ماركت",
+    "bad_price": 0.99,
+    "median": 0.505,
+    "ratio": 1.96,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p540",
+    "name_ar": "شاي أعشاب يانسون ليبتون (20 كيس)",
+    "store": "لولو هايبرماركت",
+    "bad_price": 1.93,
+    "median": 0.955,
+    "ratio": 2.02,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p746",
+    "name_ar": "دجاج كامل مجمد ساديا 900 جم",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 2.105,
+    "median": 1.098,
+    "ratio": 1.92,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p793",
+    "name_ar": "ملفوف أحمر طازج (1 كجم)",
+    "store": "أنصار جاليري",
+    "bad_price": 0.195,
+    "median": 0.544,
+    "ratio": 0.36,
+    "reason": "LOW_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p980",
+    "name_ar": "معجون أسنان كولجيت أوبتيك وايت 75 مل",
+    "store": "أنصار جاليري",
+    "bad_price": 3.69,
+    "median": 1.785,
+    "ratio": 2.07,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p1079",
+    "name_ar": "مايونيز هاينز 400 مل",
+    "store": "أنصار جاليري",
+    "bad_price": 2.475,
+    "median": 1.261,
+    "ratio": 1.96,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p1282",
+    "name_ar": "زبدة الفول السوداني لولو 510 جم",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 2.65,
+    "median": 1.354,
+    "ratio": 1.96,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p1314",
+    "name_ar": "تونة العلالي بزيت دوار الشمس (3×170 جم)",
+    "store": "أنصار جاليري",
+    "bad_price": 0.895,
+    "median": 2.347,
+    "ratio": 0.38,
+    "reason": "LOW_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p1559",
+    "name_ar": "زيت دوار الشمس لولو 1.5 لتر",
+    "store": "لولو هايبرماركت",
+    "bad_price": 3.29,
+    "median": 1.73,
+    "ratio": 1.9,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p1922",
+    "name_ar": "منظف قشطة 500 مل (Star)",
+    "store": "لولو هايبرماركت",
+    "bad_price": 1.945,
+    "median": 0.986,
+    "ratio": 1.97,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p1992",
+    "name_ar": "موزاريلا جبن بوك 180 جم",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 2.99,
+    "median": 1.519,
+    "ratio": 1.97,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p2017",
+    "name_ar": "زبدة المراعي 100 جم (Almarai)",
+    "store": "هايبر ماكس",
+    "bad_price": 0.71,
+    "median": 1.951,
+    "ratio": 0.36,
+    "reason": "LOW_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p2361",
+    "name_ar": "زيت زيتون عافية 250 مل",
+    "store": "لولو هايبرماركت",
+    "bad_price": 1.99,
+    "median": 1.044,
+    "ratio": 1.91,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p2388",
+    "name_ar": "زيت ذرة عافية 750 مل",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 2.875,
+    "median": 1.495,
+    "ratio": 1.92,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p2569",
+    "name_ar": "صلصة كي دي دي 500 مل",
+    "store": "أنصار جاليري",
+    "bad_price": 1.75,
+    "median": 0.875,
+    "ratio": 2.0,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p2590",
+    "name_ar": "لحم غنم أمريكانا 400 جم",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 1.0,
+    "median": 0.518,
+    "ratio": 1.93,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p2647",
+    "name_ar": "برتقال كلوركس 1.89 لتر (Clorox)",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 2.39,
+    "median": 1.175,
+    "ratio": 2.03,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p2728",
+    "name_ar": "منظف ديتول 900 مل (Dettol)",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 4.59,
+    "median": 2.414,
+    "ratio": 1.9,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p2998",
+    "name_ar": "عسل 125 جم",
+    "store": "أنصار جاليري",
+    "bad_price": 1.695,
+    "median": 0.873,
+    "ratio": 1.94,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p3044",
+    "name_ar": "مسحوق غسيل بحر 9 كجم",
+    "store": "لولو هايبرماركت",
+    "bad_price": 6.89,
+    "median": 3.47,
+    "ratio": 1.99,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p3409",
+    "name_ar": "ميني برجر دجاج مقرمش الزعيم 400 جم",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 2.15,
+    "median": 1.086,
+    "ratio": 1.98,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p3669",
+    "name_ar": "ملح الليمون الفارس 400 جم",
+    "store": "أنصار جاليري",
+    "bad_price": 1.65,
+    "median": 0.765,
+    "ratio": 2.16,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p3683",
+    "name_ar": "مناديل سانيتا (170 منديل)",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 3.9,
+    "median": 2.03,
+    "ratio": 1.92,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p3860",
+    "name_ar": "قهوة نسكافيه 95 جم (Nescafe)",
+    "store": "سوبرماركت الجزيرة",
+    "bad_price": 3.99,
+    "median": 1.946,
+    "ratio": 2.05,
+    "reason": "HIGH_OUTLIER"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "p3860",
+    "name_ar": "قهوة نسكافيه 95 جم (Nescafe)",
+    "store": "أنصار جاليري",
+    "bad_price": 3.99,
+    "median": 1.946,
+    "ratio": 2.05,
+    "reason": "HIGH_OUTLIER"
   }
 ]
