@@ -1,0 +1,200 @@
+name: Fix Basket -> Checkout -> Driver Flow (v197)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-basket-v197:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unify Updated Today basket writes with wf_v2_smart_basket map & open #basket-view directly (v197)
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          import re
+          import sys
+
+          INDEX_PATH = "index.html"
+          SW_PATH = "sw.js"
+
+          with open(INDEX_PATH, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # 1. Replace openRealBasketFlow() so it calls showBasket() directly
+          #    after syncing basketMap from localStorage['wf_v2_smart_basket'].
+          new_open_flow = """function openRealBasketFlow() {
+            closeModal();
+            try {
+              var dv = document.getElementById("driver-view");
+              if (dv) dv.classList.remove("active");
+            } catch (e0) {}
+            try {
+              if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage();
+            } catch (e1) {}
+            try {
+              if (typeof window.showBasket === "function") {
+                window.showBasket();
+                try { if (typeof window.renderBasketView === "function") window.renderBasketView(); } catch (er) {}
+                try { window.scrollTo(0, 0); } catch (es) {}
+                return;
+              }
+            } catch (e2) {}
+            try {
+              var nb = document.getElementById("nav-basket-btn");
+              if (nb) { nb.click(); return; }
+            } catch (e3) {}
+            try {
+              if (typeof window.openBasket === "function") { window.openBasket(); return; }
+            } catch (e4) {}
+          }"""
+
+          m_open = re.search(
+              r"function openRealBasketFlow\s*\(\)\s*\{.*?\n\s*\}",
+              html,
+              re.S,
+          )
+          patched_open = 0
+          if m_open:
+              # Safely find matching brace for openRealBasketFlow
+              start = m_open.start()
+              brace_start = html.find("{", start)
+              depth = 0
+              end = brace_start
+              while end < len(html):
+                  ch = html[end]
+                  if ch == "{":
+                      depth += 1
+                  elif ch == "}":
+                      depth -= 1
+                      if depth == 0:
+                          end += 1
+                          break
+                  end += 1
+              html = html[:start] + new_open_flow + html[end:]
+              patched_open = 1
+
+          # 2. Inject a clean bridge inside </body> that keeps addToBasket(p),
+          #    wlt stepper changes, and wf_v2_smart_basket (object map) in sync,
+          #    and ensures clicking #wlt-go-basket or #nav-basket-btn always
+          #    syncs & opens #basket-view.
+          bridge_id = "wf-basket-sync-bridge-v197"
+          if bridge_id not in html:
+              bridge_js = r"""<script id="wf-basket-sync-bridge-v197">
+          (function () {
+            var KEY = "wf_v2_smart_basket";
+            function readMap() {
+              try {
+                var raw = localStorage.getItem(KEY) || "{}";
+                var obj = JSON.parse(raw);
+                return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+              } catch (e) {
+                return {};
+              }
+            }
+            function writeMap(m) {
+              try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
+            }
+            function keyOf(p) {
+              if (!p) return "";
+              return String(p.id || p.key || p.name || p.name_ar || "").trim();
+            }
+            function syncAll() {
+              try { if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage(); } catch (e) {}
+              try { if (typeof window.renderBasketView === "function") window.renderBasketView(); } catch (e) {}
+              try { if (typeof window.updateBasketUI === "function") window.updateBasketUI(); } catch (e) {}
+            }
+            // Bridge legacy addToBasket(p) so it ALSO writes into wf_v2_smart_basket map
+            var origAdd = window.addToBasket;
+            if (typeof origAdd === "function" && !origAdd.__wfBridgedV197) {
+              var wrapped = function (p) {
+                var res;
+                try { res = origAdd.apply(this, arguments); } catch (e) {}
+                try {
+                  var k = keyOf(p);
+                  if (k) {
+                    var m = readMap();
+                    m[k] = (parseInt(m[k], 10) || 0) + 1;
+                    writeMap(m);
+                  }
+                  if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage();
+                } catch (e2) {}
+                return res;
+              };
+              wrapped.__wfBridgedV197 = true;
+              window.addToBasket = wrapped;
+            }
+            // Guarantee #wlt-go-basket opens the real #basket-view (not a dead modal close)
+            document.addEventListener("click", function (ev) {
+              var t = ev.target;
+              if (!t || !t.closest) return;
+              var goBtn = t.closest("#wlt-go-basket");
+              if (goBtn) {
+                var wm = document.getElementById("wlt-modal");
+                if (wm) { wm.classList.remove("open", "show", "active"); wm.style.display = "none"; }
+                var dv = document.getElementById("driver-view");
+                if (dv) dv.classList.remove("active");
+                syncAll();
+                if (typeof window.showBasket === "function") {
+                  window.showBasket();
+                  try { if (typeof window.renderBasketView === "function") window.renderBasketView(); } catch (e) {}
+                  try { window.scrollTo(0, 0); } catch (e) {}
+                }
+              }
+            }, true);
+          })();
+          </script>
+          """
+              if "</body>" in html:
+                  html = html.replace("</body>", bridge_js + "</body>", 1)
+                  bridge_added = 1
+              else:
+                  bridge_added = 0
+          else:
+              bridge_added = 1
+
+          with open(INDEX_PATH, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          sw_ver = "unchanged"
+          if os.path.exists(SW_PATH):
+              with open(SW_PATH, "r", encoding="utf-8") as f:
+                  sw = f.read()
+              new_sw, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v197", sw)
+              if n_sw > 0:
+                  with open(SW_PATH, "w", encoding="utf-8") as f:
+                      f.write(new_sw)
+                  sw_ver = "waffirha-v197"
+
+          has_show_basket = 1 if "function showBasket(" in html else 0
+          has_driver_view = 1 if 'id="driver-view"' in html else 0
+          print(f"OPEN_REAL_BASKET_PATCHED={patched_open}")
+          print(f"BASKET_SYNC_BRIDGE_ADDED={bridge_added}")
+          print(f"HAS_SHOW_BASKET={has_show_basket} HAS_DRIVER_VIEW={has_driver_view}")
+          print(f"SW_VERSION={sw_ver} INDEX_BYTES={len(html.encode('utf-8'))}")
+          if not has_show_basket:
+              print("ERROR: showBasket not found")
+              sys.exit(1)
+          print("FIX_BASKET_V197_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v197 basket/checkout/driver sync fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "fix(basket): bridge addToBasket to wf_v2_smart_basket map & open #basket-view directly (v197)"
+            git push
+          fi
