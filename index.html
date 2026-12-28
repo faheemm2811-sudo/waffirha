@@ -5867,20 +5867,24 @@ function _wfFindProdMatch(prods, rawLine){
   background: #10b981; border-color: #059669; color: #fff;
 }
 #wlt-body {
-  flex: 1; overflow-y: auto; padding: 10px 12px 24px;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
-  align-content: start;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 12px 12px 28px; display: block;
+}
+#wlt-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content; gap: 10px; align-items: stretch;
 }
 @media (min-width: 560px) {
-  #wlt-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #wlt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .wlt-card {
   background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
   overflow: hidden; display: flex; flex-direction: column;
+  min-height: 196px; height: auto;
   box-shadow: 0 1px 3px rgba(15,23,42,0.05);
 }
 .wlt-img-wrap {
-  height: 112px; background: #f1f5f9;
+  height: 112px; min-height: 112px; flex-shrink: 0; background: #f1f5f9;
   display: flex; align-items: center; justify-content: center;
   position: relative; overflow: hidden;
 }
@@ -6058,7 +6062,7 @@ function _wfFindProdMatch(prods, rawLine){
         (isEn() ? ("Show more (" + (arr.length - shown.length) + ")") : ("عرض المزيد (" + (arr.length - shown.length) + ")")) +
         "</button>";
     }
-    bodyEl.innerHTML = cards;
+    bodyEl.innerHTML = '<div id="wlt-grid">' + cards + '</div>';
     var moreBtn = document.getElementById("wlt-more");
     if (moreBtn) {
       moreBtn.addEventListener("click", function () {
