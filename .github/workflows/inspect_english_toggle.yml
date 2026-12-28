@@ -1,0 +1,37 @@
+name: Inspect English Language Toggle in Grocery (v2 vs Backup)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-en:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check English toggle & translations in index.html & full.html
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+
+          pat = re.compile(r"(lang-toggle|btn-lang|switchLang|setLang|toggleLang|isEn|name_en|titleEn|data-en|English|EN\s*</button>|dir\s*=\s*['\"]ltr)", re.I)
+
+          for p in ("index.html", "full.html"):
+              if not os.path.exists(p):
+                  print(f"=== {p}: NOT FOUND ===")
+                  continue
+              lines = open(p, "r", encoding="utf-8", errors="replace").read().splitlines()
+              hits = []
+              for i, ln in enumerate(lines, 1):
+                  if pat.search(ln):
+                      hits.append((i, ln.strip()[:150]))
+              print(f"\n=== {p} ({len(hits)} hits) ===")
+              for ln_no, txt in hits[:25]:
+                  print(f"  L{ln_no}: {txt}")
+              if len(hits) > 25:
+                  print(f"  ... ({len(hits) - 25} more)")
+          PYEOF
