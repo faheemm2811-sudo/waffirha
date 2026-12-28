@@ -5300,5 +5300,258 @@ function _wfFindProdMatch(prods, rawLine){
 })();
 </script>
 
+<script id="wf-v2-lang-toggle">
+(function(){
+  var LANG_KEY = 'wf_v2_lang';
+  var curLang = 'ar';
+  try { curLang = localStorage.getItem(LANG_KEY) || 'ar'; } catch(e){}
+
+  var arToEnMap = null;
+  var enLoading = false;
+  var enCallbacks = [];
+
+  var PHRASE_DICT = [
+    ['تسوق بذكاء.', 'Shop smart.'],
+    ['وفّر أكثر.', 'Save more.'],
+    ['سلّتك الذكية', 'Smart Basket'],
+    ['ابحث أو تكلّم بأغراضك وسنجد لك أرخص سوبرماركت', 'Search or speak your groceries to find the cheapest store'],
+    ['احسب أرخص سلة', 'Find Cheapest Basket'],
+    ['الصق طلبك من واتساب وأضفه للسلة', 'Paste WhatsApp list & add to basket'],
+    ['الصق طلبك من واتساب', 'Paste your WhatsApp list'],
+    ['مطابقة وإضافة للسلة الذكية', 'Match & Add to Smart Basket'],
+    ['سلتك حسب ميزانيتك', 'Basket by Budget'],
+    ['اطلب الآن', 'Order Now'],
+    ['الإلكترونيات', 'Electronics'],
+    ['عروض موثّقة', 'Verified Deals'],
+    ['عروض موثّقة بالصور', 'Verified Photo Deals'],
+    ['كل الأقسام', 'All Categories'],
+    ['الطلب والمندوب', 'Order & Driver'],
+    ['المجلة والمتاجر', 'Flyers & Stores'],
+    ['عرض الكل', 'View all'],
+    ['أرخص سوبرماركت لسلتك', 'Cheapest Store for Your Basket'],
+    ['أرخص سوبرماركت لسلّتك', 'Cheapest Store for Your Basket'],
+    ['المنتجات في السلة', 'Items in Basket'],
+    ['ترتيب السوبرماركت', 'Store Ranking'],
+    ['حسب التغطية ثم الأرخص', 'By availability, then cheapest'],
+    ['الأرخص', 'Cheapest'],
+    ['الرئيسية', 'Home'],
+    ['السلة', 'Basket'],
+    ['المندوب', 'Driver'],
+    ['تنفيذ الطلب والمندوب', 'Checkout & Driver'],
+    ['خدمة اختيارية – أرسل قائمتك بسهولة', 'Optional service – send your list easily'],
+    ['ملخص سلّتك', 'Basket Summary'],
+    ['أرخص متجر:', 'Cheapest store:'],
+    ['بيانات التوصيل (مطلوبة)', 'Delivery Details (Required)'],
+    ['الاسم', 'Full Name'],
+    ['رقم الجوال / واتساب', 'Mobile / WhatsApp'],
+    ['المنطقة في البحرين', 'Area in Bahrain'],
+    ['اختر المنطقة', 'Select Area'],
+    ['ملاحظات إضافية', 'Additional Notes'],
+    ['تأكيد وإرسال الطلب', 'Confirm & Submit Order'],
+    ['إرسال الطلب عبر واتساب', 'Send Order via WhatsApp'],
+    ['نسخ تفاصيل الطلب', 'Copy Order Details'],
+    ['العودة للسلة الذكية', 'Back to Smart Basket'],
+    ['آخر طلباتك المحفوظة:', 'Your Recent Orders:'],
+    ['متابعة حالة طلبك مباشرة', 'Live Order Tracking'],
+    ['بوابة المندوبين (عرض الطلبات المباشرة)', 'Driver Portal (Live Orders)'],
+    ['دخول المندوب الرسمي', 'Official Driver Sign In'],
+    ['بوابة المندوب المباشرة', 'Live Driver Portal'],
+    ['البريد الإلكتروني', 'Email Address'],
+    ['كلمة المرور', 'Password'],
+    ['تسجيل الدخول', 'Sign In'],
+    ['تسجيل خروج', 'Sign Out'],
+    ['إغلاق ×', 'Close ×'],
+    ['قبول الطلب', 'Accept Order'],
+    ['قيد الشراء', 'Shopping'],
+    ['في الطريق', 'On the Way'],
+    ['تم التوصيل', 'Delivered'],
+    ['تم القبول', 'Accepted'],
+    ['طلب جديد', 'New Order'],
+    ['تنبيه المندوب عبر واتساب الآن', 'Notify Driver on WhatsApp'],
+    ['توفيرك المحتمل في السلة الحالية', 'Potential Savings on Current Basket'],
+    ['توفير يصل إلى', 'Save up to'],
+    ['مقارنة بأعلى متجر', 'vs highest store'],
+    ['متوفر:', 'Available:'],
+    ['أصناف', 'items'],
+    ['صنف', 'item'],
+    ['قطعة', 'pcs'],
+    ['منتج حي', 'live products'],
+    ['منتجات في السلة', 'items in basket'],
+    ['د.ب', 'BHD'],
+    ['تحديث يومي:', 'Daily update:'],
+    ['رامز هايبرماركت', 'Ramez Hypermarket'],
+    ['نستو هايبرماركت', 'Nesto Hypermarket'],
+    ['لولو هايبرماركت', 'Lulu Hypermarket'],
+    ['سوبرماركت الجزيرة', 'Aljazira Supermarket'],
+    ['أسواق الأسرة', 'Alosra Supermarket'],
+    ['سوبرماركت ميدوي', 'Midway Supermarket'],
+    ['طلال ماركت', 'Talal Market'],
+    ['بحرين برايد', 'Bahrain Pride'],
+    ['هايبر ماكس', 'HyperMax'],
+    ['أنصار جاليري', 'Ansar Gallery'],
+    ['ميغامارت', 'MegaMart'],
+    ['أسواق الحلي', 'Al Helli Market'],
+    ['سوبرماركت جواد', 'Jawad Supermarket'],
+    ['أسواق العوافي', 'Al Awafi Market'],
+    ['سوبرماركت المنتزه', 'Al Muntazah Market'],
+    ['هايبر ماركت ماكس', 'HyperMax'],
+    ['تو داي', '2Day Market'],
+    ['داي تو داي', 'Day to Day'],
+    ['أضف منتجاً (حليب، رز، دجاج...)', 'Add item (milk, rice, chicken...)'],
+    ['اضف منتجا (حليب، رز، دجاج...)', 'Add item (milk, rice, chicken...)'],
+    ['مثال: أحمد محمد', 'e.g. Ahmed Mohamed'],
+    ['وقت التوصيل المفضل أو أي بديل مقبول...', 'Preferred delivery time or alternatives...']
+  ];
+
+  function parseCsvLine(line){
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++){
+      var ch = line[i];
+      if (ch === '"'){
+        if (q && line[i+1] === '"'){ cur += '"'; i++; }
+        else q = !q;
+      } else if (ch === ',' && !q){
+        out.push(cur); cur = '';
+      } else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function loadProdNamesEn(cb){
+    if (arToEnMap){ cb(arToEnMap); return; }
+    enCallbacks.push(cb);
+    if (enLoading) return;
+    enLoading = true;
+    fetch('./prices.csv', {cache: 'no-cache'})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var lines = txt.split(/\r?\n/);
+        var map = {};
+        if (lines.length > 1){
+          var hdr = parseCsvLine(lines[0]).map(function(h){ return h.trim().toLowerCase(); });
+          var arIdx = hdr.indexOf('name_ar');
+          var enIdx = hdr.indexOf('name_en');
+          if (arIdx >= 0 && enIdx >= 0){
+            for (var i = 1; i < lines.length; i++){
+              if (!lines[i]) continue;
+              var cols = parseCsvLine(lines[i]);
+              var ar = (cols[arIdx] || '').trim();
+              var en = (cols[enIdx] || '').trim();
+              if (ar && en) map[ar] = en;
+            }
+          }
+        }
+        arToEnMap = map;
+      })
+      .catch(function(){ arToEnMap = {}; })
+      .finally(function(){
+        enLoading = false;
+        var cbs = enCallbacks.slice();
+        enCallbacks = [];
+        cbs.forEach(function(fn){ try { fn(arToEnMap); } catch(e){} });
+      });
+  }
+
+  function translateText(orig, prodMap){
+    var s = orig;
+    if (prodMap){
+      var trim = s.trim();
+      if (prodMap[trim]) return s.replace(trim, prodMap[trim]);
+      // Check qty suffix like " (1x)" or " × 1"
+      var mQty = trim.match(/^(.*?)\s*(\(\d+x\)|×\s*\d+)$/i);
+      if (mQty && prodMap[mQty[1].trim()]){
+        return prodMap[mQty[1].trim()] + ' ' + mQty[2];
+      }
+    }
+    for (var i = 0; i < PHRASE_DICT.length; i++){
+      var ar = PHRASE_DICT[i][0];
+      if (s.indexOf(ar) !== -1){
+        s = s.split(ar).join(PHRASE_DICT[i][1]);
+      }
+    }
+    return s;
+  }
+
+  function applyLang(lang){
+    curLang = (lang === 'en') ? 'en' : 'ar';
+    try { localStorage.setItem(LANG_KEY, curLang); } catch(e){}
+    document.documentElement.lang = curLang;
+    document.documentElement.dir = (curLang === 'en') ? 'ltr' : 'rtl';
+    var btn = document.getElementById('wf-v2-lang-btn');
+    if (btn) btn.textContent = (curLang === 'en') ? 'عربي' : 'EN';
+
+    function runWalk(prodMap){
+      // Translate text nodes safely
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+      var node;
+      while ((node = walker.nextNode())){
+        var p = node.parentNode;
+        if (!p || p.id === 'wf-v2-lang-btn') continue;
+        var tag = (p.tagName || '').toUpperCase();
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
+        if (curLang === 'en'){
+          if (node._wfOrigAr === undefined) node._wfOrigAr = node.nodeValue;
+          if (!/[\u0600-\u06FF]/.test(node._wfOrigAr)) continue;
+          var out = translateText(node._wfOrigAr, prodMap);
+          if (out !== node.nodeValue) node.nodeValue = out;
+        } else {
+          if (node._wfOrigAr !== undefined && node.nodeValue !== node._wfOrigAr){
+            node.nodeValue = node._wfOrigAr;
+          }
+        }
+      }
+      // Translate input placeholders
+      var inputs = document.querySelectorAll('input[placeholder], textarea[placeholder]');
+      for (var i = 0; i < inputs.length; i++){
+        var el = inputs[i];
+        if (curLang === 'en'){
+          if (!el.dataset.wfOrigPh) el.dataset.wfOrigPh = el.getAttribute('placeholder') || '';
+          el.setAttribute('placeholder', translateText(el.dataset.wfOrigPh, prodMap));
+        } else if (el.dataset.wfOrigPh){
+          el.setAttribute('placeholder', el.dataset.wfOrigPh);
+        }
+      }
+    }
+
+    if (curLang === 'en'){
+      runWalk(arToEnMap);
+      if (!arToEnMap) loadProdNamesEn(function(m){ runWalk(m); });
+    } else {
+      runWalk(null);
+    }
+  }
+
+  function ensureLangBtn(){
+    if (document.getElementById('wf-v2-lang-btn')) return;
+    var b = document.createElement('button');
+    b.id = 'wf-v2-lang-btn';
+    b.type = 'button';
+    b.textContent = (curLang === 'en') ? 'عربي' : 'EN';
+    b.style.cssText = 'position:fixed;top:12px;left:12px;z-index:9990;background:rgba(46,8,84,0.92);color:#fff;border:1.5px solid rgba(255,255,255,0.45);border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.22);backdrop-filter:blur(6px);';
+    b.onclick = function(){
+      applyLang(curLang === 'en' ? 'ar' : 'en');
+    };
+    document.body.appendChild(b);
+  }
+
+  ensureLangBtn();
+  if (curLang === 'en'){
+    setTimeout(function(){ applyLang('en'); }, 250);
+    setTimeout(function(){ applyLang('en'); }, 900);
+  }
+  // Re-translate newly rendered grocery cards/views when EN is active
+  var moTimer = null;
+  try {
+    var mo = new MutationObserver(function(){
+      if (curLang !== 'en') return;
+      clearTimeout(moTimer);
+      moTimer = setTimeout(function(){ applyLang('en'); }, 180);
+    });
+    mo.observe(document.body, {childList: true, subtree: true});
+  } catch(e){}
+})();
+</script>
+
 </body>
 </html>
