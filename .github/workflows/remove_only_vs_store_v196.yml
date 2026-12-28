@@ -1,0 +1,64 @@
+name: Remove ONLY "عن [supermarket]" Text in Updated Today (v196)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  remove-vs-store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove ONLY "عن ..." / "vs ..." supermarket text (keep everything else) & bump sw.js to v196
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          import re
+
+          INDEX_PATH = "index.html"
+          SW_PATH = "sw.js"
+
+          with open(INDEX_PATH, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          n_ar = html.count(' + " عن " + storeLabel(o.highStore)')
+          n_en = html.count(' + " vs " + storeLabel(o.highStore)')
+          html = html.replace(' + " عن " + storeLabel(o.highStore)', "")
+          html = html.replace(' + " vs " + storeLabel(o.highStore)', "")
+
+          with open(INDEX_PATH, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          sw_ver = "unchanged"
+          if os.path.exists(SW_PATH):
+              with open(SW_PATH, "r", encoding="utf-8") as f:
+                  sw = f.read()
+              new_sw, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v196", sw)
+              if n_sw > 0:
+                  with open(SW_PATH, "w", encoding="utf-8") as f:
+                      f.write(new_sw)
+                  sw_ver = "waffirha-v196"
+
+          print(f"REMOVED_AR_VS={n_ar} REMOVED_EN_VS={n_en} SW_VERSION={sw_ver}")
+          print("REMOVE_ONLY_VS_STORE_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v196 (only remove "عن [store]")
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "fix(ui): remove only 'عن [store]' text inside Updated Today savings badge (v196)"
+            git push
+          fi
