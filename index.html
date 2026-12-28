@@ -1863,7 +1863,7 @@ html[dir="ltr"] ul, html[dir="ltr"] li { direction: ltr !important; text-align: 
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
           </div>
           <div class="tile-txt">
-            <b>عروض موثّقة</b>
+            <b>محدّث اليوم</b>
             <span id="deals-count-sub">بدون أخطاء كرتون</span>
           </div>
         </a>
@@ -5814,5 +5814,346 @@ function _wfFindProdMatch(prods, rawLine){
 })();
 </script>
 
+<!-- WAFFIRHA_LIVE_TODAY_MODAL_V191 -->
+<style>
+#wlt-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(18, 5, 36, 0.72);
+  backdrop-filter: blur(4px);
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+#wlt-overlay.open { display: flex; }
+#wlt-sheet {
+  width: 100%; max-width: 680px; height: 90vh;
+  background: #f8fafc; border-radius: 20px 20px 0 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.28);
+  font-family: inherit;
+}
+#wlt-head {
+  background: linear-gradient(135deg, #2e0854, #5b21b6);
+  color: #fff; padding: 14px 16px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+#wlt-head h3 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; }
+#wlt-head .wlt-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; color: #d1fae5; }
+#wlt-close {
+  border: 0; background: rgba(255,255,255,0.16); color: #fff;
+  width: 34px; height: 34px; border-radius: 50%;
+  font-size: 18px; cursor: pointer; flex-shrink: 0;
+}
+#wlt-controls {
+  background: #fff; border-bottom: 1px solid #e2e8f0;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+}
+#wlt-search-row { display: flex; gap: 8px; }
+#wlt-search {
+  flex: 1; padding: 9px 12px; border: 1.5px solid #cbd5e1;
+  border-radius: 10px; font-size: 14px; outline: none; background: #fff;
+}
+#wlt-search:focus { border-color: #10b981; }
+#wlt-sort {
+  padding: 0 10px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+  background: #fff; font-size: 13px; color: #1e293b;
+}
+#wlt-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.wlt-pill {
+  border: 1.5px solid #e2e8f0; background: #f8fafc; color: #334155;
+  padding: 6px 11px; border-radius: 999px; font-size: 12px;
+  font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.wlt-pill.active {
+  background: #10b981; border-color: #059669; color: #fff;
+}
+#wlt-body {
+  flex: 1; overflow-y: auto; padding: 10px 12px 24px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  align-content: start;
+}
+@media (min-width: 560px) {
+  #wlt-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.wlt-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+  overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+}
+.wlt-img-wrap {
+  height: 112px; background: #f1f5f9;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.wlt-img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 6px; background: #fff; }
+.wlt-badge {
+  position: absolute; top: 6px; right: 6px;
+  background: #059669; color: #fff; font-size: 10px;
+  font-weight: 700; padding: 2px 7px; border-radius: 999px;
+}
+[dir="ltr"] .wlt-badge { right: auto; left: 6px; }
+.wlt-info { padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.wlt-name {
+  font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 32px;
+}
+.wlt-meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; gap: 4px; }
+.wlt-price { font-size: 14px; font-weight: 900; color: #059669; }
+.wlt-store { font-size: 10.5px; color: #64748b; font-weight: 600; }
+.wlt-empty {
+  grid-column: 1 / -1; text-align: center; padding: 36px 16px;
+  color: #475569; font-size: 14px;
+}
+#wlt-more {
+  grid-column: 1 / -1; margin: 6px auto 0; padding: 10px 20px;
+  border: 0; border-radius: 10px; background: #5b21b6; color: #fff;
+  font-weight: 700; font-size: 13px; cursor: pointer;
+}
+</style>
+<div id="wlt-overlay" role="dialog" aria-modal="true" aria-labelledby="wlt-title">
+  <div id="wlt-sheet">
+    <div id="wlt-head">
+      <div>
+        <h3 id="wlt-title">محدّث اليوم</h3>
+        <div class="wlt-sub" id="wlt-sub">أسعار حيّة من المتاجر الموثّقة</div>
+      </div>
+      <button id="wlt-close" type="button" aria-label="إغلاق">×</button>
+    </div>
+    <div id="wlt-controls">
+      <div id="wlt-search-row">
+        <input id="wlt-search" type="search" placeholder="ابحث عن منتج..." />
+        <select id="wlt-sort" aria-label="ترتيب">
+          <option value="price_asc">الأرخص أولاً</option>
+          <option value="price_desc">الأغلى أولاً</option>
+          <option value="name">الاسم</option>
+        </select>
+      </div>
+      <div id="wlt-pills"></div>
+    </div>
+    <div id="wlt-body"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var state = { loaded: false, offers: [], store: "ALL", q: "", sort: "price_asc", limit: 60, updatedAt: "" };
+  var overlay = document.getElementById("wlt-overlay");
+  var bodyEl = document.getElementById("wlt-body");
+  var pillsEl = document.getElementById("wlt-pills");
+  var subEl = document.getElementById("wlt-sub");
+  var searchEl = document.getElementById("wlt-search");
+  var sortEl = document.getElementById("wlt-sort");
+  var closeEl = document.getElementById("wlt-close");
+  var titleEl = document.getElementById("wlt-title");
+
+  function isEn() {
+    return document.documentElement.lang === "en" || document.documentElement.dir === "ltr";
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function storeLabel(o) {
+    if (isEn()) return o.store || o.col || "";
+    return o.col || o.store || "";
+  }
+
+  function syncTileLabel(count) {
+    var sub = document.getElementById("deals-count-sub");
+    if (sub) {
+      sub.textContent = isEn()
+        ? (count + " live offers")
+        : (count + " عرض حي");
+    }
+  }
+
+  function applyLangText() {
+    if (!titleEl) return;
+    if (isEn()) {
+      titleEl.textContent = "Updated Today";
+      searchEl.placeholder = "Search product...";
+      sortEl.options[0].text = "Cheapest first";
+      sortEl.options[1].text = "Highest first";
+      sortEl.options[2].text = "Name";
+      if (state.offers.length) {
+        subEl.textContent = state.offers.length + " live verified offers";
+      }
+    } else {
+      titleEl.textContent = "محدّث اليوم";
+      searchEl.placeholder = "ابحث عن منتج...";
+      sortEl.options[0].text = "الأرخص أولاً";
+      sortEl.options[1].text = "الأغلى أولاً";
+      sortEl.options[2].text = "الاسم";
+      if (state.offers.length) {
+        var dt = state.updatedAt ? (" · " + state.updatedAt.slice(0, 10)) : "";
+        subEl.textContent = state.offers.length + " عرض حيّ ومؤكّد" + dt;
+      }
+    }
+  }
+
+  function renderPills() {
+    var counts = {};
+    state.offers.forEach(function (o) {
+      var k = o.col || o.store || "Other";
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var html = '<button type="button" class="wlt-pill' + (state.store === "ALL" ? " active" : "") + '" data-store="ALL">' +
+      (isEn() ? "All" : "الكل") + " (" + state.offers.length + ")</button>";
+    Object.keys(counts).forEach(function (k) {
+      var label = k;
+      if (isEn()) {
+        var sample = state.offers.find(function (x) { return (x.col || x.store) === k; });
+        if (sample && sample.store) label = sample.store;
+      }
+      html += '<button type="button" class="wlt-pill' + (state.store === k ? " active" : "") + '" data-store="' + esc(k) + '">' +
+        esc(label) + " (" + counts[k] + ")</button>";
+    });
+    pillsEl.innerHTML = html;
+  }
+
+  function renderList() {
+    var q = state.q.trim().toLowerCase();
+    var arr = state.offers.filter(function (o) {
+      if (state.store !== "ALL" && (o.col || o.store) !== state.store) return false;
+      if (q && (o.name || "").toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if (state.sort === "price_asc") {
+      arr.sort(function (a, b) { return Number(a.price) - Number(b.price); });
+    } else if (state.sort === "price_desc") {
+      arr.sort(function (a, b) { return Number(b.price) - Number(a.price); });
+    } else {
+      arr.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || "")); });
+    }
+
+    if (!arr.length) {
+      bodyEl.innerHTML = '<div class="wlt-empty">' +
+        (isEn() ? "No matching live offers." : "ما في نتائج مطابقة.") + "</div>";
+      return;
+    }
+
+    var shown = arr.slice(0, state.limit);
+    var badgeTxt = isEn() ? "Live ✓" : "محدّث ✓";
+    var curTxt = isEn() ? "BHD" : "د.ب";
+    var cards = shown.map(function (o) {
+      var imgHtml = o.image && o.image.indexOf("http") === 0
+        ? '<img src="' + esc(o.image) + '" alt="' + esc(o.name) + '" loading="lazy" onerror="this.remove()">'
+        : '<span style="font-size:28px;opacity:.45">🛒</span>';
+      return '<div class="wlt-card">' +
+        '<div class="wlt-img-wrap">' + imgHtml + '<span class="wlt-badge">' + badgeTxt + '</span></div>' +
+        '<div class="wlt-info">' +
+        '<div class="wlt-name">' + esc(o.name) + '</div>' +
+        '<div class="wlt-meta">' +
+        '<span class="wlt-price">' + Number(o.price).toFixed(3) + ' ' + curTxt + '</span>' +
+        '<span class="wlt-store">' + esc(storeLabel(o)) + '</span>' +
+        '</div>' +
+        '</div>' +
+        '</div>';
+    }).join("");
+
+    if (arr.length > shown.length) {
+      cards += '<button type="button" id="wlt-more">' +
+        (isEn() ? ("Show more (" + (arr.length - shown.length) + ")") : ("عرض المزيد (" + (arr.length - shown.length) + ")")) +
+        "</button>";
+    }
+    bodyEl.innerHTML = cards;
+    var moreBtn = document.getElementById("wlt-more");
+    if (moreBtn) {
+      moreBtn.addEventListener("click", function () {
+        state.limit += 60;
+        renderList();
+      });
+    }
+  }
+
+  function loadOffers() {
+    if (state.loaded) {
+      applyLangText(); renderPills(); renderList();
+      return;
+    }
+    bodyEl.innerHTML = '<div class="wlt-empty">' + (isEn() ? "Loading live prices..." : "جاري تحميل الأسعار الحيّة...") + "</div>";
+    fetch("raw_offers.json?t=" + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (data) {
+        state.loaded = true;
+        state.offers = Array.isArray(data.offers) ? data.offers.filter(function (x) { return x && x.name && Number(x.price) > 0; }) : [];
+        state.updatedAt = data.updated_at || "";
+        syncTileLabel(state.offers.length);
+        applyLangText();
+        renderPills();
+        renderList();
+      })
+      .catch(function () {
+        bodyEl.innerHTML = '<div class="wlt-empty">' +
+          (isEn() ? "Could not load live offers right now." : "تعذّر تحميل الأسعار الحيّة حالياً.") + "</div>";
+      });
+  }
+
+  function openModal() {
+    overlay.classList.add("open");
+    document.body.style.overflow = "hidden";
+    loadOffers();
+  }
+
+  function closeModal() {
+    overlay.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  if (closeEl) closeEl.addEventListener("click", closeModal);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
+  pillsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".wlt-pill");
+    if (!btn) return;
+    state.store = btn.getAttribute("data-store") || "ALL";
+    state.limit = 60;
+    renderPills();
+    renderList();
+  });
+  searchEl.addEventListener("input", function () {
+    state.q = searchEl.value || "";
+    state.limit = 60;
+    renderList();
+  });
+  sortEl.addEventListener("change", function () {
+    state.sort = sortEl.value || "price_asc";
+    renderList();
+  });
+
+  // Capture click on the "عروض موثّقة" / "محدّث اليوم" tile before old scroll handler
+  document.addEventListener("click", function (e) {
+    var sub = e.target && e.target.closest ? e.target.closest("#deals-count-sub") : null;
+    var tile = null;
+    if (sub) {
+      tile = sub.closest("button, a, .tile, [role='button'], div");
+    } else if (e.target && e.target.closest) {
+      var cand = e.target.closest("button, a, .tile, [role='button']");
+      if (cand && cand.querySelector && cand.querySelector("#deals-count-sub")) tile = cand;
+    }
+    if (tile) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      openModal();
+    }
+  }, true);
+
+  // Warm tile count quietly on load
+  fetch("raw_offers.json?t=" + Date.now())
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (d && Array.isArray(d.offers)) {
+        state.loaded = true;
+        state.offers = d.offers.filter(function (x) { return x && x.name && Number(x.price) > 0; });
+        state.updatedAt = d.updated_at || "";
+        syncTileLabel(state.offers.length);
+      }
+    })
+    .catch(function () {});
+})();
+</script>
+<!-- /WAFFIRHA_LIVE_TODAY_MODAL_V191 -->
 </body>
 </html>
