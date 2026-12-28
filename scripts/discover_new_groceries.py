@@ -44,6 +44,16 @@ QUERY_PLAN = [
     ("shampoo", "عناية شخصية"),
 ]
 
+
+CATEGORY_RULES = [('أطفال', ('nan ', 'optipro', 'stage 1', 'stage 2', 'stage 3', 'infant', 'baby', 'formula', 'diaper', 'cerelac', 'pampers', 'huggies')), ('مخبوزات وحلويات', ('chocolate', 'choco', 'wafer', 'waffeletten', 'biscuit', 'cookie', 'caramel', 'candy', 'sweet', 'cake', 'brownie', 'toblerone', 'kinder', 'loacker', 'bahlsen', 'mcvities', 'mc vities', 'storck', 'oreo', 'kitkat', 'snickers', 'mars', 'twix', 'nutella')), ('عناية شخصية', ('shampoo', 'conditioner', 'soap', 'body wash', 'shower gel', 'toothpaste', 'toothbrush', 'deodorant', 'lotion', 'cream ', 'sunscreen', 'mouthwash')), ('منظفات', ('detergent', 'dishwash', 'bleach', 'softener', 'cleaner', 'disinfectant', 'laundry', 'sponge', 'trash bag', 'garbage bag')), ('سناكس', ('chips', 'crisp', 'popcorn', 'pretzel', 'cracker', 'salted nut', 'cashew', 'almond ', 'pistachio', 'doritos', 'pringles', 'lays')), ('إفطار', ('honey', 'oats', 'oatmeal', 'cereal', 'cornflakes', 'corn flakes', 'muesli', 'granola', 'jam', 'peanut butter', 'pancake')), ('مشروبات', ('coffee', 'nescafe', 'espresso', 'tea ', 'green tea', 'black tea', 'teabag', 'juice', 'nectar', 'water ', 'sparkling', 'cola', 'soda', 'energy drink')), ('أرز ومعكرونة', ('rice', 'basmati', 'pasta', 'spaghetti', 'macaroni', 'penne', 'fusilli', 'noodle', 'vermicelli')), ('معلبات', ('tuna', 'sardine', 'salmon', 'tomato paste', 'canned', 'beans', 'chickpeas', 'corn ', 'olive ', 'pickle', 'ketchup', 'mayo', 'sauce', 'vinegar')), ('لحوم ودواجن', ('chicken', 'beef', 'lamb', 'mutton', 'steak', 'nugget', 'burger', 'sausage', 'mince', 'fillet', 'wing')), ('أساسيات', ('cooking oil', 'sunflower oil', 'corn oil', 'olive oil', 'vegetable oil', 'ghee', 'sugar', 'flour', 'salt', 'yeast', 'baking powder', 'coconut milk', 'powder')), ('ألبان وأجبان', ('milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'labneh', 'cream cheese', 'mozzarella', 'cheddar', 'feta', 'kefir', 'laban'))]
+
+def classify_item(name, fallback):
+    low = f" {(name or '').lower()} "
+    for cat, kws in CATEGORY_RULES:
+        if any(kw in low for kw in kws):
+            return cat
+    return fallback
+
 BAD_KEYWORDS = (
     "connector", "hose", "pipe", "cable", "adapter", "screw", "wrench",
     "drill", "bucket", "chair", "table", "pillow", "towel", "shoes",
@@ -220,7 +230,7 @@ def main():
             new_row[hdr_idx.get("id", 0)] = pid
             new_row[hdr_idx.get("name_ar", 1)] = name
             new_row[hdr_idx.get("name_en", 2)] = name
-            new_row[hdr_idx.get("category", 3)] = category
+            new_row[hdr_idx.get("category", 3)] = classify_item(name, category)
             new_row[ansar_col] = f"{price:.3f}"
             rows.append(new_row)
             existing_exact.add(sig)
