@@ -1,0 +1,123 @@
+name: Fix 3 Items & Probe Bahrain Pride / Adil / Al Helli / Lulu
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-and-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fix p4214/p4218/p4219, harden discover_new_groceries.py & probe other stores
+        run: |
+          python3 - << 'PYEOF'
+          import csv, datetime, json, os, re, urllib.request
+
+          # 1) Fix p4214 (remove non-grocery rice cooker) & p4218/p4219 (Tuna -> معلبات)
+          csv_path = "prices.csv"
+          with open(csv_path, "r", encoding="utf-8-sig") as f:
+              reader = csv.reader(f)
+              hdr = [h.lstrip("\ufeff").strip() for h in next(reader)]
+              rows = list(reader)
+
+          hi = {h: i for i, h in enumerate(hdr)}
+          id_i, en_i, cat_i = hi.get("id", 0), hi.get("name_en", 2), hi.get("category", 3)
+
+          new_rows = []
+          removed_ids = []
+          recat_ids = []
+          for r in rows:
+              if len(r) <= cat_i:
+                  new_rows.append(r)
+                  continue
+              pid = (r[id_i] or "").strip()
+              if pid == "p4214" or "rice cooker" in (r[en_i] or "").lower():
+                  removed_ids.append(pid)
+                  print(f"  DEL_APPLIANCE {pid} | {r[en_i]}")
+                  continue
+              if pid in ("p4218", "p4219") and r[cat_i] != "معلبات":
+                  print(f"  RECAT {pid}: {r[cat_i]} -> معلبات | {r[en_i]}")
+                  r[cat_i] = "معلبات"
+                  recat_ids.append(pid)
+              new_rows.append(r)
+
+          with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
+              w = csv.writer(f)
+              w.writerow(hdr)
+              w.writerows(new_rows)
+
+          img_path = "images.json"
+          if removed_ids and os.path.isfile(img_path):
+              img_data = json.load(open(img_path, "r", encoding="utf-8-sig"))
+              img_map = img_data.get("images", {})
+              for pid in removed_ids:
+                  img_map.pop(pid, None)
+              img_data["images"] = img_map
+              img_data["count"] = len(img_map)
+              img_data["updated_at"] = datetime.date.today().isoformat()
+              with open(img_path, "w", encoding="utf-8") as f:
+                  json.dump(img_data, f, ensure_ascii=False, indent=2)
+
+          print(f"BEFORE={len(rows)} AFTER={len(new_rows)} REMOVED={removed_ids} RECAT={recat_ids}")
+
+          # 2) Harden scripts/discover_new_groceries.py (add appliance filters + move معلبات before مشروبات)
+          disc = "scripts/discover_new_groceries.py"
+          if os.path.isfile(disc):
+              src = open(disc, "r", encoding="utf-8").read()
+              if '"cooker"' not in src:
+                  src = src.replace(
+                      '"blender", "mixer",',
+                      '"blender", "mixer", "cooker", "microwave", "toaster", "fryer", "black & decker", "iron",',
+                      1,
+                  )
+              # Ensure معلبات rule precedes مشروبات so Tuna in Water never hits "water "
+              m_can = re.search(r'(\s*\("معلبات", \([^\n]+\),)', src)
+              m_drk = re.search(r'(\s*\("مشروبات", \([^\n]+\),)', src)
+              if m_can and m_drk and m_can.start() > m_drk.start():
+                  can_line = m_can.group(1)
+                  src = src.replace(can_line, "", 1)
+                  src = src.replace(m_drk.group(1), can_line + m_drk.group(1), 1)
+                  print("MOVED_CANNED_BEFORE_DRINKS=YES")
+              open(disc, "w", encoding="utf-8").write(src)
+              print("HARDENED discover_new_groceries.py")
+
+          # 3) Live read-only probe of Bahrain Pride, Adil Store, Al Helli, Lulu BH
+          print("\n=== STORE PROBE RESULTS ===")
+          targets = [
+              ("Bahrain Pride", "https://bahrainpride.com/"),
+              ("Adil Store BH", "https://bh.adilstore.com/"),
+              ("Al Helli", "https://alhelli.com/shop/stores/468/See%20Arad/home"),
+              ("Lulu BH", "https://gcc.luluhypermarket.com/en-bh/grocery-food-cupboard-beverage/"),
+          ]
+          ua = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36"
+          for name, url in targets:
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "text/html,application/json"})
+                  with urllib.request.urlopen(req, timeout=12) as resp:
+                      body = resp.read().decode("utf-8", errors="ignore")
+                      ct = resp.headers.get("Content-Type", "")
+                      mt = re.search(r"<title[^>]*>([^<]{0,80})</title>", body, re.I)
+                      title = mt.group(1).strip() if mt else "(no title)"
+                      has_cf = "cloudflare" in body.lower() or "just a moment" in body.lower()
+                      print(f"OK   {name} | HTTP {resp.status} | len={len(body)} | cf={has_cf} | ct={ct[:30]} | title={title[:50]}")
+              except Exception as e:
+                  print(f"FAIL {name} | {e}")
+          print("=== END PROBE ===")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit fixes
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add prices.csv images.json scripts/discover_new_groceries.py
+          git diff --cached --quiet || git commit -m "fix(catalog): remove rice cooker p4214, fix tuna category & harden discovery filters"
+          git pull --rebase || true
+          git push
