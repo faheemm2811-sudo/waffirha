@@ -1759,6 +1759,11 @@ html, body {
     color: #374151;
   }
 </style>
+<style id="wf-v2-en-css">
+html[dir="ltr"] body { direction: ltr; }
+html[dir="ltr"] .text-right { text-align: left !important; }
+html[dir="ltr"] ul, html[dir="ltr"] li { direction: ltr !important; text-align: left !important; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -5310,43 +5315,69 @@ function _wfFindProdMatch(prods, rawLine){
   var enLoading = false;
   var enCallbacks = [];
 
+  function stripHaraka(s){
+    return (s || '').replace(/[\u064B-\u065F\u0670]/g, '');
+  }
+
+  // All entries stored WITHOUT diacritics for rock-solid matching!
   var PHRASE_DICT = [
-    // Longest legal & disclaimer sentences FIRST (with & without shadda/diacritics variants)
-    ['وفّرها منصة مستقلة لمقارنة الأسعار ولا تمثّل أي سوبرماركت أو متجر إلكترونيات، وجميع العلامات التجارية مملوكة لأصحابها.', 'Waffirha is an independent price-comparison platform and does not represent any supermarket or electronics store. All trademarks belong to their respective owners.'],
-    ['وفّرها منصة مستقلة لمقارنة الأسعار ولا تمثل أي سوبرماركت أو متجر إلكترونيات، وجميع العلامات التجارية مملوكة لأصحابها.', 'Waffirha is an independent price-comparison platform and does not represent any supermarket or electronics store. All trademarks belong to their respective owners.'],
-    ['وَفّرها منصة مستقلة لمقارنة الأسعار ولا تمثل أي سوبرماركت أو متجر إلكترونيات، وجميع العلامات التجارية مملوكة لأصحابها.', 'Waffirha is an independent price-comparison platform and does not represent any supermarket or electronics store. All trademarks belong to their respective owners.'],
-    ['الأسعار مستندة إلى مصادر منشورة علناً وتُحدّث دورياً، وقد تختلف وقت الشراء بسبب العروض أو نفاد الكمية أو تحديثات المتجر.', 'Prices are based on publicly available sources and updated periodically; actual prices at checkout may vary due to promotions, stock, or store updates.'],
-    ['خدمة الطلب والتوصيل عبر المندوب اختيارية، وتُراجع وتُؤكّد الفاتورة النهائية قبل الشراء.', 'Driver ordering and delivery are optional; the final receipt is reviewed and confirmed before purchase.'],
-    ['خدمة الطلب والتوصيل عبر Driver اختيارية، وتُراجع وتُؤكّد الفاتورة النهائية قبل الشراء.', 'Driver ordering and delivery are optional; the final receipt is reviewed and confirmed before purchase.'],
+    // Legal & disclaimer full sentences FIRST
+    ['وفرها منصة مستقلة لمقارنة الاسعار ولا تمثل اي سوبرماركت او متجر الكترونيات، وجميع العلامات التجارية مملوكة لاصحابها.', 'Waffirha is an independent price-comparison platform and does not represent any supermarket or electronics store. All trademarks belong to their respective owners.'],
+    ['وفرها منصة مستقلة لمقارنة الأسعار ولا تمثل أي سوبرماركت أو متجر إلكترونيات، وجميع العلامات التجارية مملوكة لأصحابها.', 'Waffirha is an independent price-comparison platform and does not represent any supermarket or electronics store. All trademarks belong to their respective owners.'],
+    ['الأسعار مستندة إلى مصادر منشورة علنا وتحدث دوريا، وقد تختلف وقت الشراء بسبب العروض أو نفاد الكمية أو تحديثات المتجر.', 'Prices are based on publicly available sources and updated periodically; actual prices at checkout may vary due to promotions, stock, or store updates.'],
+    ['خدمة الطلب والتوصيل عبر المندوب اختيارية، وتراجع وتؤكد الفاتورة النهائية قبل الشراء.', 'Driver ordering and delivery are optional; the final receipt is reviewed and confirmed before purchase.'],
+    ['خدمة الطلب والتوصيل عبر Driver اختيارية، وتراجع وتؤكد الفاتورة النهائية قبل الشراء.', 'Driver ordering and delivery are optional; the final receipt is reviewed and confirmed before purchase.'],
     ['منصة مجانية مستقلة لمقارنة الأسعار في البحرين بدون رسوم خفية.', 'Free independent price-comparison platform in Bahrain with no hidden fees.'],
-    ['الأسعار استرشادية من آخر تحديث يومي وقد تختلف قليلاً داخل المتجر.', 'Prices are indicative from the latest daily update and may vary slightly in-store.'],
-    ['الأسعار استرشادية من آخر تحديث يومي وقد تختلف قليلاً داخل store.', 'Prices are indicative from the latest daily update and may vary slightly in-store.'],
+    ['الأسعار استرشادية من آخر تحديث يومي وقد تختلف قليلا داخل المتجر.', 'Prices are indicative from the latest daily update and may vary slightly in-store.'],
     ['الاستعانة بمندوب توصيل اختيارية بالكامل حسب رغبتك.', 'Using a delivery driver is completely optional.'],
-    ['تنويه: «وَفّرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Note: Waffirha is a free independent tool for indicative price comparison in Bahrain – using a driver is completely optional.'],
-    ['تنويه: «وفّرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Note: Waffirha is a free independent tool for indicative price comparison in Bahrain – using a driver is completely optional.'],
-    ['© 2026 وفّرها (Waffirha) · البحرين — جميع الحقوق محفوظة', '© 2026 Waffirha · Bahrain — All Rights Reserved'],
-    ['© 2026 وَفّرها (Waffirha) · البحرين — جميع الحقوق محفوظة', '© 2026 Waffirha · Bahrain — All Rights Reserved'],
-    ['ابحث أو تكلّم بأغراضك وسنجد لك أرخص سوبرماركت', 'Search or speak your groceries to find the cheapest store'],
+    ['تنويه: «وفرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Note: Waffirha is a free independent tool for indicative price comparison in Bahrain – using a driver is completely optional.'],
+    ['تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Note: Waffirha is a free independent tool for indicative price comparison in Bahrain – using a driver is completely optional.'],
+    ['تنويه: «وفرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين - الاستعانة بمندوب اختيارية بالكامل', 'Note: Waffirha is a free independent tool for indicative price comparison in Bahrain – using a driver is completely optional.'],
+    ['أداة مجانية مستقلة لمقارنة الأسعار في البحرين – الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث.', 'Free independent price-comparison tool in Bahrain – using a driver is optional, and prices are indicative from the latest update.'],
+    ['أداة مجانية مستقلة لمقارنة الأسعار في البحرين – الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث', 'Free independent price-comparison tool in Bahrain – using a driver is optional, and prices are indicative from the latest update.'],
+    ['وفرها أداة مجانية مستقلة لمقارنة الأسعار في البحرين', 'Waffirha is a free independent price-comparison tool in Bahrain'],
+    ['Waffirha أداة مجانية مستقلة لمقارنة الأسعار في البحرين', 'Waffirha is a free independent price-comparison tool in Bahrain'],
+    ['© 2026 وفرها (Waffirha) · البحرين — جميع الحقوق محفوظة', '© 2026 Waffirha · Bahrain — All Rights Reserved'],
+    // Empty Basket & Checkout screens
+    ['سلتك فاضية حاليا. تقدر تكتب طلبك في الملاحظات أو تضيف منتجات من الرئيسية.', 'Your basket is empty. You can write your list in Notes or add items from Home.'],
+    ['سلتك فاضية حاليا. تقدر تكتب طلبك في الملاحظات أو تضيف منتجات من Home.', 'Your basket is empty. You can write your list in Notes or add items from Home.'],
+    ['سلتك فاضية حاليا. تقدر تكتب طلبك في الملاحظات أو تضيف productsات من Home.', 'Your basket is empty. You can write your list in Notes or add items from Home.'],
+    ['ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثقة', 'Go back home and add items from search or verified deals'],
+    ['مقارنة أرخص سوبرماركت في البحرين', 'Compare cheapest supermarkets in Bahrain'],
+    ['مقارنة أرخص Supermarket في البحرين', 'Compare cheapest supermarkets in Bahrain'],
+    ['في البحرين Supermarket مقارنة أرخص', 'Compare cheapest supermarkets in Bahrain'],
+    ['تصفح وأضف المنتجات', 'Browse & Add Products'],
+    ['تصفح وأضف منتجات', 'Browse & Add Products'],
+    ['اتAdd productsتصفح و', 'Browse & Add Products'],
+    ['سلتك الذكية فاضية', 'Your Smart Basket is empty'],
+    ['Smart Basket فاضية', 'Your Smart Basket is empty'],
+    ['اكتب أو الصق قائمة مشترياتك، كل غرض في سطر أو بينهم فاصلة:', 'Type or paste your grocery list (one item per line or comma-separated):'],
+    ['اكتب أو الصق قائمة مشترياتك، كل غرض في سطر أو بينهم فاصلة', 'Type or paste your grocery list (one item per line or comma-separated)'],
+    ['رز بسمتي', 'basmati rice'],
+    ['معكرونة', 'pasta'],
+    ['حليب', 'milk'],
+    ['دجاج', 'chicken'],
+    ['مثال: 3xxxxxxx', 'e.g. 3xxxxxxx'],
+    ['مثال: أحمد محمد', 'e.g. Ahmed Mohamed'],
+    ['خدمة اختيارية – أرسل قائمتك بسهولة', 'Optional service – send your list easily'],
+    ['خدمة اختيارية - أرسل قائمتك بسهولة', 'Optional service – send your list easily'],
+    ['ابحث أو تكلم بأغراضك وسنجد لك أرخص سوبرماركت', 'Search or speak your groceries to find the cheapest store'],
     ['توفيرك المحتمل في السلة الحالية', 'Potential Savings on Current Basket'],
     ['أضف منتجات لمقارنة الفرق بين المتاجر', 'Add items to compare store prices'],
     ['بوابة المندوبين (عرض الطلبات المباشرة)', 'Driver Portal (Live Orders)'],
-    ['خدمة اختيارية – أرسل قائمتك بسهولة', 'Optional service – send your list easily'],
     ['الصق طلبك من واتساب وأضفه للسلة', 'Paste WhatsApp list & add to basket'],
     ['وقت التوصيل المفضل أو أي بديل مقبول...', 'Preferred delivery time or alternatives...'],
-    ['أضف منتجاً (حليب، رز، دجاج...)', 'Add item (milk, rice, chicken...)'],
-    ['اضف منتجا (حليب، رز، دجاج...)', 'Add item (milk, rice, chicken...)'],
+    ['أضف منتجا (حليب، رز، دجاج...)', 'Add item (milk, rice, chicken...)'],
     ['ابحث عن منتج (حليب، رز، دجاج...)', 'Search products (milk, rice, chicken...)'],
     ['(حليب، رز، دجاج...)', '(milk, rice, chicken...)'],
     ['تنبيه المندوب عبر واتساب الآن', 'Notify Driver on WhatsApp'],
     ['مطابقة وإضافة للسلة الذكية', 'Match & Add to Smart Basket'],
-    ['أرخص سوبرماركت لسلّتك', 'Cheapest Store for Your Basket'],
     ['أرخص سوبرماركت لسلتك', 'Cheapest Store for Your Basket'],
     ['بيانات التوصيل (مطلوبة)', 'Delivery Details (Required)'],
     ['متابعة حالة طلبك مباشرة', 'Live Order Tracking'],
     ['حسب التغطية ثم الأرخص', 'By availability, then cheapest'],
-    ['جهازاً في البحرين', 'devices in Bahrain'],
+    ['جهازا في البحرين', 'devices in Bahrain'],
     ['جهاز في البحرين', 'devices in Bahrain'],
-    ['عروض موثّقة بالصور', 'Verified Photo Deals'],
     ['عروض موثقة بالصور', 'Verified Photo Deals'],
     ['من متاجر البحرين', 'from Bahrain stores'],
     ['الصق طلبك من واتساب', 'Paste your WhatsApp list'],
@@ -5367,25 +5398,20 @@ function _wfFindProdMatch(prods, rawLine){
     ['منتج في السلة', 'item in basket'],
     ['مقارنة بأعلى متجر', 'vs highest store'],
     ['تنويه قانوني مهم', 'Important Legal Notice'],
-    ['تنويهات وفّرها:', 'Waffirha Notes:'],
-    ['تنويهات وَفّرها:', 'Waffirha Notes:'],
-    ['مثال: أحمد محمد', 'e.g. Ahmed Mohamed'],
+    ['تنويهات وفرها:', 'Waffirha Notes:'],
     ['المجلة والمتاجر', 'Flyers & Stores'],
     ['البريد الإلكتروني', 'Email Address'],
     ['الطلب والمندوب', 'Order & Driver'],
     ['احسب أرخص سلة', 'Find Cheapest Basket'],
     ['توفير يصل إلى', 'Save up to'],
-    ['ملخص سلّتك', 'Basket Summary'],
-    ['سلّتك الذكية', 'Smart Basket'],
+    ['ملخص سلتك', 'Basket Summary'],
+    ['سلتك الذكية', 'Smart Basket'],
     ['ابحث عن منتج', 'Search products'],
     ['ابحث عن', 'Search'],
-    ['عرض موثّق', 'verified deals'],
     ['عرض موثق', 'verified deals'],
-    ['عروض موثّقة', 'Verified Deals'],
     ['عروض موثقة', 'Verified Deals'],
     ['تسوق بذكاء.', 'Shop smart.'],
-    ['تابع وفّرها', 'Follow Waffirha'],
-    ['تابع وَفّرها', 'Follow Waffirha'],
+    ['تابع وفرها', 'Follow Waffirha'],
     ['أرخص متجر:', 'Cheapest store:'],
     ['اختر المنطقة', 'Select Area'],
     ['ملاحظات إضافية', 'Additional Notes'],
@@ -5402,7 +5428,7 @@ function _wfFindProdMatch(prods, rawLine){
     ['تحديث حي', 'Live update'],
     ['كل الأقسام', 'All Categories'],
     ['الإلكترونيات', 'Electronics'],
-    ['وفّر أكثر.', 'Save more.'],
+    ['وفر أكثر.', 'Save more.'],
     ['اطلب الآن', 'Order Now'],
     ['عرض الكل', 'View all'],
     ['تنويهات:', 'Notes:'],
@@ -5422,9 +5448,9 @@ function _wfFindProdMatch(prods, rawLine){
     ['مياه وعصائر', 'Water & Juices'],
     ['عناية شخصية', 'Personal Care'],
     ['مأكولات مجمدة', 'Frozen Food'],
-    ['الأكثر توفراً', 'Most stores'],
-    ['الأرخص أولاً', 'Lowest price'],
-    ['الأعلى أولاً', 'Highest price'],
+    ['الأكثر توفرا', 'Most stores'],
+    ['الأرخص أولا', 'Lowest price'],
+    ['الأعلى أولا', 'Highest price'],
     ['أعلى خصم', 'Biggest discount'],
     ['أكبر فرق', 'Biggest savings'],
     ['أساسيات', 'Essentials'],
@@ -5438,11 +5464,12 @@ function _wfFindProdMatch(prods, rawLine){
     ['أطفال', 'Baby'],
     ['الأحدث', 'Newest'],
     ['الكل', 'All'],
-    // Counts & nouns
+    // Counts & nouns (longer FIRST so منتجات never turns into productsات!)
+    ['منتجات', 'items'],
+    ['منتجا', 'items'],
     ['متاجر', 'stores'],
-    ['متجراً', 'stores'],
     ['متجر', 'stores'],
-    ['منتج', 'products'],
+    ['منتج', 'items'],
     ['إنستغرام', 'Instagram'],
     ['انستغرام', 'Instagram'],
     ['تيك توك', 'TikTok'],
@@ -5462,9 +5489,8 @@ function _wfFindProdMatch(prods, rawLine){
     ['د.ب', 'BHD'],
     ['سوبرماركت', 'Supermarket'],
     ['سوبرMarket', 'Supermarket'],
-    ['وفّرها', 'Waffirha'],
-    ['وَفّرها', 'Waffirha'],
-    // Stores (longest first!)
+    ['وفرها', 'Waffirha'],
+    // Stores
     ['سوبرماركت الجزيرة', 'Aljazira Supermarket'],
     ['سوبرماركت ميدوي', 'Midway Supermarket'],
     ['سوبرماركت جواد', 'Jawad Supermarket'],
@@ -5499,7 +5525,10 @@ function _wfFindProdMatch(prods, rawLine){
     ['الوسطى', 'Central']
   ];
 
-  // Enforce strictly longest-phrase-first matching
+  // Pre-normalize dict keys & sort strictly longest-first
+  for (var d = 0; d < PHRASE_DICT.length; d++){
+    PHRASE_DICT[d][0] = stripHaraka(PHRASE_DICT[d][0]);
+  }
   PHRASE_DICT.sort(function(a, b){ return b[0].length - a[0].length; });
 
   function fixArabicMatjar(){
@@ -5574,14 +5603,18 @@ function _wfFindProdMatch(prods, rawLine){
         return prodMap[mQty[1].trim()] + ' ' + mQty[2];
       }
     }
+    // Strip diacritics ONLY for matching so harakat/shadda never break full sentences!
+    var norm = stripHaraka(s);
     for (var i = 0; i < PHRASE_DICT.length; i++){
       var ar = PHRASE_DICT[i][0];
-      if (s.indexOf(ar) !== -1){
-        s = s.split(ar).join(PHRASE_DICT[i][1]);
+      if (norm.indexOf(ar) !== -1){
+        norm = norm.split(ar).join(PHRASE_DICT[i][1]);
       }
     }
-    if (s.indexOf('←') !== -1) s = s.split('←').join('→');
-    return s;
+    // Clean up any accidental stray artifact
+    norm = norm.replace(/productsات/g, 'items');
+    if (norm.indexOf('←') !== -1) norm = norm.split('←').join('→');
+    return norm;
   }
 
   function applyEnglish(prodMap){
@@ -5591,7 +5624,6 @@ function _wfFindProdMatch(prods, rawLine){
     if (btn){
       var lbl = btn.querySelector('.wf-lang-lbl');
       if (lbl) lbl.textContent = 'عربي';
-      else btn.textContent = 'عربي';
     }
 
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -5602,7 +5634,7 @@ function _wfFindProdMatch(prods, rawLine){
       var tag = (p.tagName || '').toUpperCase();
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
       var orig = node.nodeValue || '';
-      if (!/[\u0600-\u06FF←]/.test(orig) && orig.indexOf('سوبرMarket') === -1) continue;
+      if (!/[\u0600-\u06FF←]/.test(orig) && orig.indexOf('سوبرMarket') === -1 && orig.indexOf('productsات') === -1) continue;
       var out = translateText(orig, prodMap);
       if (out !== orig) node.nodeValue = out;
     }
@@ -5650,7 +5682,7 @@ function _wfFindProdMatch(prods, rawLine){
       var b = parseFloat(cs.bottom);
       if (isNaN(b) || b > 4) continue;
       var kids = el.querySelectorAll('button, a');
-      if (kids.length >= 3 && kids.length <= 5 && el.offsetHeight >= 40 && el.offsetHeight <= 95){
+      if (kids.length >= 3 && kids.length <= 6 && el.offsetHeight >= 40 && el.offsetHeight <= 130){
         return el;
       }
     }
@@ -5673,27 +5705,29 @@ function _wfFindProdMatch(prods, rawLine){
     }
     var lbl = b.querySelector('.wf-lang-lbl');
     if (lbl) lbl.textContent = (curLang === 'en') ? 'عربي' : 'EN';
-    else b.textContent = (curLang === 'en') ? 'عربي' : 'EN';
 
     if (nav){
-      // Embed right inside the bottom navigation bar — ZERO overlap on any screen!
-      b.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 0%;background:transparent;border:none;color:#4c1d95;cursor:pointer;padding:4px 2px;font-family:inherit;touch-action:manipulation;';
-      if (b.parentNode !== nav){
-        var inner = nav.querySelector('.flex, .grid');
-        if (inner && inner.children.length >= 3 && inner.children.length <= 5){
-          inner.appendChild(b);
-        } else {
-          nav.appendChild(b);
-        }
+      var row = nav.querySelector('.grid, .flex') || nav;
+      // Force SINGLE horizontal 5-column row so button NEVER wraps to a 2nd line!
+      row.style.display = 'flex';
+      row.style.flexDirection = 'row';
+      row.style.flexWrap = 'nowrap';
+      row.style.alignItems = 'center';
+      row.style.justifyContent = 'space-around';
+      b.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 0%;min-width:0;background:transparent;border:none;color:#4c1d95;cursor:pointer;padding:6px 2px;font-family:inherit;touch-action:manipulation;';
+      if (b.parentNode !== row) row.appendChild(b);
+      // Ensure sibling tabs share the row evenly
+      var ch = row.children;
+      for (var k = 0; k < ch.length; k++){
+        ch[k].style.flex = '1 1 0%';
+        ch[k].style.minWidth = '0';
       }
-    } else {
-      b.style.cssText = 'position:fixed;bottom:76px;left:10px;z-index:2147483647;background:rgba(46,8,84,0.92);color:#fff;border:1.5px solid rgba(255,255,255,0.55);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,0.3);';
-      if (!b.parentNode) document.body.appendChild(b);
     }
   }
 
   ensureLangBtn();
-  setTimeout(ensureLangBtn, 400);
+  setTimeout(ensureLangBtn, 350);
+  setTimeout(ensureLangBtn, 900);
   if (curLang === 'en'){
     applyEnglish(arToEnMap);
     loadProdNamesEn(function(m){ if (curLang === 'en') applyEnglish(m); });
@@ -5712,6 +5746,7 @@ function _wfFindProdMatch(prods, rawLine){
     var mo = new MutationObserver(function(){
       clearTimeout(moTimer);
       moTimer = setTimeout(function(){
+        ensureLangBtn();
         if (curLang === 'en') applyEnglish(arToEnMap);
         else fixArabicMatjar();
       }, 180);
