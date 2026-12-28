@@ -1,0 +1,109 @@
+name: Fix Updated Today Modal Card Layout (v192)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-live-today-cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fix CSS grid squashing in Updated Today modal & bump sw.js to v192
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          import re
+
+          INDEX_PATH = "index.html"
+          SW_PATH = "sw.js"
+
+          with open(INDEX_PATH, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          MARKER = "<!-- WAFFIRHA_LIVE_TODAY_MODAL_V191 -->"
+          assert MARKER in html, "Modal block not found in index.html"
+
+          # Replace #wlt-body & .wlt-card CSS cleanly so cards NEVER squash on Android WebView
+          old_css_pattern = re.compile(
+              r"#wlt-body\s*\{.*?\}\s*@media\s*\(min-width:\s*560px\)\s*\{\s*#wlt-body\s*\{.*?\}\s*\}\s*\.wlt-card\s*\{.*?\}",
+              re.S,
+          )
+          new_css = """#wlt-body {
+            flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            padding: 12px 12px 28px; display: block;
+          }
+          #wlt-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: max-content; gap: 10px; align-items: stretch;
+          }
+          @media (min-width: 560px) {
+            #wlt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+          }
+          .wlt-card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+            overflow: hidden; display: flex; flex-direction: column;
+            min-height: 196px; height: auto;
+            box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+          }"""
+
+          html, n_css = old_css_pattern.subn(new_css, html, count=1)
+          assert n_css == 1, f"Expected to replace #wlt-body CSS once, replaced {n_css}"
+
+          # Ensure .wlt-img-wrap never collapses
+          html = html.replace(
+              "height: 112px; background: #f1f5f9;",
+              "height: 112px; min-height: 112px; flex-shrink: 0; background: #f1f5f9;",
+              1,
+          )
+
+          # Wrap cards & button inside #wlt-grid inside renderList()
+          old_render_assign = 'bodyEl.innerHTML = cards;'
+          new_render_assign = 'bodyEl.innerHTML = \'<div id="wlt-grid">\' + cards + \'</div>\';'
+          assert old_render_assign in html, "Could not find bodyEl.innerHTML = cards;"
+          html = html.replace(old_render_assign, new_render_assign, 1)
+
+          # Also ensure #wlt-more spans full grid cleanly
+          html = html.replace(
+              "#wlt-more {\n            grid-column: 1 / -1; margin: 6px auto 0; padding: 10px 20px;",
+              "#wlt-more {\n            grid-column: 1 / -1; display: block; width: auto; margin: 10px auto 4px; padding: 11px 22px;",
+              1,
+          )
+
+          with open(INDEX_PATH, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js cache version to waffirha-v192
+          sw_ver = "unchanged"
+          if os.path.exists(SW_PATH):
+              with open(SW_PATH, "r", encoding="utf-8") as f:
+                  sw = f.read()
+              new_sw, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v192", sw)
+              if n_sw > 0:
+                  with open(SW_PATH, "w", encoding="utf-8") as f:
+                      f.write(new_sw)
+                  sw_ver = "waffirha-v192"
+
+          print(f"CSS_PATCHED={n_css} SW_VERSION={sw_ver} INDEX_BYTES={len(html)}")
+          print("LIVE_TODAY_CARDS_FIXED_V192")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit Updated Today card layout fix (v192)
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "fix(ui): wrap Updated Today grid inside scroll container so cards don't squash (v192)"
+            git push
+          fi
