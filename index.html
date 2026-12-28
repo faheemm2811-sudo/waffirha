@@ -6345,8 +6345,8 @@ function _wfFindProdMatch(prods, rawLine){
 
       var saveLine = (o.saveAmt && o.saveAmt >= 0.01)
         ? ('<div class="wlt-save-line">' + (isEn()
-            ? ("Save " + Number(o.saveAmt).toFixed(3) + " vs " + storeLabel(o.highStore))
-            : ("توفير " + Number(o.saveAmt).toFixed(3) + " عن " + storeLabel(o.highStore))) + '</div>')
+            ? ("Save " + Number(o.saveAmt).toFixed(3))
+            : ("توفير " + Number(o.saveAmt).toFixed(3))) + '</div>')
         : '';
 
       var actionHtml = renderCardActionHtml(o, idx);
