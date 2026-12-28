@@ -5387,12 +5387,16 @@ function _wfFindProdMatch(prods, rawLine){
     ['تم القبول', 'Accepted'],
     ['طلب جديد', 'New Order'],
     ['تحديث يومي:', 'Daily update:'],
+    ['تحديث حي', 'Live update'],
     ['كل الأقسام', 'All Categories'],
     ['الإلكترونيات', 'Electronics'],
     ['وفّر أكثر.', 'Save more.'],
     ['اطلب الآن', 'Order Now'],
     ['عرض الكل', 'View all'],
     ['منتج حي', 'live products'],
+    ['متجراً', 'stores'],
+    ['متجر', 'store'],
+    ['منتج', 'products'],
     ['إنستغرام', 'Instagram'],
     ['انستغرام', 'Instagram'],
     ['تيك توك', 'TikTok'],
@@ -5427,10 +5431,17 @@ function _wfFindProdMatch(prods, rawLine){
     ['أنصار جاليري', 'Ansar Gallery'],
     ['بحرين برايد', 'Bahrain Pride'],
     ['طلال ماركت', 'Talal Market'],
+    ['تو داي ماركت', '2Day Market'],
+    ['2 داي ماركت', '2Day Market'],
+    ['2داي ماركت', '2Day Market'],
+    ['داي ماركت', '2Day Market'],
+    ['2دايDay Market', '2Day Market'],
+    ['2داي', '2Day'],
     ['هايبر ماكس', 'HyperMax'],
     ['داي تو داي', 'Day to Day'],
     ['ميغامارت', 'MegaMart'],
     ['تو داي', '2Day Market'],
+    ['ماركت', 'Market'],
     ['بالصور', 'with Photos'],
     // Bahrain governorates
     ['العاصمة', 'Capital'],
@@ -5509,54 +5520,55 @@ function _wfFindProdMatch(prods, rawLine){
         s = s.split(ar).join(PHRASE_DICT[i][1]);
       }
     }
+    // Flip RTL left-pointing arrow to LTR right-pointing arrow in English mode
+    if (s.indexOf('←') !== -1) s = s.split('←').join('→');
     return s;
   }
 
-  function applyLang(lang){
-    curLang = (lang === 'en') ? 'en' : 'ar';
-    try { localStorage.setItem(LANG_KEY, curLang); } catch(e){}
-    document.documentElement.lang = curLang;
-    document.documentElement.dir = (curLang === 'en') ? 'ltr' : 'rtl';
+  function applyEnglish(prodMap){
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
     var btn = document.getElementById('wf-v2-lang-btn');
-    if (btn) btn.textContent = (curLang === 'en') ? 'عربي' : 'EN';
+    if (btn) btn.textContent = 'عربي';
 
-    function runWalk(prodMap){
-      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-      var node;
-      while ((node = walker.nextNode())){
-        var p = node.parentNode;
-        if (!p || p.id === 'wf-v2-lang-btn') continue;
-        var tag = (p.tagName || '').toUpperCase();
-        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
-        if (curLang === 'en'){
-          if (node._wfOrigAr === undefined) node._wfOrigAr = node.nodeValue;
-          if (!/[\u0600-\u06FF]/.test(node._wfOrigAr)) continue;
-          var out = translateText(node._wfOrigAr, prodMap);
-          if (out !== node.nodeValue) node.nodeValue = out;
-        } else {
-          if (node._wfOrigAr !== undefined && node.nodeValue !== node._wfOrigAr){
-            node.nodeValue = node._wfOrigAr;
-          }
-        }
-      }
-      var inputs = document.querySelectorAll('input[placeholder], textarea[placeholder]');
-      for (var i = 0; i < inputs.length; i++){
-        var el = inputs[i];
-        if (curLang === 'en'){
-          if (!el.dataset.wfOrigPh) el.dataset.wfOrigPh = el.getAttribute('placeholder') || '';
-          el.setAttribute('placeholder', translateText(el.dataset.wfOrigPh, prodMap));
-        } else if (el.dataset.wfOrigPh){
-          el.setAttribute('placeholder', el.dataset.wfOrigPh);
-        }
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())){
+      var p = node.parentNode;
+      if (!p || p.id === 'wf-v2-lang-btn') continue;
+      var tag = (p.tagName || '').toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
+      var orig = node.nodeValue || '';
+      if (!/[\u0600-\u06FF←]/.test(orig)) continue;
+      var out = translateText(orig, prodMap);
+      if (out !== orig) node.nodeValue = out;
+    }
+    var inputs = document.querySelectorAll('input[placeholder], textarea[placeholder]');
+    for (var i = 0; i < inputs.length; i++){
+      var el = inputs[i];
+      var ph = el.getAttribute('placeholder') || '';
+      if (/[\u0600-\u06FF]/.test(ph)){
+        el.setAttribute('placeholder', translateText(ph, prodMap));
       }
     }
+  }
 
-    if (curLang === 'en'){
-      runWalk(arToEnMap);
-      if (!arToEnMap) loadProdNamesEn(function(m){ runWalk(m); });
-    } else {
-      runWalk(null);
+  function switchLang(nextLang){
+    if (nextLang === 'ar'){
+      curLang = 'ar';
+      try { localStorage.setItem(LANG_KEY, 'ar'); } catch(e){}
+      // Bulletproof clean reload restores 100% pure native Arabic RTL
+      try {
+        window.location.replace(window.location.pathname + window.location.search);
+      } catch(e){
+        window.location.reload();
+      }
+      return;
     }
+    curLang = 'en';
+    try { localStorage.setItem(LANG_KEY, 'en'); } catch(e){}
+    applyEnglish(arToEnMap);
+    if (!arToEnMap) loadProdNamesEn(function(m){ if (curLang === 'en') applyEnglish(m); });
   }
 
   function ensureLangBtn(){
@@ -5565,25 +5577,37 @@ function _wfFindProdMatch(prods, rawLine){
       b = document.createElement('button');
       b.id = 'wf-v2-lang-btn';
       b.type = 'button';
-      b.onclick = function(){ applyLang(curLang === 'en' ? 'ar' : 'en'); };
+      b.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        switchLang(curLang === 'en' ? 'ar' : 'en');
+      });
       document.body.appendChild(b);
     }
     b.textContent = (curLang === 'en') ? 'عربي' : 'EN';
-    // Place cleanly above the bottom nav bar so it NEVER covers hero text!
-    b.style.cssText = 'position:fixed;bottom:76px;left:12px;z-index:9990;background:rgba(46,8,84,0.92);color:#fff;border:1.5px solid rgba(255,255,255,0.45);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.28);backdrop-filter:blur(6px);';
+    // Compact pill tucked in open top-right corner with max z-index
+    b.style.cssText = 'position:fixed;top:10px;right:10px;z-index:2147483647;pointer-events:auto;touch-action:manipulation;background:rgba(46,8,84,0.92);color:#fff;border:1.5px solid rgba(255,255,255,0.55);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,0.3);';
   }
 
   ensureLangBtn();
   if (curLang === 'en'){
-    setTimeout(function(){ applyLang('en'); }, 250);
-    setTimeout(function(){ applyLang('en'); }, 900);
+    applyEnglish(arToEnMap);
+    loadProdNamesEn(function(m){ if (curLang === 'en') applyEnglish(m); });
+    setTimeout(function(){ if (curLang === 'en') applyEnglish(arToEnMap); }, 300);
+    setTimeout(function(){ if (curLang === 'en') applyEnglish(arToEnMap); }, 950);
+  } else {
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
   }
+
   var moTimer = null;
   try {
     var mo = new MutationObserver(function(){
       if (curLang !== 'en') return;
       clearTimeout(moTimer);
-      moTimer = setTimeout(function(){ applyLang('en'); }, 180);
+      moTimer = setTimeout(function(){
+        if (curLang === 'en') applyEnglish(arToEnMap);
+      }, 200);
     });
     mo.observe(document.body, {childList: true, subtree: true});
   } catch(e){}
