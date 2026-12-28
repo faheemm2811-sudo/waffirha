@@ -1,0 +1,123 @@
+name: Phase 2 - Finish Data Cleanup & Smart Categories
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  finish-cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fix categories for new rows, refresh images.json counts & upgrade discover_new_groceries.py
+        run: |
+          python3 - << 'PYEOF'
+          import csv, datetime, json, os, re
+
+          # Smart keyword-based classifier (order matters: specific before generic!)
+          CATEGORY_RULES = [
+              ("أطفال", ("nan ", "optipro", "stage 1", "stage 2", "stage 3", "infant", "baby", "formula", "diaper", "cerelac", "pampers", "huggies")),
+              ("مخبوزات وحلويات", ("chocolate", "choco", "wafer", "waffeletten", "biscuit", "cookie", "caramel", "candy", "sweet", "cake", "brownie", "toblerone", "kinder", "loacker", "bahlsen", "mcvities", "mc vities", "storck", "oreo", "kitkat", "snickers", "mars", "twix", "nutella")),
+              ("عناية شخصية", ("shampoo", "conditioner", "soap", "body wash", "shower gel", "toothpaste", "toothbrush", "deodorant", "lotion", "cream ", "sunscreen", "mouthwash")),
+              ("منظفات", ("detergent", "dishwash", "bleach", "softener", "cleaner", "disinfectant", "laundry", "sponge", "trash bag", "garbage bag")),
+              ("سناكس", ("chips", "crisp", "popcorn", "pretzel", "cracker", "salted nut", "cashew", "almond ", "pistachio", "doritos", "pringles", "lays")),
+              ("إفطار", ("honey", "oats", "oatmeal", "cereal", "cornflakes", "corn flakes", "muesli", "granola", "jam", "peanut butter", "pancake")),
+              ("مشروبات", ("coffee", "nescafe", "espresso", "tea ", "green tea", "black tea", "teabag", "juice", "nectar", "water ", "sparkling", "cola", "soda", "energy drink")),
+              ("أرز ومعكرونة", ("rice", "basmati", "pasta", "spaghetti", "macaroni", "penne", "fusilli", "noodle", "vermicelli")),
+              ("معلبات", ("tuna", "sardine", "salmon", "tomato paste", "canned", "beans", "chickpeas", "corn ", "olive ", "pickle", "ketchup", "mayo", "sauce", "vinegar")),
+              ("لحوم ودواجن", ("chicken", "beef", "lamb", "mutton", "steak", "nugget", "burger", "sausage", "mince", "fillet", "wing")),
+              ("أساسيات", ("cooking oil", "sunflower oil", "corn oil", "olive oil", "vegetable oil", "ghee", "sugar", "flour", "salt", "yeast", "baking powder", "coconut milk", "powder")),
+              ("ألبان وأجبان", ("milk", "cheese", "yogurt", "yoghurt", "butter", "labneh", "cream cheese", "mozzarella", "cheddar", "feta", "kefir", "laban")),
+          ]
+
+          def classify_item(name, fallback):
+              low = f" {(name or '').lower()} "
+              for cat, kws in CATEGORY_RULES:
+                  if any(kw in low for kw in kws):
+                      return cat
+              return fallback
+
+          # 1) Fix categories on newly discovered rows (p4187+)
+          csv_path = "prices.csv"
+          with open(csv_path, "r", encoding="utf-8-sig") as f:
+              reader = csv.reader(f)
+              hdr = next(reader)
+              rows = list(reader)
+
+          clean_hdr = [h.lstrip("\ufeff").strip() for h in hdr]
+          hi = {h: i for i, h in enumerate(clean_hdr)}
+          id_i, en_i, cat_i = hi.get("id", 0), hi.get("name_en", 2), hi.get("category", 3)
+
+          recategorized = 0
+          for r in rows:
+              if len(r) <= max(id_i, en_i, cat_i):
+                  continue
+              m = re.match(r"^p(\d+)$", (r[id_i] or "").strip())
+              if m and int(m.group(1)) >= 4187:
+                  new_cat = classify_item(r[en_i], r[cat_i])
+                  if new_cat != r[cat_i]:
+                      print(f"  RECAT {r[id_i]}: {r[cat_i]} -> {new_cat} | {r[en_i]}")
+                      r[cat_i] = new_cat
+                      recategorized += 1
+
+          with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
+              w = csv.writer(f)
+              w.writerow(clean_hdr)
+              w.writerows(rows)
+          print(f"RECAT_COUNT={recategorized}")
+
+          # 2) Sync images.json metadata (exact keys: count, images, updated_at)
+          img_path = "images.json"
+          if os.path.isfile(img_path):
+              img_data = json.load(open(img_path, "r", encoding="utf-8-sig"))
+              if isinstance(img_data, dict) and isinstance(img_data.get("images"), dict):
+                  img_data["count"] = len(img_data["images"])
+                  img_data["updated_at"] = datetime.date.today().isoformat()
+                  with open(img_path, "w", encoding="utf-8") as f:
+                      json.dump(img_data, f, ensure_ascii=False, indent=2)
+                  print(f"IMAGES_META_SYNCED count={img_data['count']} updated_at={img_data['updated_at']}")
+
+          # 3) Upgrade scripts/discover_new_groceries.py to use smart classifier & updated_at/count
+          disc = "scripts/discover_new_groceries.py"
+          if os.path.isfile(disc):
+              src = open(disc, "r", encoding="utf-8").read()
+              if "def classify_item(" not in src:
+                  helper = f"\nCATEGORY_RULES = {CATEGORY_RULES!r}\n\ndef classify_item(name, fallback):\n    low = f\" {{(name or '').lower()}} \"\n    for cat, kws in CATEGORY_RULES:\n        if any(kw in low for kw in kws):\n            return cat\n    return fallback\n"
+                  src = src.replace("BAD_KEYWORDS =", helper + "\nBAD_KEYWORDS =", 1)
+                  src = src.replace(
+                      'new_row[hdr_idx.get("category", 3)] = category',
+                      'new_row[hdr_idx.get("category", 3)] = classify_item(name, category)'
+                  )
+                  src = src.replace(
+                      'if "updatedAt" in img_data:\n            img_data["updatedAt"] = today',
+                      'if "updated_at" in img_data:\n            img_data["updated_at"] = today\n        if "count" in img_data and isinstance(img_data.get("images"), dict):\n            img_data["count"] = len(img_data["images"])'
+                  )
+                  with open(disc, "w", encoding="utf-8") as f:
+                      f.write(src)
+                  print("UPGRADED scripts/discover_new_groceries.py")
+
+          # 4) Remove any stray junk archives/backups from repo root (NEVER touch full.html / index-backup.html!)
+          removed = []
+          for fn in sorted(os.listdir(".")):
+              if fn.endswith((".zip", ".tmp", ".bak")) and os.path.isfile(fn):
+                  os.remove(fn)
+                  removed.append(fn)
+          print(f"STRAY_ROOT_REMOVED={len(removed)}")
+          print("PHASE2_CLEANUP_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit cleanup & smart categorization
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add -A
+          git diff --cached --quiet || git commit -m "fix(catalog): smart keyword categorization, sync images.json count/updated_at & root cleanup"
+          git pull --rebase || true
+          git push
