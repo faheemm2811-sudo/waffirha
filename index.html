@@ -5613,6 +5613,7 @@ function _wfFindProdMatch(prods, rawLine){
     }
     // Clean up any accidental stray artifact
     norm = norm.replace(/productsات/g, 'items');
+              norm = norm.replace(/\b([02-9]|\d{2,})\s+item\b/g, '$1 items');
     if (norm.indexOf('←') !== -1) norm = norm.split('←').join('→');
     return norm;
   }
@@ -5753,6 +5754,55 @@ function _wfFindProdMatch(prods, rawLine){
     });
     mo.observe(document.body, {childList: true, subtree: true});
   } catch(e){}
+})();
+</script>
+
+<script id="wf-v2-deals-fix">
+(function(){
+  function goToDeals(){
+    // 1) If a native deals handler exists, call it
+    try {
+      if (typeof window.openDealsView === 'function'){ window.openDealsView(); return; }
+      if (typeof window.openDailyBulletinModal === 'function'){ window.openDailyBulletinModal(); return; }
+    } catch(e){}
+    // 2) Try clicking the "View all" / "عرض الكل" button next to Verified Photo Deals
+    var btns = document.querySelectorAll('button, a');
+    for (var i = 0; i < btns.length; i++){
+      var t = (btns[i].textContent || '').trim();
+      if (t.indexOf('عرض الكل') !== -1 || t.indexOf('View all') !== -1){
+        btns[i].click();
+        return;
+      }
+    }
+    // 3) Fallback: scroll smoothly to the Verified Photo Deals section
+    var els = document.querySelectorAll('h2, h3, div, span');
+    for (var j = 0; j < els.length; j++){
+      var tx = (els[j].textContent || '').trim();
+      if (tx === 'عروض موثّقة بالصور' || tx === 'عروض موثقة بالصور' || tx === 'Verified Photo Deals'){
+        els[j].scrollIntoView({behavior: 'smooth', block: 'start'});
+        return;
+      }
+    }
+  }
+  document.addEventListener('click', function(ev){
+    var target = ev.target && ev.target.closest ? ev.target.closest('button, a, div[onclick], div') : null;
+    if (!target) return;
+    // Match the quick-action tile containing "عروض موثّقة" or "Verified Deals" + count ("12")
+    var txt = (target.textContent || '').replace(/\s+/g, ' ').trim();
+    if (txt.length > 60) return;
+    var isDealsTile = (
+      (txt.indexOf('عروض موث') !== -1 && (txt.indexOf('عرض') !== -1 || txt.indexOf('موث') !== -1)) ||
+      (txt.indexOf('Verified Deals') !== -1 && txt.indexOf('verified deals') !== -1)
+    );
+    if (!isDealsTile) return;
+    // Do not hijack if it already navigates somewhere valid
+    var oc = target.getAttribute('onclick') || '';
+    if (oc && oc.trim() !== '') return;
+    if (target.tagName === 'A' && target.getAttribute('href') && target.getAttribute('href') !== '#') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    goToDeals();
+  }, false);
 })();
 </script>
 
