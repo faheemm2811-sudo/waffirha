@@ -52,7 +52,7 @@ BAD_KEYWORDS = (
     "connector", "hose", "pipe", "cable", "adapter", "screw", "wrench",
     "drill", "bucket", "chair", "table", "pillow", "towel", "shoes",
     "shirt", "jacket", "toy", "phone", "charger", "pan ", "pot ", "kettle",
-    "blender", "mixer", "heater", "lamp", "bulb", "battery", "glue", "paint"
+    "blender", "mixer", "cooker", "microwave", "toaster", "fryer", "black & decker", "iron", "heater", "lamp", "bulb", "battery", "glue", "paint"
 )
 
 def classify_item(name, fallback):
