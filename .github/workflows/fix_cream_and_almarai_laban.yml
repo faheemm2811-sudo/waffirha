@@ -1,0 +1,181 @@
+name: Fix p4211 Category & Almarai Laban Photo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fix p4211 category, remove 'cream ' bug & fix Almarai Laban image
+        run: |
+          python3 - << 'PYEOF'
+          import csv, datetime, json, os, re, urllib.request
+
+          # 1) Fix p4211 in prices.csv (Anchor Full Cream Milk Powder -> ألبان وأجبان)
+          csv_path = "prices.csv"
+          with open(csv_path, "r", encoding="utf-8-sig") as f:
+              reader = csv.reader(f)
+              hdr = next(reader)
+              rows = list(reader)
+
+          clean_hdr = [h.lstrip("\ufeff").strip() for h in hdr]
+          hi = {h: i for i, h in enumerate(clean_hdr)}
+          id_i = hi.get("id", 0)
+          ar_i = hi.get("name_ar", 1)
+          en_i = hi.get("name_en", 2)
+          cat_i = hi.get("category", 3)
+
+          fixed_p4211 = 0
+          laban_ids = []
+          for r in rows:
+              if len(r) <= max(id_i, ar_i, en_i, cat_i):
+                  continue
+              pid = (r[id_i] or "").strip()
+              ar = (r[ar_i] or "").strip()
+              en = (r[en_i] or "").strip()
+              low = en.lower()
+              if pid == "p4211" or ("anchor" in low and "full cream" in low and "milk" in low):
+                  if r[cat_i] != "ألبان وأجبان":
+                      print(f"FIX_CAT {pid}: {r[cat_i]} -> ألبان وأجبان | {en}")
+                      r[cat_i] = "ألبان وأجبان"
+                      fixed_p4211 += 1
+              # Find Almarai Laban rows (strictly laban/لبن, NOT fresh milk/حليب!)
+              if (("لبن" in ar) and ("مراعي" in ar or "المراعي" in ar)) or (("laban" in low) and ("almarai" in low)):
+                  laban_ids.append((pid, ar, en))
+
+          if fixed_p4211:
+              with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
+                  w = csv.writer(f)
+                  w.writerow(clean_hdr)
+                  w.writerows(rows)
+          print(f"FIXED_P4211={fixed_p4211}")
+
+          # 2) Remove overly-broad "cream " from عناية شخصية in scripts/discover_new_groceries.py
+          disc = "scripts/discover_new_groceries.py"
+          if os.path.isfile(disc):
+              src = open(disc, "r", encoding="utf-8").read()
+              new_src = src.replace("'cream ', ", "").replace('"cream ", ', "")
+              if new_src != src:
+                  open(disc, "w", encoding="utf-8").write(new_src)
+                  print("REMOVED_CREAM_RULE=YES")
+              else:
+                  print("REMOVED_CREAM_RULE=NOT_FOUND")
+
+          # 3) Inspect & fix Almarai Laban images in images.json using verified Ansar API
+          img_path = "images.json"
+          img_data = json.load(open(img_path, "r", encoding="utf-8-sig"))
+          img_map = img_data.get("images", {}) if isinstance(img_data, dict) else {}
+
+          print(f"LABAN_MATCHES={len(laban_ids)}")
+          for pid, ar, en in laban_ids:
+              print(f"  {pid} | {ar} | {en} | cur_img={img_map.get(pid, '(none)')}")
+
+          # Search Ansar API strictly for Almarai Laban (must contain 'laban', NOT 'milk')
+          ansar_candidates = []
+          try:
+              body = json.dumps({"query": "almarai laban", "page": 1, "limit": 50}).encode("utf-8")
+              req = urllib.request.Request(
+                  "https://www.ansargallery.bh/api/en/products/search",
+                  data=body,
+                  headers={
+                      "Content-Type": "application/json",
+                      "Accept": "application/json",
+                      "Origin": "https://www.ansargallery.bh",
+                      "Referer": "https://www.ansargallery.bh/en/grocery",
+                      "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
+                  },
+                  method="POST",
+              )
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  payload = json.loads(resp.read().decode("utf-8", errors="ignore"))
+              items = []
+              if isinstance(payload, dict):
+                  for k in ("products", "items", "results", "data"):
+                      v = payload.get(k)
+                      if isinstance(v, list):
+                          items = v
+                          break
+                      if isinstance(v, dict):
+                          for k2 in ("products", "items", "results"):
+                              if isinstance(v.get(k2), list):
+                                  items = v[k2]
+                                  break
+              img_base = "https://media.ansargallery.bh/media/catalog/product"
+              for it in items:
+                  if not isinstance(it, dict):
+                      continue
+                  nm = str(it.get("name") or it.get("title") or "").strip()
+                  nl = nm.lower()
+                  if "almarai" in nl and "laban" in nl and "milk" not in nl:
+                      u = it.get("image") or it.get("thumbnail") or ""
+                      if isinstance(u, dict):
+                          u = u.get("url") or u.get("path") or ""
+                      u = str(u).strip()
+                      if u:
+                          if not u.startswith("http"):
+                              u = (img_base + u) if u.startswith("/") else (img_base + "/" + u)
+                          ansar_candidates.append((nm, u))
+          except Exception as e:
+              print(f"ANSAR_LABAN_WARN={e}")
+
+          print(f"ANSAR_LABAN_FOUND={len(ansar_candidates)}")
+          for nm, u in ansar_candidates[:8]:
+              print(f"  CAND: {nm} => {u}")
+
+          def size_tokens(s):
+              return set(re.findall(r"\b\d+(?:\.\d+)?\s*(?:ml|l|ltr|litre|g|gm|kg)\b", (s or "").lower().replace(" ", "")))
+
+          updated = 0
+          removed = 0
+          for pid, ar, en in laban_ids:
+              cur = str(img_map.get(pid) or "")
+              row_sz = size_tokens(en) or size_tokens(ar)
+              # Try exact Almarai Laban match (same size if size known)
+              best_url = None
+              for nm, u in ansar_candidates:
+                  if row_sz and (size_tokens(nm) & row_sz):
+                      best_url = u
+                      break
+              if not best_url and ansar_candidates:
+                  best_url = ansar_candidates[0][1]
+
+              if best_url and best_url != cur:
+                  img_map[pid] = best_url
+                  print(f"  IMG_SET {pid} => {best_url}")
+                  updated += 1
+              elif not best_url and pid in img_map:
+                  # No verified laban image found: remove wrong milk photo so users aren't misled!
+                  del img_map[pid]
+                  print(f"  IMG_REMOVED_WRONG {pid} (was {cur})")
+                  removed += 1
+
+          if updated or removed:
+              img_data["images"] = img_map
+              img_data["count"] = len(img_map)
+              img_data["updated_at"] = datetime.date.today().isoformat()
+              with open(img_path, "w", encoding="utf-8") as f:
+                  json.dump(img_data, f, ensure_ascii=False, indent=2)
+              print(f"IMAGES_SAVED count={img_data['count']} updated={updated} removed={removed}")
+          else:
+              print("NO_IMAGE_CHANGES")
+          print("FIX_CREAM_AND_LABAN_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit data fixes
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add prices.csv images.json scripts/discover_new_groceries.py
+          git diff --cached --quiet || git commit -m "fix(data): fix p4211 dairy category, remove cream rule & fix Almarai Laban photo"
+          git pull --rebase || true
+          git push
