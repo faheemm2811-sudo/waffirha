@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Daily safe grocery product discovery from Ansar Gallery Bahrain API.
-Adds up to MAX_NEW_PER_RUN unique, priced, photo-backed products to prices.csv
-and updates images.json without breaking schema.
+"""Balanced daily grocery discovery from Ansar Gallery Bahrain API.
+Adds up to MAX_PER_CATEGORY new items per category (MAX_NEW_PER_RUN total)
+so every category grows evenly every day.
 """
-import csv, datetime, json, os, re, sys, time, urllib.request, urllib.error
+import csv, datetime, json, os, re, sys, time, urllib.request
 
 API_URL = "https://www.ansargallery.bh/api/en/products/search"
 IMG_BASE = "https://media.ansargallery.bh/media/catalog/product"
@@ -15,44 +15,38 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
 }
 
-MAX_NEW_PER_RUN = 25
+MAX_PER_CATEGORY = 2
+MAX_NEW_PER_RUN = 24
+
 QUERY_PLAN = [
-    ("milk", "ألبان وأجبان"),
-    ("cheese", "ألبان وأجبان"),
-    ("yogurt", "ألبان وأجبان"),
-    ("butter", "ألبان وأجبان"),
-    ("rice", "أرز ومعكرونة"),
-    ("pasta", "أرز ومعكرونة"),
-    ("oil", "أساسيات"),
-    ("sugar", "أساسيات"),
-    ("flour", "أساسيات"),
-    ("tuna", "معلبات"),
-    ("sauce", "معلبات"),
-    ("honey", "إفطار"),
-    ("oats", "إفطار"),
-    ("cereal", "إفطار"),
-    ("tea", "مشروبات"),
-    ("coffee", "مشروبات"),
-    ("juice", "مشروبات"),
-    ("water", "مشروبات"),
-    ("biscuit", "مخبوزات وحلويات"),
-    ("chocolate", "مخبوزات وحلويات"),
-    ("chips", "سناكس"),
-    ("chicken", "لحوم ودواجن"),
-    ("detergent", "منظفات"),
-    ("soap", "عناية شخصية"),
-    ("shampoo", "عناية شخصية"),
+    ("ألبان وأجبان", ("cheese", "yogurt", "butter", "milk")),
+    ("أرز ومعكرونة", ("rice", "pasta", "noodles")),
+    ("أساسيات", ("olive oil", "sugar", "flour")),
+    ("معلبات", ("tuna", "tomato paste", "beans")),
+    ("إفطار", ("honey", "oats", "cereal")),
+    ("مشروبات", ("tea", "coffee", "juice", "water")),
+    ("مخبوزات وحلويات", ("biscuit", "chocolate", "wafer")),
+    ("سناكس", ("chips", "popcorn", "nuts")),
+    ("لحوم ودواجن", ("chicken", "nuggets", "burger")),
+    ("منظفات", ("detergent", "dishwash", "bleach")),
+    ("عناية شخصية", ("shampoo", "soap", "toothpaste")),
+    ("أطفال", ("diaper", "baby wipes", "cerelac")),
 ]
 
-
-CATEGORY_RULES = [('أطفال', ('nan ', 'optipro', 'stage 1', 'stage 2', 'stage 3', 'infant', 'baby', 'formula', 'diaper', 'cerelac', 'pampers', 'huggies')), ('مخبوزات وحلويات', ('chocolate', 'choco', 'wafer', 'waffeletten', 'biscuit', 'cookie', 'caramel', 'candy', 'sweet', 'cake', 'brownie', 'toblerone', 'kinder', 'loacker', 'bahlsen', 'mcvities', 'mc vities', 'storck', 'oreo', 'kitkat', 'snickers', 'mars', 'twix', 'nutella')), ('عناية شخصية', ('shampoo', 'conditioner', 'soap', 'body wash', 'shower gel', 'toothpaste', 'toothbrush', 'deodorant', 'lotion', 'sunscreen', 'mouthwash')), ('منظفات', ('detergent', 'dishwash', 'bleach', 'softener', 'cleaner', 'disinfectant', 'laundry', 'sponge', 'trash bag', 'garbage bag')), ('سناكس', ('chips', 'crisp', 'popcorn', 'pretzel', 'cracker', 'salted nut', 'cashew', 'almond ', 'pistachio', 'doritos', 'pringles', 'lays')), ('إفطار', ('honey', 'oats', 'oatmeal', 'cereal', 'cornflakes', 'corn flakes', 'muesli', 'granola', 'jam', 'peanut butter', 'pancake')), ('مشروبات', ('coffee', 'nescafe', 'espresso', 'tea ', 'green tea', 'black tea', 'teabag', 'juice', 'nectar', 'water ', 'sparkling', 'cola', 'soda', 'energy drink')), ('أرز ومعكرونة', ('rice', 'basmati', 'pasta', 'spaghetti', 'macaroni', 'penne', 'fusilli', 'noodle', 'vermicelli')), ('معلبات', ('tuna', 'sardine', 'salmon', 'tomato paste', 'canned', 'beans', 'chickpeas', 'corn ', 'olive ', 'pickle', 'ketchup', 'mayo', 'sauce', 'vinegar')), ('لحوم ودواجن', ('chicken', 'beef', 'lamb', 'mutton', 'steak', 'nugget', 'burger', 'sausage', 'mince', 'fillet', 'wing')), ('أساسيات', ('cooking oil', 'sunflower oil', 'corn oil', 'olive oil', 'vegetable oil', 'ghee', 'sugar', 'flour', 'salt', 'yeast', 'baking powder', 'coconut milk', 'powder')), ('ألبان وأجبان', ('milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'labneh', 'cream cheese', 'mozzarella', 'cheddar', 'feta', 'kefir', 'laban'))]
-
-def classify_item(name, fallback):
-    low = f" {(name or '').lower()} "
-    for cat, kws in CATEGORY_RULES:
-        if any(kw in low for kw in kws):
-            return cat
-    return fallback
+CATEGORY_RULES = [
+    ("أطفال", ("nan ", "optipro", "stage 1", "stage 2", "stage 3", "infant", "baby", "formula", "diaper", "cerelac", "pampers", "huggies", "wipes")),
+    ("مخبوزات وحلويات", ("chocolate", "choco", "wafer", "waffeletten", "biscuit", "cookie", "caramel", "candy", "sweet", "cake", "brownie", "toblerone", "kinder", "loacker", "bahlsen", "mcvities", "mc vities", "storck", "oreo", "kitkat", "snickers", "mars", "twix", "nutella")),
+    ("عناية شخصية", ("shampoo", "conditioner", "soap", "body wash", "shower gel", "toothpaste", "toothbrush", "deodorant", "lotion", "sunscreen", "mouthwash")),
+    ("منظفات", ("detergent", "dishwash", "bleach", "softener", "cleaner", "disinfectant", "laundry", "sponge", "trash bag", "garbage bag")),
+    ("سناكس", ("chips", "crisp", "popcorn", "pretzel", "cracker", "salted nut", "cashew", "pistachio", "doritos", "pringles", "lays")),
+    ("إفطار", ("honey", "oats", "oatmeal", "cereal", "cornflakes", "corn flakes", "muesli", "granola", "jam", "peanut butter", "pancake")),
+    ("مشروبات", ("coffee", "nescafe", "espresso", "tea ", "green tea", "black tea", "teabag", "juice", "nectar", "water ", "sparkling", "cola", "soda", "energy drink")),
+    ("أرز ومعكرونة", ("rice", "basmati", "pasta", "spaghetti", "macaroni", "penne", "fusilli", "noodle", "vermicelli")),
+    ("معلبات", ("tuna", "sardine", "salmon", "tomato paste", "canned", "beans", "chickpeas", "olive ", "pickle", "ketchup", "mayo", "sauce", "vinegar")),
+    ("لحوم ودواجن", ("chicken", "beef", "lamb", "mutton", "steak", "nugget", "burger", "sausage", "mince", "fillet", "wing")),
+    ("أساسيات", ("cooking oil", "sunflower oil", "corn oil", "olive oil", "vegetable oil", "ghee", "sugar", "flour", "salt", "yeast", "baking powder", "coconut milk")),
+    ("ألبان وأجبان", ("milk", "full cream", "cheese", "yogurt", "yoghurt", "butter", "labneh", "mozzarella", "cheddar", "feta", "kefir", "laban")),
+]
 
 BAD_KEYWORDS = (
     "connector", "hose", "pipe", "cable", "adapter", "screw", "wrench",
@@ -60,6 +54,13 @@ BAD_KEYWORDS = (
     "shirt", "jacket", "toy", "phone", "charger", "pan ", "pot ", "kettle",
     "blender", "mixer", "heater", "lamp", "bulb", "battery", "glue", "paint"
 )
+
+def classify_item(name, fallback):
+    low = f" {(name or '').lower()} "
+    for cat, kws in CATEGORY_RULES:
+        if any(kw in low for kw in kws):
+            return cat
+    return fallback
 
 def norm_tokens(s):
     s = (s or "").lower()
@@ -78,21 +79,19 @@ def extract_products(payload):
     if not isinstance(payload, dict):
         return []
     for key in ("products", "items", "results", "hits"):
-        v = payload.get(key)
-        if isinstance(v, list):
-            return v
+        if isinstance(payload.get(key), list):
+            return payload[key]
     data = payload.get("data")
     if isinstance(data, list):
         return data
     if isinstance(data, dict):
         for key in ("products", "items", "results", "hits"):
-            v = data.get(key)
-            if isinstance(v, list):
-                return v
+            if isinstance(data.get(key), list):
+                return data[key]
     return []
 
 def fetch_ansar(query):
-    body = json.dumps({"query": query, "page": 1, "limit": 50}).encode("utf-8")
+    body = json.dumps({"query": query, "page": 1, "limit": 40}).encode("utf-8")
     req = urllib.request.Request(API_URL, data=body, headers=HEADERS, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
@@ -124,7 +123,7 @@ def pick_image(item):
         if not isinstance(v, str):
             continue
         v = v.strip()
-        if not v:
+        if not v or "placeholder" in v.lower():
             continue
         if v.startswith("http"):
             return v
@@ -141,41 +140,27 @@ def next_pid_num(rows):
             mx = max(mx, int(m.group(1)))
     return mx + 1
 
-def find_images_map(img_data):
-    if not isinstance(img_data, dict):
-        return None
-    for k in ("images", "items", "products", "map", "by_id"):
-        if isinstance(img_data.get(k), dict):
-            return img_data[k]
-    # fallback: largest dict value
-    best = None
-    for v in img_data.values():
-        if isinstance(v, dict) and (best is None or len(v) > len(best)):
-            best = v
-    return best
-
 def main():
     csv_path = "prices.csv"
     img_path = "images.json"
     with open(csv_path, "r", encoding="utf-8-sig") as f:
         reader = csv.reader(f)
-        hdr = next(reader)
+        hdr = [h.lstrip("\ufeff").strip() for h in next(reader)]
         rows = list(reader)
 
-    clean_hdr = [h.lstrip("\ufeff").strip() for h in hdr]
-    hdr_idx = {h: i for i, h in enumerate(clean_hdr)}
+    hi = {h: i for i, h in enumerate(hdr)}
     ansar_col = None
-    for candidate in ("أنصار جاليري", "انصار جاليري", "Ansar Gallery"):
-        if candidate in hdr_idx:
-            ansar_col = hdr_idx[candidate]
+    for c in ("أنصار جاليري", "انصار جاليري", "Ansar Gallery"):
+        if c in hi:
+            ansar_col = hi[c]
             break
     if ansar_col is None:
-        print("ERROR: Ansar Gallery column not found in prices.csv header:", clean_hdr)
+        print("ERROR: Ansar Gallery column not found")
         sys.exit(1)
 
-    existing_norms = []
+    en_i = hi.get("name_en", 2)
     existing_exact = set()
-    en_i = hdr_idx.get("name_en", 2)
+    existing_norms = []
     for r in rows:
         if len(r) > en_i and r[en_i]:
             tk = norm_tokens(r[en_i])
@@ -184,81 +169,84 @@ def main():
                 existing_norms.append(tk)
 
     img_data = json.load(open(img_path, "r", encoding="utf-8-sig")) if os.path.isfile(img_path) else {}
-    img_map = find_images_map(img_data)
-    if isinstance(img_data, dict):
-        print("IMAGES_TOP_KEYS=", sorted(img_data.keys()))
+    img_map = img_data.get("images", {}) if isinstance(img_data, dict) else {}
 
     nxt_id = next_pid_num(rows)
     added = []
-    seen_new = set()
+    cat_counts = {}
     today = datetime.date.today().isoformat()
 
-    for query, category in QUERY_PLAN:
+    for target_cat, queries in QUERY_PLAN:
         if len(added) >= MAX_NEW_PER_RUN:
             break
-        items = fetch_ansar(query)
-        if not items:
-            continue
-        for it in items:
-            if len(added) >= MAX_NEW_PER_RUN:
+        cat_added = 0
+        for q in queries:
+            if cat_added >= MAX_PER_CATEGORY or len(added) >= MAX_NEW_PER_RUN:
                 break
-            if not isinstance(it, dict):
-                continue
-            name = str(it.get("name") or it.get("title") or it.get("name_en") or "").strip()
-            if len(name) < 5 or len(name) > 95:
-                continue
-            low = name.lower()
-            if any(bk in low for bk in BAD_KEYWORDS):
-                continue
-            price = pick_price(it)
-            img_url = pick_image(it)
-            if price is None or not img_url:
-                continue
-            tk = norm_tokens(name)
-            if len(tk) < 2:
-                continue
-            sig = " ".join(tk)
-            if sig in existing_exact or sig in seen_new:
-                continue
-            # Prevent near-duplicates against existing catalog
-            if any(jaccard(tk, ex) >= 0.80 for ex in existing_norms):
-                continue
+            for it in fetch_ansar(q):
+                if cat_added >= MAX_PER_CATEGORY or len(added) >= MAX_NEW_PER_RUN:
+                    break
+                if not isinstance(it, dict):
+                    continue
+                name = str(it.get("name") or it.get("title") or it.get("name_en") or "").strip()
+                if len(name) < 5 or len(name) > 95:
+                    continue
+                low = name.lower()
+                if any(bk in low for bk in BAD_KEYWORDS):
+                    continue
+                price = pick_price(it)
+                img_url = pick_image(it)
+                if price is None or not img_url:
+                    continue
+                tk = norm_tokens(name)
+                if len(tk) < 2:
+                    continue
+                sig = " ".join(tk)
+                if sig in existing_exact:
+                    continue
+                if any(jaccard(tk, ex) >= 0.80 for ex in existing_norms):
+                    continue
 
-            pid = f"p{nxt_id}"
-            nxt_id += 1
-            new_row = [""] * len(clean_hdr)
-            new_row[hdr_idx.get("id", 0)] = pid
-            new_row[hdr_idx.get("name_ar", 1)] = name
-            new_row[hdr_idx.get("name_en", 2)] = name
-            new_row[hdr_idx.get("category", 3)] = classify_item(name, category)
-            new_row[ansar_col] = f"{price:.3f}"
-            rows.append(new_row)
-            existing_exact.add(sig)
-            existing_norms.append(tk)
-            seen_new.add(sig)
+                final_cat = classify_item(name, target_cat)
+                if cat_counts.get(final_cat, 0) >= MAX_PER_CATEGORY:
+                    continue
 
-            if img_map is not None:
+                pid = f"p{nxt_id}"
+                nxt_id += 1
+                new_row = [""] * len(hdr)
+                new_row[hi.get("id", 0)] = pid
+                new_row[hi.get("name_ar", 1)] = name
+                new_row[hi.get("name_en", 2)] = name
+                new_row[hi.get("category", 3)] = final_cat
+                new_row[ansar_col] = f"{price:.3f}"
+                rows.append(new_row)
+                existing_exact.add(sig)
+                existing_norms.append(tk)
                 img_map[pid] = img_url
-            added.append((pid, name, category, price, img_url))
-        time.sleep(0.35)
+
+                cat_counts[final_cat] = cat_counts.get(final_cat, 0) + 1
+                cat_added += 1
+                added.append((pid, price, final_cat, name))
+            time.sleep(0.25)
 
     print(f"BEFORE_ROWS={len(rows) - len(added)}")
     print(f"NEW_PRODUCTS_ADDED={len(added)}")
-    for pid, nm, cat, pr, _ in added[:15]:
+    print(f"CATEGORY_SPLIT={cat_counts}")
+    for pid, pr, cat, nm in added:
         print(f"  + {pid} | {pr:.3f} BHD | {cat} | {nm}")
 
     if added:
         with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
-            w.writerow(clean_hdr)
+            w.writerow(hdr)
             w.writerows(rows)
-        if img_map is not None:
-            if "updatedAt" in img_data:
-                img_data["updatedAt"] = today
-            with open(img_path, "w", encoding="utf-8") as f:
-                json.dump(img_data, f, ensure_ascii=False, indent=2)
+        img_data["images"] = img_map
+        img_data["count"] = len(img_map)
+        img_data["updated_at"] = today
+        with open(img_path, "w", encoding="utf-8") as f:
+            json.dump(img_data, f, ensure_ascii=False, indent=2)
     print(f"AFTER_ROWS={len(rows)}")
-    print("DISCOVER_GROCERIES_OK")
+    print("BALANCED_DISCOVERY_OK")
 
 if __name__ == "__main__":
     main()
