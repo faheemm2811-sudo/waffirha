@@ -1,0 +1,151 @@
+name: Fix Last EN Line & Verified Deals Icon
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-deals-and-en:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect & fix Verified Deals icon + translate final EN line
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, subprocess, sys, tempfile
+
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # 1) Inspect all occurrences of عروض موثّقة / عروض موثقة / verified-deals
+          lines = html.splitlines()
+          print("=== VERIFIED DEALS MATCHES ===")
+          for i, ln in enumerate(lines):
+              if ("عروض موث" in ln) or ("verified-deals" in ln.lower()) or ("openDeals" in ln) or ("showDeals" in ln) or ("deals" in ln.lower() and "onclick=" in ln.lower()):
+                  print(f"L{i+1}: {ln.strip()[:220]}")
+          print("=== END MATCHES ===")
+
+          # 2) Fix the last English line & plural "N item" -> "N items" inside wf-v2-lang-toggle
+          extra_pairs = """['الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث.', 'using a driver is optional, and prices are indicative from the latest update.'],
+              ['الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث', 'using a driver is optional, and prices are indicative from the latest update'],
+              ['الاستعانة بمندوب اختيارية بالكامل', 'using a driver is optional'],
+              ['والأسعار استرشادية حسب آخر تحديث.', 'and prices are indicative from the latest update.'],
+              ['والأسعار استرشادية حسب آخر تحديث', 'and prices are indicative from the latest update'],
+              ['Waffirha is a free independent price-comparison tool in Bahrain – الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث', 'Waffirha is a free independent price-comparison tool in Bahrain – using a driver is optional, and prices are indicative from the latest update'],
+              """
+          anchor = "['© 2026 وفرها (Waffirha) · البحرين — جميع الحقوق محفوظة'"
+          if anchor in html and "الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث" not in html.split("var PHRASE_DICT = [")[1].split("];")[0]:
+              html = html.replace(anchor, extra_pairs + anchor, 1)
+              print("EN_LAST_LINE_ADDED=YES")
+          else:
+              print("EN_LAST_LINE_ADDED=ALREADY_PRESENT_OR_NO_ANCHOR")
+
+          # Also fix "4 item" -> "4 items" and "3 item" -> "3 items" (for numbers != 1) in translateText
+          plural_hook = "norm = norm.replace(/productsات/g, 'items');"
+          plural_new = "norm = norm.replace(/productsات/g, 'items');\n              norm = norm.replace(/\\b([02-9]|\\d{2,})\\s+item\\b/g, '$1 items');"
+          if plural_hook in html and "$1 items" not in html:
+              html = html.replace(plural_hook, plural_new, 1)
+              print("EN_PLURAL_ITEMS_FIXED=YES")
+
+          # 3) Safely wire click fallback for the "عروض موثّقة" / "Verified Deals" tile
+          deals_js = r"""<script id="wf-v2-deals-fix">
+          (function(){
+            function goToDeals(){
+              // 1) If a native deals handler exists, call it
+              try {
+                if (typeof window.openDealsView === 'function'){ window.openDealsView(); return; }
+                if (typeof window.openDailyBulletinModal === 'function'){ window.openDailyBulletinModal(); return; }
+              } catch(e){}
+              // 2) Try clicking the "View all" / "عرض الكل" button next to Verified Photo Deals
+              var btns = document.querySelectorAll('button, a');
+              for (var i = 0; i < btns.length; i++){
+                var t = (btns[i].textContent || '').trim();
+                if (t.indexOf('عرض الكل') !== -1 || t.indexOf('View all') !== -1){
+                  btns[i].click();
+                  return;
+                }
+              }
+              // 3) Fallback: scroll smoothly to the Verified Photo Deals section
+              var els = document.querySelectorAll('h2, h3, div, span');
+              for (var j = 0; j < els.length; j++){
+                var tx = (els[j].textContent || '').trim();
+                if (tx === 'عروض موثّقة بالصور' || tx === 'عروض موثقة بالصور' || tx === 'Verified Photo Deals'){
+                  els[j].scrollIntoView({behavior: 'smooth', block: 'start'});
+                  return;
+                }
+              }
+            }
+            document.addEventListener('click', function(ev){
+              var target = ev.target && ev.target.closest ? ev.target.closest('button, a, div[onclick], div') : null;
+              if (!target) return;
+              // Match the quick-action tile containing "عروض موثّقة" or "Verified Deals" + count ("12")
+              var txt = (target.textContent || '').replace(/\s+/g, ' ').trim();
+              if (txt.length > 60) return;
+              var isDealsTile = (
+                (txt.indexOf('عروض موث') !== -1 && (txt.indexOf('عرض') !== -1 || txt.indexOf('موث') !== -1)) ||
+                (txt.indexOf('Verified Deals') !== -1 && txt.indexOf('verified deals') !== -1)
+              );
+              if (!isDealsTile) return;
+              // Do not hijack if it already navigates somewhere valid
+              var oc = target.getAttribute('onclick') || '';
+              if (oc && oc.trim() !== '') return;
+              if (target.tagName === 'A' && target.getAttribute('href') && target.getAttribute('href') !== '#') return;
+              ev.preventDefault();
+              ev.stopPropagation();
+              goToDeals();
+            }, false);
+          })();
+          </script>
+          """
+          html = re.sub(r'<script id="wf-v2-deals-fix">[\s\S]*?</script>\s*', '', html)
+          html = html.replace('</body>', deals_js + '\n</body>', 1)
+          print("DEALS_TILE_CLICK_FIX=YES")
+
+          # Validate all inline scripts
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html)
+          ok = True
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc)
+                  tname = tf.name
+              res = subprocess.run(["node", "--check", tname], capture_output=True, text=True)
+              os.unlink(tname)
+              if res.returncode != 0:
+                  print(f"JS_CHECK script#{idx}: FAIL\n{res.stderr[:400]}")
+                  ok = False
+              else:
+                  print(f"JS_CHECK script#{idx}: OK")
+          if not ok:
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js
+          sw_path = "sw.js"
+          if os.path.exists(sw_path):
+              sw = open(sw_path, "r", encoding="utf-8").read()
+              msw = re.search(r"waffirha-v(\d+)", sw)
+              if msw:
+                  nv = int(msw.group(1)) + 1
+                  sw2 = re.sub(r"waffirha-v\d+", f"waffirha-v{nv}", sw)
+                  open(sw_path, "w", encoding="utf-8").write(sw2)
+                  print(f"SW_BUMPED=waffirha-v{nv}")
+          print("FIX_DEALS_AND_EN_OK")
+          PYEOF
+
+      - name: Commit deals icon & final EN line fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "fix(ui,i18n): wire Verified Deals tile click & translate final EN disclaimer line"
+          git pull --rebase || true
+          git push
