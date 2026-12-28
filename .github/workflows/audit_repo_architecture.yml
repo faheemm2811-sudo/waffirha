@@ -1,0 +1,161 @@
+name: Phase 0 - Audit Repo Architecture (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate complete read-only architecture audit
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, json
+
+          def line_count(p):
+              try:
+                  with open(p, "r", encoding="utf-8", errors="ignore") as f:
+                      return sum(1 for _ in f)
+              except Exception:
+                  return -1
+
+          print("============================================================")
+          print("WAFFIRHA REPO ARCHITECTURE AUDIT (READ-ONLY)")
+          print("============================================================")
+
+          # 1) Root files
+          print("\n[1] ROOT FILES")
+          for entry in sorted(os.listdir(".")):
+              if entry.startswith(".git"):
+                  continue
+              if os.path.isfile(entry):
+                  sz = os.path.getsize(entry)
+                  print(f"  FILE {entry} ({sz} bytes)")
+              else:
+                  print(f"  DIR  {entry}/")
+
+          # 2) Workflows
+          print("\n[2] .github/workflows/")
+          wf_dir = ".github/workflows"
+          if os.path.isdir(wf_dir):
+              for fn in sorted(os.listdir(wf_dir)):
+                  fp = os.path.join(wf_dir, fn)
+                  if not os.path.isfile(fp):
+                      continue
+                  txt = open(fp, "r", encoding="utf-8", errors="ignore").read()
+                  m_name = re.search(r"^name:\s*(.+)$", txt, re.M)
+                  crons = re.findall(r"cron:\s*['\"]?([^'\"\n]+)", txt)
+                  wname = m_name.group(1).strip() if m_name else "(no name)"
+                  cstr = f" | CRON: {', '.join(crons)}" if crons else ""
+                  print(f"  - {fn} => {wname}{cstr}")
+
+          # 3) scripts/
+          print("\n[3] scripts/")
+          if os.path.isdir("scripts"):
+              for fn in sorted(os.listdir("scripts")):
+                  fp = os.path.join("scripts", fn)
+                  if os.path.isfile(fp):
+                      print(f"  - {fn} ({line_count(fp)} lines, {os.path.getsize(fp)} bytes)")
+
+          # 4) index.html deep structure
+          print("\n[4] index.html STRUCTURE")
+          if os.path.isfile("index.html"):
+              raw = open("index.html", "r", encoding="utf-8", errors="ignore").read()
+              lines = raw.splitlines()
+              print(f"  TOTAL: {len(lines)} lines, {len(raw.encode('utf-8'))} bytes")
+
+              # Styles
+              print("\n  [4a] <style> BLOCKS")
+              for m in re.finditer(r"<style([^>]*)>([\s\S]*?)</style>", raw):
+                  sl = raw.count("\n", 0, m.start()) + 1
+                  el = raw.count("\n", 0, m.end()) + 1
+                  attrs = m.group(1).strip() or "(no attrs)"
+                  print(f"    L{sl}-L{el} ({el-sl+1} lines) {attrs}")
+
+              # Scripts
+              print("\n  [4b] <script> BLOCKS")
+              for i, m in enumerate(re.finditer(r"<script([^>]*)>([\s\S]*?)</script>", raw), 1):
+                  sl = raw.count("\n", 0, m.start()) + 1
+                  el = raw.count("\n", 0, m.end()) + 1
+                  attrs = m.group(1).strip() or "(inline)"
+                  body = m.group(2)
+                  fns = re.findall(r"\bfunction\s+([A-Za-z0-9_$]+)\s*\(", body)
+                  fns_preview = ", ".join(fns[:12]) + (f" (+{len(fns)-12})" if len(fns) > 12 else "")
+                  print(f"    #{i} L{sl}-L{el} ({el-sl+1} lines) [{attrs}]")
+                  if fns:
+                      print(f"       fns: {fns_preview}")
+
+              # Views / Sections with IDs
+              print("\n  [4c] MAJOR SECTIONS / VIEW IDs")
+              for m in re.finditer(r"<(section|main|nav|header|footer|div)\b[^>]*\bid=['\"]([^'\"]+)['\"][^>]*>", raw):
+                  tag, elid = m.group(1), m.group(2)
+                  if tag in ("section", "main", "nav", "header", "footer") or any(k in elid.lower() for k in ("view", "modal", "portal", "basket", "catalog", "deal", "driver", "order", "track", "nav")):
+                      ln = raw.count("\n", 0, m.start()) + 1
+                      print(f"    L{ln}: <{tag} id=\"{elid}\">")
+
+              # All unique onclick function calls
+              print("\n  [4d] UNIQUE onclick HANDLERS")
+              ocs = set(re.findall(r"onclick=['\"]([A-Za-z0-9_$]+)\s*\(", raw))
+              print("    " + ", ".join(sorted(ocs)))
+
+              # Check bottom nav exact HTML
+              print("\n  [4e] BOTTOM NAV TAGS")
+              for m in re.finditer(r"<nav\b[^>]*>[\s\S]{0,1200}?</nav>", raw):
+                  ln = raw.count("\n", 0, m.start()) + 1
+                  print(f"    L{ln}: {m.group(0)[:600].replace(chr(10), ' ')}")
+
+              # Check external data files referenced
+              print("\n  [4f] FETCH / DATA REFS")
+              refs = sorted(set(re.findall(r"fetch\(\s*['\"]([^'\"]+)['\"]", raw)))
+              for r in refs:
+                  print(f"    - {r}")
+
+          # 5) sw.js summary
+          print("\n[5] sw.js")
+          if os.path.isfile("sw.js"):
+              sw = open("sw.js", "r", encoding="utf-8", errors="ignore").read()
+              m_ver = re.search(r"waffirha-v\d+", sw)
+              print(f"  VERSION: {m_ver.group(0) if m_ver else 'unknown'} | {len(sw.splitlines())} lines")
+
+          # 6) prices.csv header & row count
+          print("\n[6] prices.csv")
+          if os.path.isfile("prices.csv"):
+              with open("prices.csv", "r", encoding="utf-8", errors="ignore") as f:
+                  hdr = f.readline().strip()
+                  cnt = sum(1 for _ in f)
+              print(f"  ROWS: {cnt}")
+              print(f"  HEADER: {hdr}")
+
+          # 7) electronics.json summary
+          print("\n[7] electronics.json")
+          if os.path.isfile("electronics.json"):
+              try:
+                  data = json.load(open("electronics.json", "r", encoding="utf-8"))
+                  if isinstance(data, list):
+                      print(f"  TYPE: list | COUNT: {len(data)}")
+                      if data:
+                          print(f"  KEYS: {sorted(data[0].keys())}")
+                  elif isinstance(data, dict):
+                      print(f"  TYPE: dict | KEYS: {sorted(data.keys())}")
+              except Exception as e:
+                  print(f"  ERROR: {e}")
+
+          # 8) images.json summary
+          print("\n[8] images.json")
+          if os.path.isfile("images.json"):
+              try:
+                  img = json.load(open("images.json", "r", encoding="utf-8"))
+                  print(f"  TYPE: {type(img).__name__} | KEYS/LEN: {len(img)}")
+              except Exception as e:
+                  print(f"  ERROR: {e}")
+
+          print("\n============================================================")
+          print("AUDIT_COMPLETE_OK")
+          print("============================================================")
+          PYEOF
