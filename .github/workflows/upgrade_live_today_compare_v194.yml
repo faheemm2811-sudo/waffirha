@@ -1,0 +1,770 @@
+name: Upgrade Updated Today to Comparison Cards + Add to Basket (v194)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compare-v194:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log addToBasket shape & upgrade Updated Today modal to v194
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          import re
+
+          INDEX_PATH = "index.html"
+          SW_PATH = "sw.js"
+
+          with open(INDEX_PATH, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Log actual addToBasket(p) body honestly for verification
+          m = re.search(r"function addToBasket\(p\)\s*\{[^}]{0,700}\}", html)
+          if m:
+              print("ADD_TO_BASKET_DEF:", re.sub(r"\s+", " ", m.group(0))[:500])
+          else:
+              print("ADD_TO_BASKET_DEF: NOT_FOUND_SINGLE_BLOCK")
+
+          # Remove previous modal block cleanly (idempotent)
+          for start_m, end_m in [
+              ("<!-- WAFFIRHA_LIVE_TODAY_MODAL_V191 -->", "<!-- /WAFFIRHA_LIVE_TODAY_MODAL_V191 -->"),
+              ("<!-- WAFFIRHA_LIVE_TODAY_MODAL_V193 -->", "<!-- /WAFFIRHA_LIVE_TODAY_MODAL_V193 -->"),
+              ("<!-- WAFFIRHA_LIVE_TODAY_MODAL_V194 -->", "<!-- /WAFFIRHA_LIVE_TODAY_MODAL_V194 -->"),
+          ]:
+              if start_m in html and end_m in html:
+                  pat = re.escape(start_m) + r".*?" + re.escape(end_m)
+                  html = re.sub(pat, "", html, flags=re.S)
+
+          widget = r"""<!-- WAFFIRHA_LIVE_TODAY_MODAL_V194 -->
+          <style>
+          #wlt-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(18, 5, 36, 0.72);
+            backdrop-filter: blur(4px);
+            display: none; align-items: flex-end; justify-content: center;
+            padding: 0;
+          }
+          #wlt-overlay.open { display: flex; }
+          #wlt-sheet {
+            width: 100%; max-width: 680px; height: 92vh;
+            background: #f8fafc; border-radius: 20px 20px 0 0;
+            display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.28);
+            font-family: inherit;
+          }
+          #wlt-head {
+            background: linear-gradient(135deg, #2e0854, #5b21b6);
+            color: #fff; padding: 14px 16px 12px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            flex-shrink: 0;
+          }
+          #wlt-head h3 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; }
+          #wlt-head .wlt-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; color: #d1fae5; }
+          #wlt-close {
+            border: 0; background: rgba(255,255,255,0.16); color: #fff;
+            width: 34px; height: 34px; border-radius: 50%;
+            font-size: 18px; cursor: pointer; flex-shrink: 0;
+          }
+          #wlt-controls {
+            background: #fff; border-bottom: 1px solid #e2e8f0;
+            padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+            flex-shrink: 0;
+          }
+          #wlt-search-row { display: flex; gap: 8px; }
+          #wlt-search {
+            flex: 1; padding: 9px 12px; border: 1.5px solid #cbd5e1;
+            border-radius: 10px; font-size: 14px; outline: none; background: #fff;
+          }
+          #wlt-search:focus { border-color: #10b981; }
+          #wlt-sort {
+            padding: 0 9px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+            background: #fff; font-size: 12.5px; color: #1e293b; font-weight: 600;
+          }
+          #wlt-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+          .wlt-pill {
+            border: 1.5px solid #e2e8f0; background: #f8fafc; color: #334155;
+            padding: 6px 11px; border-radius: 999px; font-size: 12px;
+            font-weight: 700; white-space: nowrap; cursor: pointer;
+          }
+          .wlt-pill.active {
+            background: #10b981; border-color: #059669; color: #fff;
+          }
+          #wlt-body {
+            flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            padding: 12px 12px 28px; display: block;
+          }
+          #wlt-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: max-content; gap: 10px; align-items: stretch;
+          }
+          @media (min-width: 560px) {
+            #wlt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+          }
+          .wlt-card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+            overflow: hidden; display: flex; flex-direction: column;
+            min-height: 248px; height: auto;
+            box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+          }
+          .wlt-img-wrap {
+            height: 106px; min-height: 106px; flex-shrink: 0; background: #f8fafc;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+          }
+          .wlt-img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 6px; background: #fff; }
+          .wlt-badge {
+            position: absolute; top: 6px; right: 6px;
+            background: #059669; color: #fff; font-size: 10px;
+            font-weight: 800; padding: 2px 7px; border-radius: 999px;
+          }
+          .wlt-badge.ver { background: #5b21b6; }
+          .wlt-badge.save { background: #dc2626; }
+          [dir="ltr"] .wlt-badge { right: auto; left: 6px; }
+          .wlt-stores-tag {
+            position: absolute; bottom: 5px; left: 6px;
+            background: rgba(15,23,42,0.72); color: #fff; font-size: 9.5px;
+            font-weight: 700; padding: 2px 6px; border-radius: 999px;
+          }
+          [dir="ltr"] .wlt-stores-tag { left: auto; right: 6px; }
+          .wlt-info { padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+          .wlt-name {
+            font-size: 11.8px; font-weight: 700; color: #0f172a; line-height: 1.32;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+            min-height: 31px;
+          }
+          .wlt-price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin-top: 2px; }
+          .wlt-price { font-size: 14px; font-weight: 900; color: #059669; }
+          .wlt-old { font-size: 10.5px; color: #94a3b8; text-decoration: line-through; }
+          .wlt-store-line { font-size: 10.5px; color: #334155; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .wlt-save-line { font-size: 10px; color: #047857; font-weight: 800; background: #ecfdf5; border-radius: 6px; padding: 2px 6px; display: inline-block; align-self: flex-start; }
+          .wlt-date { font-size: 9.5px; color: #94a3b8; }
+          .wlt-add-btn {
+            margin-top: auto; width: 100%; border: 0; border-radius: 9px;
+            background: #5b21b6; color: #fff; font-size: 11.5px; font-weight: 800;
+            padding: 8px 6px; cursor: pointer; font-family: inherit;
+          }
+          .wlt-add-btn.added { background: #059669; }
+          .wlt-empty {
+            grid-column: 1 / -1; text-align: center; padding: 36px 16px;
+            color: #475569; font-size: 14px;
+          }
+          #wlt-more {
+            grid-column: 1 / -1; display: block; width: auto; margin: 10px auto 4px; padding: 11px 22px;
+            border: 0; border-radius: 10px; background: #5b21b6; color: #fff;
+            font-weight: 700; font-size: 13px; cursor: pointer;
+          }
+          </style>
+          <div id="wlt-overlay" role="dialog" aria-modal="true" aria-labelledby="wlt-title">
+            <div id="wlt-sheet">
+              <div id="wlt-head">
+                <div>
+                  <h3 id="wlt-title">محدّث اليوم</h3>
+                  <div class="wlt-sub" id="wlt-sub">جاري تحميل المقارنة الموثّقة...</div>
+                </div>
+                <button id="wlt-close" type="button" aria-label="إغلاق">×</button>
+              </div>
+              <div id="wlt-controls">
+                <div id="wlt-search-row">
+                  <input id="wlt-search" type="search" placeholder="ابحث عن منتج أو متجر..." />
+                  <select id="wlt-sort" aria-label="ترتيب">
+                    <option value="savings">الأكثر توفيراً</option>
+                    <option value="newest">الأحدث أولاً</option>
+                    <option value="price_asc">الأرخص أولاً</option>
+                    <option value="price_desc">الأغلى أولاً</option>
+                  </select>
+                </div>
+                <div id="wlt-pills"></div>
+              </div>
+              <div id="wlt-body"></div>
+            </div>
+          </div>
+          <script>
+          (function () {
+            var state = {
+              loaded: false,
+              compared: [],
+              byStore: {},
+              storeKeys: [],
+              store: "ALL",
+              q: "",
+              sort: "savings",
+              limit: 60,
+              totalOffers: 0,
+              storeCount: 0,
+              currentShown: []
+            };
+            var overlay = document.getElementById("wlt-overlay");
+            var bodyEl = document.getElementById("wlt-body");
+            var pillsEl = document.getElementById("wlt-pills");
+            var subEl = document.getElementById("wlt-sub");
+            var searchEl = document.getElementById("wlt-search");
+            var sortEl = document.getElementById("wlt-sort");
+            var closeEl = document.getElementById("wlt-close");
+            var titleEl = document.getElementById("wlt-title");
+
+            var STORE_COLS = [
+              "لولو هايبرماركت", "نستو هايبرماركت", "رامز هايبرماركت", "هايبر ماكس",
+              "سوبرماركت الجزيرة", "أسواق الأسرة", "ميجامارت", "ميغامارت",
+              "سوبرماركت ميدوي", "أسواق العواضي", "أسواق العوافي", "سوبرماركت الحلي",
+              "سوبرماركت جواد", "بحرين برايد", "أنصار جاليري", "طلال ماركت",
+              "داي تو داي", "أسواق المنتزه", "سوبرماركت الساتر", "سوبرماركت العادل"
+            ];
+
+            var STORE_EN = {
+              "أنصار جاليري": "Ansar Gallery",
+              "أسواق الأسرة": "Alosra",
+              "لولو هايبرماركت": "Lulu",
+              "نستو هايبرماركت": "Nesto",
+              "رامز هايبرماركت": "Ramez",
+              "هايبر ماكس": "HyperMax",
+              "سوبرماركت الجزيرة": "Al Jazira",
+              "ميجامارت": "MegaMart",
+              "ميغامارت": "MegaMart",
+              "سوبرماركت ميدوي": "Midway",
+              "أسواق العواضي": "Al Awadi",
+              "أسواق العوافي": "Al Awafi",
+              "سوبرماركت الحلي": "Al Helli",
+              "سوبرماركت جواد": "Jawad",
+              "بحرين برايد": "Bahrain Pride",
+              "طلال ماركت": "Talal Market",
+              "داي تو داي": "Day To Day",
+              "أسواق المنتزه": "Al Muntazah",
+              "سوبرماركت الساتر": "Al Sater",
+              "سوبرماركت العادل": "Adil Store"
+            };
+
+            function isEn() {
+              return document.documentElement.lang === "en" || document.documentElement.dir === "ltr";
+            }
+
+            function esc(s) {
+              return String(s || "").replace(/[&<>"']/g, function (c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+              });
+            }
+
+            function normStore(s) {
+              s = String(s || "").trim();
+              if (s === "ميغامارت") return "ميجامارت";
+              return s;
+            }
+
+            function storeLabel(col) {
+              col = normStore(col);
+              return isEn() ? (STORE_EN[col] || col) : col;
+            }
+
+            function parseCsvLine(line) {
+              var out = [], cur = "", inQ = false;
+              for (var i = 0; i < line.length; i++) {
+                var ch = line.charAt(i);
+                if (inQ) {
+                  if (ch === '"' && line.charAt(i + 1) === '"') { cur += '"'; i++; }
+                  else if (ch === '"') { inQ = false; }
+                  else { cur += ch; }
+                } else {
+                  if (ch === '"') { inQ = true; }
+                  else if (ch === ",") { out.push(cur); cur = ""; }
+                  else { cur += ch; }
+                }
+              }
+              out.push(cur);
+              return out;
+            }
+
+            function readBasketSafe() {
+              try {
+                var raw = localStorage.getItem("wf_v2_smart_basket");
+                if (!raw) return [];
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+                if (parsed && Array.isArray(parsed.items)) return parsed.items;
+                return [];
+              } catch (e) {
+                return [];
+              }
+            }
+
+            function isInBasket(id, name) {
+              var arr = readBasketSafe();
+              for (var i = 0; i < arr.length; i++) {
+                var x = arr[i];
+                if (!x) continue;
+                if (id && x.id === id) return true;
+                if (name && (x.name === name || x.name_ar === name)) return true;
+              }
+              return false;
+            }
+
+            function wltAddToBasket(item, btnEl) {
+              var payload = {
+                id: item.id || ("wlt_" + normStore(item.store) + "_" + item.name.slice(0, 24).replace(/\s+/g, "_")),
+                name: item.name,
+                name_ar: item.name,
+                name_en: item.name_en || item.name,
+                price: Number(item.price),
+                bestPrice: Number(item.price),
+                store: normStore(item.store),
+                bestStore: normStore(item.store),
+                image: item.image || "",
+                qty: 1
+              };
+
+              var done = false;
+              try {
+                if (typeof window.addToBasket === "function" && window.addToBasket.length === 1) {
+                  window.addToBasket(payload);
+                  done = true;
+                }
+              } catch (e) {}
+
+              if (!done) {
+                try {
+                  var raw = localStorage.getItem("wf_v2_smart_basket");
+                  var parsed = raw ? JSON.parse(raw) : [];
+                  if (Array.isArray(parsed)) {
+                    var found = parsed.find(function (x) { return x && (x.id === payload.id || x.name === payload.name); });
+                    if (found) { found.qty = (Number(found.qty) || 1) + 1; }
+                    else { parsed.push(payload); }
+                    localStorage.setItem("wf_v2_smart_basket", JSON.stringify(parsed));
+                  } else if (parsed && typeof parsed === "object") {
+                    if (!Array.isArray(parsed.items)) parsed.items = [];
+                    var found2 = parsed.items.find(function (x) { return x && (x.id === payload.id || x.name === payload.name); });
+                    if (found2) { found2.qty = (Number(found2.qty) || 1) + 1; }
+                    else { parsed.items.push(payload); }
+                    localStorage.setItem("wf_v2_smart_basket", JSON.stringify(parsed));
+                  } else {
+                    localStorage.setItem("wf_v2_smart_basket", JSON.stringify([payload]));
+                  }
+                  if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage();
+                  if (typeof window.updateBasketUI === "function") window.updateBasketUI();
+                  done = true;
+                } catch (e2) {}
+              }
+
+              if (btnEl) {
+                btnEl.classList.add("added");
+                btnEl.textContent = isEn() ? "In basket ✓" : "في السلة ✓";
+              }
+            }
+
+            function syncTileLabel() {
+              var sub = document.getElementById("deals-count-sub");
+              if (sub && state.compared.length) {
+                sub.textContent = isEn()
+                  ? (state.compared.length + " comparisons · " + state.storeCount + " stores")
+                  : (state.compared.length + " مقارنة · " + state.storeCount + " متجر");
+              }
+            }
+
+            function applyLangText() {
+              if (!titleEl) return;
+              if (isEn()) {
+                titleEl.textContent = "Updated Today";
+                searchEl.placeholder = "Search product or store...";
+                sortEl.options[0].text = "Biggest savings";
+                sortEl.options[1].text = "Newest first";
+                sortEl.options[2].text = "Cheapest first";
+                sortEl.options[3].text = "Highest first";
+                if (state.compared.length) {
+                  subEl.textContent = state.compared.length + " compared products · " + state.storeCount + " stores";
+                }
+              } else {
+                titleEl.textContent = "محدّث اليوم";
+                searchEl.placeholder = "ابحث عن منتج أو متجر...";
+                sortEl.options[0].text = "الأكثر توفيراً";
+                sortEl.options[1].text = "الأحدث أولاً";
+                sortEl.options[2].text = "الأرخص أولاً";
+                sortEl.options[3].text = "الأغلى أولاً";
+                if (state.compared.length) {
+                  subEl.textContent = state.compared.length + " منتج مقارن · " + state.storeCount + " متجر";
+                }
+              }
+            }
+
+            function renderPills() {
+              var html = '<button type="button" class="wlt-pill' + (state.store === "ALL" ? " active" : "") + '" data-store="ALL">' +
+                (isEn() ? "Compare (" : "مقارنة (") + state.compared.length + ")</button>";
+              state.storeKeys.forEach(function (k) {
+                var cnt = (state.byStore[k] || []).length;
+                html += '<button type="button" class="wlt-pill' + (state.store === k ? " active" : "") + '" data-store="' + esc(k) + '">' +
+                  esc(storeLabel(k)) + " (" + cnt + ")</button>";
+              });
+              pillsEl.innerHTML = html;
+            }
+
+            function renderList() {
+              var src = (state.store === "ALL") ? state.compared : (state.byStore[state.store] || []);
+              var q = state.q.trim().toLowerCase();
+              var arr = src.filter(function (o) {
+                if (!q) return true;
+                var hay = (o.name + " " + (o.name_en || "") + " " + (o.store || "") + " " + (o.highStore || "") + " " + storeLabel(o.store)).toLowerCase();
+                return hay.indexOf(q) !== -1;
+              });
+
+              if (state.sort === "savings") {
+                arr.sort(function (a, b) {
+                  var sa = Number(a.savePct || 0), sb = Number(b.savePct || 0);
+                  if (sb !== sa) return sb - sa;
+                  return Number(b.storeCount || 1) - Number(a.storeCount || 1);
+                });
+              } else if (state.sort === "price_asc") {
+                arr.sort(function (a, b) { return Number(a.price) - Number(b.price); });
+              } else if (state.sort === "price_desc") {
+                arr.sort(function (a, b) { return Number(b.price) - Number(a.price); });
+              } else {
+                arr.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+              }
+
+              if (!arr.length) {
+                bodyEl.innerHTML = '<div class="wlt-empty">' +
+                  (isEn() ? "No matching items." : "ما في نتائج مطابقة.") + "</div>";
+                return;
+              }
+
+              var shown = arr.slice(0, state.limit);
+              state.currentShown = shown;
+              var curTxt = isEn() ? "BHD" : "د.ب";
+
+              var cards = shown.map(function (o, idx) {
+                var dispName = (isEn() && o.name_en) ? o.name_en : o.name;
+                var imgHtml = o.image && o.image.indexOf("http") === 0
+                  ? '<img src="' + esc(o.image) + '" alt="' + esc(dispName) + '" loading="lazy" onerror="this.remove()">'
+                  : '<span style="font-size:28px;opacity:.45">🛒</span>';
+
+                var badgeHtml = "";
+                if (o.savePct >= 3) {
+                  badgeHtml = '<span class="wlt-badge save">' + (isEn() ? ("-" + o.savePct + "%") : ("وفّر " + o.savePct + "%")) + '</span>';
+                } else if (o.src === "live") {
+                  badgeHtml = '<span class="wlt-badge">' + (isEn() ? "Live ✓" : "حي ✓") + '</span>';
+                } else {
+                  badgeHtml = '<span class="wlt-badge ver">' + (isEn() ? "Verified ✓" : "موثّق ✓") + '</span>';
+                }
+
+                var storesTag = (o.storeCount && o.storeCount >= 2)
+                  ? ('<span class="wlt-stores-tag">' + (isEn() ? (o.storeCount + " stores") : (o.storeCount + " متاجر")) + '</span>')
+                  : '';
+
+                var oldHtml = (o.highPrice && o.highPrice > o.price + 0.005)
+                  ? ('<span class="wlt-old">' + Number(o.highPrice).toFixed(3) + '</span>')
+                  : '';
+
+                var saveLine = (o.saveAmt && o.saveAmt >= 0.01)
+                  ? ('<div class="wlt-save-line">' + (isEn()
+                      ? ("Save " + Number(o.saveAmt).toFixed(3) + " vs " + storeLabel(o.highStore))
+                      : ("توفير " + Number(o.saveAmt).toFixed(3) + " عن " + storeLabel(o.highStore))) + '</div>')
+                  : '';
+
+                var added = isInBasket(o.id, o.name);
+                var btnTxt = added ? (isEn() ? "In basket ✓" : "في السلة ✓") : (isEn() ? "+ Add to basket" : "+ للسلة");
+                var dateLine = o.date ? ('<div class="wlt-date">' + esc(o.date) + '</div>') : '';
+
+                return '<div class="wlt-card">' +
+                  '<div class="wlt-img-wrap">' + imgHtml + badgeHtml + storesTag + '</div>' +
+                  '<div class="wlt-info">' +
+                  '<div class="wlt-name">' + esc(dispName) + '</div>' +
+                  '<div class="wlt-price-row">' +
+                  '<span class="wlt-price">' + Number(o.price).toFixed(3) + ' ' + curTxt + '</span>' +
+                  oldHtml +
+                  '</div>' +
+                  '<div class="wlt-store-line">' + (isEn() ? "Best: " : "الأرخص: ") + esc(storeLabel(o.store)) + '</div>' +
+                  saveLine +
+                  dateLine +
+                  '<button type="button" class="wlt-add-btn' + (added ? " added" : "") + '" data-idx="' + idx + '">' + btnTxt + '</button>' +
+                  '</div>' +
+                  '</div>';
+              }).join("");
+
+              if (arr.length > shown.length) {
+                cards += '<button type="button" id="wlt-more">' +
+                  (isEn() ? ("Show more (" + (arr.length - shown.length) + ")") : ("عرض المزيد (" + (arr.length - shown.length) + ")")) +
+                  "</button>";
+              }
+              bodyEl.innerHTML = '<div id="wlt-grid">' + cards + '</div>';
+              var moreBtn = document.getElementById("wlt-more");
+              if (moreBtn) {
+                moreBtn.addEventListener("click", function () {
+                  state.limit += 60;
+                  renderList();
+                });
+              }
+            }
+
+            function buildData(rawData, verData, csvText, imgData) {
+              var imgMap = (imgData && imgData.images && typeof imgData.images === "object") ? imgData.images : {};
+              var byId = {};
+              var lines = String(csvText || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+              var headers = [];
+              if (lines.length > 1) {
+                headers = parseCsvLine(lines[0]).map(function (h) { return h.trim(); });
+                for (var li = 1; li < lines.length; li++) {
+                  if (!lines[li]) continue;
+                  var cols = parseCsvLine(lines[li]);
+                  var obj = {};
+                  for (var ci = 0; ci < headers.length; ci++) obj[headers[ci]] = (cols[ci] || "").trim();
+                  if (obj.id) byId[obj.id] = obj;
+                }
+              }
+
+              var activeStoreCols = headers.filter(function (h) {
+                return STORE_COLS.indexOf(h) !== -1;
+              });
+
+              var compared = [];
+              var comparedIds = {};
+              var byStore = {};
+              var vMap = (verData && verData.verified) ? verData.verified : {};
+              var dMap = (verData && verData.verified_dates) ? verData.verified_dates : {};
+              var fallbackDate = String((verData && (verData.updated || verData.updated_at)) || "").slice(0, 10);
+
+              // Collect verified pids so comparison cards focus on freshly verified products
+              var verPidDates = {};
+              Object.keys(vMap).forEach(function (stRaw) {
+                var pids = vMap[stRaw];
+                if (!Array.isArray(pids)) return;
+                var stNorm = normStore(stRaw);
+                byStore[stNorm] = byStore[stNorm] || [];
+                pids.forEach(function (pid) {
+                  var row = byId[pid];
+                  if (!row) return;
+                  var numP = parseFloat(row[stRaw] || row[stNorm] || "");
+                  if (!isFinite(numP) || numP <= 0 || numP > 100) return;
+                  var dt = (dMap[stRaw] && dMap[stRaw][pid]) ? String(dMap[stRaw][pid]).slice(0, 10) : fallbackDate;
+                  if (!verPidDates[pid] || dt > verPidDates[pid]) verPidDates[pid] = dt;
+
+                  // Gather all store prices for this row so store-pill view also shows real comparison
+                  var allP = [];
+                  activeStoreCols.forEach(function (sc) {
+                    var pv = parseFloat(row[sc] || "");
+                    if (isFinite(pv) && pv > 0 && pv <= 100) allP.push({ store: normStore(sc), price: pv });
+                  });
+                  allP.sort(function (a, b) { return a.price - b.price; });
+                  var hi = allP.length ? allP[allP.length - 1] : null;
+                  var saveAmt = (hi && hi.price > numP) ? (hi.price - numP) : 0;
+                  var savePct = (hi && hi.price > numP) ? Math.round((saveAmt / hi.price) * 100) : 0;
+
+                  byStore[stNorm].push({
+                    id: pid,
+                    name: row.name_ar || row.name_en || pid,
+                    name_en: row.name_en || row.name_ar || pid,
+                    price: numP,
+                    store: stNorm,
+                    highPrice: hi ? hi.price : 0,
+                    highStore: hi ? hi.store : "",
+                    saveAmt: saveAmt,
+                    savePct: savePct,
+                    storeCount: allP.length,
+                    image: imgMap[pid] || "",
+                    date: dt,
+                    src: "ver"
+                  });
+                });
+              });
+
+              // Build real comparison cards across all verified products (sorted by savings!)
+              Object.keys(verPidDates).forEach(function (pid) {
+                var row = byId[pid];
+                if (!row) return;
+                var allP = [];
+                activeStoreCols.forEach(function (sc) {
+                  var pv = parseFloat(row[sc] || "");
+                  if (isFinite(pv) && pv > 0 && pv <= 100) allP.push({ store: normStore(sc), price: pv });
+                });
+                if (!allP.length) return;
+                allP.sort(function (a, b) { return a.price - b.price; });
+                var lo = allP[0];
+                var hi = allP[allP.length - 1];
+                var saveAmt = hi.price > lo.price ? (hi.price - lo.price) : 0;
+                var savePct = hi.price > lo.price ? Math.round((saveAmt / hi.price) * 100) : 0;
+                comparedIds[pid] = 1;
+                compared.push({
+                  id: pid,
+                  name: row.name_ar || row.name_en || pid,
+                  name_en: row.name_en || row.name_ar || pid,
+                  price: lo.price,
+                  store: lo.store,
+                  highPrice: hi.price,
+                  highStore: hi.store,
+                  saveAmt: saveAmt,
+                  savePct: savePct,
+                  storeCount: allP.length,
+                  image: imgMap[pid] || "",
+                  date: verPidDates[pid],
+                  src: "ver"
+                });
+              });
+
+              // Also add live offers into their own store pills (Ansar + Alosra)
+              if (rawData && Array.isArray(rawData.offers)) {
+                var liveDate = String(rawData.updated_at || "").slice(0, 10);
+                var seenLive = {};
+                rawData.offers.forEach(function (o) {
+                  if (!o || !o.name) return;
+                  var numP = Number(o.price);
+                  if (!isFinite(numP) || numP <= 0) return;
+                  var stNorm = normStore(o.col || o.store || "");
+                  var k = stNorm + "|" + o.name.toLowerCase();
+                  if (seenLive[k]) return;
+                  seenLive[k] = 1;
+                  byStore[stNorm] = byStore[stNorm] || [];
+                  byStore[stNorm].push({
+                    id: "",
+                    name: o.name,
+                    name_en: o.name,
+                    price: numP,
+                    store: stNorm,
+                    highPrice: 0,
+                    highStore: "",
+                    saveAmt: 0,
+                    savePct: 0,
+                    storeCount: 1,
+                    image: o.image || "",
+                    date: String(o.fetched_at || liveDate).slice(0, 10),
+                    src: "live"
+                  });
+                });
+              }
+
+              state.compared = compared;
+              state.byStore = byStore;
+              state.storeKeys = Object.keys(byStore).sort(function (a, b) {
+                return (byStore[b] || []).length - (byStore[a] || []).length;
+              });
+              state.storeCount = state.storeKeys.length;
+              state.loaded = true;
+            }
+
+            function loadAll() {
+              if (state.loaded) { applyLangText(); renderPills(); renderList(); return; }
+              bodyEl.innerHTML = '<div class="wlt-empty">' + (isEn() ? "Loading comparisons..." : "جاري تحميل المقارنة الموثّقة...") + "</div>";
+              var t = "?t=" + Date.now();
+              Promise.all([
+                fetch("raw_offers.json" + t).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+                fetch("verified.json" + t).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+                fetch("prices.csv" + t).then(function (r) { return r.ok ? r.text() : ""; }).catch(function () { return ""; }),
+                fetch("images.json" + t).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+              ]).then(function (res) {
+                buildData(res[0], res[1], res[2], res[3]);
+                syncTileLabel();
+                applyLangText();
+                renderPills();
+                renderList();
+              }).catch(function () {
+                bodyEl.innerHTML = '<div class="wlt-empty">' + (isEn() ? "Could not load right now." : "تعذّر التحميل حالياً.") + "</div>";
+              });
+            }
+
+            function openModal() {
+              overlay.classList.add("open");
+              document.body.style.overflow = "hidden";
+              loadAll();
+            }
+
+            function closeModal() {
+              overlay.classList.remove("open");
+              document.body.style.overflow = "";
+            }
+
+            if (closeEl) closeEl.addEventListener("click", closeModal);
+            overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
+            pillsEl.addEventListener("click", function (e) {
+              var btn = e.target.closest(".wlt-pill");
+              if (!btn) return;
+              state.store = btn.getAttribute("data-store") || "ALL";
+              state.limit = 60;
+              renderPills();
+              renderList();
+            });
+            bodyEl.addEventListener("click", function (e) {
+              var btn = e.target.closest(".wlt-add-btn");
+              if (!btn) return;
+              var idx = parseInt(btn.getAttribute("data-idx"), 10);
+              var item = state.currentShown[idx];
+              if (item) wltAddToBasket(item, btn);
+            });
+            searchEl.addEventListener("input", function () {
+              state.q = searchEl.value || "";
+              state.limit = 60;
+              renderList();
+            });
+            sortEl.addEventListener("change", function () {
+              state.sort = sortEl.value || "savings";
+              renderList();
+            });
+
+            document.addEventListener("click", function (e) {
+              var sub = e.target && e.target.closest ? e.target.closest("#deals-count-sub") : null;
+              var tile = null;
+              if (sub) {
+                tile = sub.closest("button, a, .tile, [role='button'], div");
+              } else if (e.target && e.target.closest) {
+                var cand = e.target.closest("button, a, .tile, [role='button']");
+                if (cand && cand.querySelector && cand.querySelector("#deals-count-sub")) tile = cand;
+              }
+              if (tile) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+                openModal();
+              }
+            }, true);
+
+            // Warm counts quietly on load
+            var wt = "?t=" + Date.now();
+            Promise.all([
+              fetch("raw_offers.json" + wt).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+              fetch("verified.json" + wt).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+              fetch("prices.csv" + wt).then(function (r) { return r.ok ? r.text() : ""; }).catch(function () { return ""; }),
+              fetch("images.json" + wt).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+            ]).then(function (res) {
+              buildData(res[0], res[1], res[2], res[3]);
+              syncTileLabel();
+            }).catch(function () {});
+          })();
+          </script>
+          <!-- /WAFFIRHA_LIVE_TODAY_MODAL_V194 -->"""
+
+          if "</body>" in html:
+              html = html.replace("</body>", widget + "\n</body>", 1)
+          else:
+              html = html + "\n" + widget
+
+          with open(INDEX_PATH, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          sw_ver = "unchanged"
+          if os.path.exists(SW_PATH):
+              with open(SW_PATH, "r", encoding="utf-8") as f:
+                  sw = f.read()
+              new_sw, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v194", sw)
+              if n_sw > 0:
+                  with open(SW_PATH, "w", encoding="utf-8") as f:
+                      f.write(new_sw)
+                  sw_ver = "waffirha-v194"
+
+          print(f"SW_VERSION={sw_ver} INDEX_BYTES={len(html)}")
+          print("COMPARE_MODAL_V194_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit Updated Today comparison modal (v194)
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "feat(ui): comparison-first Updated Today modal with real savings % & add-to-basket (v194)"
+            git push
+          fi
