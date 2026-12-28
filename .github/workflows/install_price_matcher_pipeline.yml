@@ -1,0 +1,477 @@
+name: Daily Unified Price Matcher (raw_offers -> prices.csv)
+
+on:
+  schedule:
+    - cron: '30 5 * * *' # 8:30 AM Bahrain time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unified-matcher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: python3 -m pip install --quiet beautifulsoup4 requests
+
+      - name: Install & run collect_open_offers.py + price_matcher.py
+        run: |
+          mkdir -p scripts
+
+          cat << 'PYEOF' > scripts/collect_open_offers.py
+          import datetime
+          import json
+          import re
+          import requests
+          from bs4 import BeautifulSoup
+
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+          HEADERS = {
+              "User-Agent": UA,
+              "Accept": "application/json,text/html,*/*;q=0.8",
+              "Accept-Language": "en-US,en;q=0.9,ar;q=0.8",
+          }
+
+          BAD_IMG_HINTS = ["placeholder", "no-image", "no_image", "default", "logo", "blank", "loader"]
+          RAW_OFFERS_FILE = "raw_offers.json"
+
+          def safe_price(val):
+              try:
+                  if isinstance(val, str):
+                      m = re.search(r"(\d+(?:\.\d{1,3})?)", val.replace(",", ""))
+                      if not m:
+                          return None
+                      p = float(m.group(1))
+                  else:
+                      p = float(val)
+                  if 0.05 <= p <= 45.0:
+                      return round(p, 3)
+              except Exception:
+                  pass
+              return None
+
+          def clean_img(url):
+              if not url or not isinstance(url, str):
+                  return ""
+              u = url.strip()
+              if not u.startswith("http"):
+                  return ""
+              low = u.lower()
+              if any(h in low for h in BAD_IMG_HINTS):
+                  return ""
+              return u
+
+          def collect_ansar(session, now_iso):
+              offers = []
+              api_url = "https://www.ansargallery.bh/api/en/products/search"
+              queries = [
+                  "milk", "cheese", "butter", "labneh", "bread", "rice",
+                  "pasta", "tuna", "oil", "sugar", "chicken", "coffee",
+                  "tea", "juice", "water", "biscuit", "chips", "detergent",
+                  "shampoo", "baby"
+              ]
+              for q in queries:
+                  try:
+                      r = session.post(api_url, json={"query": q, "page": 1, "limit": 40}, timeout=15)
+                      if r.status_code != 200:
+                          continue
+                      data = r.json()
+                      # Handle common Ansar response shapes
+                      items = (
+                          data.get("products")
+                          or (data.get("data") or {}).get("products")
+                          or (data.get("data") or {}).get("items")
+                          or (data.get("items") if isinstance(data.get("items"), list) else [])
+                          or []
+                      )
+                      for it in items:
+                          if not isinstance(it, dict):
+                              continue
+                          name = (it.get("name") or it.get("title") or it.get("en_name") or "").strip()
+                          raw_p = (
+                              it.get("special_price") or it.get("sale_price")
+                              or it.get("discount_price") or it.get("price")
+                          )
+                          price = safe_price(raw_p)
+                          if not name or not price:
+                              continue
+                          barcode = str(it.get("barcode") or it.get("ean") or it.get("upc") or it.get("sku") or "").strip()
+                          if not re.match(r"^\d{8,14}$", barcode):
+                              barcode = ""
+                          img = it.get("image") or it.get("image_url") or it.get("thumbnail") or ""
+                          if isinstance(img, dict):
+                              img = img.get("url") or img.get("src") or ""
+                          if isinstance(img, str) and img.startswith("/"):
+                              img = "https://www.ansargallery.bh" + img
+                          offers.append({
+                              "store": "Ansar Gallery",
+                              "col": "أنصار جاليري",
+                              "name": name,
+                              "price": price,
+                              "barcode": barcode,
+                              "image": clean_img(img),
+                              "source_url": api_url,
+                              "fetched_at": now_iso,
+                          })
+                  except Exception as e:
+                      print(f"ANSAR warn [{q}]: {e}")
+              return offers
+
+          def collect_alosra(session, now_iso):
+              offers = []
+              # Balanced Magento 2 category pages across store departments
+              urls = [
+                  "https://www.alosraonline.com/fresh-chilled/dairy-eggs.html",
+                  "https://www.alosraonline.com/fresh-chilled/yoghurt.html",
+                  "https://www.alosraonline.com/bakery/bread-rolls.html",
+                  "https://www.alosraonline.com/food-cupboard/rice-pulses.html",
+                  "https://www.alosraonline.com/food-cupboard/pasta-spaghetti-noodles.html",
+                  "https://www.alosraonline.com/food-cupboard/oils-vinegars.html",
+                  "https://www.alosraonline.com/food-cupboard/tins-cans-packets.html",
+                  "https://www.alosraonline.com/food-cupboard/biscuits.html",
+                  "https://www.alosraonline.com/food-cupboard/cereals.html",
+                  "https://www.alosraonline.com/beverages/water.html",
+                  "https://www.alosraonline.com/beverages/juices.html",
+                  "https://www.alosraonline.com/beverages/coffee.html",
+                  "https://www.alosraonline.com/household/laundry-detergents.html",
+                  "https://www.alosraonline.com/health-beauty-personal-care/hair-care.html",
+                  "https://www.alosraonline.com/baby-care/diapers-wipes.html",
+              ]
+              for url in urls:
+                  try:
+                      r = session.get(url, timeout=20)
+                      if r.status_code != 200:
+                          continue
+                      soup = BeautifulSoup(r.text, "html.parser")
+                      for card in soup.select(".product-item, .product-item-info"):
+                          name_el = card.select_one(".product-item-link, .product-item-name a, a[title]")
+                          price_el = card.select_one(".special-price [data-price-amount], [data-price-amount], .special-price .price, .price")
+                          img_el = card.select_one("img.product-image-photo, img")
+                          if not name_el or not price_el:
+                              continue
+                          name = (name_el.get_text(" ", strip=True) or name_el.get("title") or "").strip()
+                          raw_p = price_el.get("data-price-amount") or price_el.get_text(" ", strip=True)
+                          price = safe_price(raw_p)
+                          if not name or not price:
+                              continue
+                          img = (img_el.get("src") or img_el.get("data-src") or "") if img_el else ""
+                          offers.append({
+                              "store": "Alosra",
+                              "col": "أسواق الأسرة",
+                              "name": name,
+                              "price": price,
+                              "barcode": "",
+                              "image": clean_img(img),
+                              "source_url": url,
+                              "fetched_at": now_iso,
+                          })
+                  except Exception as e:
+                      print(f"ALOSRA warn [{url}]: {e}")
+              return offers
+
+          def main():
+              now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+              session = requests.Session()
+              session.headers.update(HEADERS)
+
+              ansar = collect_ansar(session, now_iso)
+              alosra = collect_alosra(session, now_iso)
+              all_offers = ansar + alosra
+
+              # Deduplicate within same (col, normalized name) keeping lowest valid price
+              dedup = {}
+              for o in all_offers:
+                  nk = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\u0600-\u06ff]+", " ", o["name"].lower())).strip()
+                  key = (o["col"], nk)
+                  if key not in dedup or o["price"] < dedup[key]["price"]:
+                      dedup[key] = o
+
+              final_offers = list(dedup.values())
+              payload = {
+                  "updated_at": now_iso,
+                  "count": len(final_offers),
+                  "by_store": {
+                      "Ansar Gallery": sum(1 for o in final_offers if o["store"] == "Ansar Gallery"),
+                      "Alosra": sum(1 for o in final_offers if o["store"] == "Alosra"),
+                  },
+                  "offers": final_offers,
+              }
+              with open(RAW_OFFERS_FILE, "w", encoding="utf-8") as f:
+                  json.dump(payload, f, ensure_ascii=False, indent=2)
+
+              print(f"COLLECTED_RAW_OFFERS={len(final_offers)} by_store={payload['by_store']}")
+
+          if __name__ == "__main__":
+              main()
+          PYEOF
+
+          cat << 'PYEOF' > scripts/price_matcher.py
+          import csv
+          import datetime
+          import json
+          import re
+          import statistics
+
+          PRICES_CSV = "prices.csv"
+          IMAGES_JSON = "images.json"
+          RAW_OFFERS_FILE = "raw_offers.json"
+
+          STOP_WORDS = {
+              "the", "and", "with", "for", "pack", "pcs", "pc", "piece", "pieces",
+              "special", "offer", "free", "fresh", "new", "original", "classic",
+              "regular", "box", "bag", "jar", "bottle", "can", "tin", "pouch",
+              "sachet", "per", "approx", "imported", "local", "bahrain", "size",
+              "in", "of", "by", "x",
+          }
+
+          def normalize_text(s):
+              s = (s or "").lower()
+              # Common spelling unifications
+              s = s.replace("yoghurt", "yogurt").replace("flavour", "flavor").replace("litre", "l")
+              s = s.replace("colour", "color").replace("gms", "g").replace("gm", "g").replace("ltr", "l")
+              s = re.sub(r"[^a-z0-9\u0600-\u06ff.\s]+", " ", s)
+              return re.sub(r"\s+", " ", s).strip()
+
+          def extract_size(text):
+              """Return canonical (unit_family, value_in_base_unit) or None.
+              Base units: weight -> grams, volume -> ml, count -> pcs.
+              Handles multipacks like 2x500g -> ('g', 1000.0).
+              """
+              low = normalize_text(text)
+              # Multipack: e.g. 2x500g, 6 x 200 ml
+              mm = re.search(r"(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b", low)
+              if mm:
+                  mult = float(mm.group(1))
+                  val = float(mm.group(2)) * mult
+                  unit = mm.group(3)
+                  if unit == "kg":
+                      return ("g", round(val * 1000, 1))
+                  if unit == "l":
+                      return ("ml", round(val * 1000, 1))
+                  return (unit, round(val, 1))
+              # Single size
+              m = re.search(r"\b(\d+(?:\.\d+)?)\s*(kg|g|ml|l)\b", low)
+              if m:
+                  val = float(m.group(1))
+                  unit = m.group(2)
+                  if unit == "kg":
+                      return ("g", round(val * 1000, 1))
+                  if unit == "l":
+                      return ("ml", round(val * 1000, 1))
+                  return (unit, round(val, 1))
+              return None
+
+          def sizes_compatible(s1, s2):
+              # If both have sizes, require same family and within 8% tolerance
+              if s1 and s2:
+                  if s1[0] != s2[0]:
+                      return False
+                  hi = max(s1[1], s2[1])
+                  lo = min(s1[1], s2[1])
+                  return hi > 0 and (lo / hi) >= 0.92
+              # If only one has a size, be conservative (don't falsely merge unknown pack)
+              if s1 or s2:
+                  return False
+              return True
+
+          def core_tokens(text):
+              low = normalize_text(text)
+              # Remove size expressions before token comparison
+              low = re.sub(r"\b\d+(?:\.\d+)?\s*(kg|g|ml|l|pcs|pc)\b", " ", low)
+              low = re.sub(r"\d+\s*x\s*\d+(?:\.\d+)?", " ", low)
+              toks = [t for t in low.split() if len(t) >= 2 and t not in STOP_WORDS and not t.isdigit()]
+              return set(toks)
+
+          def extract_numeric_prices(row, store_cols):
+              vals = []
+              for c in store_cols:
+                  raw = (row.get(c) or "").strip()
+                  if not raw:
+                      continue
+                  try:
+                      v = float(raw)
+                      if 0.05 <= v <= 100.0:
+                          vals.append(v)
+                  except Exception:
+                      pass
+              return vals
+
+          def main():
+              with open(RAW_OFFERS_FILE, encoding="utf-8") as f:
+                  raw_data = json.load(f)
+              offers = raw_data.get("offers", [])
+
+              with open(PRICES_CSV, encoding="utf-8-sig", newline="") as f:
+                  reader = csv.DictReader(f)
+                  fieldnames = list(reader.fieldnames or [])
+                  rows = list(reader)
+
+              with open(IMAGES_JSON, encoding="utf-8") as f:
+                  img_data = json.load(f)
+              images_map = img_data.get("images", {}) if isinstance(img_data, dict) else {}
+
+              meta_cols = {"id", "name", "en", "ar", "product", "category", "cat", "brand", "size", "unit", "barcode", "image", "updated_at", "best_price", "best_store"}
+              store_cols = [c for c in fieldnames if c not in meta_cols]
+
+              # Index existing rows
+              by_barcode = {}
+              indexed_rows = []
+              for r in rows:
+                  bc = (r.get("barcode") or "").strip() if "barcode" in r else ""
+                  if bc and re.match(r"^\d{8,14}$", bc):
+                      by_barcode[bc] = r
+                  # Combine English/name/ar text for matching
+                  name_text = " ".join([(r.get(c) or "") for c in ("name", "en", "ar", "product") if c in r]).strip()
+                  toks = core_tokens(name_text)
+                  sz = extract_size(name_text + " " + (r.get("size") or ""))
+                  indexed_rows.append((r, toks, sz, name_text))
+
+              # Build inverted index by token for fast matching
+              inv = {}
+              for idx, (_, toks, _, _) in enumerate(indexed_rows):
+                  for t in toks:
+                      inv.setdefault(t, []).append(idx)
+
+              matched_barcode = 0
+              matched_token_size = 0
+              prices_filled = 0
+              prices_updated = 0
+              photos_filled = 0
+              skipped_outlier = 0
+              unmatched = 0
+              sample_matches = []
+
+              for o in offers:
+                  col = o.get("col", "")
+                  if col not in fieldnames:
+                      unmatched += 1
+                      continue
+                  price = float(o["price"])
+                  bc = (o.get("barcode") or "").strip()
+
+                  target = None
+                  method = ""
+                  if bc and bc in by_barcode:
+                      target = by_barcode[bc]
+                      method = "barcode"
+                  else:
+                      otoks = core_tokens(o["name"])
+                      osz = extract_size(o["name"])
+                      if len(otoks) < 2:
+                          unmatched += 1
+                          continue
+                      # Gather candidate rows sharing >= 2 tokens
+                      counts = {}
+                      for t in otoks:
+                          for idx in inv.get(t, []):
+                              counts[idx] = counts.get(idx, 0) + 1
+                      best_score = 0.0
+                      best_row = None
+                      for idx, shared in counts.items():
+                          if shared < 2:
+                              continue
+                          r, rtoks, rsz, _ = indexed_rows[idx]
+                          if not sizes_compatible(osz, rsz):
+                              continue
+                          union = len(otoks | rtoks)
+                          if union == 0:
+                              continue
+                          jacc = shared / union
+                          # Require high precision overlap (avoid false merges)
+                          if jacc >= 0.65 or (shared >= 3 and shared / max(1, min(len(otoks), len(rtoks))) >= 0.80):
+                              if jacc > best_score:
+                                  best_score = jacc
+                                  best_row = r
+                      if best_row is not None:
+                          target = best_row
+                          method = f"tok+size({best_score:.2f})"
+
+                  if target is None:
+                      unmatched += 1
+                      continue
+
+                  # Median outlier protection against existing store prices
+                  existing_vals = extract_numeric_prices(target, store_cols)
+                  if len(existing_vals) >= 2:
+                      med = statistics.median(existing_vals)
+                      if med > 0 and (price >= med * 1.90 or price <= med * 0.42):
+                          skipped_outlier += 1
+                          continue
+
+                  if method == "barcode":
+                      matched_barcode += 1
+                  else:
+                      matched_token_size += 1
+
+                  rid = (target.get("id") or "").strip()
+                  old_raw = (target.get(col) or "").strip()
+                  new_str = f"{price:.3f}"
+                  if not old_raw:
+                      target[col] = new_str
+                      prices_filled += 1
+                      if len(sample_matches) < 12:
+                          sample_matches.append(f"FILL  {rid} | {col} | {new_str} | {method} | {o['name'][:45]}")
+                  else:
+                      try:
+                          old_val = float(old_raw)
+                          if abs(old_val - price) >= 0.005:
+                              target[col] = new_str
+                              prices_updated += 1
+                              if len(sample_matches) < 12:
+                                  sample_matches.append(f"UPD   {rid} | {col} | {old_val:.3f}->{new_str} | {method} | {o['name'][:45]}")
+                      except Exception:
+                          target[col] = new_str
+                          prices_filled += 1
+
+                  if rid and o.get("image") and not images_map.get(rid):
+                      images_map[rid] = o["image"]
+                      photos_filled += 1
+
+              # Write prices.csv preserving UTF-8 BOM
+              with open(PRICES_CSV, "w", encoding="utf-8-sig", newline="") as f:
+                  writer = csv.DictWriter(f, fieldnames=fieldnames)
+                  writer.writeheader()
+                  writer.writerows(rows)
+
+              # Write images.json
+              if isinstance(img_data, dict):
+                  img_data["images"] = images_map
+                  img_data["count"] = len(images_map)
+                  img_data["updated_at"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                  with open(IMAGES_JSON, "w", encoding="utf-8") as f:
+                      json.dump(img_data, f, ensure_ascii=False, indent=2)
+
+              print(f"OFFERS_IN={len(offers)} ROWS_TOTAL={len(rows)}")
+              print(f"MATCHED_BARCODE={matched_barcode} MATCHED_TOKEN_SIZE={matched_token_size}")
+              print(f"PRICES_FILLED={prices_filled} PRICES_UPDATED={prices_updated} PHOTOS_FILLED={photos_filled}")
+              print(f"SKIPPED_OUTLIER={skipped_outlier} UNMATCHED={unmatched}")
+              for line in sample_matches:
+                  print(line)
+              print("PRICE_MATCHER_OK")
+
+          if __name__ == "__main__":
+              main()
+          PYEOF
+
+          python3 scripts/collect_open_offers.py
+          python3 scripts/price_matcher.py
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit matcher pipeline & updated store prices
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add scripts/collect_open_offers.py scripts/price_matcher.py raw_offers.json prices.csv images.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "feat: unified raw_offers + canonical barcode/size price matcher"
+            git push
+          fi
