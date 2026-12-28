@@ -1,0 +1,116 @@
+name: Full Audit - ALL 4170 Products Strikethrough & Outliers (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-all:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Audit every single product & store price in prices.csv
+        run: |
+          python3 - << 'PYEOF'
+          import csv, statistics, collections
+
+          with open("prices.csv", "r", encoding="utf-8-sig") as f:
+              reader = csv.reader(f)
+              hdr = [h.lstrip("\ufeff").strip() for h in next(reader)]
+              rows = list(reader)
+
+          hi = {h: i for i, h in enumerate(hdr)}
+          id_i = hi.get("id", 0)
+          ar_i = hi.get("name_ar", 1)
+          en_i = hi.get("name_en", 2)
+          cat_i = hi.get("category", 3)
+          store_cols = [(i, h) for i, h in enumerate(hdr) if i not in (id_i, ar_i, en_i, cat_i) and h]
+
+          total_cells = 0
+          high_outliers = []
+          low_outliers = []
+          store_high = collections.Counter()
+          store_low = collections.Counter()
+          pct_buckets = collections.Counter()
+
+          for r in rows:
+              if len(r) <= cat_i:
+                  continue
+              prices = []
+              for ci, sname in store_cols:
+                  if ci >= len(r):
+                      continue
+                  val = (r[ci] or "").strip()
+                  if not val:
+                      continue
+                  try:
+                      p = float(val)
+                      if p > 0:
+                          prices.append((p, sname))
+                          total_cells += 1
+                  except Exception:
+                      pass
+              if len(prices) < 2:
+                  continue
+              prices.sort(key=lambda x: x[0])
+              mn, mx = prices[0][0], prices[-1][0]
+              pct = round(((mx - mn) / mx) * 100)
+              if pct >= 60:
+                  pct_buckets["60%+"] += 1
+              elif pct >= 45:
+                  pct_buckets["45-59%"] += 1
+              elif pct >= 30:
+                  pct_buckets["30-44%"] += 1
+              else:
+                  pct_buckets["<30%"] += 1
+
+              # Robust outlier detection requires >= 4 stores
+              if len(prices) < 4:
+                  continue
+              med = statistics.median([p for p, _ in prices])
+              if med <= 0:
+                  continue
+              for p, sname in prices:
+                  ratio = p / med
+                  if ratio >= 1.90:
+                      high_outliers.append((ratio, r[id_i], r[ar_i], sname, p, med, len(prices)))
+                      store_high[sname] += 1
+                  elif ratio <= 0.42:
+                      low_outliers.append((ratio, r[id_i], r[ar_i], sname, p, med, len(prices)))
+                      store_low[sname] += 1
+
+          print("============================================================")
+          print("FULL PRICES.CSV OUTLIER AUDIT (ALL ROWS)")
+          print("============================================================")
+          print(f"TOTAL_ROWS={len(rows)}")
+          print(f"TOTAL_PRICE_CELLS={total_cells}")
+          print(f"HIGH_OUTLIERS (price >= 1.90x median, 4+ stores) = {len(high_outliers)}")
+          print(f"LOW_OUTLIERS  (price <= 0.42x median, 4+ stores) = {len(low_outliers)}")
+          print("\nGAP DISTRIBUTION (max vs min %):")
+          for k in ("60%+", "45-59%", "30-44%", "<30%"):
+              print(f"  {k}: {pct_buckets[k]} products")
+
+          print("\nTOP OFFENDING STORES (HIGH OUTLIERS):")
+          for s, c in store_high.most_common(10):
+              print(f"  {s}: {c}")
+
+          print("\nTOP OFFENDING STORES (LOW OUTLIERS):")
+          for s, c in store_low.most_common(10):
+              print(f"  {s}: {c}")
+
+          high_outliers.sort(key=lambda x: x[0], reverse=True)
+          print("\nTOP 20 HIGH OUTLIERS (WRONG BIG-PACK / BAD PRICE):")
+          for ratio, pid, ar, sname, p, med, n in high_outliers[:20]:
+              print(f"  {pid} | {sname}={p:.3f} vs med={med:.3f} ({ratio:.2f}x, {n} stores) | {ar}")
+
+          low_outliers.sort(key=lambda x: x[0])
+          print("\nTOP 20 LOW OUTLIERS (WRONG SMALL-PACK / BAD PRICE):")
+          for ratio, pid, ar, sname, p, med, n in low_outliers[:20]:
+              print(f"  {pid} | {sname}={p:.3f} vs med={med:.3f} ({ratio:.2f}x, {n} stores) | {ar}")
+
+          print("\nFULL_AUDIT_ALL_OK")
+          PYEOF
