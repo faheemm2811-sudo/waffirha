@@ -5759,43 +5759,55 @@ function _wfFindProdMatch(prods, rawLine){
 
 <script id="wf-v2-deals-fix">
 (function(){
-  function scrollToPhotoDeals(){
-    var els = document.querySelectorAll('h2, h3, div, span');
-    for (var j = 0; j < els.length; j++){
-      var tx = (els[j].textContent || '').replace(/\s+/g, ' ').trim();
-      if (tx === 'عروض موثّقة بالصور' || tx === 'عروض موثقة بالصور' || tx === 'Verified Photo Deals'){
-        var target = els[j].closest('section') || els[j].parentElement || els[j];
-        target.scrollIntoView({behavior: 'smooth', block: 'start'});
-        var prev = target.style.boxShadow;
-        var prevTr = target.style.transition;
-        target.style.transition = 'box-shadow 0.35s ease';
-        target.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.75)';
-        setTimeout(function(){
-          target.style.boxShadow = prev || '';
-          target.style.transition = prevTr || '';
-        }, 1400);
-        return true;
+  function findPhotoDealsSection(){
+    var els = document.querySelectorAll('section, div, h2, h3, span');
+    var best = null;
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      var tx = (el.textContent || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/\s+/g, ' ').trim();
+      if (!tx || tx.length > 90) continue;
+      var hasAr = (tx.indexOf('عروض موثقة') !== -1 && tx.indexOf('بالصور') !== -1);
+      var hasEn = (tx.indexOf('Verified Photo Deals') !== -1 || (tx.indexOf('Verified Deals') !== -1 && tx.indexOf('Photo') !== -1));
+      if (hasAr || hasEn){
+        best = el;
+        if (el.tagName === 'H2' || el.tagName === 'H3' || el.tagName === 'SECTION') break;
       }
     }
-    return false;
+    return best;
   }
 
-  // Capture phase so it overrides any default "open All Categories" handler on the tile
+  function scrollToPhotoDeals(){
+    var hit = findPhotoDealsSection();
+    if (!hit) return false;
+    var target = hit.closest('section') || hit.parentElement || hit;
+    target.scrollIntoView({behavior: 'smooth', block: 'center'});
+    var prev = target.style.boxShadow;
+    var prevTr = target.style.transition;
+    target.style.transition = 'box-shadow 0.35s ease';
+    target.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.85)';
+    setTimeout(function(){
+      target.style.boxShadow = prev || '';
+      target.style.transition = prevTr || '';
+    }, 1600);
+    return true;
+  }
+
   document.addEventListener('click', function(ev){
     var node = ev.target;
-    for (var depth = 0; node && depth < 5; depth++, node = node.parentElement){
-      var txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!txt || txt.length > 55) continue;
+    for (var depth = 0; node && depth < 6; depth++, node = node.parentElement){
+      var raw = (node.textContent || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/\s+/g, ' ').trim();
+      if (!raw || raw.length > 80) continue;
+      if (raw.indexOf('بالصور') !== -1 || raw.indexOf('Photo') !== -1) continue;
+      if (raw.indexOf('عرض الكل') !== -1 || raw.indexOf('View all') !== -1) continue;
       var isDealsTile = (
-        (txt.indexOf('عروض موث') !== -1 && (txt.indexOf('عرض موث') !== -1 || /\b\d+\b/.test(txt))) ||
-        (txt.indexOf('Verified Deals') !== -1 && txt.indexOf('verified deals') !== -1)
+        (raw.indexOf('عروض موثقة') !== -1) ||
+        (raw.indexOf('Verified Deals') !== -1)
       );
-      if (isDealsTile && txt.indexOf('بالصور') === -1 && txt.indexOf('Photo') === -1){
-        if (scrollToPhotoDeals()){
-          ev.preventDefault();
-          ev.stopPropagation();
-          return;
-        }
+      if (isDealsTile){
+        ev.preventDefault();
+        ev.stopPropagation();
+        scrollToPhotoDeals();
+        return;
       }
     }
   }, true);
