@@ -1,0 +1,53 @@
+name: Remove 7 Wrong Labneh & Flavored Laban Photos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean-7:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove only the 7 mismatched image IDs from images.json
+        run: |
+          python3 - << 'PYEOF'
+          import datetime, json
+
+          REMOVE_IDS = ("p237", "p1171", "p2645", "p3440", "p3731", "p1820", "p2035")
+          img_path = "images.json"
+          data = json.load(open(img_path, "r", encoding="utf-8-sig"))
+          img_map = data.get("images", {})
+
+          removed = []
+          for pid in REMOVE_IDS:
+              if pid in img_map:
+                  del img_map[pid]
+                  removed.append(pid)
+
+          data["images"] = img_map
+          data["count"] = len(img_map)
+          data["updated_at"] = datetime.date.today().isoformat()
+
+          with open(img_path, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+
+          print(f"REMOVED_COUNT={len(removed)}: {removed}")
+          print(f"IMAGES_COUNT={data['count']}")
+          PYEOF
+
+      - name: Run CI integrity gate
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit clean images.json
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add images.json
+          git diff --cached --quiet || git commit -m "fix(images): remove 7 mismatched laban photos from labneh & flavored laban"
+          git pull --rebase || true
+          git push
