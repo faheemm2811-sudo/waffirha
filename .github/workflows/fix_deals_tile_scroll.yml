@@ -1,0 +1,117 @@
+name: Fix Verified Deals Tile (Scroll to Photo Deals)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-deals-scroll:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Point Verified Deals tile directly to Verified Photo Deals section
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, subprocess, sys, tempfile
+
+          path = "index.html"
+          with open(path, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          deals_js = r"""<script id="wf-v2-deals-fix">
+          (function(){
+            function scrollToPhotoDeals(){
+              var els = document.querySelectorAll('h2, h3, div, span');
+              for (var j = 0; j < els.length; j++){
+                var tx = (els[j].textContent || '').replace(/\s+/g, ' ').trim();
+                if (tx === 'عروض موثّقة بالصور' || tx === 'عروض موثقة بالصور' || tx === 'Verified Photo Deals'){
+                  var target = els[j].closest('section') || els[j].parentElement || els[j];
+                  target.scrollIntoView({behavior: 'smooth', block: 'start'});
+                  var prev = target.style.boxShadow;
+                  var prevTr = target.style.transition;
+                  target.style.transition = 'box-shadow 0.35s ease';
+                  target.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.75)';
+                  setTimeout(function(){
+                    target.style.boxShadow = prev || '';
+                    target.style.transition = prevTr || '';
+                  }, 1400);
+                  return true;
+                }
+              }
+              return false;
+            }
+
+            // Capture phase so it overrides any default "open All Categories" handler on the tile
+            document.addEventListener('click', function(ev){
+              var node = ev.target;
+              for (var depth = 0; node && depth < 5; depth++, node = node.parentElement){
+                var txt = (node.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!txt || txt.length > 55) continue;
+                var isDealsTile = (
+                  (txt.indexOf('عروض موث') !== -1 && (txt.indexOf('عرض موث') !== -1 || /\b\d+\b/.test(txt))) ||
+                  (txt.indexOf('Verified Deals') !== -1 && txt.indexOf('verified deals') !== -1)
+                );
+                if (isDealsTile && txt.indexOf('بالصور') === -1 && txt.indexOf('Photo') === -1){
+                  if (scrollToPhotoDeals()){
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    return;
+                  }
+                }
+              }
+            }, true);
+          })();
+          </script>
+          """
+
+          html = re.sub(r'<script id="wf-v2-deals-fix">[\s\S]*?</script>\s*', '', html)
+          html = html.replace('</body>', deals_js + '\n</body>', 1)
+          print("DEALS_SCROLL_FIX_OK=YES")
+
+          # Validate all inline scripts
+          scripts = re.findall(r'<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>', html)
+          ok = True
+          for idx, sc in enumerate(scripts, 1):
+              if not sc.strip():
+                  continue
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                  tf.write(sc)
+                  tname = tf.name
+              res = subprocess.run(["node", "--check", tname], capture_output=True, text=True)
+              os.unlink(tname)
+              if res.returncode != 0:
+                  print(f"JS_CHECK script#{idx}: FAIL\n{res.stderr[:400]}")
+                  ok = False
+              else:
+                  print(f"JS_CHECK script#{idx}: OK")
+          if not ok:
+              sys.exit(1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js
+          sw_path = "sw.js"
+          if os.path.exists(sw_path):
+              sw = open(sw_path, "r", encoding="utf-8").read()
+              msw = re.search(r"waffirha-v(\d+)", sw)
+              if msw:
+                  nv = int(msw.group(1)) + 1
+                  sw2 = re.sub(r"waffirha-v\d+", f"waffirha-v{nv}", sw)
+                  open(sw_path, "w", encoding="utf-8").write(sw2)
+                  print(f"SW_BUMPED=waffirha-v{nv}")
+          print("FIX_DEALS_SCROLL_DONE")
+          PYEOF
+
+      - name: Commit Verified Deals scroll fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.local"
+          git add index.html sw.js
+          git diff --cached --quiet || git commit -m "fix(ui): make Verified Deals tile scroll directly to Verified Photo Deals"
+          git pull --rebase || true
+          git push
