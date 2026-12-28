@@ -6215,19 +6215,30 @@ function _wfFindProdMatch(prods, rawLine){
   }
 
   function openRealBasketFlow() {
-    closeModal();
-    try { if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage(); } catch (e) {}
-    try { if (typeof window.updateBasketUI === "function") window.updateBasketUI(); } catch (e2) {}
-    try {
-      if (typeof window.openFullBasket === "function") { window.openFullBasket(); return; }
-      if (typeof window.openBasket === "function") { window.openBasket(); return; }
-      if (typeof window.showBasket === "function") { window.showBasket(); return; }
-      if (typeof window.renderBasketView === "function") { window.renderBasketView(); return; }
-    } catch (e3) {}
-    // Fallback: click any visible basket button in main app
-    var bBtn = document.querySelector("#basket-fab, .basket-fab, [onclick*='openBasket'], [onclick*='showBasket'], [onclick*='openFullBasket']");
-    if (bBtn) bBtn.click();
-  }
+  closeModal();
+  try {
+    var dv = document.getElementById("driver-view");
+    if (dv) dv.classList.remove("active");
+  } catch (e0) {}
+  try {
+    if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage();
+  } catch (e1) {}
+  try {
+    if (typeof window.showBasket === "function") {
+      window.showBasket();
+      try { if (typeof window.renderBasketView === "function") window.renderBasketView(); } catch (er) {}
+      try { window.scrollTo(0, 0); } catch (es) {}
+      return;
+    }
+  } catch (e2) {}
+  try {
+    var nb = document.getElementById("nav-basket-btn");
+    if (nb) { nb.click(); return; }
+  } catch (e3) {}
+  try {
+    if (typeof window.openBasket === "function") { window.openBasket(); return; }
+  } catch (e4) {}
+}
 
   function renderCardActionHtml(o, idx) {
     var qty = getItemQty(o);
@@ -6632,5 +6643,69 @@ function _wfFindProdMatch(prods, rawLine){
 })();
 </script>
 <!-- /WAFFIRHA_LIVE_TODAY_MODAL_V195 -->
+<script id="wf-basket-sync-bridge-v197">
+(function () {
+  var KEY = "wf_v2_smart_basket";
+  function readMap() {
+    try {
+      var raw = localStorage.getItem(KEY) || "{}";
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function writeMap(m) {
+    try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function keyOf(p) {
+    if (!p) return "";
+    return String(p.id || p.key || p.name || p.name_ar || "").trim();
+  }
+  function syncAll() {
+    try { if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage(); } catch (e) {}
+    try { if (typeof window.renderBasketView === "function") window.renderBasketView(); } catch (e) {}
+    try { if (typeof window.updateBasketUI === "function") window.updateBasketUI(); } catch (e) {}
+  }
+  // Bridge legacy addToBasket(p) so it ALSO writes into wf_v2_smart_basket map
+  var origAdd = window.addToBasket;
+  if (typeof origAdd === "function" && !origAdd.__wfBridgedV197) {
+    var wrapped = function (p) {
+      var res;
+      try { res = origAdd.apply(this, arguments); } catch (e) {}
+      try {
+        var k = keyOf(p);
+        if (k) {
+          var m = readMap();
+          m[k] = (parseInt(m[k], 10) || 0) + 1;
+          writeMap(m);
+        }
+        if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage();
+      } catch (e2) {}
+      return res;
+    };
+    wrapped.__wfBridgedV197 = true;
+    window.addToBasket = wrapped;
+  }
+  // Guarantee #wlt-go-basket opens the real #basket-view (not a dead modal close)
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var goBtn = t.closest("#wlt-go-basket");
+    if (goBtn) {
+      var wm = document.getElementById("wlt-modal");
+      if (wm) { wm.classList.remove("open", "show", "active"); wm.style.display = "none"; }
+      var dv = document.getElementById("driver-view");
+      if (dv) dv.classList.remove("active");
+      syncAll();
+      if (typeof window.showBasket === "function") {
+        window.showBasket();
+        try { if (typeof window.renderBasketView === "function") window.renderBasketView(); } catch (e) {}
+        try { window.scrollTo(0, 0); } catch (e) {}
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
