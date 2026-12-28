@@ -5311,12 +5311,17 @@ function _wfFindProdMatch(prods, rawLine){
   var enCallbacks = [];
 
   var PHRASE_DICT = [
-    // Longest legal & disclaimer sentences FIRST
+    // Longest legal & disclaimer sentences FIRST (with & without shadda/diacritics variants)
+    ['وفّرها منصة مستقلة لمقارنة الأسعار ولا تمثّل أي سوبرماركت أو متجر إلكترونيات، وجميع العلامات التجارية مملوكة لأصحابها.', 'Waffirha is an independent price-comparison platform and does not represent any supermarket or electronics store. All trademarks belong to their respective owners.'],
     ['وفّرها منصة مستقلة لمقارنة الأسعار ولا تمثل أي سوبرماركت أو متجر إلكترونيات، وجميع العلامات التجارية مملوكة لأصحابها.', 'Waffirha is an independent price-comparison platform and does not represent any supermarket or electronics store. All trademarks belong to their respective owners.'],
     ['وَفّرها منصة مستقلة لمقارنة الأسعار ولا تمثل أي سوبرماركت أو متجر إلكترونيات، وجميع العلامات التجارية مملوكة لأصحابها.', 'Waffirha is an independent price-comparison platform and does not represent any supermarket or electronics store. All trademarks belong to their respective owners.'],
     ['الأسعار مستندة إلى مصادر منشورة علناً وتُحدّث دورياً، وقد تختلف وقت الشراء بسبب العروض أو نفاد الكمية أو تحديثات المتجر.', 'Prices are based on publicly available sources and updated periodically; actual prices at checkout may vary due to promotions, stock, or store updates.'],
     ['خدمة الطلب والتوصيل عبر المندوب اختيارية، وتُراجع وتُؤكّد الفاتورة النهائية قبل الشراء.', 'Driver ordering and delivery are optional; the final receipt is reviewed and confirmed before purchase.'],
     ['خدمة الطلب والتوصيل عبر Driver اختيارية، وتُراجع وتُؤكّد الفاتورة النهائية قبل الشراء.', 'Driver ordering and delivery are optional; the final receipt is reviewed and confirmed before purchase.'],
+    ['منصة مجانية مستقلة لمقارنة الأسعار في البحرين بدون رسوم خفية.', 'Free independent price-comparison platform in Bahrain with no hidden fees.'],
+    ['الأسعار استرشادية من آخر تحديث يومي وقد تختلف قليلاً داخل المتجر.', 'Prices are indicative from the latest daily update and may vary slightly in-store.'],
+    ['الأسعار استرشادية من آخر تحديث يومي وقد تختلف قليلاً داخل store.', 'Prices are indicative from the latest daily update and may vary slightly in-store.'],
+    ['الاستعانة بمندوب توصيل اختيارية بالكامل حسب رغبتك.', 'Using a delivery driver is completely optional.'],
     ['تنويه: «وَفّرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Note: Waffirha is a free independent tool for indicative price comparison in Bahrain – using a driver is completely optional.'],
     ['تنويه: «وفّرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Note: Waffirha is a free independent tool for indicative price comparison in Bahrain – using a driver is completely optional.'],
     ['© 2026 وفّرها (Waffirha) · البحرين — جميع الحقوق محفوظة', '© 2026 Waffirha · Bahrain — All Rights Reserved'],
@@ -5330,6 +5335,8 @@ function _wfFindProdMatch(prods, rawLine){
     ['وقت التوصيل المفضل أو أي بديل مقبول...', 'Preferred delivery time or alternatives...'],
     ['أضف منتجاً (حليب، رز، دجاج...)', 'Add item (milk, rice, chicken...)'],
     ['اضف منتجا (حليب، رز، دجاج...)', 'Add item (milk, rice, chicken...)'],
+    ['ابحث عن منتج (حليب، رز، دجاج...)', 'Search products (milk, rice, chicken...)'],
+    ['(حليب، رز، دجاج...)', '(milk, rice, chicken...)'],
     ['تنبيه المندوب عبر واتساب الآن', 'Notify Driver on WhatsApp'],
     ['مطابقة وإضافة للسلة الذكية', 'Match & Add to Smart Basket'],
     ['أرخص سوبرماركت لسلّتك', 'Cheapest Store for Your Basket'],
@@ -5341,6 +5348,7 @@ function _wfFindProdMatch(prods, rawLine){
     ['جهاز في البحرين', 'devices in Bahrain'],
     ['عروض موثّقة بالصور', 'Verified Photo Deals'],
     ['عروض موثقة بالصور', 'Verified Photo Deals'],
+    ['من متاجر البحرين', 'from Bahrain stores'],
     ['الصق طلبك من واتساب', 'Paste your WhatsApp list'],
     ['دخول المندوب الرسمي', 'Official Driver Sign In'],
     ['بوابة المندوب المباشرة', 'Live Driver Portal'],
@@ -5359,6 +5367,8 @@ function _wfFindProdMatch(prods, rawLine){
     ['منتج في السلة', 'item in basket'],
     ['مقارنة بأعلى متجر', 'vs highest store'],
     ['تنويه قانوني مهم', 'Important Legal Notice'],
+    ['تنويهات وفّرها:', 'Waffirha Notes:'],
+    ['تنويهات وَفّرها:', 'Waffirha Notes:'],
     ['مثال: أحمد محمد', 'e.g. Ahmed Mohamed'],
     ['المجلة والمتاجر', 'Flyers & Stores'],
     ['البريد الإلكتروني', 'Email Address'],
@@ -5367,6 +5377,8 @@ function _wfFindProdMatch(prods, rawLine){
     ['توفير يصل إلى', 'Save up to'],
     ['ملخص سلّتك', 'Basket Summary'],
     ['سلّتك الذكية', 'Smart Basket'],
+    ['ابحث عن منتج', 'Search products'],
+    ['ابحث عن', 'Search'],
     ['عرض موثّق', 'verified deals'],
     ['عرض موثق', 'verified deals'],
     ['عروض موثّقة', 'Verified Deals'],
@@ -5393,9 +5405,43 @@ function _wfFindProdMatch(prods, rawLine){
     ['وفّر أكثر.', 'Save more.'],
     ['اطلب الآن', 'Order Now'],
     ['عرض الكل', 'View all'],
+    ['تنويهات:', 'Notes:'],
+    ['تنويهات', 'Notes'],
     ['منتج حي', 'live products'],
+    ['من أصل', 'of'],
+    ['عرض ', 'Showing '],
+    // Sort options & Categories
+    ['مخبوزات وحلويات', 'Bakery & Sweets'],
+    ['معلبات وبقوليات', 'Canned & Grains'],
+    ['منظفات وعناية', 'Cleaning & Care'],
+    ['ألبان وأجبان', 'Dairy & Cheese'],
+    ['فواكه وخضار', 'Fruits & Veg'],
+    ['لحوم ودواجن', 'Meat & Poultry'],
+    ['أرز ومعكرونة', 'Rice & Pasta'],
+    ['زيوت وتوابل', 'Oils & Spices'],
+    ['مياه وعصائر', 'Water & Juices'],
+    ['عناية شخصية', 'Personal Care'],
+    ['مأكولات مجمدة', 'Frozen Food'],
+    ['الأكثر توفراً', 'Most stores'],
+    ['الأرخص أولاً', 'Lowest price'],
+    ['الأعلى أولاً', 'Highest price'],
+    ['أعلى خصم', 'Biggest discount'],
+    ['أكبر فرق', 'Biggest savings'],
+    ['أساسيات', 'Essentials'],
+    ['مشروبات', 'Beverages'],
+    ['منظفات', 'Cleaning'],
+    ['مجمدات', 'Frozen'],
+    ['معلبات', 'Canned'],
+    ['قهوة وشاي', 'Coffee & Tea'],
+    ['سناكس', 'Snacks'],
+    ['إفطار', 'Breakfast'],
+    ['أطفال', 'Baby'],
+    ['الأحدث', 'Newest'],
+    ['الكل', 'All'],
+    // Counts & nouns
+    ['متاجر', 'stores'],
     ['متجراً', 'stores'],
-    ['متجر', 'store'],
+    ['متجر', 'stores'],
     ['منتج', 'products'],
     ['إنستغرام', 'Instagram'],
     ['انستغرام', 'Instagram'],
@@ -5414,6 +5460,8 @@ function _wfFindProdMatch(prods, rawLine){
     ['صنف', 'item'],
     ['قطعة', 'pcs'],
     ['د.ب', 'BHD'],
+    ['سوبرماركت', 'Supermarket'],
+    ['سوبرMarket', 'Supermarket'],
     ['وفّرها', 'Waffirha'],
     ['وَفّرها', 'Waffirha'],
     // Stores (longest first!)
@@ -5453,6 +5501,18 @@ function _wfFindProdMatch(prods, rawLine){
 
   // Enforce strictly longest-phrase-first matching
   PHRASE_DICT.sort(function(a, b){ return b[0].length - a[0].length; });
+
+  function fixArabicMatjar(){
+    if (curLang !== 'ar') return;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())){
+      var v = node.nodeValue || '';
+      if (v.indexOf('متاجر') !== -1 && /(?:1[1-9]|[2-9]\d)\s*متاجر/.test(v)){
+        node.nodeValue = v.replace(/(\b(?:1[1-9]|[2-9]\d)\s*)متاجر/g, '$1متجر');
+      }
+    }
+  }
 
   function parseCsvLine(line){
     var out = [], cur = '', q = false;
@@ -5520,7 +5580,6 @@ function _wfFindProdMatch(prods, rawLine){
         s = s.split(ar).join(PHRASE_DICT[i][1]);
       }
     }
-    // Flip RTL left-pointing arrow to LTR right-pointing arrow in English mode
     if (s.indexOf('←') !== -1) s = s.split('←').join('→');
     return s;
   }
@@ -5529,17 +5588,21 @@ function _wfFindProdMatch(prods, rawLine){
     document.documentElement.lang = 'en';
     document.documentElement.dir = 'ltr';
     var btn = document.getElementById('wf-v2-lang-btn');
-    if (btn) btn.textContent = 'عربي';
+    if (btn){
+      var lbl = btn.querySelector('.wf-lang-lbl');
+      if (lbl) lbl.textContent = 'عربي';
+      else btn.textContent = 'عربي';
+    }
 
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     var node;
     while ((node = walker.nextNode())){
       var p = node.parentNode;
-      if (!p || p.id === 'wf-v2-lang-btn') continue;
+      if (!p || p.id === 'wf-v2-lang-btn' || (p.closest && p.closest('#wf-v2-lang-btn'))) continue;
       var tag = (p.tagName || '').toUpperCase();
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
       var orig = node.nodeValue || '';
-      if (!/[\u0600-\u06FF←]/.test(orig)) continue;
+      if (!/[\u0600-\u06FF←]/.test(orig) && orig.indexOf('سوبرMarket') === -1) continue;
       var out = translateText(orig, prodMap);
       if (out !== orig) node.nodeValue = out;
     }
@@ -5551,13 +5614,20 @@ function _wfFindProdMatch(prods, rawLine){
         el.setAttribute('placeholder', translateText(ph, prodMap));
       }
     }
+    var opts = document.querySelectorAll('option');
+    for (var j = 0; j < opts.length; j++){
+      var o = opts[j];
+      var ot = o.textContent || '';
+      if (/[\u0600-\u06FF]/.test(ot)){
+        o.textContent = translateText(ot, prodMap);
+      }
+    }
   }
 
   function switchLang(nextLang){
     if (nextLang === 'ar'){
       curLang = 'ar';
       try { localStorage.setItem(LANG_KEY, 'ar'); } catch(e){}
-      // Bulletproof clean reload restores 100% pure native Arabic RTL
       try {
         window.location.replace(window.location.pathname + window.location.search);
       } catch(e){
@@ -5571,25 +5641,59 @@ function _wfFindProdMatch(prods, rawLine){
     if (!arToEnMap) loadProdNamesEn(function(m){ if (curLang === 'en') applyEnglish(m); });
   }
 
+  function findBottomNav(){
+    var navs = document.querySelectorAll('nav, footer, div');
+    for (var i = 0; i < navs.length; i++){
+      var el = navs[i];
+      var cs = window.getComputedStyle(el);
+      if (cs.position !== 'fixed') continue;
+      var b = parseFloat(cs.bottom);
+      if (isNaN(b) || b > 4) continue;
+      var kids = el.querySelectorAll('button, a');
+      if (kids.length >= 3 && kids.length <= 5 && el.offsetHeight >= 40 && el.offsetHeight <= 95){
+        return el;
+      }
+    }
+    return null;
+  }
+
   function ensureLangBtn(){
     var b = document.getElementById('wf-v2-lang-btn');
+    var nav = findBottomNav();
     if (!b){
       b = document.createElement('button');
       b.id = 'wf-v2-lang-btn';
       b.type = 'button';
+      b.innerHTML = '<span style="font-size:16px;line-height:1">🌐</span><span class="wf-lang-lbl" style="font-size:10px;font-weight:800;margin-top:2px">' + (curLang === 'en' ? 'عربي' : 'EN') + '</span>';
       b.addEventListener('click', function(ev){
         ev.preventDefault();
         ev.stopPropagation();
         switchLang(curLang === 'en' ? 'ar' : 'en');
       });
-      document.body.appendChild(b);
     }
-    b.textContent = (curLang === 'en') ? 'عربي' : 'EN';
-    // Compact pill tucked in open top-right corner with max z-index
-    b.style.cssText = 'position:fixed;top:10px;right:10px;z-index:2147483647;pointer-events:auto;touch-action:manipulation;background:rgba(46,8,84,0.92);color:#fff;border:1.5px solid rgba(255,255,255,0.55);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,0.3);';
+    var lbl = b.querySelector('.wf-lang-lbl');
+    if (lbl) lbl.textContent = (curLang === 'en') ? 'عربي' : 'EN';
+    else b.textContent = (curLang === 'en') ? 'عربي' : 'EN';
+
+    if (nav){
+      // Embed right inside the bottom navigation bar — ZERO overlap on any screen!
+      b.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 0%;background:transparent;border:none;color:#4c1d95;cursor:pointer;padding:4px 2px;font-family:inherit;touch-action:manipulation;';
+      if (b.parentNode !== nav){
+        var inner = nav.querySelector('.flex, .grid');
+        if (inner && inner.children.length >= 3 && inner.children.length <= 5){
+          inner.appendChild(b);
+        } else {
+          nav.appendChild(b);
+        }
+      }
+    } else {
+      b.style.cssText = 'position:fixed;bottom:76px;left:10px;z-index:2147483647;background:rgba(46,8,84,0.92);color:#fff;border:1.5px solid rgba(255,255,255,0.55);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,0.3);';
+      if (!b.parentNode) document.body.appendChild(b);
+    }
   }
 
   ensureLangBtn();
+  setTimeout(ensureLangBtn, 400);
   if (curLang === 'en'){
     applyEnglish(arToEnMap);
     loadProdNamesEn(function(m){ if (curLang === 'en') applyEnglish(m); });
@@ -5598,16 +5702,19 @@ function _wfFindProdMatch(prods, rawLine){
   } else {
     document.documentElement.lang = 'ar';
     document.documentElement.dir = 'rtl';
+    fixArabicMatjar();
+    setTimeout(fixArabicMatjar, 400);
+    setTimeout(fixArabicMatjar, 1000);
   }
 
   var moTimer = null;
   try {
     var mo = new MutationObserver(function(){
-      if (curLang !== 'en') return;
       clearTimeout(moTimer);
       moTimer = setTimeout(function(){
         if (curLang === 'en') applyEnglish(arToEnMap);
-      }, 200);
+        else fixArabicMatjar();
+      }, 180);
     });
     mo.observe(document.body, {childList: true, subtree: true});
   } catch(e){}
