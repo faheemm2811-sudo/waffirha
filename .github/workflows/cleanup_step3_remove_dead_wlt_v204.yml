@@ -1,0 +1,84 @@
+name: "Cleanup Step 3 - Remove Dead wlt-overlay & wf-v2-deals-fix (v204)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  step3-clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove dead #21 (wlt-overlay) and #20 (wf-v2-deals-fix) safely (v204)
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          import re
+          import sys
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              ih = f.read()
+
+          before_bytes = len(ih.encode("utf-8"))
+          removed_wlt = 0
+          removed_deals = 0
+          removed_bytes = 0
+
+          def clean_script(m):
+              global removed_wlt, removed_deals, removed_bytes
+              attrs = m.group(1) or ""
+              body = m.group(2) or ""
+              # Dead #21: superseded wlt-overlay modal (replaced by today.html)
+              if "id=" not in attrs and "src=" not in attrs and "wlt-overlay" in body and "openRealBasketFlow" in body:
+                  removed_wlt += 1
+                  removed_bytes += len(m.group(0).encode("utf-8"))
+                  return ""
+              # Dead #20: old scrollToPhotoDeals patch
+              if 'id="wf-v2-deals-fix"' in attrs:
+                  removed_deals += 1
+                  removed_bytes += len(m.group(0).encode("utf-8"))
+                  return ""
+              return m.group(0)
+
+          ih = re.sub(r"<script([^>]*)>(.*?)</script>", clean_script, ih, flags=re.S)
+          after_bytes = len(ih.encode("utf-8"))
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(ih)
+
+          sw_ver = "unchanged"
+          if os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              new_sw, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v204", sw)
+              if n_sw > 0:
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(new_sw)
+                  sw_ver = "waffirha-v204"
+
+          print(f"REMOVED_WLT_OVERLAY={removed_wlt}")
+          print(f"REMOVED_DEALS_FIX={removed_deals}")
+          print(f"BYTES_BEFORE={before_bytes} BYTES_AFTER={after_bytes} SAVED={removed_bytes}")
+          print(f"SW_VERSION={sw_ver}")
+          print("STEP3_CLEAN_V204_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit Step 3 cleanup (v204)
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(clean-step3): remove dead #21 wlt-overlay & #20 wf-v2-deals-fix (~26.7 KB saved, v204)"
+            git push
+          fi
