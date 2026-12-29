@@ -1,0 +1,49 @@
+name: "Inspect Basket & Delete Code in Old full.html (Read-Only)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show basket/delete/clear functions from full.html (read-only)
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          import re
+
+          for fn in ["full.html", "index-backup.html", "index-pre-clean.html"]:
+              print(fn, "EXISTS=" + str(os.path.exists(fn)), os.path.getsize(fn) if os.path.exists(fn) else 0)
+
+          src = "full.html" if os.path.exists("full.html") else "index-backup.html"
+          with open(src, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          for fn_name in [
+              "renderBasketView",
+              "renderBasket",
+              "removeFromBasket",
+              "clearBasket",
+              "setBasketQty",
+              "changeQty",
+              "updateBasketUI",
+              "addToBasket",
+              "saveBasket",
+          ]:
+              m = re.search(rf"function\s+{fn_name}\s*\([^)]*\)\s*\{{", html)
+              if not m:
+                  print(f"OLD_{fn_name}: NOT_FOUND")
+                  continue
+              s = m.start()
+              print(f"\nOLD_{fn_name}@{s}:")
+              print(html[s:s+600].replace("\n", " "))
+          print("\nINSPECT_OLD_DONE")
+          PYEOF
