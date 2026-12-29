@@ -4167,10 +4167,10 @@ function _wfFindProdMatch(prods, rawLine){
   if (window.MutationObserver) {
     var obs = new MutationObserver(schedule);
     if (document.body) {
-      /* v208: disabled infinite MutationObserver loop on document.body */
+      obs.observe(document.body, { childList: true, subtree: true });
     } else {
       document.addEventListener("DOMContentLoaded", function () {
-        /* v208: disabled infinite MutationObserver loop on document.body */
+        obs.observe(document.body, { childList: true, subtree: true });
       });
     }
   }
