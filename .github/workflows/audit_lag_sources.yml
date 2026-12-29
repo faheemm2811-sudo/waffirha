@@ -1,0 +1,57 @@
+name: "Audit Lag & Freeze Sources in index.html & today.html (Read-Only)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-lag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan for MutationObserver, setInterval, onSnapshot & heavy loops (read-only)
+        run: |
+          python3 - << 'PYEOF'
+          import re
+
+          for fn in ["index.html", "today.html"]:
+              with open(fn, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              print(f"\n================ {fn} ({len(txt.encode('utf-8'))} B) ================")
+              for kw in [
+                  "setInterval",
+                  "MutationObserver",
+                  "requestAnimationFrame",
+                  "onSnapshot",
+                  "addEventListener('scroll'",
+                  'addEventListener("scroll"',
+                  "querySelectorAll",
+              ]:
+                  hits = [m.start() for m in re.finditer(re.escape(kw), txt)]
+                  print(f"KW [{kw}]: count={len(hits)}")
+                  if kw in ("setInterval", "MutationObserver", "requestAnimationFrame", "onSnapshot"):
+                      for pos in hits[:8]:
+                          snippet = txt[max(0, pos-50):pos+130].replace("\n", " ")
+                          print(f"  @{pos}: {snippet}")
+
+              # Check which script IDs contain MutationObserver or setInterval
+              for i, m in enumerate(re.finditer(r"<script([^>]*)>(.*?)</script>", txt, re.S)):
+                  attrs = m.group(1) or ""
+                  body = m.group(2) or ""
+                  if "src=" in attrs:
+                      continue
+                  id_m = re.search(r'id="([^"]+)"', attrs)
+                  sid = id_m.group(1) if id_m else "(no-id)"
+                  si = body.count("setInterval")
+                  mo = body.count("MutationObserver")
+                  osn = body.count("onSnapshot")
+                  raf = body.count("requestAnimationFrame")
+                  if si or mo or osn or raf:
+                      print(f"  SCRIPT #{i:02d} [{sid}]: setInterval={si} MutationObs={mo} onSnapshot={osn} rAF={raf}")
+          print("\nAUDIT_LAG_DONE")
+          PYEOF
