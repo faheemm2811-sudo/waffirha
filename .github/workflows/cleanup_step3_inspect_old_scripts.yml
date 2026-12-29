@@ -1,0 +1,41 @@
+name: Cleanup Step 3 - Inspect Legacy Scripts Before Removal (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-step3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect candidate legacy scripts (read-only)
+        run: |
+          python3 - << 'PYEOF'
+          import re
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              ih = f.read()
+
+          targets = {"#04", "#10", "#20", "#21"}
+          for i, m in enumerate(re.finditer(r"<script([^>]*)>(.*?)</script>", ih, re.S)):
+              tag = f"#{i:02d}"
+              if tag not in targets:
+                  continue
+              attrs = m.group(1).strip()
+              body = m.group(2)
+              b = len(body.encode("utf-8"))
+              fns = re.findall(r"function\s+([A-Za-z0-9_]+)\s*\(", body)
+              ids = sorted(set(re.findall(r'getElementById\(["\']([^"\']+)["\']\)', body)))
+              preview = body.strip()[:380].replace("\n", " ")
+              print(f"\n=== {tag} attrs=[{attrs}] bytes={b} ===")
+              print(f"FNS: {fns[:15]}")
+              print(f"DOM_IDS: {ids[:15]}")
+              print(f"HEAD: {preview}")
+          print("\nINSPECT_STEP3_DONE")
+          PYEOF
