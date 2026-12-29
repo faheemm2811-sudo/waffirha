@@ -990,18 +990,31 @@
           (lang === "en" ? "No previous orders yet." : "ما في طلبات سابقة.") + '</div>';
         return;
       }
-      hbox.innerHTML = '<h3 style="margin:0 0 10px;font-size:14px;">' +
-        (lang === "en" ? "Previous Orders" : "طلباتي السابقة") + '</h3>' +
-        orders.slice(0, 5).map(function (o) {
-          var cnt = Array.isArray(o.items) ? o.items.length : 0;
+      hbox.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">' +
+          '<h3 style="margin:0;font-size:14px;">' + (lang === "en" ? "Previous Orders" : "طلباتي السابقة") + '</h3>' +
+          '<button type="button" id="btn-clear-orders" style="border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">' +
+            (lang === "en" ? "Clear All" : "مسح الكل") +
+          '</button>' +
+        '</div>' +
+        orders.slice(0, 15).map(function (o, idx) {
+          var cnt = Array.isArray(o.items) ? o.items.length
+            : (Array.isArray(o.lines) ? o.lines.length
+            : (parseInt(o.count || o.itemCount || o.qty || 0, 10) || 0));
+          var oid = String(o.id || idx);
           return '<div class="order-card">' +
-            '<div style="display:flex;justify-content:space-between;font-weight:800;">' +
-              '<span>#' + esc(o.id || "") + '</span>' +
-              '<span style="color:#059669;">' + num(o.total).toFixed(3) + curLabel() + '</span>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;">' +
+              '<span>#' + esc(oid) + '</span>' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span style="color:#059669;">' + num(o.total).toFixed(3) + curLabel() + '</span>' +
+                '<button type="button" data-del-order="' + esc(oid) + '" data-del-idx="' + idx + '" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;">' +
+                  (lang === "en" ? "Delete" : "مسح") +
+                '</button>' +
+              '</div>' +
             '</div>' +
             '<div style="color:#6b5c85;font-size:11.5px;margin-top:3px;">' +
               (o.customer && o.customer.name ? esc(o.customer.name) + " · " : "") +
-              cnt + (lang === "en" ? " products" : " منتج") +
+              (cnt > 0 ? (cnt + (lang === "en" ? " items" : " صنف")) : (lang === "en" ? "Saved order" : "طلب محفوظ")) +
             '</div>' +
           '</div>';
         }).join("");
@@ -1200,5 +1213,37 @@
     loadData();
   })();
   </script>
+<script id="wf-today-orders-del-v206">
+(function () {
+  var KEY = "wf_v2_orders";
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#btn-clear-orders")) {
+      var ok = window.confirm(document.documentElement.lang === "en" ? "Clear all saved orders?" : "تبي تمسح كل الطلبات المحفوظة؟");
+      if (!ok) return;
+      try { localStorage.setItem(KEY, "[]"); } catch (e) {}
+      var tabC = document.getElementById("tab-checkout");
+      if (tabC) tabC.click();
+      return;
+    }
+    var delBtn = t.closest("[data-del-order]");
+    if (delBtn) {
+      var oid = delBtn.getAttribute("data-del-order");
+      var idx = parseInt(delBtn.getAttribute("data-del-idx"), 10);
+      try {
+        var raw = localStorage.getItem(KEY) || "[]";
+        var arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) arr = [];
+        if (oid) arr = arr.filter(function (o, i) { return String((o && o.id) || i) !== oid; });
+        else if (!isNaN(idx)) arr.splice(idx, 1);
+        localStorage.setItem(KEY, JSON.stringify(arr));
+      } catch (e) {}
+      var tabC2 = document.getElementById("tab-checkout");
+      if (tabC2) tabC2.click();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>

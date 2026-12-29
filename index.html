@@ -6595,5 +6595,82 @@ function _wfFindProdMatch(prods, rawLine){
   setTimeout(runAll, 300);
 })();
 </script>
+<script id="wf-orders-delete-v206">
+(function () {
+  var KEY = "wf_v2_orders";
+  function readOrders() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function writeOrders(arr) {
+    try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+  function isEn() {
+    return document.documentElement.lang === "en";
+  }
+  function enhanceSavedOrders() {
+    var dv = document.getElementById("driver-view");
+    if (!dv) return;
+    // Add "مسح الكل" button right beside "آخر طلباتك المحفوظة:"
+    var nodes = dv.querySelectorAll("div, h3, h4, p, strong, span");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var t = (el.textContent || "").trim();
+      if (el.children.length === 0 && (t.indexOf("آخر طلباتك المحفوظة") !== -1 || t.indexOf("Recent Saved Orders") !== -1)) {
+        if (!el.parentNode.querySelector("#wf-v206-clear-all")) {
+          var clr = document.createElement("button");
+          clr.type = "button";
+          clr.id = "wf-v206-clear-all";
+          clr.textContent = isEn() ? "Clear All" : "مسح الكل";
+          clr.style.cssText = "margin-inline-start:8px;border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;";
+          el.parentNode.insertBefore(clr, el.nextSibling);
+        }
+      }
+    }
+    // Add "مسح" button to each saved order row matching WF-XXXXXX
+    var rows = dv.querySelectorAll("div, li");
+    for (var j = 0; j < rows.length; j++) {
+      var r = rows[j];
+      if (r.querySelector("[data-wf206-del]")) continue;
+      var rt = (r.textContent || "").trim();
+      var m = rt.match(/WF-\d{4,}/);
+      if (!m || rt.length > 90) continue;
+      // Only add inside the "آخر طلباتك المحفوظة" rows (contain price or صنف)
+      if (rt.indexOf("د.ب") === -1 && rt.indexOf("BHD") === -1 && rt.indexOf("صنف") === -1) continue;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-wf206-del", m[0]);
+      b.textContent = isEn() ? "Delete" : "مسح";
+      b.style.cssText = "margin-inline-start:6px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:700;cursor:pointer;flex-shrink:0;";
+      r.appendChild(b);
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#wf-v206-clear-all")) {
+      var ok = window.confirm(isEn() ? "Clear all saved orders?" : "تبي تمسح كل الطلبات المحفوظة؟");
+      if (!ok) return;
+      writeOrders([]);
+      if (typeof window.openDriver === "function") window.openDriver();
+      else location.reload();
+      return;
+    }
+    var d = t.closest("[data-wf206-del]");
+    if (d) {
+      var oid = d.getAttribute("data-wf206-del");
+      var arr = readOrders().filter(function (o) { return String(o && o.id) !== oid; });
+      writeOrders(arr);
+      var row = d.parentElement;
+      if (row) row.remove();
+    }
+  }, true);
+
+  setInterval(enhanceSavedOrders, 1000);
+  setTimeout(enhanceSavedOrders, 300);
+})();
+</script>
 </body>
 </html>
