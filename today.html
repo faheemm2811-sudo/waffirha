@@ -470,7 +470,7 @@
           <small id="t-sub">جاري تحميل الأسعار الموثقة...</small>
         </div>
       </div>
-      <div class="top-actions">
+      <div class="top-actions"><button type="button" class="icon-btn" id="btn-refresh-today" title="تحديث">↻</button>
         <button type="button" class="icon-btn" id="btn-lang">EN</button>
         <a class="icon-btn" href="index.html" id="btn-home">الرئيسية</a>
       </div>
@@ -1245,5 +1245,24 @@
   }, true);
 })();
 </script>
-</body>
+<script id="wf-today-refresh-v207">
+    (function () {
+      var b = document.getElementById("btn-refresh-today");
+      if (!b) return;
+      b.addEventListener("click", function () {
+        try {
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }).finally(function () {
+              window.location.href = "today.html?r=" + Date.now();
+            });
+            return;
+          }
+        } catch (e) {}
+        window.location.href = "today.html?r=" + Date.now();
+      });
+    })();
+    </script>
+    </body>
 </html>

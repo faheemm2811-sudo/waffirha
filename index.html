@@ -6468,7 +6468,7 @@ function _wfFindProdMatch(prods, rawLine){
   }, true);
 
   // Keep steppers synced when switching tabs/pages or filtering
-  setInterval(syncSteppers, 900);
+  /* v207: event-driven only */
   setTimeout(syncSteppers, 250);
 })();
 </script>
@@ -6591,7 +6591,7 @@ function _wfFindProdMatch(prods, rawLine){
     }
   }, true);
 
-  setInterval(runAll, 1000);
+  /* v207: event-driven only */
   setTimeout(runAll, 300);
 })();
 </script>
@@ -6668,8 +6668,37 @@ function _wfFindProdMatch(prods, rawLine){
     }
   }, true);
 
-  setInterval(enhanceSavedOrders, 1000);
+  /* v207: event-driven only */
   setTimeout(enhanceSavedOrders, 300);
+})();
+</script>
+<script id="wf-refresh-btn-v207">
+(function () {
+  function hardRefresh() {
+    try {
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        }).finally(function () {
+          window.location.href = window.location.pathname + "?r=" + Date.now();
+        });
+        return;
+      }
+    } catch (e) {}
+    window.location.href = window.location.pathname + "?r=" + Date.now();
+  }
+  window.wfHardRefresh = hardRefresh;
+  if (!document.getElementById("wf-v207-refresh")) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.id = "wf-v207-refresh";
+    b.setAttribute("aria-label", "Refresh");
+    b.title = "تحديث";
+    b.textContent = "↻";
+    b.style.cssText = "position:fixed;bottom:78px;inset-inline-start:12px;z-index:9990;width:40px;height:40px;border-radius:50%;border:1px solid #d8cbed;background:rgba(255,255,255,0.95);color:#4c1d95;font-size:20px;font-weight:900;box-shadow:0 3px 10px rgba(46,8,84,0.18);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;";
+    b.addEventListener("click", hardRefresh);
+    document.body.appendChild(b);
+  }
 })();
 </script>
 </body>
