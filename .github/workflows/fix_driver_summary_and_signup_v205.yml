@@ -1,0 +1,211 @@
+name: "Fix Driver Basket Summary & Add Driver Sign-Up Button (v205)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-driver-v205:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync #driver-view basket summary with wf_v2_cart_items & add Driver Sign-Up button (v205)
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          import re
+          import sys
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              ih = f.read()
+
+          # Also remove dead #21 wlt-overlay & #20 wf-v2-deals-fix if still present (idempotent)
+          removed_wlt = 0
+          removed_deals = 0
+          def clean_dead(m):
+              global removed_wlt, removed_deals
+              attrs = m.group(1) or ""
+              body = m.group(2) or ""
+              if "id=" not in attrs and "src=" not in attrs and "wlt-overlay" in body and "openRealBasketFlow" in body:
+                  removed_wlt += 1
+                  return ""
+              if 'id="wf-v2-deals-fix"' in attrs:
+                  removed_deals += 1
+                  return ""
+              return m.group(0)
+          ih = re.sub(r"<script([^>]*)>(.*?)</script>", clean_dead, ih, flags=re.S)
+
+          # Remove prior v205 script if re-run
+          ih = re.sub(
+              r'<script id="wf-driver-summary-signup-v205">.*?</script>\s*',
+              "",
+              ih,
+              flags=re.S,
+          )
+
+          js = r"""<script id="wf-driver-summary-signup-v205">
+          (function () {
+            var ITEMS_KEY = "wf_v2_cart_items";
+
+            function readItems() {
+              try {
+                var r = localStorage.getItem(ITEMS_KEY);
+                if (!r) return {};
+                var o = JSON.parse(r);
+                return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+              } catch (e) { return {}; }
+            }
+            function esc(s) {
+              return String(s == null ? "" : s)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            }
+            function isEn() {
+              return document.documentElement.lang === "en";
+            }
+
+            // 1. Sync "ملخص سلّتك" inside #driver-view with real wf_v2_cart_items
+            function syncDriverSummary() {
+              var dv = document.getElementById("driver-view");
+              if (!dv) return;
+              var items = readItems();
+              var keys = Object.keys(items).filter(function (k) {
+                return (parseInt(items[k].qty, 10) || 0) > 0;
+              });
+              if (!keys.length) return;
+
+              var totalQty = 0;
+              var totalPrice = 0;
+              var lines = keys.map(function (k) {
+                var it = items[k];
+                var q = parseInt(it.qty, 10) || 1;
+                var lineP = (parseFloat(it.price) || 0) * q;
+                totalQty += q;
+                totalPrice += lineP;
+                var nm = isEn() ? (it.name_en || it.name || it.name_ar) : (it.name_ar || it.name || it.name_en);
+                return (
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0eaf7;font-size:12.5px;">' +
+                    '<span style="font-weight:700;color:#1c102e;">' + esc(nm) + ' <span style="color:#5b21b6;">× ' + q + '</span></span>' +
+                    '<span style="font-weight:800;color:#059669;white-space:nowrap;">' + lineP.toFixed(3) + (isEn() ? ' BHD' : ' د.ب') + '</span>' +
+                  '</div>'
+                );
+              }).join("");
+
+              // Find the "ملخص سلّتك" card inside #driver-view
+              var cards = dv.querySelectorAll("div, section");
+              var target = null;
+              for (var i = 0; i < cards.length; i++) {
+                var el = cards[i];
+                var t = (el.textContent || "").trim();
+                if (t.length < 300 && (t.indexOf("ملخص سلّتك") !== -1 || t.indexOf("ملخص سلتك") !== -1 || t.indexOf("Basket Summary") !== -1)) {
+                  if (el.querySelector("#wf-v205-summary") || t.indexOf("0 منتجات") !== -1 || t.indexOf("فاضية") !== -1 || t.indexOf("empty") !== -1 || t.indexOf("0 items") !== -1) {
+                    target = el;
+                  }
+                }
+              }
+              if (!target) return;
+
+              var html =
+                '<div id="wf-v205-summary">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+                    '<strong style="font-size:14px;color:#1c102e;">' + (isEn() ? "Basket Summary" : "ملخص سلّتك") + '</strong>' +
+                    '<span style="font-size:12px;font-weight:800;color:#059669;">' + (isEn() ? (totalQty + " items") : (totalQty + " منتجات")) + '</span>' +
+                  '</div>' +
+                  lines +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13.5px;font-weight:800;color:#1c102e;">' +
+                    '<span>' + (isEn() ? "Estimated Total" : "الإجمالي التقديري") + '</span>' +
+                    '<span style="color:#059669;">' + totalPrice.toFixed(3) + (isEn() ? ' BHD' : ' د.ب') + '</span>' +
+                  '</div>' +
+                '</div>';
+              target.innerHTML = html;
+            }
+
+            // 2. Add a clear "اشتراك / تسجيل مندوب جديد" button right next to "بوابة المندوبين"
+            function ensureSignupButton() {
+              var dv = document.getElementById("driver-view");
+              if (!dv || document.getElementById("wf-v205-driver-signup-btn")) return;
+
+              var portalBtn = null;
+              var btns = dv.querySelectorAll("button, a");
+              for (var i = 0; i < btns.length; i++) {
+                var txt = (btns[i].textContent || "").trim();
+                if (txt.indexOf("بوابة المندوبين") !== -1 || txt.indexOf("Driver Portal") !== -1) {
+                  portalBtn = btns[i];
+                  break;
+                }
+              }
+              if (!portalBtn || !portalBtn.parentNode) return;
+
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.id = "wf-v205-driver-signup-btn";
+              btn.textContent = isEn() ? "Register / Join as a Driver" : "اشتراك / تسجيل مندوب جديد";
+              btn.style.cssText = "width:100%;margin-top:8px;padding:12px;border:1.5px solid #059669;border-radius:12px;background:#ecfdf5;color:#065f46;font-weight:800;font-size:14px;cursor:pointer;";
+              btn.addEventListener("click", function () {
+                // Open the driver portal so user can sign out if logged in or register a new driver account
+                portalBtn.click();
+              });
+              portalBtn.parentNode.insertBefore(btn, portalBtn.nextSibling);
+            }
+
+            function runAll() {
+              syncDriverSummary();
+              ensureSignupButton();
+            }
+
+            document.addEventListener("click", function (ev) {
+              var t = ev.target;
+              if (!t || !t.closest) return;
+              if (t.closest("#nav-driver-btn, [data-view='driver-view']")) {
+                setTimeout(runAll, 100);
+                setTimeout(runAll, 400);
+              }
+            }, true);
+
+            setInterval(runAll, 1000);
+            setTimeout(runAll, 300);
+          })();
+          </script>
+          """
+
+          if "</body>" not in ih:
+              print("ERROR: </body> not found")
+              sys.exit(1)
+          ih = ih.replace("</body>", js + "</body>", 1)
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(ih)
+
+          sw_ver = "unchanged"
+          if os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              new_sw, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v205", sw)
+              if n_sw > 0:
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(new_sw)
+                  sw_ver = "waffirha-v205"
+
+          print(f"REMOVED_WLT_OVERLAY={removed_wlt} REMOVED_DEALS_FIX={removed_deals}")
+          print(f"DRIVER_SUMMARY_SIGNUP_V205_OK SW_VERSION={sw_ver} INDEX_BYTES={len(ih.encode('utf-8'))}")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v205 driver summary & signup button
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "fix(driver): sync basket summary with wf_v2_cart_items & add Driver Sign-Up button (v205)"
+            git push
+          fi
