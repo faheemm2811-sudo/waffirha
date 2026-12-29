@@ -4167,10 +4167,10 @@ function _wfFindProdMatch(prods, rawLine){
   if (window.MutationObserver) {
     var obs = new MutationObserver(schedule);
     if (document.body) {
-      obs.observe(document.body, { childList: true, subtree: true });
+      /* v208: disabled infinite MutationObserver loop on document.body */
     } else {
       document.addEventListener("DOMContentLoaded", function () {
-        obs.observe(document.body, { childList: true, subtree: true });
+        /* v208: disabled infinite MutationObserver loop on document.body */
       });
     }
   }
@@ -4890,7 +4890,7 @@ function _wfFindProdMatch(prods, rawLine){
         b.insertBefore(wrap.firstChild, b.firstChild);
       }
     }
-  }, 800);
+  }, 8000);
 })();
 </script>
 
@@ -5024,7 +5024,7 @@ function _wfFindProdMatch(prods, rawLine){
     });
   }
 
-  setInterval(repairSummaryIfBroken, 900);
+  setInterval(repairSummaryIfBroken, 8000);
   document.addEventListener('click', function(){
     setTimeout(repairSummaryIfBroken, 250);
     setTimeout(repairSummaryIfBroken, 900);
@@ -5300,8 +5300,7 @@ function _wfFindProdMatch(prods, rawLine){
 
   setInterval(function(){
     attachOrderWaButton();
-    checkPortalNewOrders();
-  }, 1500);
+    checkPortalNewOrders(); }, 5000);
 })();
 </script>
 
