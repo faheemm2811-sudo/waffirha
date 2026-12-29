@@ -4817,7 +4817,7 @@ function _wfFindProdMatch(prods, rawLine){
         }
       }
     });
-    mo.observe(document.documentElement, {childList: true, subtree: true});
+    mo/* v209: disabled body MutationObserver */
   } catch(e){}
 })();
 </script>
@@ -5751,7 +5751,7 @@ function _wfFindProdMatch(prods, rawLine){
         else fixArabicMatjar();
       }, 180);
     });
-    mo.observe(document.body, {childList: true, subtree: true});
+    mo/* v209: disabled body MutationObserver */
   } catch(e){}
 })();
 </script>
