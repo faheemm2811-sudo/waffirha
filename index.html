@@ -6648,11 +6648,11 @@ function _wfFindProdMatch(prods, rawLine){
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-    if (t.closest("#wlt-modal")) return;
-    var card = t.closest("button, a, .tile, .cat-card, [onclick], div");
-    if (!card) return;
-    var txt = (card.textContent || "").trim();
-    if (txt.length > 0 && txt.length <= 80 && (txt.indexOf("محدث اليوم") !== -1 || txt.indexOf("محدّث اليوم") !== -1 || txt.indexOf("Updated Today") !== -1)) {
+    if (t.closest("#wlt-modal, #cat-view, #basket-view, #driver-view, #elec-view")) return;
+    var el = t.closest("button, a, .tile, .action-tile, .quick-tile, [data-tile]");
+    if (!el) return;
+    var txt = (el.textContent || "").trim();
+    if (txt.length > 0 && txt.length <= 55 && (txt.indexOf("محدث اليوم") !== -1 || txt.indexOf("محدّث اليوم") !== -1 || txt.indexOf("Updated Today") !== -1)) {
       ev.preventDefault();
       ev.stopPropagation();
       window.location.href = "today.html";

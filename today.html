@@ -637,17 +637,14 @@
       var imgs = res[2] || {};
       var raw = res[3] || null;
 
-      var imgMap = imgs.images || imgs.by_id || imgs || {};
-      updatedDate = ver.updated || ver.date || new Date().toISOString().slice(0, 10);
+      var imgMap = (imgs && imgs.images && typeof imgs.images === "object") ? imgs.images : {};
+      updatedDate = ver.updated_at || ver.updated || ver.date || new Date().toISOString().slice(0, 10);
 
-      // Parse CSV rows by id
       var csvById = {};
-      var storeCols = [];
       if (csvText) {
         var rows = parseCSV(csvText);
         if (rows.length > 1) {
           var hdr = rows[0].map(function (h) { return h.trim(); });
-          storeCols = hdr.slice(4).filter(Boolean);
           for (var i = 1; i < rows.length; i++) {
             var r = rows[i];
             if (!r || r.length < 4) continue;
@@ -670,102 +667,80 @@
         }
       }
 
-      // Merge verified.json (supports multiple shapes)
-      var verMap = ver.prices || ver.items || ver.data || ver;
+      var verByStore = (ver.verified && typeof ver.verified === "object") ? ver.verified : {};
+      var verDates = (ver.verified_dates && typeof ver.verified_dates === "object") ? ver.verified_dates : {};
+      var verifiedIds = {};
+      var verifiedStoreIds = {};
+      Object.keys(verByStore).forEach(function (stName) {
+        var arr = verByStore[stName];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function (pid) {
+          var sid = String(pid || "").trim();
+          if (!sid) return;
+          verifiedIds[sid] = true;
+          if (!verifiedStoreIds[sid]) verifiedStoreIds[sid] = {};
+          verifiedStoreIds[sid][stName] = true;
+        });
+      });
+
+      function findPrice(rowPrices, k) {
+        if (rowPrices[k] > 0) return rowPrices[k];
+        if (k === "ميغامارت" && rowPrices["ميجامارت"] > 0) return rowPrices["ميجامارت"];
+        if (k === "ميجامارت" && rowPrices["ميغامارت"] > 0) return rowPrices["ميغامارت"];
+        if (k === "أسواق العوافي" && rowPrices["أسواق العواضي"] > 0) return rowPrices["أسواق العواضي"];
+        if (k === "أسواق العواضي" && rowPrices["أسواق العوافي"] > 0) return rowPrices["أسواق العوافي"];
+        return 0;
+      }
+
       var items = [];
       var storeCounts = {};
-
-      if (verMap && typeof verMap === "object" && !Array.isArray(verMap)) {
-        Object.keys(verMap).forEach(function (id) {
-          if (id === "updated" || id === "date" || id === "meta" || id === "stats") return;
-          var entry = verMap[id];
-          if (!entry || typeof entry !== "object") return;
-          var row = csvById[id] || { id: id, name_ar: id, name_en: id, prices: {} };
-          var pMap = {};
-          Object.keys(entry).forEach(function (st) {
-            var val = entry[st];
-            var p = typeof val === "object" && val !== null ? num(val.price || val.p) : num(val);
-            if (p > 0) pMap[st] = p;
-          });
-          // Supplement with CSV prices if store not in verified entry
-          Object.keys(row.prices).forEach(function (st) {
-            if (!pMap[st] && row.prices[st] > 0) pMap[st] = row.prices[st];
-          });
-          var stKeys = Object.keys(pMap);
-          if (!stKeys.length) return;
-          stKeys.forEach(function (s) { storeCounts[s] = (storeCounts[s] || 0) + 1; });
-          var lowStore = stKeys[0], highStore = stKeys[0];
-          stKeys.forEach(function (s) {
-            if (pMap[s] < pMap[lowStore]) lowStore = s;
-            if (pMap[s] > pMap[highStore]) highStore = s;
-          });
-          var lowPrice = pMap[lowStore];
-          var highPrice = pMap[highStore];
-          var save = highPrice > lowPrice ? highPrice - lowPrice : 0;
-          var pct = highPrice > 0 && save > 0 ? Math.round((save / highPrice) * 100) : 0;
-          var img = "";
-          if (imgMap && imgMap[id]) img = typeof imgMap[id] === "string" ? imgMap[id] : (imgMap[id].url || imgMap[id].img || "");
-          items.push({
-            key: "v_" + id,
-            id: id,
-            name_ar: row.name_ar || row.name_en || id,
-            name_en: row.name_en || row.name_ar || id,
-            lowStore: lowStore,
-            lowPrice: lowPrice,
-            highStore: highStore,
-            highPrice: highPrice > lowPrice ? highPrice : 0,
-            save: save,
-            pct: pct,
-            storeCount: stKeys.length,
-            stores: pMap,
-            date: updatedDate,
-            image: img
-          });
+      Object.keys(verifiedIds).forEach(function (id) {
+        var row = csvById[id];
+        if (!row) return;
+        var pMap = {};
+        Object.keys(row.prices).forEach(function (st) {
+          if (row.prices[st] > 0) pMap[st] = row.prices[st];
         });
-      }
-
-      // Fallback: if verified.json shape yielded 0 items, read CSV directly
-      if (!items.length) {
-        Object.keys(csvById).forEach(function (id) {
-          var row = csvById[id];
-          var stKeys = Object.keys(row.prices);
-          if (!stKeys.length) return;
-          stKeys.forEach(function (s) { storeCounts[s] = (storeCounts[s] || 0) + 1; });
-          var lowStore = stKeys[0], highStore = stKeys[0];
-          stKeys.forEach(function (s) {
-            if (row.prices[s] < row.prices[lowStore]) lowStore = s;
-            if (row.prices[s] > row.prices[highStore]) highStore = s;
-          });
-          var lowPrice = row.prices[lowStore];
-          var highPrice = row.prices[highStore];
-          var save = highPrice > lowPrice ? highPrice - lowPrice : 0;
-          var pct = highPrice > 0 && save > 0 ? Math.round((save / highPrice) * 100) : 0;
-          var img = "";
-          if (imgMap && imgMap[id]) img = typeof imgMap[id] === "string" ? imgMap[id] : (imgMap[id].url || imgMap[id].img || "");
-          items.push({
-            key: "c_" + id,
-            id: id,
-            name_ar: row.name_ar || row.name_en || id,
-            name_en: row.name_en || row.name_ar || id,
-            lowStore: lowStore,
-            lowPrice: lowPrice,
-            highStore: highStore,
-            highPrice: highPrice > lowPrice ? highPrice : 0,
-            save: save,
-            pct: pct,
-            storeCount: stKeys.length,
-            stores: row.prices,
-            date: updatedDate,
-            image: img
-          });
+        var vStores = verifiedStoreIds[id] || {};
+        Object.keys(vStores).forEach(function (vs) {
+          var pv = findPrice(row.prices, vs);
+          if (pv > 0 && !pMap[vs]) pMap[vs] = pv;
         });
-      }
+        var stKeys = Object.keys(pMap);
+        if (!stKeys.length) return;
+        stKeys.forEach(function (s) { storeCounts[s] = (storeCounts[s] || 0) + 1; });
 
-      // Append raw_offers.json live items when present
-      var rawArr = [];
-      if (Array.isArray(raw)) rawArr = raw;
-      else if (raw && Array.isArray(raw.offers)) rawArr = raw.offers;
-      else if (raw && Array.isArray(raw.items)) rawArr = raw.items;
+        var lowStore = stKeys[0], highStore = stKeys[0];
+        stKeys.forEach(function (s) {
+          if (pMap[s] < pMap[lowStore]) lowStore = s;
+          if (pMap[s] > pMap[highStore]) highStore = s;
+        });
+        var lowPrice = pMap[lowStore];
+        var highPrice = pMap[highStore];
+        var save = highPrice > lowPrice ? highPrice - lowPrice : 0;
+        var pct = highPrice > 0 && save > 0 ? Math.round((save / highPrice) * 100) : 0;
+        var img = imgMap[id] ? (typeof imgMap[id] === "string" ? imgMap[id] : (imgMap[id].url || "")) : "";
+        var itemDate = (verDates[id] && typeof verDates[id] === "string") ? verDates[id] : updatedDate;
+
+        items.push({
+          key: "v_" + id,
+          id: id,
+          name_ar: row.name_ar || row.name_en || id,
+          name_en: row.name_en || row.name_ar || id,
+          lowStore: lowStore,
+          lowPrice: lowPrice,
+          highStore: highStore,
+          highPrice: highPrice > lowPrice ? highPrice : 0,
+          save: save,
+          pct: pct,
+          storeCount: stKeys.length,
+          stores: pMap,
+          date: itemDate,
+          image: img
+        });
+      });
+
+      var rawArr = (raw && Array.isArray(raw.offers)) ? raw.offers : (Array.isArray(raw) ? raw : []);
       rawArr.forEach(function (o, idx) {
         var p = num(o.price || o.offer_price || o.p);
         if (p <= 0) return;
