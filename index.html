@@ -7034,5 +7034,151 @@ function _wfFindProdMatch(prods, rawLine){
   }, 300);
 })();
 </script>
+<script id="wf-cat-stepper-v203">
+(function () {
+  var ITEMS_KEY = "wf_v2_cart_items";
+  var MAP_KEY = "wf_v2_smart_basket";
+
+  function readJSON(k, fb) {
+    try {
+      var r = localStorage.getItem(k);
+      if (!r) return fb;
+      var o = JSON.parse(r);
+      return (o && typeof o === "object") ? o : fb;
+    } catch (e) { return fb; }
+  }
+  function writeJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+  function readItems() {
+    var o = readJSON(ITEMS_KEY, {});
+    return Array.isArray(o) ? {} : o;
+  }
+  function saveItems(items) {
+    writeJSON(ITEMS_KEY, items);
+    var map = {};
+    var total = 0;
+    Object.keys(items).forEach(function (k) {
+      var q = parseInt(items[k].qty, 10) || 0;
+      if (q > 0) { map[k] = q; total += q; }
+    });
+    writeJSON(MAP_KEY, map);
+    var nb = document.getElementById("nav-badge");
+    if (nb) {
+      nb.textContent = total;
+      nb.classList.toggle("show", total > 0);
+      nb.style.display = total > 0 ? "" : "none";
+    }
+    var bp = document.getElementById("basket-pill");
+    if (bp) {
+      var isEn = document.documentElement.lang === "en";
+      bp.textContent = isEn ? (total + " items in basket") : (total + " منتجات في السلة");
+    }
+  }
+  function normKey(s) {
+    return String(s || "").trim().replace(/\s+/g, " ");
+  }
+  function cardKey(btn) {
+    var card = btn.closest("article, .cat-card, .prod-card, .product-card, .deal-card, .card, [data-id], [data-key]") || btn.parentElement;
+    if (!card) return "";
+    var dk = card.getAttribute("data-id") || card.getAttribute("data-key");
+    if (dk) return normKey(dk);
+    var nameEl = card.querySelector("h3, h4, .title, .name, .prod-name, .cat-title, .p-name, b, strong");
+    if (nameEl) return normKey(nameEl.textContent);
+    var lines = (card.innerText || "").split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i];
+      if (ln.length > 2 && !/^[-+]?\d+%$/.test(ln) && ln.indexOf("إضافة") === -1 && ln.indexOf("د.ب") === -1) {
+        return normKey(ln);
+      }
+    }
+    return "";
+  }
+  function makeStepper(key, qty) {
+    var wrap = document.createElement("div");
+    wrap.className = "wf-v203-stepper";
+    wrap.setAttribute("data-wf203-key", key);
+    wrap.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#f3eefb;border-radius:10px;padding:3px;width:100%;box-sizing:border-box;margin-top:4px;";
+    wrap.innerHTML =
+      '<button type="button" data-wf203-dec="1" style="width:34px;height:32px;border:none;border-radius:8px;background:#fff;color:#4c1d95;font-size:18px;font-weight:900;cursor:pointer;">−</button>' +
+      '<span data-wf203-qty="1" style="font-weight:800;font-size:14px;color:#1c102e;min-width:24px;text-align:center;">' + qty + '</span>' +
+      '<button type="button" data-wf203-inc="1" style="width:34px;height:32px;border:none;border-radius:8px;background:#5b21b6;color:#fff;font-size:18px;font-weight:900;cursor:pointer;">+</button>';
+    return wrap;
+  }
+  function syncSteppers() {
+    var items = readItems();
+    // Update existing steppers
+    document.querySelectorAll(".wf-v203-stepper").forEach(function (st) {
+      var k = st.getAttribute("data-wf203-key") || "";
+      var q = items[k] ? (parseInt(items[k].qty, 10) || 0) : 0;
+      var origBtn = st.previousElementSibling;
+      if (q > 0) {
+        var sp = st.querySelector("[data-wf203-qty]");
+        if (sp) sp.textContent = q;
+        if (origBtn && origBtn.getAttribute("data-wf203-hidden") === "1") origBtn.style.display = "none";
+      } else {
+        if (origBtn && origBtn.getAttribute("data-wf203-hidden") === "1") {
+          origBtn.style.display = "";
+          origBtn.removeAttribute("data-wf203-hidden");
+        }
+        st.remove();
+      }
+    });
+    // Attach steppers for any "+ إضافة" button whose item is already in cart
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.getAttribute("data-wf203-hidden") === "1") continue;
+      if (b.closest(".wf-v203-stepper, #wf-v200-basket, #nav-basket-btn")) continue;
+      var txt = (b.textContent || "").trim();
+      if (txt !== "+ إضافة" && txt !== "+ للسلة" && txt !== "+ Add") continue;
+      var k = cardKey(b);
+      if (!k) continue;
+      var q = items[k] ? (parseInt(items[k].qty, 10) || 0) : 0;
+      if (q > 0) {
+        b.setAttribute("data-wf203-hidden", "1");
+        b.style.display = "none";
+        var st = makeStepper(k, q);
+        if (b.parentNode) b.parentNode.insertBefore(st, b.nextSibling);
+      }
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var inc = t.closest("[data-wf203-inc]");
+    var dec = t.closest("[data-wf203-dec]");
+    if (inc || dec) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var st = t.closest(".wf-v203-stepper");
+      var k = st ? st.getAttribute("data-wf203-key") : "";
+      if (!k) return;
+      var items = readItems();
+      if (items[k]) {
+        var next = (parseInt(items[k].qty, 10) || 0) + (inc ? 1 : -1);
+        if (next <= 0) delete items[k];
+        else items[k].qty = next;
+        saveItems(items);
+      }
+      syncSteppers();
+      return;
+    }
+    var btn = t.closest("button");
+    if (btn) {
+      var txt = (btn.textContent || "").trim();
+      if (txt === "+ إضافة" || txt === "+ للسلة" || txt === "+ Add") {
+        setTimeout(syncSteppers, 60);
+        setTimeout(syncSteppers, 180);
+      }
+    }
+  }, true);
+
+  // Keep steppers synced when switching tabs/pages or filtering
+  setInterval(syncSteppers, 900);
+  setTimeout(syncSteppers, 250);
+})();
+</script>
 </body>
 </html>
