@@ -1,0 +1,110 @@
+name: "Kill All Remaining Body Observers & Fast Intervals (v209)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kill-v209:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Disable remaining MutationObservers on document.body & slow all remaining setInterval loops (v209)
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          import re
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              ih = f.read()
+
+          # 1. Disable MutationObserver.observe(document.body, ...) in wf-product-name-resolver and wf-v2-lang-toggle
+          killed_obs = 0
+          for sid in ["wf-product-name-resolver", "wf-v2-lang-toggle"]:
+              def kill_mo(m):
+                  global killed_obs
+                  body = m.group(1)
+                  new_body, c = re.subn(
+                      r"\.observe\s*\(\s*document\.(?:body|documentElement)\s*,[^;]+;",
+                      "/* v209: disabled body MutationObserver */",
+                      body,
+                  )
+                  killed_obs += c
+                  return f'<script id="{sid}">' + new_body + "</script>"
+
+              ih = re.sub(
+                  rf'<script id="{sid}">(.*?)</script>',
+                  kill_mo,
+                  ih,
+                  flags=re.S,
+              )
+
+          # 2. Slow ALL remaining fast setInterval(..., < 8000) across the 4 driver/wa scripts to 15000ms
+          slowed = 0
+          for sid in [
+              "wf-v2-live-portal-js",
+              "wf-wa-paste-complete-fix",
+              "wf-driver-summary-fix",
+              "wf-driver-new-order-alerts",
+          ]:
+              def slow_intervals(m):
+                  global slowed
+                  body = m.group(1)
+                  def repl_ms(mm):
+                      global slowed
+                      ms = int(mm.group(2))
+                      if ms < 8000:
+                          slowed += 1
+                          return mm.group(1) + "15000" + mm.group(3)
+                      return mm.group(0)
+                  new_body = re.sub(
+                      r"(setInterval\s*\([^;]*?,\s*)(\d{2,4})(\s*\))",
+                      repl_ms,
+                      body,
+                      flags=re.S,
+                  )
+                  return f'<script id="{sid}">' + new_body + "</script>"
+
+              ih = re.sub(
+                  rf'<script id="{sid}">(.*?)</script>',
+                  slow_intervals,
+                  ih,
+                  flags=re.S,
+              )
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(ih)
+
+          sw_ver = "unchanged"
+          if os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
+              new_sw, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v209", sw)
+              if n_sw > 0:
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(new_sw)
+                  sw_ver = "waffirha-v209"
+
+          print(f"KILLED_REMAINING_OBSERVERS={killed_obs} SLOWED_INTERVALS={slowed} SW_VERSION={sw_ver}")
+          print("KILL_V209_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v209
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "bot@waffirha.app"
+          git add index.html sw.js
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "perf(freeze-fix): disable remaining body MutationObservers & slow fast intervals to 15s (v209)"
+            git push
+          fi
