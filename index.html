@@ -6643,70 +6643,6 @@ function _wfFindProdMatch(prods, rawLine){
 })();
 </script>
 <!-- /WAFFIRHA_LIVE_TODAY_MODAL_V195 -->
-<script id="wf-basket-sync-bridge-v197">
-(function () {
-  var KEY = "wf_v2_smart_basket";
-  function readMap() {
-    try {
-      var raw = localStorage.getItem(KEY) || "{}";
-      var obj = JSON.parse(raw);
-      return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
-    } catch (e) {
-      return {};
-    }
-  }
-  function writeMap(m) {
-    try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
-  }
-  function keyOf(p) {
-    if (!p) return "";
-    return String(p.id || p.key || p.name || p.name_ar || "").trim();
-  }
-  function syncAll() {
-    try { if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage(); } catch (e) {}
-    try { if (typeof window.renderBasketView === "function") window.renderBasketView(); } catch (e) {}
-    try { if (typeof window.updateBasketUI === "function") window.updateBasketUI(); } catch (e) {}
-  }
-  // Bridge legacy addToBasket(p) so it ALSO writes into wf_v2_smart_basket map
-  var origAdd = window.addToBasket;
-  if (typeof origAdd === "function" && !origAdd.__wfBridgedV197) {
-    var wrapped = function (p) {
-      var res;
-      try { res = origAdd.apply(this, arguments); } catch (e) {}
-      try {
-        var k = keyOf(p);
-        if (k) {
-          var m = readMap();
-          m[k] = (parseInt(m[k], 10) || 0) + 1;
-          writeMap(m);
-        }
-        if (typeof window.syncBasketFromStorage === "function") window.syncBasketFromStorage();
-      } catch (e2) {}
-      return res;
-    };
-    wrapped.__wfBridgedV197 = true;
-    window.addToBasket = wrapped;
-  }
-  // Guarantee #wlt-go-basket opens the real #basket-view (not a dead modal close)
-  document.addEventListener("click", function (ev) {
-    var t = ev.target;
-    if (!t || !t.closest) return;
-    var goBtn = t.closest("#wlt-go-basket");
-    if (goBtn) {
-      var wm = document.getElementById("wlt-modal");
-      if (wm) { wm.classList.remove("open", "show", "active"); wm.style.display = "none"; }
-      var dv = document.getElementById("driver-view");
-      if (dv) dv.classList.remove("active");
-      syncAll();
-      if (typeof window.showBasket === "function") {
-        window.showBasket();
-        try { if (typeof window.renderBasketView === "function") window.renderBasketView(); } catch (e) {}
-        try { window.scrollTo(0, 0); } catch (e) {}
-      }
-    }
-  }, true);
-})();
-</script>
 <script id="wf-today-link-v199">
 (function () {
   document.addEventListener("click", function (ev) {
@@ -6722,6 +6658,380 @@ function _wfFindProdMatch(prods, rawLine){
       window.location.href = "today.html";
     }
   }, true);
+})();
+</script>
+<script id="wf-basket-fix-v200">
+(function () {
+  var ITEMS_KEY = "wf_v2_cart_items";
+  var MAP_KEY = "wf_v2_smart_basket";
+  var ORDERS_KEY = "wf_v2_orders";
+
+  function readJSON(k, fb) {
+    try {
+      var r = localStorage.getItem(k);
+      if (!r) return fb;
+      var o = JSON.parse(r);
+      return (o && typeof o === "object") ? o : fb;
+    } catch (e) { return fb; }
+  }
+  function writeJSON(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+  function readItems() {
+    var o = readJSON(ITEMS_KEY, {});
+    return Array.isArray(o) ? {} : o;
+  }
+  function saveItems(items) {
+    writeJSON(ITEMS_KEY, items);
+    var map = {};
+    Object.keys(items).forEach(function (k) {
+      var q = parseInt(items[k].qty, 10) || 0;
+      if (q > 0) map[k] = q;
+    });
+    writeJSON(MAP_KEY, map);
+    updateBadge(items);
+  }
+  function totalQty(items) {
+    var t = 0;
+    Object.keys(items).forEach(function (k) {
+      t += (parseInt(items[k].qty, 10) || 0);
+    });
+    return t;
+  }
+  function updateBadge(items) {
+    var n = totalQty(items);
+    var nb = document.getElementById("nav-badge");
+    if (nb) {
+      nb.textContent = n;
+      nb.classList.toggle("show", n > 0);
+      nb.style.display = n > 0 ? "" : "none";
+    }
+    var bp = document.getElementById("basket-pill");
+    if (bp) {
+      var isEn = document.documentElement.lang === "en";
+      bp.textContent = isEn ? (n + " items in basket") : (n + " منتجات في السلة");
+    }
+  }
+  function num(v) {
+    var n = parseFloat(String(v == null ? "" : v).replace(/[^\d.]/g, ""));
+    return isNaN(n) ? 0 : n;
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function normKey(s) {
+    return String(s || "").trim().replace(/\s+/g, " ");
+  }
+  function addSnapshot(p, delta) {
+    if (!p) return;
+    var name = normKey(p.name_ar || p.name || p.title || p.name_en || "");
+    var key = normKey(p.id || p.key || name);
+    if (!key) return;
+    if (!name) name = key;
+    var items = readItems();
+    var cur = items[key];
+    var next = (cur ? (parseInt(cur.qty, 10) || 0) : 0) + (delta || 1);
+    if (next <= 0) {
+      delete items[key];
+    } else {
+      var price = num(p.price != null ? p.price : (p.min != null ? p.min : p.lowPrice));
+      var high = num(p.highPrice != null ? p.highPrice : (p.max != null ? p.max : 0));
+      items[key] = {
+        key: key,
+        id: p.id || key,
+        name: name,
+        name_ar: normKey(p.name_ar || name),
+        name_en: normKey(p.name_en || name),
+        store: normKey(p.store || p.lowStore || p.minStore || ""),
+        price: price > 0 ? price : ((cur && cur.price) || 0),
+        highPrice: high > price ? high : ((cur && cur.highPrice) || 0),
+        image: String(p.image || p.img || (cur && cur.image) || "").trim(),
+        qty: next
+      };
+    }
+    saveItems(items);
+  }
+
+  // Capture product info from ANY card when "+ إضافة" / "+ للسلة" / "+ Add" is tapped
+  function extractCardProduct(btn) {
+    var card = btn.closest("article, .cat-card, .prod-card, .product-card, .deal-card, .wlt-card, .card, [data-id], [data-key]") || btn.parentElement;
+    if (!card) return null;
+    var txtLines = (card.innerText || "").split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var nameEl = card.querySelector("h3, h4, .title, .name, .prod-name, .wlt-title, .cat-title, .p-name, b, strong");
+    var imgEl = card.querySelector("img");
+    var name = nameEl ? nameEl.textContent.trim() : "";
+    if (!name) {
+      for (var i = 0; i < txtLines.length; i++) {
+        var ln = txtLines[i];
+        if (ln.length > 2 && !/^[-+]?\d+%$/.test(ln) && ln.indexOf("إضافة") === -1 && ln.indexOf("د.ب") === -1) {
+          name = ln; break;
+        }
+      }
+    }
+    // Extract lowest price (first price matching X.XXX) and crossed-out high price
+    var price = 0, high = 0;
+    var priceHits = (card.innerText || "").match(/\d+\.\d{2,3}/g) || [];
+    if (priceHits.length >= 1) {
+      var nums = priceHits.map(function (x) { return parseFloat(x); }).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
+      if (nums.length) price = nums[0];
+      if (nums.length > 1 && nums[nums.length - 1] > price) high = nums[nums.length - 1];
+    }
+    var store = "";
+    for (var j = 0; j < txtLines.length; j++) {
+      var l2 = txtLines[j];
+      if (l2.indexOf("متجر") !== -1 || l2.indexOf("متاجر") !== -1 || l2.indexOf("الأرخص:") !== -1) {
+        store = l2.split("•")[0].split("·")[0].replace(/^(الأرخص:|Cheapest:)\s*/i, "").trim();
+        break;
+      }
+    }
+    var key = card.getAttribute("data-id") || card.getAttribute("data-key") || name;
+    if (!key) return null;
+    return { id: key, name: name, store: store, price: price, highPrice: high, image: imgEl ? imgEl.src : "" };
+  }
+
+  // Bridge window.addToBasket
+  var origAdd = window.addToBasket;
+  if (typeof origAdd === "function" && !origAdd.__wfV200) {
+    var wAdd = function (p) {
+      var r;
+      try { r = origAdd.apply(this, arguments); } catch (e) {}
+      try { addSnapshot(p, 1); } catch (e2) {}
+      return r;
+    };
+    wAdd.__wfV200 = true;
+    window.addToBasket = wAdd;
+  }
+
+  function renderGuaranteedBasket(force) {
+    var box = document.getElementById("bv-content");
+    if (!box) return;
+    var items = readItems();
+    var keys = Object.keys(items).filter(function (k) { return (parseInt(items[k].qty, 10) || 0) > 0; });
+    if (!keys.length) return;
+    var isEmpty = !!box.querySelector(".bv-empty") || box.innerHTML.trim() === "";
+    if (!force && !isEmpty && !box.querySelector("#wf-v200-basket")) return;
+
+    var isEn = document.documentElement.lang === "en";
+    var sub = document.getElementById("bv-sub");
+    var tQty = 0, tPrice = 0, tSave = 0;
+
+    var rowsHtml = keys.map(function (k) {
+      var it = items[k];
+      var q = parseInt(it.qty, 10) || 1;
+      var line = (it.price || 0) * q;
+      var save = (it.highPrice > it.price) ? (it.highPrice - it.price) * q : 0;
+      tQty += q; tPrice += line; tSave += save;
+      var title = isEn ? (it.name_en || it.name) : (it.name_ar || it.name);
+      var imgHtml = it.image
+        ? '<img src="' + esc(it.image) + '" style="width:52px;height:52px;object-fit:contain;border-radius:10px;background:#f8f5fc;flex-shrink:0;" onerror="this.remove()" />'
+        : '<div style="width:52px;height:52px;border-radius:10px;background:#f3eefb;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🛒</div>';
+      return (
+        '<div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6dcf5;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 2px 8px rgba(46,8,84,0.05);">' +
+          imgHtml +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-weight:700;font-size:13.5px;color:#1c102e;line-height:1.3;margin-bottom:3px;">' + esc(title) + '</div>' +
+            (it.store ? '<div style="font-size:11.5px;color:#6b5c85;margin-bottom:3px;">' + esc(it.store) + '</div>' : '') +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<span style="font-weight:800;font-size:13.5px;color:#059669;">' + line.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span>' +
+              (save > 0 ? '<span style="font-size:11px;background:#ecfdf5;color:#047857;padding:2px 6px;border-radius:6px;font-weight:700;">' + (isEn ? 'Save ' : 'توفير ') + save.toFixed(3) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;">' +
+            '<div style="display:flex;align-items:center;gap:4px;background:#f3eefb;border-radius:10px;padding:3px;">' +
+              '<button type="button" data-wf200-dec="' + esc(k) + '" style="width:28px;height:28px;border:none;border-radius:8px;background:#fff;color:#4c1d95;font-weight:900;font-size:16px;cursor:pointer;">−</button>' +
+              '<span style="min-width:22px;text-align:center;font-weight:800;font-size:13px;color:#1c102e;">' + q + '</span>' +
+              '<button type="button" data-wf200-inc="' + esc(k) + '" style="width:28px;height:28px;border:none;border-radius:8px;background:#5b21b6;color:#fff;font-weight:900;font-size:16px;cursor:pointer;">+</button>' +
+            '</div>' +
+            '<button type="button" data-wf200-rm="' + esc(k) + '" style="border:none;background:none;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;padding:0;">' + (isEn ? 'Remove' : 'حذف') + '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    if (sub) {
+      sub.textContent = isEn
+        ? (tQty + " items · " + keys.length + " products")
+        : (tQty + " قطعة · " + keys.length + " منتج");
+    }
+
+    box.innerHTML =
+      '<div id="wf-v200-basket" style="padding:12px 14px 100px;">' +
+        rowsHtml +
+        '<div style="background:#f8f5fc;border:1px solid #e4d9f5;border-radius:14px;padding:12px;margin:12px 0;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:#1c102e;">' +
+            '<span>' + (isEn ? 'Estimated Total' : 'الإجمالي التقديري') + '</span>' +
+            '<span style="color:#059669;">' + tPrice.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span>' +
+          '</div>' +
+          (tSave > 0
+            ? '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:#047857;margin-top:4px;">' +
+              '<span>' + (isEn ? 'Total Savings' : 'إجمالي التوفير') + '</span>' +
+              '<span>' + tSave.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span></div>'
+            : '') +
+        '</div>' +
+        '<div style="display:grid;gap:8px;margin-bottom:10px;">' +
+          '<input id="wf200-name" type="text" placeholder="' + (isEn ? 'Your Name *' : 'الاسم *') + '" style="width:100%;padding:11px 12px;border:1px solid #d8cbed;border-radius:10px;font-size:14px;box-sizing:border-box;" />' +
+          '<input id="wf200-phone" type="tel" placeholder="' + (isEn ? 'Phone Number *' : 'رقم الهاتف *') + '" style="width:100%;padding:11px 12px;border:1px solid #d8cbed;border-radius:10px;font-size:14px;box-sizing:border-box;" />' +
+          '<input id="wf200-area" type="text" placeholder="' + (isEn ? 'Address (Area / Block / Road / House) *' : 'العنوان (المنطقة / المجمع / الطريق / المنزل) *') + '" style="width:100%;padding:11px 12px;border:1px solid #d8cbed;border-radius:10px;font-size:14px;box-sizing:border-box;" />' +
+        '</div>' +
+        '<div id="wf200-err" style="display:none;color:#dc2626;font-size:12px;font-weight:700;margin-bottom:8px;"></div>' +
+        '<button type="button" id="wf200-submit" style="width:100%;padding:14px;border:none;border-radius:14px;background:#059669;color:#fff;font-weight:800;font-size:15px;cursor:pointer;">' +
+          (isEn ? 'Confirm & Submit Order' : 'تأكيد وإرسال الطلب') +
+        '</button>' +
+        '<button type="button" id="wf200-clear" style="width:100%;margin-top:8px;padding:10px;border:1px solid #fecaca;border-radius:12px;background:#fff;color:#dc2626;font-weight:700;font-size:13px;cursor:pointer;">' +
+          (isEn ? 'Clear Basket' : 'إفراغ السلة') +
+        '</button>' +
+      '</div>';
+
+    updateBadge(items);
+  }
+
+  // Intercept ALL add/basket/checkout clicks in capture phase
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    var dec = t.closest("[data-wf200-dec]");
+    if (dec) {
+      var k1 = dec.getAttribute("data-wf200-dec");
+      var it1 = readItems();
+      if (it1[k1]) {
+        it1[k1].qty = (parseInt(it1[k1].qty, 10) || 1) - 1;
+        if (it1[k1].qty <= 0) delete it1[k1];
+        saveItems(it1);
+        if (Object.keys(it1).length) renderGuaranteedBasket(true);
+        else if (typeof window.renderBasketView === "function") window.renderBasketView();
+      }
+      return;
+    }
+    var inc = t.closest("[data-wf200-inc]");
+    if (inc) {
+      var k2 = inc.getAttribute("data-wf200-inc");
+      var it2 = readItems();
+      if (it2[k2]) {
+        it2[k2].qty = (parseInt(it2[k2].qty, 10) || 0) + 1;
+        saveItems(it2);
+        renderGuaranteedBasket(true);
+      }
+      return;
+    }
+    var rm = t.closest("[data-wf200-rm]");
+    if (rm) {
+      var k3 = rm.getAttribute("data-wf200-rm");
+      var it3 = readItems();
+      delete it3[k3];
+      saveItems(it3);
+      if (Object.keys(it3).length) renderGuaranteedBasket(true);
+      else if (typeof window.renderBasketView === "function") window.renderBasketView();
+      return;
+    }
+    if (t.closest("#wf200-clear")) {
+      saveItems({});
+      if (typeof window.renderBasketView === "function") window.renderBasketView();
+      return;
+    }
+    if (t.closest("#wf200-submit")) {
+      var isEn = document.documentElement.lang === "en";
+      var nEl = document.getElementById("wf200-name");
+      var pEl = document.getElementById("wf200-phone");
+      var aEl = document.getElementById("wf200-area");
+      var eEl = document.getElementById("wf200-err");
+      var cName = (nEl && nEl.value || "").trim();
+      var cPhone = (pEl && pEl.value || "").trim();
+      var cArea = (aEl && aEl.value || "").trim();
+      if (!cName || !cPhone || !cArea) {
+        if (eEl) {
+          eEl.style.display = "block";
+          eEl.textContent = isEn ? "Please enter name, phone, and address." : "رجاءً اكتب الاسم ورقم الهاتف والعنوان.";
+        }
+        return;
+      }
+      if (eEl) eEl.style.display = "none";
+      var items = readItems();
+      var keys = Object.keys(items);
+      if (!keys.length) return;
+      var total = 0;
+      keys.forEach(function (k) { total += (items[k].price || 0) * (parseInt(items[k].qty, 10) || 1); });
+      var orderId = "WF-" + Date.now().toString().slice(-6);
+      var orders = readJSON(ORDERS_KEY, []);
+      if (!Array.isArray(orders)) orders = [];
+      orders.unshift({
+        id: orderId,
+        createdAt: new Date().toISOString(),
+        customer: { name: cName, phone: cPhone, address: cArea },
+        items: keys.map(function (k) { return items[k]; }),
+        total: Number(total.toFixed(3)),
+        status: "new"
+      });
+      writeJSON(ORDERS_KEY, orders);
+      saveItems({});
+      var box = document.getElementById("bv-content");
+      if (box) {
+        box.innerHTML =
+          '<div style="padding:20px 14px;">' +
+            '<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:18px;text-align:center;">' +
+              '<div style="font-size:32px;margin-bottom:6px;">✅</div>' +
+              '<div style="font-weight:800;font-size:16px;color:#065f46;margin-bottom:4px;">' +
+                (isEn ? ("Order #" + orderId + " Submitted!") : ("تم تسجيل الطلب #" + orderId + " بنجاح!")) +
+              '</div>' +
+              '<div style="font-size:13px;color:#047857;margin-bottom:14px;">' +
+                (isEn ? "Added automatically to Orders & Driver." : "انضاف الطلب تلقائياً في قائمة الطلبات والمندوب.") +
+              '</div>' +
+              '<button type="button" onclick="if(window.openDriver){window.openDriver();}else{var d=document.getElementById(\'driver-view\');var b=document.getElementById(\'basket-view\');if(b)b.classList.remove(\'active\');if(d)d.classList.add(\'active\');}" style="width:100%;padding:12px;border:none;border-radius:12px;background:#059669;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">' +
+                (isEn ? "Go to Driver / Orders" : "الانتقال إلى الطلبات والمندوب") +
+              '</button>' +
+            '</div>' +
+          '</div>';
+      }
+      return;
+    }
+
+    // Capture ANY "+ إضافة" / "+ للسلة" / "+ Add" button click anywhere in index.html
+    var btn = t.closest("button");
+    if (btn && !btn.closest("#wf-v200-basket") && !btn.closest("#nav-basket-btn")) {
+      var btxt = (btn.textContent || "").trim();
+      if (btxt === "+ إضافة" || btxt === "+ للسلة" || btxt === "+ أضف للسلة" || btxt === "+ Add" || btxt === "+ Add to Basket") {
+        var prod = extractCardProduct(btn);
+        if (prod) addSnapshot(prod, 1);
+        return;
+      }
+    }
+
+    // When user clicks Basket tab or review button, ALWAYS render guaranteed basket if items exist
+    if (t.closest("#nav-basket-btn") || t.closest("#wlt-go-basket") || t.closest("#basket-pill")) {
+      setTimeout(function () { renderGuaranteedBasket(false); }, 60);
+      setTimeout(function () { renderGuaranteedBasket(false); }, 250);
+    }
+  }, true);
+
+  // Wrap showBasket / renderBasketView
+  var origShow = window.showBasket;
+  if (typeof origShow === "function" && !origShow.__wfV200) {
+    var ws = function () {
+      var r = origShow.apply(this, arguments);
+      setTimeout(function () { renderGuaranteedBasket(false); }, 40);
+      return r;
+    };
+    ws.__wfV200 = true;
+    window.showBasket = ws;
+  }
+  var origRender = window.renderBasketView;
+  if (typeof origRender === "function" && !origRender.__wfV200) {
+    var wr = function () {
+      var r = origRender.apply(this, arguments);
+      renderGuaranteedBasket(false);
+      return r;
+    };
+    wr.__wfV200 = true;
+    window.renderBasketView = wr;
+  }
+
+  // Re-hydrate badge on load
+  setTimeout(function () {
+    updateBadge(readItems());
+    renderGuaranteedBasket(false);
+  }, 300);
 })();
 </script>
 </body>
