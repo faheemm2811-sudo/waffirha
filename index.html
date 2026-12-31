@@ -2222,15 +2222,31 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
             '<span class="price-new">' + p.min.toFixed(3) + ' د.ب</span>' +
             '<span class="price-old">' + p.max.toFixed(3) + '</span>' +
           '</div>' +
-          '<button class="deal-add" type="button">+ إضافة</button>';
+          '<button class="deal-add" type="button" data-add="' + p.id + '">+ إضافة</button>';
         card.querySelector('.deal-add').addEventListener('click', function () {
           addToBasket(p);
-          var b = this;
-          b.textContent = '✓ أُضيف';
-          setTimeout(function () { b.textContent = '+ إضافة'; }, 900);
+          try {
+            var sm = JSON.parse(localStorage.getItem('wf_v2_smart_basket') || '{}');
+            sm[p.id] = (parseInt(sm[p.id], 10) || 0) + 1;
+            localStorage.setItem('wf_v2_smart_basket', JSON.stringify(sm));
+            var ci = JSON.parse(localStorage.getItem('wf_v2_cart_items') || '{}');
+            if (!ci[p.id]) ci[p.id] = { name: p.name, price: p.min, highPrice: p.max, store: p.minStore, image: imgUrl, qty: sm[p.id] };
+            else ci[p.id].qty = (parseInt(ci[p.id].qty, 10) || 0) + 1;
+            localStorage.setItem('wf_v2_cart_items', JSON.stringify(ci));
+          } catch (e) {}
+          if (typeof window.wfSyncCatSteppers === 'function') {
+            window.wfSyncCatSteppers();
+          } else {
+            var b = this;
+            b.textContent = '✓ أُضيف';
+            setTimeout(function () { b.textContent = '+ إضافة'; }, 900);
+          }
         });
         row.appendChild(card);
       });
+      if (typeof window.wfSyncCatSteppers === 'function') {
+        window.wfSyncCatSteppers();
+      }
     }
 
     function renderSearch(q) {
@@ -6668,7 +6684,7 @@ function _wfFindProdMatch(prods, rawLine){
     if (!card) return "";
     var dk = card.getAttribute("data-id") || card.getAttribute("data-key");
     if (dk) return normKey(dk);
-    var nameEl = card.querySelector(".cv-name, h3, h4, .title, .name, .prod-name, .cat-title, .p-name, b, strong");
+    var nameEl = card.querySelector(".cv-name, .deal-name, h3, h4, .title, .name, .prod-name, .cat-title, .p-name, b, strong");
     if (nameEl) return normKey(nameEl.textContent);
     var lines = (card.innerText || "").split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
     for (var i = 0; i < lines.length; i++) {
@@ -6753,8 +6769,8 @@ function _wfFindProdMatch(prods, rawLine){
         writeJSON(MAP_KEY, sMap3);
       } else {
         if (!items[k]) {
-          var cardEl = st.closest('.cv-card');
-          var nmEl = cardEl ? cardEl.querySelector('.cv-name') : null;
+          var cardEl = st.closest('.cv-card, .deal-card');
+          var nmEl = cardEl ? cardEl.querySelector('.cv-name, .deal-name') : null;
           var prEl = cardEl ? cardEl.querySelector('.cv-price') : null;
           var stEl = cardEl ? cardEl.querySelector('.cv-store') : null;
           var imEl = cardEl ? cardEl.querySelector('img') : null;
