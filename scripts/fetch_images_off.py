@@ -14,13 +14,14 @@ import re
 import sys
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRICES_CSV = os.path.join(ROOT, "prices.csv")
 IMAGES_JSON = os.path.join(ROOT, "images.json")
-BATCH_LIMIT = int(os.environ.get("OFF_BATCH_LIMIT", "120"))
-REQUEST_DELAY = float(os.environ.get("OFF_DELAY_SEC", "1.2"))
+BATCH_LIMIT = int(os.environ.get("OFF_BATCH_LIMIT", "60"))
+REQUEST_DELAY = max(3.5, float(os.environ.get("OFF_DELAY_SEC", "3.5")))
 USER_AGENT = "WaffirhaBahrain/1.0 (+https://waffirha-1.vercel.app/)"
 
 ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
@@ -86,8 +87,15 @@ def search_off(query):
     })
     url = f"https://world.openfoodfacts.org/cgi/search.pl?{params}"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return json.loads(resp.read().decode("utf-8", errors="ignore"))
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8", errors="ignore"))
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
 
 
 def pick_strict_image(name_en, products):
