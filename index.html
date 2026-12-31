@@ -7529,5 +7529,127 @@ function _wfFindProdMatch(prods, rawLine){
   window.addEventListener('load', syncElecLinks);
 })();
 </script>
+
+<style id="wf-nav-fast-css">
+.nav-item, button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+</style>
+<script id="wf-nav-smooth-v236">
+(function () {
+  var VIEW_IDS = ['catalog-view', 'basket-view', 'driver-view', 'wf-driver-portal-overlay'];
+  var lastView = 'home';
+  var handlingPop = false;
+
+  function isVisible(el) {
+    if (!el) return false;
+    if (el.classList && (el.classList.contains('active') || el.classList.contains('open'))) return true;
+    try {
+      var st = window.getComputedStyle(el);
+      if (st && st.display !== 'none' && st.visibility !== 'hidden') return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function currentView() {
+    for (var i = VIEW_IDS.length - 1; i >= 0; i--) {
+      var el = document.getElementById(VIEW_IDS[i]);
+      if (el && isVisible(el)) return VIEW_IDS[i];
+    }
+    return 'home';
+  }
+
+  function syncNavActive(view) {
+    var nav = document.querySelector('.bottom-nav');
+    if (!nav) return;
+    var items = nav.querySelectorAll('.nav-item');
+    for (var i = 0; i < items.length; i++) items[i].classList.remove('active');
+
+    var target = null;
+    if (view === 'basket-view') {
+      target = document.getElementById('nav-basket-btn');
+    } else if (view === 'driver-view' || view === 'wf-driver-portal-overlay') {
+      target = document.getElementById('nav-driver-btn');
+    } else if (view === 'home') {
+      target = nav.querySelector('a.nav-item[href="#"]');
+    }
+    if (target) target.classList.add('active');
+  }
+
+  function closeView(view) {
+    if (view === 'wf-driver-portal-overlay') {
+      var cls = document.getElementById('wf-dp-close-btn');
+      if (cls) { cls.click(); return; }
+      var ov = document.getElementById(view);
+      if (ov) { ov.classList.remove('open', 'active'); ov.setAttribute('aria-hidden', 'true'); }
+      return;
+    }
+    if (typeof window.wfShowHome === 'function') {
+      window.wfShowHome();
+    } else {
+      var el = document.getElementById(view);
+      if (el) {
+        el.classList.remove('active', 'open');
+        el.style.display = 'none';
+      }
+      var homeLink = document.querySelector('.bottom-nav a.nav-item[href="#"]');
+      if (homeLink) homeLink.click();
+    }
+  }
+
+  function onViewChange() {
+    var v = currentView();
+    syncNavActive(v);
+    if (v === lastView) return;
+    var prev = lastView;
+    lastView = v;
+
+    if (!handlingPop && v !== 'home' && prev === 'home') {
+      try { window.history.pushState({ wfView: v }, ''); } catch (e) {}
+    } else if (!handlingPop && v !== 'home' && prev !== 'home') {
+      try { window.history.replaceState({ wfView: v }, ''); } catch (e) {}
+    }
+
+    if (v !== prev) {
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+  }
+
+  window.addEventListener('popstate', function () {
+    var v = currentView();
+    if (v === 'home') {
+      lastView = 'home';
+      syncNavActive('home');
+      return;
+    }
+    handlingPop = true;
+    try {
+      closeView(v);
+    } finally {
+      setTimeout(function () {
+        lastView = currentView();
+        syncNavActive(lastView);
+        handlingPop = false;
+      }, 60);
+    }
+  });
+
+  function startObserver() {
+    if (typeof MutationObserver === 'function') {
+      var mo = new MutationObserver(onViewChange);
+      VIEW_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+      });
+    }
+    document.addEventListener('click', function () { setTimeout(onViewChange, 30); }, true);
+    onViewChange();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserver);
+  } else {
+    startObserver();
+  }
+})();
+</script>
 </body>
 </html>
