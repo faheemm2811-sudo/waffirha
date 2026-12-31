@@ -1,0 +1,218 @@
+name: "00 - Full-Width Search Sheet + Search Button (v217)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  search-sheet-v217:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Full-width search sheet below input + explicit Search button & Close button (v217)
+        run: |
+          python3 - << 'PYEOF'
+          import re, sys
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Remove any previous v217 overrides if re-run
+          html = re.sub(r'<style id="wf-hs-layout-v217">.*?</style>\s*', '', html, flags=re.S)
+          html = re.sub(r'<script id="wf-hs-layout-js-v217">.*?</script>\s*', '', html, flags=re.S)
+
+          css_v217 = (
+              '<style id="wf-hs-layout-v217">'
+              '#wf-hs-drop-v215{'
+              'position:fixed !important;'
+              'left:10px !important;'
+              'right:10px !important;'
+              'top:var(--wf-hs-top, 230px) !important;'
+              'bottom:72px !important;'
+              'width:auto !important;'
+              'max-height:none !important;'
+              'margin:0 !important;'
+              'border-radius:16px !important;'
+              'box-shadow:0 16px 40px rgba(46,8,84,0.28) !important;'
+              'z-index:3000 !important;'
+              'overflow-y:auto !important;'
+              '-webkit-overflow-scrolling:touch !important;'
+              'background:#ffffff !important;'
+              'border:1px solid #d9cef0 !important;'
+              '}'
+              '#wf-hs-close-bar-v217{'
+              'position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;'
+              'padding:8px 10px;background:#f5f0ff;border-bottom:1px solid #e5dcf7;font-size:12px;font-weight:700;color:#4c1d95;'
+              '}'
+              '.wf-hs-bar-btns{display:flex;align-items:center;gap:6px;flex-shrink:0;}'
+              '#wf-hs-go-btn-v217{'
+              'background:#10b981;color:#fff;border:none;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;'
+              '}'
+              '#wf-hs-close-btn-v217{'
+              'background:#5b21b6;color:#fff;border:none;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;'
+              '}'
+              '#wf-hs-quick-search-v217{'
+              'background:#5b21b6;color:#fff;border:none;border-radius:10px;padding:0 12px;height:36px;'
+              'font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;margin-right:6px;white-space:nowrap;'
+              '}'
+              '</style>\n'
+          )
+
+          js_v217 = """<script id="wf-hs-layout-js-v217">
+          (function(){
+            function findSearchInput(){
+              var inps = document.querySelectorAll('input[type="text"], input[type="search"], input:not([type])');
+              for (var i = 0; i < inps.length; i++){
+                var ph = inps[i].getAttribute('placeholder') || '';
+                if (ph.indexOf('اضف منتجا') !== -1 || ph.indexOf('أضف منتج') !== -1 || ph.indexOf('حليب، رز') !== -1) return inps[i];
+              }
+              return document.getElementById('search-input') || document.getElementById('smart-search') || null;
+            }
+
+            function openFullSearchResults(q){
+              var drop = document.getElementById('wf-hs-drop-v215');
+              if (drop) drop.classList.remove('open');
+              document.body.classList.remove('wf-hs-active');
+              var inp = findSearchInput();
+              if (inp) inp.blur();
+              if (typeof window.openCatalog === 'function') window.openCatalog();
+              else if (typeof window.showCatalog === 'function') window.showCatalog();
+              else {
+                // Fallback: click the "كل الأقسام" card/tab
+                var els = document.querySelectorAll('button, a, div');
+                for (var i = 0; i < els.length; i++){
+                  var t = (els[i].textContent || '').trim();
+                  if (t.indexOf('كل الأقسام') === 0 && els[i].children.length <= 3){
+                    els[i].click(); break;
+                  }
+                }
+              }
+              setTimeout(function(){
+                var cv = document.getElementById('cv-search');
+                if (cv && q){
+                  cv.value = q;
+                  cv.dispatchEvent(new Event('input', {bubbles:true}));
+                  cv.focus();
+                }
+              }, 160);
+            }
+
+            function ensureSearchButton(inp){
+              if (!inp || document.getElementById('wf-hs-quick-search-v217')) return;
+              // Add explicit "بحث" action button right beside the input inside the row ONLY when input exists
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.id = 'wf-hs-quick-search-v217';
+              btn.textContent = 'بحث';
+              btn.addEventListener('click', function(ev){
+                ev.preventDefault(); ev.stopPropagation();
+                var q = (inp.value || '').trim();
+                openFullSearchResults(q);
+              });
+              if (inp.parentElement) {
+                inp.parentElement.appendChild(btn);
+              }
+            }
+
+            function ensureHeaderBar(drop, inp){
+              if (!drop || !drop.classList.contains('open')) return;
+              if (document.getElementById('wf-hs-close-bar-v217')) return;
+              var bar = document.createElement('div');
+              bar.id = 'wf-hs-close-bar-v217';
+              bar.innerHTML =
+                '<span>نتائج البحث الذكي</span>' +
+                '<div class="wf-hs-bar-btns">' +
+                  '<button type="button" id="wf-hs-go-btn-v217">عرض الكل (بحث) ←</button>' +
+                  '<button type="button" id="wf-hs-close-btn-v217">✕</button>' +
+                '</div>';
+              drop.insertBefore(bar, drop.firstChild);
+              var goBtn = document.getElementById('wf-hs-go-btn-v217');
+              if (goBtn){
+                goBtn.addEventListener('click', function(ev){
+                  ev.preventDefault(); ev.stopPropagation();
+                  openFullSearchResults(inp ? (inp.value || '').trim() : '');
+                });
+              }
+              var cbtn = document.getElementById('wf-hs-close-btn-v217');
+              if (cbtn){
+                cbtn.addEventListener('click', function(ev){
+                  ev.preventDefault(); ev.stopPropagation();
+                  drop.classList.remove('open');
+                  document.body.classList.remove('wf-hs-active');
+                });
+              }
+            }
+
+            function positionSheet(){
+              var drop = document.getElementById('wf-hs-drop-v215');
+              var inp = findSearchInput();
+              if (!inp) return;
+              ensureSearchButton(inp);
+              if (!drop) return;
+              if (drop.parentElement !== document.body) {
+                document.body.appendChild(drop);
+              }
+              var r = inp.getBoundingClientRect();
+              var topPx = Math.max(60, Math.round(r.bottom + 10));
+              document.documentElement.style.setProperty('--wf-hs-top', topPx + 'px');
+              ensureHeaderBar(drop, inp);
+            }
+
+            document.addEventListener('input', function(ev){
+              if (ev.target && ev.target.tagName === 'INPUT'){
+                setTimeout(positionSheet, 30);
+                setTimeout(positionSheet, 220);
+              }
+            }, true);
+            document.addEventListener('focus', function(ev){
+              if (ev.target && ev.target.tagName === 'INPUT'){
+                setTimeout(positionSheet, 40);
+              }
+            }, true);
+            window.addEventListener('resize', function(){ setTimeout(positionSheet, 40); });
+            window.addEventListener('scroll', function(){
+              var drop = document.getElementById('wf-hs-drop-v215');
+              if (drop && drop.classList.contains('open')) positionSheet();
+            }, {passive: true});
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', positionSheet);
+            else positionSheet();
+          })();
+          </script>
+          """
+
+          if '</head>' not in html or '</body>' not in html:
+              print("ERROR: missing </head> or </body>")
+              sys.exit(1)
+
+          html = html.replace('</head>', css_v217 + '</head>', 1)
+          html = html.replace('</body>', js_v217 + '</body>', 1)
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js to waffirha-v217
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v217", sw, count=1)
+          if n_sw == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(sw_new)
+              print("SW_VERSION=waffirha-v217")
+
+          print("SEARCH_SHEET_AND_BTN_V217_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v217 search sheet & explicit search button
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "feat(search): full-width results sheet below input + explicit بحث button (v217)"
+          git push
