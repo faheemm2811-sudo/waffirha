@@ -1764,7 +1764,8 @@ html[dir="ltr"] body { direction: ltr; }
 html[dir="ltr"] .text-right { text-align: left !important; }
 html[dir="ltr"] ul, html[dir="ltr"] li { direction: ltr !important; text-align: left !important; }
 </style>
-<style id="wf-refresh-pos-v214">#wf-v207-refresh,#wf-refresh-btn-v207,.wf-refresh-btn-v207,[data-wf-refresh]{position:fixed !important;top:14px !important;bottom:auto !important;left:114px !important;right:auto !important;width:34px !important;height:34px !important;min-width:34px !important;min-height:34px !important;font-size:17px !important;line-height:32px !important;padding:0 !important;border-radius:999px !important;background:rgba(255,255,255,0.18) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,0.38) !important;box-shadow:none !important;backdrop-filter:blur(6px) !important;-webkit-backdrop-filter:blur(6px) !important;z-index:999 !important;}#wf-v207-refresh:active,#wf-refresh-btn-v207:active,[data-wf-refresh]:active{background:rgba(255,255,255,0.32) !important;}</style>
+<style id="wf-refresh-pos-v215">#wf-v207-refresh,#wf-refresh-btn-v207,.wf-refresh-btn-v207,[data-wf-refresh]{position:fixed !important;top:12px !important;bottom:auto !important;left:12px !important;right:auto !important;width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;font-size:16px !important;line-height:30px !important;padding:0 !important;border-radius:999px !important;background:rgba(255,255,255,0.18) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,0.38) !important;box-shadow:none !important;backdrop-filter:blur(6px) !important;-webkit-backdrop-filter:blur(6px) !important;z-index:999 !important;}body.wf-subview-open #wf-v207-refresh,body.wf-subview-open #wf-refresh-btn-v207,body.wf-subview-open .wf-refresh-btn-v207,body.wf-subview-open [data-wf-refresh]{top:16px !important;left:114px !important;}</style>
+<style id="wf-home-search-css-v215">#wf-hs-drop-v215{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#ffffff;border:1px solid #e2d9f3;border-radius:14px;box-shadow:0 12px 28px rgba(46,8,84,0.18);max-height:300px;overflow-y:auto;z-index:2500;display:none;direction:rtl;text-align:right;}#wf-hs-drop-v215.open{display:block;}.wf-hs-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border-bottom:1px solid #f3effa;}.wf-hs-row:last-child{border-bottom:none;}.wf-hs-img{width:38px;height:38px;object-fit:contain;border-radius:8px;background:#faf8ff;flex-shrink:0;}.wf-hs-info{flex:1;min-width:0;}.wf-hs-name{font-size:13px;font-weight:700;color:#1e1333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.wf-hs-meta{font-size:11px;color:#6b5c85;margin-top:2px;}.wf-hs-meta b{color:#059669;}.wf-hs-add{background:#10b981;color:#fff;border:none;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;white-space:nowrap;}.wf-hs-add.added{background:#5b21b6;}.wf-hs-empty{padding:14px;text-align:center;font-size:13px;color:#6b5c85;}.wf-hs-more{display:block;width:100%;padding:10px;border:none;background:#f5f1fc;color:#5b21b6;font-size:12px;font-weight:700;cursor:pointer;border-radius:0 0 14px 14px;}</style>
 </head>
 <body>
 <div class="app">
@@ -6932,6 +6933,293 @@ function _wfFindProdMatch(prods, rawLine){
       buildModal();
     }
   }, true);
+})();
+</script>
+<script id="wf-refresh-pos-js-v215">(function(){function syncPos(){var ids=["catalog-view","basket-view","driver-view","deals-view"];var sub=false;for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);if(el){var s=window.getComputedStyle(el);if(s.display!=="none"&&s.visibility!=="hidden"&&el.offsetHeight>50){sub=true;break;}}}if(sub){document.body.classList.add("wf-subview-open");}else{document.body.classList.remove("wf-subview-open");}}document.addEventListener("click",function(){setTimeout(syncPos,60);},true);window.addEventListener("popstate",function(){setTimeout(syncPos,60);});window.addEventListener("hashchange",function(){setTimeout(syncPos,60);});if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",syncPos);}else{syncPos();}})();</script>
+<script id="wf-home-search-fix-v215">
+(function(){
+  var _items = null;
+  var _imgs = null;
+  var _loading = null;
+  var _drop = null;
+  var _inp = null;
+  var _deb = null;
+
+  function norm(s){
+    return String(s || '')
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function parseCsvLine(line){
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++){
+      var ch = line[i];
+      if (ch === '"'){
+        if (q && line[i+1] === '"'){ cur += '"'; i++; }
+        else q = !q;
+      } else if (ch === ',' && !q){
+        out.push(cur); cur = '';
+      } else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function loadData(){
+    if (_items) return Promise.resolve(_items);
+    if (_loading) return _loading;
+    _loading = Promise.all([
+      fetch('./prices.csv', {cache:'no-store'}).then(function(r){ return r.text(); }),
+      fetch('./images.json', {cache:'no-store'}).then(function(r){ return r.json(); }).catch(function(){ return {}; })
+    ]).then(function(res){
+      var csvTxt = res[0].replace(/^\uFEFF/, '');
+      var imgJson = res[1] || {};
+      _imgs = imgJson.images || imgJson || {};
+      var lines = csvTxt.split(/\r?\n/).filter(function(l){ return l.trim().length > 0; });
+      if (lines.length < 2){ _items = []; return _items; }
+      var hdr = parseCsvLine(lines[0]).map(function(h){ return h.trim(); });
+      var meta = {id:1, name_ar:1, name_en:1, category:1};
+      var idIdx = hdr.indexOf('id');
+      var arIdx = hdr.indexOf('name_ar');
+      var enIdx = hdr.indexOf('name_en');
+      var catIdx = hdr.indexOf('category');
+      var storeIdxs = [];
+      for (var c = 0; c < hdr.length; c++){
+        if (!meta[hdr[c]]) storeIdxs.push({idx: c, name: hdr[c]});
+      }
+      var list = [];
+      for (var r = 1; r < lines.length; r++){
+        var cols = parseCsvLine(lines[r]);
+        var id = idIdx >= 0 ? (cols[idIdx] || '').trim() : ('r' + r);
+        var nameAr = arIdx >= 0 ? (cols[arIdx] || '').trim() : '';
+        var nameEn = enIdx >= 0 ? (cols[enIdx] || '').trim() : '';
+        var nm = nameAr || nameEn;
+        if (!nm) continue;
+        var min = Infinity, minStore = '', vals = [];
+        for (var s = 0; s < storeIdxs.length; s++){
+          var raw = (cols[storeIdxs[s].idx] || '').replace(/[^0-9.]/g, '');
+          var v = parseFloat(raw);
+          if (!isNaN(v) && v > 0 && v < 200){
+            vals.push(v);
+            if (v < min){ min = v; minStore = storeIdxs[s].name; }
+          }
+        }
+        if (min === Infinity) continue;
+        var max = vals[0];
+        var sorted = vals.slice().sort(function(a,b){ return a - b; });
+        max = sorted[sorted.length - 1];
+        if (sorted.length >= 4){
+          var med = sorted[Math.floor(sorted.length / 2)];
+          var clean = sorted.filter(function(x){ return x <= med * 1.5; });
+          if (clean.length >= 2) max = clean[clean.length - 1];
+        } else if (sorted.length >= 2 && sorted[sorted.length - 1] > sorted[0] * 2.2){
+          max = sorted[0];
+        }
+        list.push({
+          id: id,
+          name: nm,
+          nameEn: nameEn,
+          cat: catIdx >= 0 ? (cols[catIdx] || '').trim() : '',
+          key: norm(nameAr + ' ' + nameEn),
+          min: min,
+          max: max,
+          minStore: minStore,
+          storeCount: vals.length,
+          img: _imgs[id] || ''
+        });
+      }
+      _items = list;
+      return _items;
+    }).catch(function(){
+      _loading = null;
+      return [];
+    });
+    return _loading;
+  }
+
+  function addToCart(it){
+    try {
+      var raw = localStorage.getItem('wf_v2_cart_items');
+      var cart = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(cart)) cart = [];
+      var found = null;
+      for (var i = 0; i < cart.length; i++){
+        if ((cart[i].id && cart[i].id === it.id) || (cart[i].name && cart[i].name === it.name)){
+          found = cart[i]; break;
+        }
+      }
+      var save = it.max > it.min ? +(it.max - it.min).toFixed(3) : 0;
+      if (found){
+        found.qty = (Number(found.qty) || 1) + 1;
+      } else {
+        cart.push({
+          id: it.id,
+          name: it.name,
+          price: it.min,
+          min: it.min,
+          max: it.max,
+          save: save,
+          store: it.minStore,
+          storeName: it.minStore,
+          img: it.img || '',
+          qty: 1
+        });
+      }
+      localStorage.setItem('wf_v2_cart_items', JSON.stringify(cart));
+      localStorage.setItem('wf_v2_smart_basket', JSON.stringify(cart));
+      var total = 0;
+      for (var j = 0; j < cart.length; j++) total += (Number(cart[j].qty) || 1);
+      var badge = document.getElementById('nav-badge');
+      if (badge){ badge.textContent = String(total); badge.style.display = total > 0 ? '' : 'none'; }
+      if (typeof window.updateBasketUI === 'function') try{ window.updateBasketUI(); }catch(e){}
+      if (typeof window.renderBasketView === 'function') try{ window.renderBasketView(); }catch(e){}
+    } catch(e){}
+  }
+
+  function findHomeInput(){
+    var inps = document.querySelectorAll('input[type="text"], input[type="search"], input:not([type])');
+    for (var i = 0; i < inps.length; i++){
+      var ph = inps[i].getAttribute('placeholder') || '';
+      if (ph.indexOf('اضف منتجا') !== -1 || ph.indexOf('أضف منتج') !== -1 || ph.indexOf('حليب، رز') !== -1){
+        return inps[i];
+      }
+    }
+    return document.getElementById('search-input') || document.getElementById('smart-search') || null;
+  }
+
+  function ensureDrop(inp){
+    if (_drop && _drop.parentNode) return _drop;
+    var host = inp.closest('form') || inp.parentElement;
+    if (host && window.getComputedStyle(host).position === 'static'){
+      host.style.position = 'relative';
+    }
+    _drop = document.createElement('div');
+    _drop.id = 'wf-hs-drop-v215';
+    if (host) host.appendChild(_drop);
+    return _drop;
+  }
+
+  function storeWord(n){
+    var m = n % 100;
+    return (m >= 3 && m <= 10) ? 'متاجر' : 'متجر';
+  }
+
+  function renderResults(q){
+    if (!_inp) return;
+    var drop = ensureDrop(_inp);
+    var nq = norm(q);
+    if (nq.length < 2){
+      drop.classList.remove('open');
+      drop.innerHTML = '';
+      return;
+    }
+    drop.classList.add('open');
+    drop.innerHTML = '<div class="wf-hs-empty">جاري البحث...</div>';
+    loadData().then(function(list){
+      var toks = nq.split(' ').filter(Boolean);
+      var hits = [];
+      for (var i = 0; i < list.length; i++){
+        var ok = true;
+        for (var t = 0; t < toks.length; t++){
+          if (list[i].key.indexOf(toks[t]) === -1){ ok = false; break; }
+        }
+        if (ok) hits.push(list[i]);
+      }
+      hits.sort(function(a,b){ return a.min - b.min; });
+      if (!hits.length){
+        drop.innerHTML = '<div class="wf-hs-empty">ما لقينا منتج مطابق لـ "' + esc(q) + '"</div>';
+        return;
+      }
+      var top = hits.slice(0, 12);
+      var html = '';
+      for (var k = 0; k < top.length; k++){
+        var it = top[k];
+        html += '<div class="wf-hs-row">' +
+          (it.img ? '<img class="wf-hs-img" src="' + esc(it.img) + '" loading="lazy" alt="">' : '<div class="wf-hs-img"></div>') +
+          '<div class="wf-hs-info">' +
+            '<div class="wf-hs-name">' + esc(it.name) + '</div>' +
+            '<div class="wf-hs-meta"><b>' + it.min.toFixed(3) + ' د.ب</b> • ' + esc(it.minStore) + ' • ' + it.storeCount + ' ' + storeWord(it.storeCount) + '</div>' +
+          '</div>' +
+          '<button type="button" class="wf-hs-add" data-wf-hs-idx="' + k + '">+ إضافة</button>' +
+        '</div>';
+      }
+      if (hits.length > 12){
+        html += '<button type="button" class="wf-hs-more" id="wf-hs-more-v215">عرض كل النتائج (' + hits.length + ') في كل الأقسام ←</button>';
+      }
+      drop.innerHTML = html;
+      var btns = drop.querySelectorAll('.wf-hs-add');
+      for (var b = 0; b < btns.length; b++){
+        (function(btn){
+          btn.addEventListener('click', function(ev){
+            ev.preventDefault();
+            ev.stopPropagation();
+            var idx = parseInt(btn.getAttribute('data-wf-hs-idx'), 10);
+            if (!isNaN(idx) && top[idx]){
+              addToCart(top[idx]);
+              btn.textContent = '✓ تمت';
+              btn.classList.add('added');
+              setTimeout(function(){ btn.textContent = '+ إضافة'; btn.classList.remove('added'); }, 900);
+            }
+          });
+        })(btns[b]);
+      }
+      var more = document.getElementById('wf-hs-more-v215');
+      if (more){
+        more.addEventListener('click', function(ev){
+          ev.preventDefault();
+          drop.classList.remove('open');
+          if (typeof window.openCatalog === 'function') window.openCatalog();
+          else if (typeof window.showCatalog === 'function') window.showCatalog();
+          setTimeout(function(){
+            var cv = document.getElementById('cv-search');
+            if (cv){ cv.value = q; cv.dispatchEvent(new Event('input', {bubbles:true})); }
+          }, 120);
+        });
+      }
+    });
+  }
+
+  function bind(){
+    _inp = findHomeInput();
+    if (!_inp || _inp.getAttribute('data-wf-hs-bound') === '1') return;
+    _inp.setAttribute('data-wf-hs-bound', '1');
+    _inp.addEventListener('focus', function(){ loadData(); if (_inp.value.trim().length >= 2) renderResults(_inp.value); });
+    _inp.addEventListener('input', function(){
+      clearTimeout(_deb);
+      var val = _inp.value;
+      _deb = setTimeout(function(){ renderResults(val); }, 140);
+    });
+    _inp.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter'){
+        ev.preventDefault();
+        renderResults(_inp.value);
+        _inp.blur();
+      }
+    });
+    document.addEventListener('click', function(ev){
+      if (!_drop) return;
+      if (ev.target === _inp || _drop.contains(ev.target)) return;
+      _drop.classList.remove('open');
+    });
+  }
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
 })();
 </script>
 </body>
