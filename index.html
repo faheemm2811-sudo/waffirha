@@ -2605,19 +2605,37 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
   function _bvProdName(it, en) {
     if (!en) return it.name || '';
     if (it.name_en) return it.name_en;
-    try {
-      var list = (typeof allProducts !== 'undefined' && Array.isArray(allProducts)) ? allProducts : (Array.isArray(window.allProducts) ? window.allProducts : null);
-      if (list) {
-        for (var i = 0; i < list.length; i++) {
-          var p = list[i];
-          if ((it.id && p.id === it.id) || (it.name && p.name === it.name)) {
-            if (p.name_en) { it.name_en = p.name_en; return p.name_en; }
-            break;
-          }
-        }
-      }
-    } catch (e) {}
+    var m = window.wfNameEnMap;
+    if (m) {
+      if (it.id && m[it.id]) { it.name_en = m[it.id]; return m[it.id]; }
+      if (it.name && m[it.name]) { it.name_en = m[it.name]; return m[it.name]; }
+      var nmTrim = String(it.name || '').trim();
+      if (nmTrim && m[nmTrim]) { it.name_en = m[nmTrim]; return m[nmTrim]; }
+    }
     return it.name || '';
+  }
+
+  function _bvDedupeBasketMap() {
+    var byName = {};
+    var changed = false;
+    Object.keys(basketMap).forEach(function (k) {
+      var it = basketMap[k];
+      if (!it || !it.name) return;
+      var norm = String(it.name).trim().replace(/\s+/g, ' ').toLowerCase();
+      if (!byName[norm]) {
+        byName[norm] = k;
+      } else {
+        var keepKey = byName[norm];
+        basketMap[keepKey].qty = (parseInt(basketMap[keepKey].qty, 10) || 1) + (parseInt(it.qty, 10) || 1);
+        if (!basketMap[keepKey].name_en && it.name_en) basketMap[keepKey].name_en = it.name_en;
+        if (!basketMap[keepKey].img && it.img) basketMap[keepKey].img = it.img;
+        delete basketMap[k];
+        changed = true;
+      }
+    });
+    if (changed) {
+      try { saveBasket(); } catch (e) {}
+    }
   }
 
   function renderBasketView() {
@@ -2626,6 +2644,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     if (!box) return;
     var en = (typeof window.wfIsEn === 'function') ? window.wfIsEn() : (document.documentElement.dir === 'ltr');
     var cur = en ? 'BHD' : 'د.ب';
+    _bvDedupeBasketMap();
     var keys = Object.keys(basketMap);
     var tq = totalQty();
     if (sub) sub.textContent = tq ? (en ? (tq + ' items • ' + keys.length + ' products') : (tq + ' قطعة • ' + keys.length + ' أصناف')) : (en ? 'Compare cheapest supermarkets in Bahrain' : 'مقارنة أرخص سوبرماركت في البحرين');
@@ -2932,6 +2951,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
       var hdr = rows[0].map(function (h) { return h.trim(); });
       var idIdx = hdr.indexOf('id');
       var nameIdx = hdr.indexOf('name_ar');
+      var nameEnIdx = hdr.indexOf('name_en');
       if (nameIdx < 0) nameIdx = 0;
       var ignoreRe = /^(id|sku|code|cat|category|unit|size|brand|image|img|url|updated|date|name_ar|name_en|ملاحظ|صورة|تصنيف|وحدة|رمز|باركود|name|product|اسم|المنتج)/i;
       var storeCols = [];
@@ -2945,6 +2965,12 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
         var pid = idIdx >= 0 ? (cols[idIdx] || '').trim() : '';
         var name = (cols[nameIdx] || '').trim();
         if (!name) continue;
+        var nameEn = nameEnIdx >= 0 ? (cols[nameEnIdx] || '').trim() : '';
+        if (nameEn) {
+          window.wfNameEnMap = window.wfNameEnMap || {};
+          window.wfNameEnMap[name] = nameEn;
+          if (pid) window.wfNameEnMap[pid] = nameEn;
+        }
         var prices = {}, min = Infinity, max = 0, minStore = '';
         storeCols.forEach(function (sc) {
           var val = parseFloat(String(cols[sc.idx] || '').replace(/[^0-9.]/g, ''));
@@ -3124,6 +3150,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
               id: pid || nm,
               name: nm,
               name_en: nmEn,
+              _map: (nmEn && (window.wfNameEnMap = window.wfNameEnMap || {}, window.wfNameEnMap[nm] = nmEn, id ? (window.wfNameEnMap[id] = nmEn) : 0)),
               cat: cat,
               min: min,
               max: max,
