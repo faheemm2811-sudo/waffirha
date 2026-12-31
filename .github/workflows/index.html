@@ -1,6 +1,31 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script id="wf-lang-source-of-truth">
+window.wfIsEn = function () {
+  try {
+    var u = new URLSearchParams(window.location.search).get('lang');
+    if (u === 'en') return true;
+    if (u === 'ar') return false;
+    var l = (localStorage.getItem('wf_v2_lang') || localStorage.getItem('wf_lang') || localStorage.getItem('waffirha_lang') || '').toLowerCase();
+    if (l === 'en') return true;
+    if (l === 'ar') return false;
+    return document.documentElement.dir === 'ltr' || (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  } catch (e) { return false; }
+};
+window.wfFmtBasketPill = function (n) {
+  n = Number(n) || 0;
+  if (window.wfIsEn()) return n === 1 ? '1 item in basket' : (n + ' items in basket');
+  return n + ' منتجات في السلة';
+};
+try {
+  if (window.wfIsEn()) {
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+  }
+} catch (e) {}
+</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>وَفّرها — معاينة التصميم الجديد</title>
@@ -2109,14 +2134,14 @@ html[dir="ltr"] #wf-v2-legal-footer, html[dir="ltr"] #wf-live-track-box, html[di
     }
 
     function updateBasketUI() {
-      var _en0 = (document.documentElement.dir === 'ltr' || (localStorage.getItem('wf_v2_lang') || '') === 'en'); document.getElementById('basket-pill').textContent = basket.length + (_en0 ? ' items in basket' : ' منتجات في السلة');
+      var _en0 = window.wfIsEn(); document.getElementById('basket-pill').textContent = basket.length + (_en0 ? ' items in basket' : ' منتجات في السلة');
       var nb = document.getElementById('nav-badge');
       nb.textContent = basket.length;
       nb.classList.toggle('show', basket.length > 0);
       var totalMin = 0, totalMax = 0;
       basket.forEach(function (p) { totalMin += p.min; totalMax += p.max; });
       var diff = Math.max(0, totalMax - totalMin);
-      var _en1 = (document.documentElement.dir === 'ltr' || (localStorage.getItem('wf_v2_lang') || '') === 'en');
+      var _en1 = window.wfIsEn();
       document.getElementById('savings-val').textContent = diff.toFixed(3) + (_en1 ? ' BHD' : ' د.ب');
       document.getElementById('savings-sub').textContent = basket.length
         ? (_en1 ? ('Lowest total: ' + totalMin.toFixed(3) + ' BHD instead of ' + totalMax.toFixed(3) + ' BHD') : ('أقل مجموع: ' + totalMin.toFixed(3) + ' د.ب بدلاً من ' + totalMax.toFixed(3) + ' د.ب'))
@@ -2398,7 +2423,7 @@ html[dir="ltr"] #wf-v2-legal-footer, html[dir="ltr"] #wf-live-track-box, html[di
   function updateBadgesAndSavings() {
     var n = totalQty();
     var bp = document.getElementById('basket-pill');
-    if (bp) bp.textContent = ((document.documentElement.dir === 'ltr' || (localStorage.getItem('wf_v2_lang') || '') === 'en') ? (n + ' items in basket') : (n + ' منتجات في السلة'));
+    if (bp) bp.textContent = (window.wfIsEn() ? (n + ' items in basket') : (n + ' منتجات في السلة'));
     var nb = document.getElementById('nav-badge');
     if (nb) {
       nb.textContent = n;
@@ -2411,7 +2436,7 @@ html[dir="ltr"] #wf-v2-legal-footer, html[dir="ltr"] #wf-live-track-box, html[di
       totalMax += it.max * it.qty;
     });
     var diff = Math.max(0, totalMax - totalMin);
-    var _en2 = (document.documentElement.dir === 'ltr' || (localStorage.getItem('wf_v2_lang') || '') === 'en');
+    var _en2 = window.wfIsEn();
     var sv = document.getElementById('savings-val');
     if (sv) sv.textContent = diff.toFixed(3) + (_en2 ? ' BHD' : ' د.ب');
     var ss = document.getElementById('savings-sub');
@@ -2432,9 +2457,9 @@ html[dir="ltr"] #wf-v2-legal-footer, html[dir="ltr"] #wf-live-track-box, html[di
       box.innerHTML =
         '<div class="bv-empty">' +
           '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>' +
-          '<h3>' + ((document.documentElement.dir==='ltr'||(localStorage.getItem('wf_v2_lang')||'')==='en')?'Your Smart Basket is empty':'سلّتك الذكية فاضية') + '</h3>' +
-          '<p>' + ((document.documentElement.dir==='ltr'||(localStorage.getItem('wf_v2_lang')||'')==='en')?'Go back home and add items from search or verified deals':'ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثّقة') + '</p>' +
-          '<button type="button" class="bv-btn primary" id="bv-go-shop">' + ((document.documentElement.dir==='ltr'||(localStorage.getItem('wf_v2_lang')||'')==='en')?'Browse & Add Products':'تصفح وإضافة منتجات') + '</button>' +
+          '<h3>' + (window.wfIsEn()?'Your Smart Basket is empty':'سلّتك الذكية فاضية') + '</h3>' +
+          '<p>' + (window.wfIsEn()?'Go back home and add items from search or verified deals':'ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثّقة') + '</p>' +
+          '<button type="button" class="bv-btn primary" id="bv-go-shop">' + (window.wfIsEn()?'Browse & Add Products':'تصفح وإضافة منتجات') + '</button>' +
         '</div>';
       var gs = box.querySelector('#bv-go-shop');
       if (gs) gs.addEventListener('click', showHome);
@@ -2945,7 +2970,7 @@ html[dir="ltr"] #wf-v2-legal-footer, html[dir="ltr"] #wf-live-track-box, html[di
       var nb = document.getElementById('nav-badge');
       if (nb) { nb.textContent = total; nb.classList.toggle('show', total > 0); }
       var bp = document.getElementById('basket-pill');
-      if (bp) bp.textContent = total + ((document.documentElement.dir === 'ltr' || (localStorage.getItem('wf_v2_lang') || '') === 'en') ? ' items in basket' : ' منتجات في السلة');
+      if (bp) bp.textContent = total + (window.wfIsEn() ? ' items in basket' : ' منتجات في السلة');
     } catch (e) {}
     if (btnEl) {
       btnEl.classList.add('added');
@@ -3007,7 +3032,7 @@ html[dir="ltr"] #wf-v2-legal-footer, html[dir="ltr"] #wf-live-track-box, html[di
     'الساتر': 'Al Sater'
   };
   function _cvIsEn() {
-    try { return document.documentElement.dir === 'ltr' || (localStorage.getItem('wf_v2_lang') || '').toLowerCase() === 'en'; } catch(e) { return false; }
+    return typeof window.wfIsEn === 'function' ? window.wfIsEn() : (document.documentElement.dir === 'ltr');
   }
   function _cvCatLbl(c) { return _cvIsEn() ? (_catEnMap[c] || c) : c; }
   function _cvStoreLbl(s) { return _cvIsEn() ? (_storeEnMap[s] || s) : s; }
@@ -3038,7 +3063,7 @@ html[dir="ltr"] #wf-v2-legal-footer, html[dir="ltr"] #wf-live-track-box, html[di
     if (!grid) return;
     if (sub) sub.textContent = _cvIsEn() ? (allItems.length + ' live products from Bahrain stores') : (allItems.length + ' منتج حي من متاجر البحرين');
     var list = getFiltered();
-    if (cnt) cnt.textContent = ((document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? ('Showing ' + Math.min(shown, list.length) + ' of ' + list.length + ' products') : ('عرض ' + Math.min(shown, list.length) + ' من أصل ' + list.length + ' منتج'));
+    if (cnt) cnt.textContent = (window.wfIsEn() ? ('Showing ' + Math.min(shown, list.length) + ' of ' + list.length + ' products') : ('عرض ' + Math.min(shown, list.length) + ' من أصل ' + list.length + ' منتج'));
     if (!list.length) {
       grid.innerHTML = '<div class="cv-empty">' + (!dataLoaded ? 'جاري تحميل المنتجات الحية من متاجر البحرين...' : 'ما لقينا منتج مطابق للبحث. جرّب كلمة ثانية.') + '</div>';
       if (moreWrap) moreWrap.style.display = 'none';
@@ -3058,7 +3083,7 @@ html[dir="ltr"] #wf-v2-legal-footer, html[dir="ltr"] #wf-live-track-box, html[di
             '<span class="cv-price">' + it.min.toFixed(3) + (_cvIsEn() ? ' BHD' : ' د.ب') + '</span>' +
             (it.max > it.min ? '<span class="cv-old">' + it.max.toFixed(3) + '</span>' : '') +
           '</div>' +
-          '<button type="button" class="cv-add" data-add="' + esc(it.id) + '">' + ((document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? '+ Add' : '+ إضافة') + '</button>' +
+          '<button type="button" class="cv-add" data-add="' + esc(it.id) + '">' + (window.wfIsEn() ? '+ Add' : '+ إضافة') + '</button>' +
         '</div>'
       );
     }).join('');
@@ -3790,7 +3815,7 @@ function _wfFindProdMatch(prods, rawLine){
         var nb = document.getElementById('nav-badge');
         if (nb) { nb.textContent = total; nb.classList.toggle('show', total > 0); }
         var bp = document.getElementById('basket-pill');
-        if (bp) bp.textContent = total + ((document.documentElement.dir === 'ltr' || (localStorage.getItem('wf_v2_lang') || '') === 'en') ? ' items in basket' : ' منتجات في السلة');
+        if (bp) bp.textContent = total + (window.wfIsEn() ? ' items in basket' : ' منتجات في السلة');
         if (resOut) {
           resOut.textContent = matchedCount
             ? '✓ تمت إضافة ' + matchedCount + ' من أصل ' + terms.length + ' منتجات! افتح السلة لمقارنة الأسعار.'
@@ -4056,7 +4081,7 @@ function _wfFindProdMatch(prods, rawLine){
       var nb = document.getElementById('nav-badge');
       if (nb) { nb.textContent = total; nb.classList.toggle('show', total > 0); }
       var bp = document.getElementById('basket-pill');
-      if (bp) bp.textContent = total + ((document.documentElement.dir === 'ltr' || (localStorage.getItem('wf_v2_lang') || '') === 'en') ? ' items in basket' : ' منتجات في السلة');
+      if (bp) bp.textContent = total + (window.wfIsEn() ? ' items in basket' : ' منتجات في السلة');
       var bm3 = document.getElementById('wf-budget-modal');
       if (bm3) bm3.classList.remove('open');
       var nbBtn = document.getElementById('nav-basket-btn');
@@ -4507,7 +4532,7 @@ function _wfFindProdMatch(prods, rawLine){
   var DRIVER_KEY = 'wf_v2_driver_profile';
   var STATUS_LABEL = {
     'new': 'طلب جديد',
-    'accepted': ((document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? 'Accepted' : 'تم القبول'),
+    'accepted': (window.wfIsEn() ? 'Accepted' : 'تم القبول'),
     'shopping': 'قيد الشراء',
     'delivering': 'في الطريق',
     'delivered': 'تم التوصيل'
@@ -4588,7 +4613,7 @@ function _wfFindProdMatch(prods, rawLine){
       html += '<div class="wf-track-card">' +
         '<div class="wf-track-row"><strong>' + esc(id) + '</strong>' + stBadge(d.status || 'new') + '</div>';
       if (d.driverName) {
-        html += '<div style="margin-top:6px;font-size:12.5px;color:#374151;">' + ((document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? 'Driver:' : 'المندوب:') + ' <strong>' + esc(d.driverName) + '</strong>';
+        html += '<div style="margin-top:6px;font-size:12.5px;color:#374151;">' + (window.wfIsEn() ? 'Driver:' : 'المندوب:') + ' <strong>' + esc(d.driverName) + '</strong>';
         if (d.driverPhone) {
           html += ' — <a href="tel:' + esc(d.driverPhone) + '" style="color:#059669;font-weight:700;">' + esc(d.driverPhone) + '</a>';
         }
@@ -6128,7 +6153,7 @@ function _wfFindProdMatch(prods, rawLine){
     }
     var bp = document.getElementById("basket-pill");
     if (bp) {
-      var isEn = document.documentElement.lang === "en";
+      var isEn = (typeof window.wfIsEn === "function" ? window.wfIsEn() : (document.documentElement.lang === "en"));
       bp.textContent = isEn ? (n + " items in basket") : (n + " منتجات في السلة");
     }
   }
@@ -6233,7 +6258,7 @@ function _wfFindProdMatch(prods, rawLine){
     var isEmpty = !!box.querySelector(".bv-empty") || box.innerHTML.trim() === "";
     if (!force && !isEmpty && !box.querySelector("#wf-v200-basket")) return;
 
-    var isEn = document.documentElement.lang === "en";
+    var isEn = (typeof window.wfIsEn === "function" ? window.wfIsEn() : (document.documentElement.lang === "en"));
     var sub = document.getElementById("bv-sub");
     var tQty = 0, tPrice = 0, tSave = 0;
 
@@ -6352,7 +6377,7 @@ function _wfFindProdMatch(prods, rawLine){
       return;
     }
     if (t.closest("#wf200-submit")) {
-      var isEn = document.documentElement.lang === "en";
+      var isEn = (typeof window.wfIsEn === "function" ? window.wfIsEn() : (document.documentElement.lang === "en"));
       var nEl = document.getElementById("wf200-name");
       var pEl = document.getElementById("wf200-phone");
       var aEl = document.getElementById("wf200-area");
@@ -6491,7 +6516,7 @@ function _wfFindProdMatch(prods, rawLine){
     }
     var bp = document.getElementById("basket-pill");
     if (bp) {
-      var isEn = document.documentElement.lang === "en";
+      var isEn = (typeof window.wfIsEn === "function" ? window.wfIsEn() : (document.documentElement.lang === "en"));
       bp.textContent = isEn ? (total + " items in basket") : (total + " منتجات في السلة");
     }
   }
@@ -6823,7 +6848,7 @@ function _wfFindProdMatch(prods, rawLine){
     b.setAttribute("aria-label", "Refresh");
     b.title = "تحديث";
     b.textContent = "↻";
-    b.style.cssText = "position:fixed;bottom:78px;inset-inline-start:12px;z-index:9990;width:40px;height:40px;border-radius:50%;border:1px solid #d8cbed;background:rgba(255,255,255,0.95);color:#4c1d95;font-size:20px;font-weight:900;box-shadow:0 3px 10px rgba(46,8,84,0.18);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;";
+    b.style.cssText = "position:fixed;top:12px;left:12px;z-index:999;width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,0.38);background:rgba(255,255,255,0.18);color:#ffffff;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:30px;";
     b.addEventListener("click", hardRefresh);
     document.body.appendChild(b);
   }
@@ -6853,7 +6878,7 @@ function _wfFindProdMatch(prods, rawLine){
   function showEmpty() {
     var box = document.getElementById("bv-content");
     var sub = document.getElementById("bv-sub");
-    var isEn = document.documentElement.lang === "en";
+    var isEn = (typeof window.wfIsEn === "function" ? window.wfIsEn() : (document.documentElement.lang === "en"));
     if (sub) sub.textContent = isEn ? "0 items · 0 products" : "0 قطعة · 0 منتج";
     var nb = document.getElementById("nav-badge");
     if (nb) { nb.textContent = "0"; nb.classList.remove("show"); nb.style.display = "none"; }
@@ -7233,46 +7258,6 @@ function _wfFindProdMatch(prods, rawLine){
     }
   }, true);
   window.addEventListener('load', syncElecLinks);
-})();
-</script>
-<script id="wf-browse-btn-v229">
-(function(){
-  document.addEventListener('click', function(ev){
-    var t = ev.target;
-    if (!t || !t.closest) return;
-    var el = t.closest('button, a, [role="button"]');
-    if (!el) return;
-    var txt = (el.textContent || '').trim();
-    if (txt !== 'Browse & Add Products' && txt !== 'تصفح وإضافة منتجات') return;
-
-    ev.preventDefault();
-    ev.stopPropagation();
-
-    // 1) Try native goHome / showView if defined
-    try {
-      if (typeof window.wfGoHome === 'function'){ window.wfGoHome(); return; }
-      if (typeof window.goHome === 'function'){ window.goHome(); return; }
-    } catch(e){}
-
-    // 2) Try clicking the visible Home back button inside basket header
-    var all = document.querySelectorAll('button, a, [role="button"]');
-    for (var i = 0; i < all.length; i++){
-      var a = all[i];
-      if (a === el) continue;
-      var at = (a.textContent || '').replace(/[\s\u2190\u2192←→]+/g, ' ').trim();
-      if (at === 'Home' || at === 'الرئيسية'){
-        var r = a.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0){
-          a.click();
-          return;
-        }
-      }
-    }
-
-    // 3) Fallback: navigate to root home
-    location.hash = '';
-    location.href = './';
-  }, true);
 })();
 </script>
 </body>
