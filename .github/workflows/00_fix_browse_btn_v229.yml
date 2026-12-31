@@ -1,0 +1,102 @@
+name: "00 - Fix Browse & Add Products Button (v229)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-browse-btn-v229:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wire Browse & Add Products button cleanly & log source line (v229)
+        run: |
+          python3 - << 'PYEOF'
+          import re, sys
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          for i, l in enumerate(html.splitlines(), 1):
+              if "تصفح وإضافة منتجات" in l or "Browse & Add Products" in l:
+                  print(f"BROWSE_LINE_{i}: {l.strip()[:220]}")
+
+          html = re.sub(r'<script id="wf-browse-btn-v229">.*?</script>\s*', '', html, flags=re.S)
+
+          btn_js = """<script id="wf-browse-btn-v229">
+          (function(){
+            document.addEventListener('click', function(ev){
+              var t = ev.target;
+              if (!t || !t.closest) return;
+              var el = t.closest('button, a, [role="button"]');
+              if (!el) return;
+              var txt = (el.textContent || '').trim();
+              if (txt !== 'Browse & Add Products' && txt !== 'تصفح وإضافة منتجات') return;
+
+              ev.preventDefault();
+              ev.stopPropagation();
+
+              // 1) Try native goHome / showView if defined
+              try {
+                if (typeof window.wfGoHome === 'function'){ window.wfGoHome(); return; }
+                if (typeof window.goHome === 'function'){ window.goHome(); return; }
+              } catch(e){}
+
+              // 2) Try clicking the visible Home back button inside basket header
+              var all = document.querySelectorAll('button, a, [role="button"]');
+              for (var i = 0; i < all.length; i++){
+                var a = all[i];
+                if (a === el) continue;
+                var at = (a.textContent || '').replace(/[\\s\\u2190\\u2192←→]+/g, ' ').trim();
+                if (at === 'Home' || at === 'الرئيسية'){
+                  var r = a.getBoundingClientRect();
+                  if (r.width > 0 && r.height > 0){
+                    a.click();
+                    return;
+                  }
+                }
+              }
+
+              // 3) Fallback: navigate to root home
+              location.hash = '';
+              location.href = './';
+            }, true);
+          })();
+          </script>
+          """
+
+          if '</body>' not in html:
+              print("ERROR: </body> not found")
+              sys.exit(1)
+          pos = html.rfind('</body>')
+          html = html[:pos] + btn_js + html[pos:]
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js to waffirha-v229
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v229", sw, count=1)
+          if n_sw == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(sw_new)
+              print("SW_VERSION=waffirha-v229")
+
+          print("FIX_BROWSE_BTN_V229_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v229 Browse & Add Products fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "fix(basket): make Browse & Add Products reliably return to Home (v229)"
+          git push
