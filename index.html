@@ -2510,8 +2510,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
               products.push({ id: pid, name: name, prices: prices, min: min, max: max, minStore: minStore, pct: pct });
             }
           }
-          document.getElementById('live-status-text').textContent =
-            'تحديث حي • ' + products.length + ' منتج | ' + stores.length + ' متجراً';
+          // #live-status-text updated solely by wf-v2-topfeatures-js (bilingual + date)
           document.getElementById('prod-count-sub').textContent = products.length + ' منتج حي';
           renderDeals();
         }
@@ -5526,7 +5525,7 @@ function _wfFindProdMatch(prods, rawLine){
 
 <script id="wf-driver-new-order-alerts">
 (function(){
-  var DRIVER_WA = '97333349882';
+  var DRIVER_WA = (function(){ try { return String(localStorage.getItem('wf_driver_wa') || '').replace(/[^0-9]/g, ''); } catch (e) { return ''; } })();
   var seenOrders = null;
 
   function playChime(){
