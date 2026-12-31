@@ -13,6 +13,30 @@ window.wfIsEn = function () {
     return document.documentElement.dir === 'ltr' || (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   } catch (e) { return false; }
 };
+window.wfClearAllBaskets = function () {
+  try {
+    localStorage.setItem('wf_v2_cart_items', '{}');
+    localStorage.setItem('wf_v2_smart_basket', '{}');
+    localStorage.removeItem('wf_v2_basket');
+    localStorage.removeItem('waffirha_basket');
+  } catch (e) {}
+  try { if (typeof window.wfResetBasketMem === 'function') window.wfResetBasketMem(); } catch (e) {}
+  try { if (typeof window.wfResetHomeBasketMem === 'function') window.wfResetHomeBasketMem(); } catch (e) {}
+  try {
+    var isEn = window.wfIsEn();
+    var nb = document.getElementById('nav-badge');
+    if (nb) { nb.textContent = '0'; nb.classList.remove('show'); nb.style.display = 'none'; }
+    var bp = document.getElementById('basket-pill');
+    if (bp) bp.textContent = window.wfFmtBasketPill(0);
+    var sv = document.getElementById('savings-val');
+    if (sv) sv.textContent = isEn ? '0.000 BHD' : '0.000 د.ب';
+    var ss = document.getElementById('savings-sub');
+    if (ss) ss.textContent = isEn ? 'Add items to compare store prices' : 'أضف منتجات لمقارنة الفرق بين المتاجر';
+    var bs = document.getElementById('bv-sub');
+    if (bs) bs.textContent = isEn ? 'Compare cheapest supermarkets in Bahrain' : 'مقارنة أرخص سوبرماركت في البحرين';
+  } catch (e) {}
+  try { if (typeof window.wfSyncCatSteppers === 'function') window.wfSyncCatSteppers(); } catch (e) {}
+};
 window.wfFmtBasketPill = function (n) {
   n = Number(n) || 0;
   if (window.wfIsEn()) return n === 1 ? '1 item in basket' : (n + ' items in basket');
@@ -2135,6 +2159,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
       return '';
     }
 
+    window.wfResetHomeBasketMem = function () { basket = []; updateBasketUI(); };
     function updateBasketUI() {
       var _en0 = window.wfIsEn(); document.getElementById('basket-pill').textContent = basket.length + (_en0 ? ' items in basket' : ' منتجات في السلة');
       var nb = document.getElementById('nav-badge');
@@ -2261,6 +2286,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
         body.innerHTML = html;
         body.querySelector('#clear-basket').addEventListener('click', function () {
           basket = [];
+          if (typeof window.wfClearAllBaskets === 'function') window.wfClearAllBaskets();
           updateBasketUI();
           document.getElementById('modal-bg').classList.remove('open');
         });
@@ -2598,9 +2624,11 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
 
     var clrBtn = box.querySelector('#bv-clear-btn');
     if (clrBtn) {
-      clrBtn.addEventListener('click', function () {
+      clrBtn.addEventListener('click', function (ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
         basketMap = {};
         saveBasket();
+        if (typeof window.wfClearAllBaskets === 'function') window.wfClearAllBaskets();
         updateBadgesAndSavings();
         renderBasketView();
       });
@@ -2649,6 +2677,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     if (homeNav) homeNav.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  window.wfResetBasketMem = function () { basketMap = {}; try { saveBasket(); } catch(e){} };
   window.wfShowHome = showHome;
   document.addEventListener('click', function(ev) {
     var t = ev.target;
@@ -6469,7 +6498,10 @@ function _wfFindProdMatch(prods, rawLine){
       return;
     }
     if (t.closest("#wf200-clear")) {
+      ev.preventDefault();
+      ev.stopPropagation();
       saveItems({});
+      if (typeof window.wfClearAllBaskets === 'function') window.wfClearAllBaskets();
       if (typeof window.renderBasketView === "function") window.renderBasketView();
       return;
     }
@@ -7026,6 +7058,7 @@ function _wfFindProdMatch(prods, rawLine){
     if (!t || !t.closest) return;
     if (t.closest("#wf200-clear")) {
       writeItems({});
+      if (typeof window.wfClearAllBaskets === 'function') window.wfClearAllBaskets();
       setTimeout(showEmpty, 10);
       return;
     }
