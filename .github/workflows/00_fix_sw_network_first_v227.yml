@@ -1,0 +1,119 @@
+name: "00 - Fix Cache (Network-First SW) & Verify v226 (v227)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-sw-v227:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Make sw.js Network-First for HTML & verify v226 lines in index.html
+        run: |
+          python3 - << 'PYEOF'
+          import re, sys
+
+          # 1) Verify v226 really exists in index.html right now
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+          print("INDEX_HAS_SHOWING_V226=", "Showing " in html and " of " in html and " products" in html)
+          print("INDEX_HAS_CAT_ADD_V226=", "'+ Add' : '+ إضافة'" in html)
+          print("INDEX_HAS_ACCEPTED_V226=", "'Accepted' : 'تم القبول'" in html)
+          print("INDEX_HAS_DRIVER_V226=", "'Driver:' : 'المندوب:'" in html)
+
+          # Check exact lines containing cv-add
+          for i, l in enumerate(html.splitlines(), 1):
+              if 'class="cv-add"' in l:
+                  print(f"CV_ADD_LINE_{i}: {l.strip()[:220]}")
+
+          # 2) Inspect & replace sw.js with rock-solid Network-First for HTML + skipWaiting + clients.claim
+          with open("sw.js", "r", encoding="utf-8") as f:
+              old_sw = f.read()
+          print("=== OLD SW.JS (first 25 lines) ===")
+          for i, l in enumerate(old_sw.splitlines()[:25], 1):
+              print(f"SW{i}: {l[:160]}")
+
+          new_sw = """const CACHE_NAME = 'waffirha-v227';
+
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys()
+                .then((keys) => Promise.all(
+                  keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+                ))
+                .then(() => self.clients.claim())
+            );
+          });
+
+          self.addEventListener('fetch', (event) => {
+            const req = event.request;
+            if (req.method !== 'GET') return;
+
+            const url = new URL(req.url);
+            if (url.origin !== self.location.origin) return;
+
+            // Always Network-First for HTML & data files so updates appear immediately
+            const isHtmlOrData =
+              req.mode === 'navigate' ||
+              url.pathname === '/' ||
+              url.pathname.endsWith('.html') ||
+              url.pathname.endsWith('.csv') ||
+              url.pathname.endsWith('.json');
+
+            if (isHtmlOrData) {
+              event.respondWith(
+                fetch(req, { cache: 'no-store' })
+                  .then((res) => {
+                    if (res && res.ok) {
+                      const copy = res.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+                    }
+                    return res;
+                  })
+                  .catch(() => caches.match(req))
+              );
+              return;
+            }
+
+            // Cache-First with background refresh for static assets (images/icons)
+            event.respondWith(
+              caches.match(req).then((cached) => {
+                const net = fetch(req).then((res) => {
+                  if (res && res.ok) {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+                  }
+                  return res;
+                }).catch(() => cached);
+                return cached || net;
+              })
+            );
+          });
+          """
+
+          with open("sw.js", "w", encoding="utf-8") as f:
+              f.write(new_sw)
+
+          print("SW_VERSION=waffirha-v227")
+          print("SW_NETWORK_FIRST_V227_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v227 Network-First sw.js
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add sw.js
+          git commit -m "fix(sw): switch HTML & data fetches to Network-First + immediate cache cleanup (v227)"
+          git push
