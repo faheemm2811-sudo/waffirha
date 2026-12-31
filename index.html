@@ -3146,11 +3146,15 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
             var cat = rawCat && rawCat.length > 1 ? rawCat : guessCat(nm);
             var nmEn = (nameEnIdx >= 0 ? (cols[nameEnIdx] || '').trim() : '');
             if (nmEn && /[\u0600-\u06FF]/.test(nmEn)) nmEn = '';
+            if (nmEn) {
+              window.wfNameEnMap = window.wfNameEnMap || {};
+              window.wfNameEnMap[nm] = nmEn;
+              if (pid) window.wfNameEnMap[pid] = nmEn;
+            }
             allItems.push({
               id: pid || nm,
               name: nm,
               name_en: nmEn,
-              _map: (nmEn && (window.wfNameEnMap = window.wfNameEnMap || {}, window.wfNameEnMap[nm] = nmEn, id ? (window.wfNameEnMap[id] = nmEn) : 0)),
               cat: cat,
               min: min,
               max: max,
