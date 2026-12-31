@@ -1,0 +1,118 @@
+name: "00 - Patch Exact Remaining EN Lines (v226)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-exact-en-v226:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Patch exact lines in Categories, Driver & Home footer (v226)
+        run: |
+          python3 - << 'PYEOF'
+          import re, sys
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Log a tiny peek around L2886 so we can verify product title field in Categories
+          lines = html.splitlines()
+          print("=== PEEK CATEGORIES CARD (L2875-L2890) ===")
+          for i in range(max(0, 2874), min(len(lines), 2892)):
+              print(f"L{i+1}: {lines[i][:180]}")
+
+          EN_EXPR = '(document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en")'
+
+          # 1) Patch Categories count line (L2876)
+          pat_cnt = r"cnt\.textContent\s*=\s*'عرض '\s*\+\s*Math\.min\(shown,\s*list\.length\)\s*\+\s*' من أصل '\s*\+\s*list\.length\s*\+\s*' منتج';"
+          rep_cnt = (
+              "cnt.textContent = (" + EN_EXPR +
+              " ? ('Showing ' + Math.min(shown, list.length) + ' of ' + list.length + ' products')"
+              " : ('عرض ' + Math.min(shown, list.length) + ' من أصل ' + list.length + ' منتج'));"
+          )
+          html, n_cnt = re.subn(pat_cnt, rep_cnt, html)
+          print(f"PATCH_CAT_COUNT={n_cnt}")
+
+          # 2) Patch Categories Add button (L2886)
+          pat_btn = r'(class="cv-add"\s+data-add="\'\s*\+\s*esc\(it\.id\)\s*\+\s*\'">)(?:\+ إضافة|إضافة \+)(</button>)'
+          rep_btn = r"\1' + (" + EN_EXPR + r" ? '+ Add' : '+ إضافة') + '\2"
+          html, n_btn = re.subn(pat_btn, rep_btn, html)
+          print(f"PATCH_CAT_BTN={n_btn}")
+
+          # 3) Patch Order status 'accepted' (L4445)
+          pat_acc = r"""(['"]accepted['"]\s*:\s*)['"]تم القبول['"]"""
+          rep_acc = r"\1(" + EN_EXPR + r" ? 'Accepted' : 'تم القبول')"
+          html, n_acc = re.subn(pat_acc, rep_acc, html)
+          print(f"PATCH_ACCEPTED={n_acc}")
+
+          # 4) Patch Driver label (L4526)
+          pat_drv = r'المندوب:\s*<strong>'
+          rep_drv = "' + (" + EN_EXPR + " ? 'Driver:' : 'المندوب:') + ' <strong>"
+          html, n_drv = re.subn(pat_drv, rep_drv, html)
+          print(f"PATCH_DRIVER_LABEL={n_drv}")
+
+          # 5) Patch Home/Driver mixed-language Arabic disclaimers directly via small v226 additions inside wf-en-strings-v223 (if present)
+          extra_pairs = """
+              ['تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين - الاستعانة بمندوب اختيارية بالكامل.', 'Notice: Waffirha is a free independent price-comparison guide in Bahrain - driver ordering is completely optional.'],
+              ['تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل.', 'Notice: Waffirha is a free independent price-comparison guide in Bahrain – driver ordering is completely optional.'],
+              ['أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في «Waffirha» :تنويه', 'Notice: Waffirha is a free independent price-comparison guide'],
+              ['الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث', 'driver ordering is completely optional, and prices are indicative based on the latest update'],
+              ['الاستعانة بمندوب اختيارية بالكامل', 'driver ordering is completely optional'],
+              ['أداة مجانية مستقلة لمقارنة الأسعار', 'free independent price-comparison tool'],
+              ['البحرين - الاستعانة بمندوب اختيارية بالكامل', 'Bahrain - driver ordering is completely optional'],
+              ['البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Bahrain – driver ordering is completely optional'],
+              ['مخبوزات وحلويات', 'Bakery & Sweets'],
+              ['تم القبول', 'Accepted'],
+              ['المندوب:', 'Driver:'],
+              ['إضافة +', '+ Add'],
+              ['+ إضافة', '+ Add'],
+              ['أساسيات', 'Essentials'],
+              ['الكل (', 'All ('],
+          """
+          if 'var RAW_DICT = [' in html:
+              html = html.replace('var RAW_DICT = [', 'var RAW_DICT = [\n' + extra_pairs, 1)
+              print("EXTENDED_RAW_DICT=1")
+          else:
+              print("EXTENDED_RAW_DICT=0")
+
+          # 6) Check & make wf-en-strings-v223 also read wf_v2_lang first (fixes stale wf_lang check)
+          if "localStorage.getItem('wf_lang') || localStorage.getItem('lang') || localStorage.getItem('wf_v2_lang')" in html:
+              html = html.replace(
+                  "localStorage.getItem('wf_lang') || localStorage.getItem('lang') || localStorage.getItem('wf_v2_lang')",
+                  "localStorage.getItem('wf_v2_lang') || localStorage.getItem('lang') || localStorage.getItem('wf_lang')",
+                  1
+              )
+              print("FIXED_DICT_LANG_ORDER=1")
+
+          # 7) Save index.html
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # 8) Bump sw.js to waffirha-v226
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v226", sw, count=1)
+          if n_sw == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(sw_new)
+              print("SW_VERSION=waffirha-v226")
+
+          print("EXACT_EN_LINES_V226_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v226 exact EN line fixes
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "fix(i18n): patch Categories, Driver & footer EN lines directly (v226)"
+          git push
