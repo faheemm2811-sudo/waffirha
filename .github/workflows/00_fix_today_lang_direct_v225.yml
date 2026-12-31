@@ -1,0 +1,225 @@
+name: "00 - Direct Fix Language Sync to Today (v225)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-today-lang-v225:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Patch exact source lines in index.html & today.html (v225)
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, sys
+
+          # === 1) INDEX.HTML: patch window.location.href = "today.html"; (I5960) & clean v224 ===
+          with open("index.html", "r", encoding="utf-8") as f:
+              idx = f.read()
+
+          # Remove old v224 nav script (it read stale wf_lang before wf_v2_lang)
+          idx = re.sub(r'<script id="wf-lang-nav-v224">.*?</script>\s*', '', idx, flags=re.S)
+          idx = re.sub(r'<script id="wf-lang-nav-v225">.*?</script>\s*', '', idx, flags=re.S)
+
+          # Replace direct JS navigation window.location.href = "today.html";
+          pat_today_nav = r'window\.location\.href\s*=\s*["\']today\.html["\']\s*;'
+          rep_today_nav = (
+              'window.location.href = "today.html?lang=" + '
+              '((document.documentElement.dir === "ltr" || '
+              '(document.documentElement.lang || "").toLowerCase().indexOf("en") === 0 || '
+              '(localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? "en" : "ar");'
+          )
+          idx, n_nav = re.subn(pat_today_nav, rep_today_nav, idx)
+          print(f"PATCHED_TODAY_NAV={n_nav}")
+
+          # Add small v225 script to keep wf_v2_lang, wf_lang & lang in sync & rewrite electronics.html links
+          idx_v225 = """<script id="wf-lang-nav-v225">
+          (function(){
+            function isEnNow(){
+              try {
+                if (document.documentElement.dir === 'ltr') return true;
+                if ((document.documentElement.lang || '').toLowerCase().indexOf('en') === 0) return true;
+                var v = (localStorage.getItem('wf_v2_lang') || '').toLowerCase();
+                if (v === 'en') return true;
+                if (v === 'ar') return false;
+              } catch(e){}
+              return false;
+            }
+            function saveAll(code){
+              try {
+                localStorage.setItem('wf_v2_lang', code);
+                localStorage.setItem('wf_lang', code);
+                localStorage.setItem('lang', code);
+                localStorage.setItem('waffirha_lang', code);
+              } catch(e){}
+            }
+            function syncElecLinks(){
+              var code = isEnNow() ? 'en' : 'ar';
+              saveAll(code);
+              var links = document.querySelectorAll('a[href*="electronics.html"], a[href*="today.html"]');
+              for (var i = 0; i < links.length; i++){
+                try {
+                  var href = links[i].getAttribute('href') || '';
+                  var u = new URL(href, location.href);
+                  u.searchParams.set('lang', code);
+                  links[i].setAttribute('href', u.pathname + u.search + u.hash);
+                } catch(e){}
+              }
+            }
+            document.addEventListener('click', function(ev){
+              var t = ev.target;
+              if (!t || !t.closest) return;
+              var el = t.closest('button, a, [role="button"]');
+              if (el){
+                var txt = (el.textContent || '').trim();
+                if (txt === 'EN' || txt === 'English') saveAll('en');
+                else if (txt === 'عربي' || txt === 'العربية' || txt === 'AR') saveAll('ar');
+              }
+              var a = t.closest('a[href*="electronics.html"], a[href*="today.html"]');
+              if (a){
+                var code = isEnNow() ? 'en' : 'ar';
+                saveAll(code);
+                try {
+                  var u = new URL(a.getAttribute('href') || '', location.href);
+                  u.searchParams.set('lang', code);
+                  a.setAttribute('href', u.pathname + u.search + u.hash);
+                } catch(e){}
+              }
+            }, true);
+            window.addEventListener('load', syncElecLinks);
+          })();
+          </script>
+          """
+          pos = idx.rfind('</body>')
+          if pos == -1:
+              print("ERROR: no </body> in index.html")
+              sys.exit(1)
+          idx = idx[:pos] + idx_v225 + idx[pos:]
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(idx)
+          print("INDEX_V225_OK")
+
+          # === 2) TODAY.HTML: read ?lang= / wf_v2_lang first & save back on toggle ===
+          with open("today.html", "r", encoding="utf-8") as f:
+              td = f.read()
+
+          td = re.sub(r'<script id="wf-child-lang-sync-v224">.*?</script>\s*', '', td, flags=re.S)
+          td = re.sub(r'<script id="wf-child-lang-sync-v225">.*?</script>\s*', '', td, flags=re.S)
+
+          # Save new lang into shared keys right after T1134: lang = lang === "ar" ? "en" : "ar";
+          pat_t1134 = r'(lang\s*=\s*lang\s*===\s*["\']ar["\']\s*\?\s*["\']en["\']\s*:\s*["\']ar["\']\s*;)'
+          rep_t1134 = r'\1 try{localStorage.setItem("wf_v2_lang",lang);localStorage.setItem("wf_lang",lang);localStorage.setItem("lang",lang);localStorage.setItem("waffirha_lang",lang);}catch(e){}'
+          td, n_t_save = re.subn(pat_t1134, rep_t1134, td)
+          print(f"PATCHED_TODAY_SAVE={n_t_save}")
+
+          # Clean v225 child sync: URL ?lang= ALWAYS wins, then wf_v2_lang (ignores stale wf_lang!)
+          td_v225 = """<script id="wf-child-lang-sync-v225">
+          (function(){
+            function saveAll(code){
+              try {
+                localStorage.setItem('wf_v2_lang', code);
+                localStorage.setItem('wf_lang', code);
+                localStorage.setItem('lang', code);
+                localStorage.setItem('waffirha_lang', code);
+              } catch(e){}
+            }
+            function getWant(){
+              try {
+                var p = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+                if (p === 'en' || p === 'ar'){ saveAll(p); return p; }
+                var v = (localStorage.getItem('wf_v2_lang') || '').toLowerCase();
+                if (v === 'en' || v === 'ar') return v;
+              } catch(e){}
+              return '';
+            }
+            function isPageEn(){
+              return document.documentElement.dir === 'ltr' || (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+            }
+            var done = false;
+            function applyOnce(){
+              if (done) return;
+              var want = getWant();
+              if (!want) return;
+              if (want === 'en' && !isPageEn()){
+                var btns = document.querySelectorAll('button, a, [role="button"]');
+                for (var i = 0; i < btns.length; i++){
+                  var txt = (btns[i].textContent || '').trim();
+                  if (txt === 'EN' || txt === 'English'){
+                    done = true;
+                    btns[i].click();
+                    saveAll('en');
+                    return;
+                  }
+                }
+              } else if (want === 'ar' && isPageEn()){
+                var btns2 = document.querySelectorAll('button, a, [role="button"]');
+                for (var j = 0; j < btns2.length; j++){
+                  var txt2 = (btns2[j].textContent || '').trim();
+                  if (txt2 === 'عربي' || txt2 === 'العربية' || txt2 === 'AR'){
+                    done = true;
+                    btns2[j].click();
+                    saveAll('ar');
+                    return;
+                  }
+                }
+              }
+            }
+            if (document.readyState === 'loading'){
+              document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyOnce, 20); setTimeout(applyOnce, 200); });
+            } else {
+              setTimeout(applyOnce, 20);
+              setTimeout(applyOnce, 200);
+            }
+            window.addEventListener('load', function(){ setTimeout(applyOnce, 80); });
+          })();
+          </script>
+          """
+          p_td = td.rfind('</body>')
+          if p_td == -1:
+              print("ERROR: no </body> in today.html")
+              sys.exit(1)
+          td = td[:p_td] + td_v225 + td[p_td:]
+          with open("today.html", "w", encoding="utf-8") as f:
+              f.write(td)
+          print("TODAY_V225_OK")
+
+          # === 3) ELECTRONICS.HTML: replace v224 with clean v225 (?lang= > wf_v2_lang) ===
+          if os.path.exists("electronics.html"):
+              with open("electronics.html", "r", encoding="utf-8") as f:
+                  el = f.read()
+              el = re.sub(r'<script id="wf-child-lang-sync-v224">.*?</script>\s*', '', el, flags=re.S)
+              el = re.sub(r'<script id="wf-child-lang-sync-v225">.*?</script>\s*', '', el, flags=re.S)
+              p_el = el.rfind('</body>')
+              if p_el != -1:
+                  el = el[:p_el] + td_v225 + el[p_el:]
+                  with open("electronics.html", "w", encoding="utf-8") as f:
+                      f.write(el)
+                  print("ELECTRONICS_V225_OK")
+
+          # === 4) Bump sw.js to waffirha-v225 ===
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v225", sw, count=1)
+          if n_sw == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(sw_new)
+              print("SW_VERSION=waffirha-v225")
+
+          print("DIRECT_TODAY_LANG_V225_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v225 direct language sync fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add index.html today.html electronics.html sw.js
+          git commit -m "fix(i18n): pass ?lang= on window.location.href=today.html & use wf_v2_lang (v225)"
+          git push
