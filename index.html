@@ -2991,7 +2991,9 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
       var bp = document.getElementById('basket-pill');
       if (bp) bp.textContent = total + (window.wfIsEn() ? ' items in basket' : ' منتجات في السلة');
     } catch (e) {}
-    if (btnEl) {
+    if (typeof window.wfSyncCatSteppers === 'function') {
+      window.wfSyncCatSteppers();
+    } else if (btnEl) {
       btnEl.classList.add('added');
       btnEl.textContent = _cvIsEn() ? 'Added ✓' : '✓ أُضيف';
       setTimeout(function () {
@@ -3114,6 +3116,9 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
         addToBasket(this.getAttribute('data-add'), this);
       });
     });
+    if (typeof window.wfSyncCatSteppers === 'function') {
+      window.wfSyncCatSteppers();
+    }
     if (moreWrap) moreWrap.style.display = list.length > shown ? 'block' : 'none';
   }
 
@@ -6616,11 +6621,13 @@ function _wfFindProdMatch(prods, rawLine){
     return String(s || "").trim().replace(/\s+/g, " ");
   }
   function cardKey(btn) {
-    var card = btn.closest("article, .cat-card, .prod-card, .product-card, .deal-card, .card, [data-id], [data-key]") || btn.parentElement;
+    var da = btn.getAttribute && btn.getAttribute("data-add");
+    if (da) return normKey(da);
+    var card = btn.closest(".cv-card, article, .cat-card, .prod-card, .product-card, .deal-card, .card, [data-id], [data-key]") || btn.parentElement;
     if (!card) return "";
     var dk = card.getAttribute("data-id") || card.getAttribute("data-key");
     if (dk) return normKey(dk);
-    var nameEl = card.querySelector("h3, h4, .title, .name, .prod-name, .cat-title, .p-name, b, strong");
+    var nameEl = card.querySelector(".cv-name, h3, h4, .title, .name, .prod-name, .cat-title, .p-name, b, strong");
     if (nameEl) return normKey(nameEl.textContent);
     var lines = (card.innerText || "").split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
     for (var i = 0; i < lines.length; i++) {
@@ -6647,7 +6654,8 @@ function _wfFindProdMatch(prods, rawLine){
     // Update existing steppers
     document.querySelectorAll(".wf-v203-stepper").forEach(function (st) {
       var k = st.getAttribute("data-wf203-key") || "";
-      var q = items[k] ? (parseInt(items[k].qty, 10) || 0) : 0;
+      var sMap = readJSON(MAP_KEY, {});
+      var q = items[k] ? (parseInt(items[k].qty, 10) || 0) : (parseInt(sMap[k], 10) || 0);
       var origBtn = st.previousElementSibling;
       if (q > 0) {
         var sp = st.querySelector("[data-wf203-qty]");
@@ -6671,7 +6679,8 @@ function _wfFindProdMatch(prods, rawLine){
       if (txt !== "+ إضافة" && txt !== "+ للسلة" && txt !== "+ Add") continue;
       var k = cardKey(b);
       if (!k) continue;
-      var q = items[k] ? (parseInt(items[k].qty, 10) || 0) : 0;
+      var sMap2 = readJSON(MAP_KEY, {});
+      var q = items[k] ? (parseInt(items[k].qty, 10) || 0) : (parseInt(sMap2[k], 10) || 0);
       if (q > 0) {
         b.setAttribute("data-wf203-hidden", "1");
         b.style.display = "none";
@@ -6693,10 +6702,32 @@ function _wfFindProdMatch(prods, rawLine){
       var k = st ? st.getAttribute("data-wf203-key") : "";
       if (!k) return;
       var items = readItems();
-      if (items[k]) {
-        var next = (parseInt(items[k].qty, 10) || 0) + (inc ? 1 : -1);
-        if (next <= 0) delete items[k];
-        else items[k].qty = next;
+      var sMap3 = readJSON(MAP_KEY, {});
+      var curQ = items[k] ? (parseInt(items[k].qty, 10) || 0) : (parseInt(sMap3[k], 10) || 0);
+      var next = curQ + (inc ? 1 : -1);
+      if (next <= 0) {
+        delete items[k];
+        delete sMap3[k];
+        saveItems(items);
+        writeJSON(MAP_KEY, sMap3);
+      } else {
+        if (!items[k]) {
+          var cardEl = st.closest('.cv-card');
+          var nmEl = cardEl ? cardEl.querySelector('.cv-name') : null;
+          var prEl = cardEl ? cardEl.querySelector('.cv-price') : null;
+          var stEl = cardEl ? cardEl.querySelector('.cv-store') : null;
+          var imEl = cardEl ? cardEl.querySelector('img') : null;
+          var pm = prEl ? (prEl.textContent || '').match(/[0-9]+\.[0-9]+/) : null;
+          items[k] = {
+            name: nmEl ? nmEl.textContent.trim() : k,
+            price: pm ? parseFloat(pm[0]) : 0,
+            store: stEl ? stEl.textContent.split('•')[0].trim() : '',
+            image: imEl ? imEl.src : '',
+            qty: next
+          };
+        } else {
+          items[k].qty = next;
+        }
         saveItems(items);
       }
       syncSteppers();
@@ -6714,6 +6745,7 @@ function _wfFindProdMatch(prods, rawLine){
 
   // Keep steppers synced when switching tabs/pages or filtering
   /* v207: event-driven only */
+  window.wfSyncCatSteppers = syncSteppers;
   setTimeout(syncSteppers, 250);
 })();
 </script>
