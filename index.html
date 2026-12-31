@@ -2977,7 +2977,7 @@ html[dir="ltr"] ul, html[dir="ltr"] li { direction: ltr !important; text-align: 
           (showBadge ? '<span class="cv-badge">-' + it.pct + '%</span>' : '') +
           '<div class="cv-img-box"><img src="' + esc(img) + '" alt="" loading="lazy" data-cvfb="1" /></div>' +
           '<div class="cv-name">' + esc(it.name) + '</div>' +
-          '<div class="cv-store">' + esc(it.minStore) + ' • ' + it.storeCount + ' متاجر</div>' +
+          '<div class="cv-store">' + esc(it.minStore) + ' • ' + it.storeCount + ' ' + ((it.storeCount%100>=3 && it.storeCount%100<=10)?'متاجر':'متجر') + '</div>' +
           '<div class="cv-price-row">' +
             '<span class="cv-price">' + it.min.toFixed(3) + ' د.ب</span>' +
             (it.max > it.min ? '<span class="cv-old">' + it.max.toFixed(3) + '</span>' : '') +
