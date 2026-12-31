@@ -2453,7 +2453,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     if (!box) return;
     var keys = Object.keys(basketMap);
     var tq = totalQty();
-    if (sub) sub.textContent = tq ? (tq + ' قطعة • ' + keys.length + ' أصناف') : 'مقارنة أرخص سوبرماركت في البحرين';
+    if (sub) sub.textContent = tq ? (window.wfIsEn() ? (tq + ' items • ' + keys.length + ' products') : (tq + ' قطعة • ' + keys.length + ' أصناف')) : (window.wfIsEn() ? 'Compare cheapest supermarkets in Bahrain' : 'مقارنة أرخص سوبرماركت في البحرين');
 
     if (!keys.length) {
       box.innerHTML =
@@ -2464,7 +2464,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
           '<button type="button" class="bv-btn primary" id="bv-go-shop">' + (window.wfIsEn()?'Browse & Add Products':'تصفح وإضافة منتجات') + '</button>' +
         '</div>';
       var gs = box.querySelector('#bv-go-shop');
-      if (gs) gs.addEventListener('click', showHome);
+      if (gs) gs.addEventListener('click', function(ev){ if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (typeof showHome === 'function') showHome(); else if (typeof window.wfShowHome === 'function') window.wfShowHome(); });
       return;
     }
 
@@ -2650,6 +2650,23 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   window.wfShowHome = showHome;
+  document.addEventListener('click', function(ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#bv-go-shop')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      try {
+        ['basket-view', 'catalog-view', 'driver-view'].forEach(function(id){
+          var el = document.getElementById(id);
+          if (el) { el.classList.remove('open', 'active'); el.style.display = 'none'; }
+        });
+        document.body.classList.remove('wf-subview-open');
+      } catch(e) {}
+      if (typeof showHome === 'function') showHome();
+      window.scrollTo(0, 0);
+    }
+  }, true);
 
   function parseCSV(text) {
     var rows = [], row = [], cur = '', inQ = false;
@@ -5788,6 +5805,10 @@ function _wfFindProdMatch(prods, rawLine){
       if (/[\u0600-\u06FF]/.test(emptyP[ei].textContent || '')) {
         emptyP[ei].textContent = 'Go back home and add items from search or verified deals';
       }
+    }
+    var bvSubEl = document.getElementById('bv-sub');
+    if (bvSubEl && (bvSubEl.textContent || '').indexOf('مقارنة أرخص') !== -1) {
+      bvSubEl.textContent = 'Compare cheapest supermarkets in Bahrain';
     }
     var cvSubEl = document.getElementById('cv-sub');
     if (cvSubEl && (cvSubEl.textContent || '').indexOf('منتج حي') !== -1) {
