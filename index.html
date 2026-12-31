@@ -1818,6 +1818,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
 </style>
 <style id="wf-refresh-pos-v215">#wf-v207-refresh,#wf-refresh-btn-v207,.wf-refresh-btn-v207,[data-wf-refresh]{position:fixed !important;top:12px !important;bottom:auto !important;left:12px !important;right:auto !important;width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;font-size:16px !important;line-height:30px !important;padding:0 !important;border-radius:999px !important;background:rgba(255,255,255,0.18) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,0.38) !important;box-shadow:none !important;backdrop-filter:blur(6px) !important;-webkit-backdrop-filter:blur(6px) !important;z-index:999 !important;}body.wf-subview-open #wf-v207-refresh,body.wf-subview-open #wf-refresh-btn-v207,body.wf-subview-open .wf-refresh-btn-v207,body.wf-subview-open [data-wf-refresh]{top:16px !important;left:114px !important;}html[dir="ltr"] body.wf-subview-open #wf-v207-refresh,html[dir="ltr"] body.wf-subview-open #wf-refresh-btn-v207,html[dir="ltr"] body.wf-subview-open .wf-refresh-btn-v207,html[dir="ltr"] body.wf-subview-open [data-wf-refresh]{left:auto !important;right:114px !important;top:16px !important;}html[dir="ltr"] body:has(#catalog-view.open) #wf-v207-refresh,html[dir="ltr"] body:has(#basket-view.open) #wf-v207-refresh,html[dir="ltr"] body:has(#driver-view.open) #wf-v207-refresh{left:auto !important;right:114px !important;top:16px !important;}
 </style>
+<style id="wf-card-btn-align">.deal-card .deal-add,.cv-card .cv-add{height:36px !important;min-height:36px !important;line-height:1 !important;display:flex !important;align-items:center !important;justify-content:center !important;margin-top:auto !important;box-sizing:border-box !important;border-radius:999px !important;touch-action:manipulation !important;}.deal-card,.cv-card{display:flex !important;flex-direction:column !important;}</style>
 </head>
 <body>
 <div class="app">
@@ -2194,7 +2195,15 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
         return b.pct - a.pct;
       });
 
-      var deals = candidates.slice(0, 12);
+      // Rotate top verified photo deals daily using Bahrain date seed so Home always feels fresh
+      var pool = candidates.slice(0, Math.min(36, candidates.length));
+      if (pool.length > 12) {
+        var nowBH = new Date(Date.now() + 3 * 3600 * 1000);
+        var daySeed = (nowBH.getUTCFullYear() * 1000) + Math.floor((nowBH - new Date(Date.UTC(nowBH.getUTCFullYear(), 0, 1))) / 86400000);
+        var shift = (daySeed * 3) % pool.length;
+        pool = pool.slice(shift).concat(pool.slice(0, shift));
+      }
+      var deals = pool.slice(0, 12);
       document.getElementById('deals-count-sub').textContent = deals.length + ' عرض موثّق';
       var row = document.getElementById('deals-row');
       row.innerHTML = '';
@@ -6674,11 +6683,11 @@ function _wfFindProdMatch(prods, rawLine){
     var wrap = document.createElement("div");
     wrap.className = "wf-v203-stepper";
     wrap.setAttribute("data-wf203-key", key);
-    wrap.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#f3eefb;border-radius:10px;padding:3px;width:100%;box-sizing:border-box;margin-top:4px;";
+    wrap.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #e2d9f3;border-radius:999px;padding:2px 4px;height:36px;width:100%;box-sizing:border-box;margin-top:auto;box-shadow:0 2px 6px rgba(46,8,84,0.06);";
     wrap.innerHTML =
-      '<button type="button" data-wf203-dec="1" style="width:34px;height:32px;border:none;border-radius:999px;background:#fff;color:#4c1d95;font-size:19px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">−</button>' +
-      '<span data-wf203-qty="1" style="font-weight:800;font-size:14px;color:#1c102e;min-width:24px;text-align:center;">' + qty + '</span>' +
-      '<button type="button" data-wf203-inc="1" style="width:34px;height:32px;border:none;border-radius:999px;background:#5b21b6;color:#fff;font-size:19px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">+</button>';
+      '<button type="button" data-wf203-dec="1" style="width:28px;height:28px;border:none;border-radius:999px;background:#f3eefb;color:#4c1d95;font-size:18px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">−</button>' +
+      '<span data-wf203-qty="1" style="font-weight:900;font-size:14px;color:#1c102e;min-width:24px;text-align:center;line-height:1;">' + qty + '</span>' +
+      '<button type="button" data-wf203-inc="1" style="width:28px;height:28px;border:none;border-radius:999px;background:#5b21b6;color:#fff;font-size:18px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">+</button>';
     return wrap;
   }
   function syncSteppers() {
