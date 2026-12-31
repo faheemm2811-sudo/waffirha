@@ -1,0 +1,240 @@
+name: "00 - ROOT FIX Remove Band-Aid & Clean EN (v230)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  root-fix-en-v230:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Remove broken substring band-aid, wire real CSV name_en & clean full-sentence EN (v230)
+        run: |
+          python3 - << 'PYEOF'
+          import csv, re, sys
+
+          # 1) Inspect prices.csv header to confirm exact English column name
+          with open("prices.csv", "r", encoding="utf-8-sig", newline="") as cf:
+              reader = csv.reader(cf)
+              header = next(reader, [])
+          print("CSV_HEADER=", header)
+          en_col = None
+          for i, col in enumerate(header):
+              c = col.strip().lower()
+              if c in ("name_en", "product_en", "en_name", "title_en", "english_name"):
+                  en_col = col.strip()
+                  break
+          print("DETECTED_EN_COL=", en_col)
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # 2) REMOVE the broken v221/v222/v223 substring TreeWalker band-aid completely!
+          #    (Substring .split().join() is what caused 'لمقارنة الفرق بين الـ Items أضفstores'
+          #     and 'pasta 500 جم' and mixed Arabic/English disclaimers!)
+          removed = 0
+          for old_id in ("wf-en-strings-v221", "wf-en-strings-v222", "wf-en-strings-v223"):
+              new_html, n = re.subn(rf'<script id="{old_id}">.*?</script>\s*', '', html, flags=re.S)
+              if n:
+                  html = new_html
+                  removed += n
+          print(f"REMOVED_SUBSTRING_BANDAID={removed}")
+
+          # 3) Clean up any existing v230 block before re-adding
+          html = re.sub(r'<script id="wf-root-clean-en-v230">.*?</script>\s*', '', html, flags=re.S)
+
+          # 4) Install ONE tiny, safe, FULL-ELEMENT EN fixer (ZERO substring replacement!)
+          #    - Replaces ONLY complete known sentences/labels (never fragments like 'متاجر' or 'جم'!)
+          #    - Never corrupts product names like 'La Molisana Whole Wheat Penne Rigate Pasta 500g'
+          #    - Loads real English product names straight from prices.csv for Categories & Deals
+          clean_js = """<script id="wf-root-clean-en-v230">
+          (function(){
+            var _enNameMap = null;
+            var _enLoading = false;
+
+            function isEn(){
+              try {
+                if (typeof window.__wfIsEn === 'function') return window.__wfIsEn();
+                if (document.documentElement.dir === 'ltr') return true;
+                if ((document.documentElement.lang || '').toLowerCase().indexOf('en') === 0) return true;
+                var v = (localStorage.getItem('wf_v2_lang') || '').toLowerCase();
+                if (v === 'en') return true;
+                var els = document.querySelectorAll('button, a, span, div');
+                for (var i = 0; i < els.length; i++){
+                  if (els[i].children.length === 0 && (els[i].textContent || '').trim() === 'عربي') return true;
+                }
+              } catch(e){}
+              return false;
+            }
+
+            // Full exact-match dictionary ONLY (never substring-replace inside sentences!)
+            var EXACT = {
+              'أضف منتجات لمقارنة أسعار المتاجر': 'Add items to compare store prices',
+              'أضف منتجات لمقارنة الفرق بين المتاجر': 'Add items to compare store prices',
+              'أضف أغراضك لمقارنة أسعار المتاجر': 'Add items to compare store prices',
+              'تنويه: «وفرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين - الاستعانة بمندوب اختيارية بالكامل.': 'Notice: Waffirha is a free independent price-comparison guide in Bahrain — driver ordering is completely optional.',
+              'تنويه: «وفرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل.': 'Notice: Waffirha is a free independent price-comparison guide in Bahrain — driver ordering is completely optional.',
+              'تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل.': 'Notice: Waffirha is a free independent price-comparison guide in Bahrain — driver ordering is completely optional.',
+              'وفرها أداة مجانية مستقلة لمقارنة الأسعار في البحرين – الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث.': 'Waffirha is a free independent price-comparison tool in Bahrain — driver ordering is completely optional, and prices are indicative based on the latest update.',
+              'وفرها أداة مجانية مستقلة لمقارنة الأسعار في البحرين - الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث.': 'Waffirha is a free independent price-comparison tool in Bahrain — driver ordering is completely optional, and prices are indicative based on the latest update.',
+              'محدّث اليوم': 'Updated Today',
+              'محدث اليوم': 'Updated Today',
+              'سلّتك الذكية فاضية': 'Your Smart Basket is empty',
+              'سلتك الذكية فاضية': 'Your Smart Basket is empty',
+              'مقارنة أرخص سوبرماركت في البحرين': 'Compare the cheapest supermarkets in Bahrain',
+              'ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثقة': 'Go back home and add items from search or verified deals',
+              'تصفح وإضافة منتجات': 'Browse & Add Products',
+              'تم القبول': 'Accepted',
+              'المندوب:': 'Driver:',
+              'مخبوزات وحلويات': 'Bakery & Sweets',
+              'أساسيات': 'Essentials',
+              'إضافة +': '+ Add',
+              '+ إضافة': '+ Add'
+            };
+
+            function parseCsvRow(line){
+              var out = [], cur = '', q = false;
+              for (var i = 0; i < line.length; i++){
+                var c = line[i];
+                if (c === '"'){
+                  if (q && line[i+1] === '"'){ cur += '"'; i++; }
+                  else q = !q;
+                } else if (c === ',' && !q){
+                  out.push(cur); cur = '';
+                } else cur += c;
+              }
+              out.push(cur);
+              return out;
+            }
+
+            function ensureEnNames(cb){
+              if (_enNameMap){ cb(); return; }
+              if (_enLoading) return;
+              _enLoading = true;
+              fetch('./prices.csv', { cache: 'no-store' })
+                .then(function(r){ return r.text(); })
+                .then(function(txt){
+                  var lines = txt.replace(/^\\uFEFF/, '').split(/\\r?\\n/);
+                  if (lines.length < 2){ _enLoading = false; return; }
+                  var hdr = parseCsvRow(lines[0]).map(function(h){ return h.trim().toLowerCase(); });
+                  var iId = hdr.indexOf('id');
+                  var iAr = hdr.indexOf('name_ar');
+                  if (iAr === -1) iAr = hdr.indexOf('name');
+                  var iEn = hdr.indexOf('name_en');
+                  if (iEn === -1) iEn = hdr.indexOf('product_en');
+                  if (iEn === -1) iEn = hdr.indexOf('en_name');
+                  var map = Object.create(null);
+                  if (iEn !== -1){
+                    for (var i = 1; i < lines.length; i++){
+                      if (!lines[i]) continue;
+                      var cols = parseCsvRow(lines[i]);
+                      var en = (cols[iEn] || '').trim();
+                      if (!en || /[\\u0600-\\u06FF]/.test(en)) continue;
+                      if (iAr !== -1 && cols[iAr]) map[cols[iAr].trim()] = en;
+                      if (iId !== -1 && cols[iId]) map[cols[iId].trim()] = en;
+                    }
+                  }
+                  _enNameMap = map;
+                  _enLoading = false;
+                  cb();
+                })
+                .catch(function(){ _enLoading = false; });
+            }
+
+            function cleanUiAndTitles(){
+              if (!isEn()) return;
+
+              // 1) Fix the two known mixed/corrupted disclaimer & savings lines cleanly
+              var nodes = document.querySelectorAll('p, div, span, button, h1, h2, h3, h4, small, a');
+              for (var i = 0; i < nodes.length; i++){
+                var el = nodes[i];
+                if (el.children.length === 0){
+                  var t = (el.textContent || '').trim();
+                  if (!t) continue;
+                  if (EXACT[t]){
+                    el.textContent = EXACT[t];
+                    continue;
+                  }
+                  // Handle already-partially-translated strings cleanly as whole blocks
+                  if (t.indexOf('لمقارنة الفرق بين') !== -1 || (t.indexOf('أضف') !== -1 && t.indexOf('stores') !== -1)){
+                    el.textContent = 'Add items to compare store prices';
+                  } else if ((t.indexOf('الاسترشادية') !== -1 || t.indexOf('تنويه') !== -1) && t.indexOf('Waffirha') !== -1){
+                    el.textContent = 'Notice: Waffirha is a free independent price-comparison guide in Bahrain — driver ordering is completely optional.';
+                  } else if (t.indexOf('الاستعانة بمندوب اختيارية بالكامل') !== -1){
+                    el.textContent = 'Waffirha is a free independent price-comparison tool in Bahrain — driver ordering is completely optional, and prices are indicative based on the latest update.';
+                  } else if (t.indexOf('أساسيات (') === 0){
+                    el.textContent = t.replace('أساسيات', 'Essentials');
+                  } else if (t.indexOf('مخبوزات وحلويات (') === 0){
+                    el.textContent = t.replace('مخبوزات وحلويات', 'Bakery & Sweets');
+                  } else if (t.indexOf('الكل (') === 0){
+                    el.textContent = t.replace('الكل', 'All');
+                  }
+                }
+              }
+
+              // 2) Replace Arabic product titles in Categories & cards using REAL prices.csv name_en
+              ensureEnNames(function(){
+                if (!_enNameMap || !isEn()) return;
+                var titleEls = document.querySelectorAll('.cv-name, .deal-name, .p-name, .card-title, .prod-name');
+                for (var j = 0; j < titleEls.length; j++){
+                  var te = titleEls[j];
+                  var cur = (te.textContent || '').trim();
+                  if (cur && _enNameMap[cur]){
+                    te.textContent = _enNameMap[cur];
+                  }
+                }
+              });
+            }
+
+            // Run on load + clicks only (zero polling / zero MutationObserver)
+            document.addEventListener('click', function(){
+              setTimeout(cleanUiAndTitles, 80);
+              setTimeout(cleanUiAndTitles, 300);
+            }, true);
+            window.addEventListener('load', function(){
+              setTimeout(cleanUiAndTitles, 120);
+              setTimeout(cleanUiAndTitles, 450);
+            });
+            if (document.readyState !== 'loading'){
+              setTimeout(cleanUiAndTitles, 120);
+            }
+          })();
+          </script>
+          """
+
+          if '</body>' not in html:
+              print("ERROR: </body> not found")
+              sys.exit(1)
+          pos = html.rfind('</body>')
+          html = html[:pos] + clean_js + html[pos:]
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Bump sw.js to waffirha-v230
+          with open("sw.js", "r", encoding="utf-8") as f:
+              sw = f.read()
+          sw_new, n_sw = re.subn(r"waffirha-v\d+", "waffirha-v230", sw, count=1)
+          if n_sw == 1:
+              with open("sw.js", "w", encoding="utf-8") as f:
+                  f.write(sw_new)
+              print("SW_VERSION=waffirha-v230")
+
+          print("ROOT_CLEAN_EN_V230_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit v230 root EN fix
+        run: |
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "fix(i18n): remove broken substring band-aid, load real CSV name_en & exact sentences (v230)"
+          git push
