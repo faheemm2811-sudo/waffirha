@@ -7257,5 +7257,45 @@ function _wfFindProdMatch(prods, rawLine){
   window.addEventListener('load', syncElecLinks);
 })();
 </script>
+<script id="wf-browse-btn-v229">
+(function(){
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var el = t.closest('button, a, [role="button"]');
+    if (!el) return;
+    var txt = (el.textContent || '').trim();
+    if (txt !== 'Browse & Add Products' && txt !== 'تصفح وإضافة منتجات') return;
+
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    // 1) Try native goHome / showView if defined
+    try {
+      if (typeof window.wfGoHome === 'function'){ window.wfGoHome(); return; }
+      if (typeof window.goHome === 'function'){ window.goHome(); return; }
+    } catch(e){}
+
+    // 2) Try clicking the visible Home back button inside basket header
+    var all = document.querySelectorAll('button, a, [role="button"]');
+    for (var i = 0; i < all.length; i++){
+      var a = all[i];
+      if (a === el) continue;
+      var at = (a.textContent || '').replace(/[\s\u2190\u2192←→]+/g, ' ').trim();
+      if (at === 'Home' || at === 'الرئيسية'){
+        var r = a.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0){
+          a.click();
+          return;
+        }
+      }
+    }
+
+    // 3) Fallback: navigate to root home
+    location.hash = '';
+    location.href = './';
+  }, true);
+})();
+</script>
 </body>
 </html>
