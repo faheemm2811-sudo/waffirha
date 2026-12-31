@@ -7184,5 +7184,78 @@ function _wfFindProdMatch(prods, rawLine){
   else setTimeout(applyEn, 150);
 })();
 </script>
+<script id="wf-lang-nav-v224">
+(function(){
+  function isEnNow(){
+    try {
+      if (document.documentElement.dir === 'ltr') return true;
+      if ((document.documentElement.lang || '').toLowerCase().indexOf('en') === 0) return true;
+      var keys = ['wf_lang', 'wf_v2_lang', 'lang', 'waffirha_lang', 'today_lang'];
+      for (var i = 0; i < keys.length; i++){
+        var v = (localStorage.getItem(keys[i]) || '').toLowerCase();
+        if (v === 'en') return true;
+        if (v === 'ar') return false;
+      }
+      var els = document.querySelectorAll('button, a, span, div');
+      for (var j = 0; j < els.length; j++){
+        if (els[j].children.length === 0 && (els[j].textContent || '').trim() === 'عربي'){
+          return true;
+        }
+      }
+    } catch(e){}
+    return false;
+  }
+
+  function saveLang(code){
+    try {
+      localStorage.setItem('wf_lang', code);
+      localStorage.setItem('wf_v2_lang', code);
+      localStorage.setItem('lang', code);
+      localStorage.setItem('waffirha_lang', code);
+      localStorage.setItem('today_lang', code);
+    } catch(e){}
+  }
+
+  function rewriteLink(a, code){
+    try {
+      var href = a.getAttribute('href') || '';
+      if (!href || href.indexOf('http') === 0 && href.indexOf(location.host) === -1) return;
+      if (href.indexOf('today.html') === -1 && href.indexOf('electronics.html') === -1) return;
+      var u = new URL(href, location.href);
+      u.searchParams.set('lang', code);
+      a.setAttribute('href', u.pathname + u.search + u.hash);
+    } catch(e){}
+  }
+
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    // Sync toggle taps immediately
+    var btn = t.closest('button, a, [role="button"]');
+    if (btn){
+      var txt = (btn.textContent || '').trim();
+      if (txt === 'EN' || txt === 'English'){
+        saveLang('en');
+      } else if (txt === 'عربي' || txt === 'العربية' || txt === 'AR'){
+        saveLang('ar');
+      }
+    }
+    var a = t.closest('a[href]');
+    if (a){
+      var code = isEnNow() ? 'en' : 'ar';
+      saveLang(code);
+      rewriteLink(a, code);
+    }
+  }, true);
+
+  // Also keep existing anchors updated on load
+  function syncAllAnchors(){
+    var code = isEnNow() ? 'en' : 'ar';
+    var links = document.querySelectorAll('a[href*="today.html"], a[href*="electronics.html"]');
+    for (var i = 0; i < links.length; i++) rewriteLink(links[i], code);
+  }
+  window.addEventListener('load', syncAllAnchors);
+})();
+</script>
 </body>
 </html>

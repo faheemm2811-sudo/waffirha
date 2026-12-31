@@ -998,5 +998,79 @@ body {
 
     loadLive();
   </script>
+<script id="wf-child-lang-sync-v224">
+(function(){
+  var SHARED_KEYS = ['wf_lang', 'wf_v2_lang', 'lang', 'waffirha_lang', 'today_lang'];
+  function saveAll(code){
+    try {
+      for (var i = 0; i < SHARED_KEYS.length; i++) localStorage.setItem(SHARED_KEYS[i], code);
+    } catch(e){}
+  }
+  function getDesiredLang(){
+    try {
+      var p = new URLSearchParams(location.search).get('lang');
+      if (p === 'en' || p === 'ar'){
+        saveAll(p);
+        return p;
+      }
+      for (var i = 0; i < SHARED_KEYS.length; i++){
+        var v = (localStorage.getItem(SHARED_KEYS[i]) || '').toLowerCase();
+        if (v === 'en' || v === 'ar') return v;
+      }
+    } catch(e){}
+    return '';
+  }
+  function isPageEn(){
+    return document.documentElement.dir === 'ltr' || (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  }
+  function findToggleFor(target){
+    var btns = document.querySelectorAll('button, a, [role="button"]');
+    for (var i = 0; i < btns.length; i++){
+      var txt = (btns[i].textContent || '').trim();
+      if (target === 'en' && (txt === 'EN' || txt === 'English')) return btns[i];
+      if (target === 'ar' && (txt === 'عربي' || txt === 'العربية' || txt === 'AR')) return btns[i];
+    }
+    return null;
+  }
+  var applied = false;
+  function applyOnce(){
+    if (applied) return;
+    var want = getDesiredLang();
+    if (!want) return;
+    if (want === 'en' && !isPageEn()){
+      var b = findToggleFor('en');
+      if (b){
+        applied = true;
+        b.click();
+        saveAll('en');
+      }
+    } else if (want === 'ar' && isPageEn()){
+      var b2 = findToggleFor('ar');
+      if (b2){
+        applied = true;
+        b2.click();
+        saveAll('ar');
+      }
+    }
+  }
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var btn = t.closest('button, a, [role="button"]');
+    if (!btn) return;
+    var txt = (btn.textContent || '').trim();
+    if (txt === 'EN' || txt === 'English') saveAll('en');
+    else if (txt === 'عربي' || txt === 'العربية' || txt === 'AR') saveAll('ar');
+  }, true);
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyOnce, 30); setTimeout(applyOnce, 250); });
+  } else {
+    setTimeout(applyOnce, 30);
+    setTimeout(applyOnce, 250);
+  }
+  window.addEventListener('load', function(){ setTimeout(applyOnce, 120); });
+})();
+</script>
 </body>
 </html>
