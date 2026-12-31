@@ -6304,23 +6304,23 @@ function _wfFindProdMatch(prods, rawLine){
         ? '<img src="' + esc(it.image) + '" style="width:52px;height:52px;object-fit:contain;border-radius:10px;background:#f8f5fc;flex-shrink:0;" onerror="this.remove()" />'
         : '<div style="width:52px;height:52px;border-radius:10px;background:#f3eefb;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🛒</div>';
       return (
-        '<div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6dcf5;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 2px 8px rgba(46,8,84,0.05);">' +
+        '<div data-wf200-row="' + esc(k) + '" style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6dcf5;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 2px 10px rgba(46,8,84,0.05);">' +
           imgHtml +
           '<div style="flex:1;min-width:0;">' +
-            '<div style="font-weight:700;font-size:13.5px;color:#1c102e;line-height:1.3;margin-bottom:3px;">' + esc(title) + '</div>' +
-            (it.store ? '<div style="font-size:11.5px;color:#6b5c85;margin-bottom:3px;">' + esc(it.store) + '</div>' : '') +
+            '<div style="font-weight:800;font-size:13.5px;color:#1c102e;line-height:1.3;margin-bottom:3px;">' + esc(title) + '</div>' +
+            (it.store ? '<div style="font-size:11.5px;color:#6b5c85;margin-bottom:4px;">' + esc(it.store) + '</div>' : '') +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-              '<span style="font-weight:800;font-size:13.5px;color:#059669;">' + line.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span>' +
-              (save > 0 ? '<span style="font-size:11px;background:#ecfdf5;color:#047857;padding:2px 6px;border-radius:6px;font-weight:700;">' + (isEn ? 'Save ' : 'توفير ') + save.toFixed(3) + '</span>' : '') +
+              '<span data-wf200-line="' + esc(k) + '" style="font-weight:900;font-size:14px;color:#059669;">' + line.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span>' +
+              '<span data-wf200-save="' + esc(k) + '" style="font-size:11px;background:#ecfdf5;color:#047857;padding:2px 7px;border-radius:999px;font-weight:800;' + (save > 0 ? '' : 'display:none;') + '">' + (isEn ? 'Save ' : 'وفر ') + save.toFixed(3) + '</span>' +
             '</div>' +
           '</div>' +
-          '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;">' +
-            '<div style="display:flex;align-items:center;gap:4px;background:#f3eefb;border-radius:10px;padding:3px;">' +
-              '<button type="button" data-wf200-dec="' + esc(k) + '" style="width:28px;height:28px;border:none;border-radius:8px;background:#fff;color:#4c1d95;font-weight:900;font-size:16px;cursor:pointer;">−</button>' +
-              '<span style="min-width:22px;text-align:center;font-weight:800;font-size:13px;color:#1c102e;">' + q + '</span>' +
-              '<button type="button" data-wf200-inc="' + esc(k) + '" style="width:28px;height:28px;border:none;border-radius:8px;background:#5b21b6;color:#fff;font-weight:900;font-size:16px;cursor:pointer;">+</button>' +
+          '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;">' +
+            '<div style="display:flex;align-items:center;gap:2px;background:#fff;border:1.5px solid #e2d9f3;border-radius:999px;padding:2px 4px;box-shadow:0 2px 6px rgba(46,8,84,0.06);">' +
+              '<button type="button" data-wf200-dec="' + esc(k) + '" style="width:32px;height:30px;border:none;border-radius:999px;background:transparent;color:#4c1d95;font-weight:900;font-size:19px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">−</button>' +
+              '<span data-wf200-qty="' + esc(k) + '" style="min-width:24px;text-align:center;font-weight:900;font-size:14px;color:#1c102e;user-select:none;">' + q + '</span>' +
+              '<button type="button" data-wf200-inc="' + esc(k) + '" style="width:32px;height:30px;border:none;border-radius:999px;background:transparent;color:#5b21b6;font-weight:900;font-size:19px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">+</button>' +
             '</div>' +
-            '<button type="button" data-wf200-rm="' + esc(k) + '" style="border:none;background:none;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;padding:0;">' + (isEn ? 'Remove' : 'حذف') + '</button>' +
+            '<button type="button" data-wf200-rm="' + esc(k) + '" style="border:none;background:none;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer;padding:0;touch-action:manipulation;">' + (isEn ? 'Remove' : 'حذف') + '</button>' +
           '</div>' +
         '</div>'
       );
@@ -6335,16 +6335,20 @@ function _wfFindProdMatch(prods, rawLine){
     box.innerHTML =
       '<div id="wf-v200-basket" style="padding:12px 14px 100px;">' +
         rowsHtml +
-        '<div style="background:#f8f5fc;border:1px solid #e4d9f5;border-radius:14px;padding:12px;margin:12px 0;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:#1c102e;">' +
-            '<span>' + (isEn ? 'Estimated Total' : 'الإجمالي التقديري') + '</span>' +
-            '<span style="color:#059669;">' + tPrice.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span>' +
+        '<div id="wf200-summary" style="background:#fff;border:1.5px solid #e4d9f5;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(46,8,84,0.04);">' +
+          '<div style="font-weight:900;font-size:14.5px;color:#1c102e;margin-bottom:10px;">' + (isEn ? 'Payment Summary' : 'ملخّص السلة') + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#475569;margin-bottom:6px;">' +
+            '<span>' + (isEn ? 'Subtotal' : 'مجموع السلة') + '</span>' +
+            '<span id="wf200-subtotal" style="font-weight:700;color:#1e293b;">' + (tPrice + tSave).toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span>' +
           '</div>' +
-          (tSave > 0
-            ? '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:#047857;margin-top:4px;">' +
-              '<span>' + (isEn ? 'Total Savings' : 'إجمالي التوفير') + '</span>' +
-              '<span>' + tSave.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span></div>'
-            : '') +
+          '<div id="wf200-save-row" style="display:' + (tSave > 0 ? 'flex' : 'none') + ';justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#047857;margin-bottom:8px;">' +
+            '<span>' + (isEn ? 'Discount / Savings' : 'الخصم / التوفير') + '</span>' +
+            '<span id="wf200-total-save">- ' + tSave.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span>' +
+          '</div>' +
+          '<div style="border-top:1px dashed #d8cbed;padding-top:9px;display:flex;justify-content:space-between;align-items:center;font-size:15.5px;font-weight:900;color:#1c102e;">' +
+            '<span>' + (isEn ? 'Estimated Total' : 'المبلغ الإجمالي') + '</span>' +
+            '<span id="wf200-total-price" style="color:#059669;">' + tPrice.toFixed(3) + (isEn ? ' BHD' : ' د.ب') + '</span>' +
+          '</div>' +
         '</div>' +
         '<div style="display:grid;gap:8px;margin-bottom:10px;">' +
           '<input id="wf200-name" type="text" placeholder="' + (isEn ? 'Your Name *' : 'الاسم *') + '" style="width:100%;padding:11px 12px;border:1px solid #d8cbed;border-radius:10px;font-size:14px;box-sizing:border-box;" />' +
@@ -6368,27 +6372,84 @@ function _wfFindProdMatch(prods, rawLine){
     var t = ev.target;
     if (!t || !t.closest) return;
 
+    function wf200PatchInPlace(items, changedKey) {
+      var isEn = (typeof window.wfIsEn === "function" ? window.wfIsEn() : (document.documentElement.lang === "en"));
+      var cur = isEn ? ' BHD' : ' د.ب';
+      var tQty = 0, tPrice = 0, tSave = 0, nProds = 0;
+      Object.keys(items).forEach(function (k) {
+        var it = items[k];
+        var q = parseInt(it.qty, 10) || 0;
+        if (q <= 0) return;
+        nProds++;
+        var line = (it.price || 0) * q;
+        var save = (it.highPrice > it.price) ? (it.highPrice - it.price) * q : 0;
+        tQty += q; tPrice += line; tSave += save;
+        if (k === changedKey) {
+          var qEl = document.querySelector('[data-wf200-qty="' + k.replace(/"/g, '\"') + '"]');
+          if (qEl) qEl.textContent = String(q);
+          var lEl = document.querySelector('[data-wf200-line="' + k.replace(/"/g, '\"') + '"]');
+          if (lEl) lEl.textContent = line.toFixed(3) + cur;
+          var sEl = document.querySelector('[data-wf200-save="' + k.replace(/"/g, '\"') + '"]');
+          if (sEl) {
+            if (save > 0) { sEl.style.display = ''; sEl.textContent = (isEn ? 'Save ' : 'وفر ') + save.toFixed(3); }
+            else { sEl.style.display = 'none'; }
+          }
+        }
+      });
+      var subEl = document.getElementById('bv-sub');
+      if (subEl) subEl.textContent = isEn ? (tQty + ' items · ' + nProds + ' products') : (tQty + ' قطعة · ' + nProds + ' منتج');
+      var stEl = document.getElementById('wf200-subtotal');
+      if (stEl) stEl.textContent = (tPrice + tSave).toFixed(3) + cur;
+      var srEl = document.getElementById('wf200-save-row');
+      var tsEl = document.getElementById('wf200-total-save');
+      if (srEl && tsEl) {
+        if (tSave > 0) { srEl.style.display = 'flex'; tsEl.textContent = '- ' + tSave.toFixed(3) + cur; }
+        else { srEl.style.display = 'none'; }
+      }
+      var tpEl = document.getElementById('wf200-total-price');
+      if (tpEl) tpEl.textContent = tPrice.toFixed(3) + cur;
+      updateBadge(items);
+    }
+
     var dec = t.closest("[data-wf200-dec]");
     if (dec) {
+      ev.preventDefault();
+      ev.stopPropagation();
       var k1 = dec.getAttribute("data-wf200-dec");
       var it1 = readItems();
       if (it1[k1]) {
         it1[k1].qty = (parseInt(it1[k1].qty, 10) || 1) - 1;
-        if (it1[k1].qty <= 0) delete it1[k1];
-        saveItems(it1);
-        if (Object.keys(it1).length) renderGuaranteedBasket(true);
-        else if (typeof window.renderBasketView === "function") window.renderBasketView();
+        if (it1[k1].qty <= 0) {
+          delete it1[k1];
+          saveItems(it1);
+          var rowEl = document.querySelector('[data-wf200-row="' + k1.replace(/"/g, '\"') + '"]');
+          if (Object.keys(it1).length && rowEl) {
+            rowEl.remove();
+            wf200PatchInPlace(it1, null);
+          } else if (Object.keys(it1).length) {
+            renderGuaranteedBasket(true);
+          } else if (typeof window.renderBasketView === "function") {
+            window.renderBasketView();
+          }
+        } else {
+          saveItems(it1);
+          if (document.getElementById('wf200-total-price')) wf200PatchInPlace(it1, k1);
+          else renderGuaranteedBasket(true);
+        }
       }
       return;
     }
     var inc = t.closest("[data-wf200-inc]");
     if (inc) {
+      ev.preventDefault();
+      ev.stopPropagation();
       var k2 = inc.getAttribute("data-wf200-inc");
       var it2 = readItems();
       if (it2[k2]) {
         it2[k2].qty = (parseInt(it2[k2].qty, 10) || 0) + 1;
         saveItems(it2);
-        renderGuaranteedBasket(true);
+        if (document.getElementById('wf200-total-price')) wf200PatchInPlace(it2, k2);
+        else renderGuaranteedBasket(true);
       }
       return;
     }
@@ -6576,9 +6637,9 @@ function _wfFindProdMatch(prods, rawLine){
     wrap.setAttribute("data-wf203-key", key);
     wrap.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#f3eefb;border-radius:10px;padding:3px;width:100%;box-sizing:border-box;margin-top:4px;";
     wrap.innerHTML =
-      '<button type="button" data-wf203-dec="1" style="width:34px;height:32px;border:none;border-radius:8px;background:#fff;color:#4c1d95;font-size:18px;font-weight:900;cursor:pointer;">−</button>' +
+      '<button type="button" data-wf203-dec="1" style="width:34px;height:32px;border:none;border-radius:999px;background:#fff;color:#4c1d95;font-size:19px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">−</button>' +
       '<span data-wf203-qty="1" style="font-weight:800;font-size:14px;color:#1c102e;min-width:24px;text-align:center;">' + qty + '</span>' +
-      '<button type="button" data-wf203-inc="1" style="width:34px;height:32px;border:none;border-radius:8px;background:#5b21b6;color:#fff;font-size:18px;font-weight:900;cursor:pointer;">+</button>';
+      '<button type="button" data-wf203-inc="1" style="width:34px;height:32px;border:none;border-radius:999px;background:#5b21b6;color:#fff;font-size:19px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;">+</button>';
     return wrap;
   }
   function syncSteppers() {
