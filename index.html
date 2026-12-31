@@ -5957,7 +5957,7 @@ function _wfFindProdMatch(prods, rawLine){
     if (txt.length > 0 && txt.length <= 55 && (txt.indexOf("محدث اليوم") !== -1 || txt.indexOf("محدّث اليوم") !== -1 || txt.indexOf("Updated Today") !== -1)) {
       ev.preventDefault();
       ev.stopPropagation();
-      window.location.href = "today.html";
+      window.location.href = "today.html?lang=" + ((document.documentElement.dir === "ltr" || (document.documentElement.lang || "").toLowerCase().indexOf("en") === 0 || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? "en" : "ar");
     }
   }, true);
 })();
@@ -7184,77 +7184,60 @@ function _wfFindProdMatch(prods, rawLine){
   else setTimeout(applyEn, 150);
 })();
 </script>
-<script id="wf-lang-nav-v224">
+<script id="wf-lang-nav-v225">
 (function(){
   function isEnNow(){
     try {
       if (document.documentElement.dir === 'ltr') return true;
       if ((document.documentElement.lang || '').toLowerCase().indexOf('en') === 0) return true;
-      var keys = ['wf_lang', 'wf_v2_lang', 'lang', 'waffirha_lang', 'today_lang'];
-      for (var i = 0; i < keys.length; i++){
-        var v = (localStorage.getItem(keys[i]) || '').toLowerCase();
-        if (v === 'en') return true;
-        if (v === 'ar') return false;
-      }
-      var els = document.querySelectorAll('button, a, span, div');
-      for (var j = 0; j < els.length; j++){
-        if (els[j].children.length === 0 && (els[j].textContent || '').trim() === 'عربي'){
-          return true;
-        }
-      }
+      var v = (localStorage.getItem('wf_v2_lang') || '').toLowerCase();
+      if (v === 'en') return true;
+      if (v === 'ar') return false;
     } catch(e){}
     return false;
   }
-
-  function saveLang(code){
+  function saveAll(code){
     try {
-      localStorage.setItem('wf_lang', code);
       localStorage.setItem('wf_v2_lang', code);
+      localStorage.setItem('wf_lang', code);
       localStorage.setItem('lang', code);
       localStorage.setItem('waffirha_lang', code);
-      localStorage.setItem('today_lang', code);
     } catch(e){}
   }
-
-  function rewriteLink(a, code){
-    try {
-      var href = a.getAttribute('href') || '';
-      if (!href || href.indexOf('http') === 0 && href.indexOf(location.host) === -1) return;
-      if (href.indexOf('today.html') === -1 && href.indexOf('electronics.html') === -1) return;
-      var u = new URL(href, location.href);
-      u.searchParams.set('lang', code);
-      a.setAttribute('href', u.pathname + u.search + u.hash);
-    } catch(e){}
+  function syncElecLinks(){
+    var code = isEnNow() ? 'en' : 'ar';
+    saveAll(code);
+    var links = document.querySelectorAll('a[href*="electronics.html"], a[href*="today.html"]');
+    for (var i = 0; i < links.length; i++){
+      try {
+        var href = links[i].getAttribute('href') || '';
+        var u = new URL(href, location.href);
+        u.searchParams.set('lang', code);
+        links[i].setAttribute('href', u.pathname + u.search + u.hash);
+      } catch(e){}
+    }
   }
-
   document.addEventListener('click', function(ev){
     var t = ev.target;
     if (!t || !t.closest) return;
-    // Sync toggle taps immediately
-    var btn = t.closest('button, a, [role="button"]');
-    if (btn){
-      var txt = (btn.textContent || '').trim();
-      if (txt === 'EN' || txt === 'English'){
-        saveLang('en');
-      } else if (txt === 'عربي' || txt === 'العربية' || txt === 'AR'){
-        saveLang('ar');
-      }
+    var el = t.closest('button, a, [role="button"]');
+    if (el){
+      var txt = (el.textContent || '').trim();
+      if (txt === 'EN' || txt === 'English') saveAll('en');
+      else if (txt === 'عربي' || txt === 'العربية' || txt === 'AR') saveAll('ar');
     }
-    var a = t.closest('a[href]');
+    var a = t.closest('a[href*="electronics.html"], a[href*="today.html"]');
     if (a){
       var code = isEnNow() ? 'en' : 'ar';
-      saveLang(code);
-      rewriteLink(a, code);
+      saveAll(code);
+      try {
+        var u = new URL(a.getAttribute('href') || '', location.href);
+        u.searchParams.set('lang', code);
+        a.setAttribute('href', u.pathname + u.search + u.hash);
+      } catch(e){}
     }
   }, true);
-
-  // Also keep existing anchors updated on load
-  function syncAllAnchors(){
-    var code = isEnNow() ? 'en' : 'ar';
-    var links = document.querySelectorAll('a[href*="today.html"], a[href*="electronics.html"]');
-    for (var i = 0; i < links.length; i++) rewriteLink(links[i], code);
-  }
-  window.addEventListener('load', syncAllAnchors);
+  window.addEventListener('load', syncElecLinks);
 })();
 </script>
 </body>
