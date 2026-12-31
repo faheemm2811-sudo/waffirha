@@ -2627,7 +2627,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     var bv = document.getElementById('basket-view');
     if (hero) hero.style.display = 'none';
     if (main) main.style.display = 'none';
-    if (bv) bv.classList.add('active');
+    if (bv) { bv.style.display = ''; bv.classList.add('active'); }
     document.querySelectorAll('.bottom-nav .nav-item').forEach(function (n) { n.classList.remove('active'); });
     var nb = document.getElementById('nav-basket-btn');
     if (nb) nb.classList.add('active');
@@ -2659,7 +2659,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
       try {
         ['basket-view', 'catalog-view', 'driver-view'].forEach(function(id){
           var el = document.getElementById(id);
-          if (el) { el.classList.remove('open', 'active'); el.style.display = 'none'; }
+          if (el) { el.classList.remove('open', 'active'); el.style.display = ''; }
         });
         document.body.classList.remove('wf-subview-open');
       } catch(e) {}
@@ -4329,7 +4329,7 @@ function _wfFindProdMatch(prods, rawLine){
     t.style.cssText =
       'position:fixed;top:18px;left:50%;transform:translateX(-50%);' +
       'z-index:99999;background:#2e0854;color:#fff;padding:12px 18px;' +
-      'border-radius:14px;font-size:14px;font-weight:700;direction:rtl;' +
+      'border-radius:14px;font-size:14px;font-weight:700;direction:' + (window.wfIsEn() ? 'ltr' : 'rtl') + ';' +
       'box-shadow:0 8px 24px rgba(46,8,84,.28);max-width:90vw;text-align:center;' +
       'border:1px solid rgba(255,255,255,.18);';
     document.body.appendChild(t);
@@ -4339,9 +4339,17 @@ function _wfFindProdMatch(prods, rawLine){
   }
 
   function goToCatalog() {
+    try {
+      var bv = document.getElementById('basket-view');
+      var dv = document.getElementById('driver-view');
+      if (bv) { bv.classList.remove('active', 'open'); bv.style.display = ''; }
+      if (dv) { dv.classList.remove('active', 'open'); dv.style.display = ''; }
+    } catch(e) {}
     if (typeof window.wfShowCatalog === 'function') {
       window.wfShowCatalog();
     } else {
+      var cv = document.getElementById('catalog-view');
+      if (cv) { cv.style.display = ''; cv.classList.add('active'); }
       var catLink = document.querySelector('a[href="#catalog"], [data-view="catalog"]');
       if (catLink) catLink.click();
       else window.location.hash = '#catalog';
@@ -4352,13 +4360,13 @@ function _wfFindProdMatch(prods, rawLine){
     var el = ev.target && ev.target.closest ? ev.target.closest('button, a') : null;
     if (!el) return;
     var txt = (el.textContent || '').trim();
-    if (txt.indexOf('احسب أرخص سلة') === -1) return;
+    if (txt.indexOf('احسب أرخص سلة') === -1 && txt.indexOf('Find Cheapest Basket') === -1) return;
     if (getBasketCount() > 0) return; // Has items -> normal Smart Basket behavior
     ev.preventDefault();
     ev.stopPropagation();
     if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
     goToCatalog();
-    showToast('أضف منتج واحد على الأقل عشان نحسب لك أرخص سلة');
+    showToast(window.wfIsEn() ? 'Add at least 1 item to find the cheapest basket' : 'أضف منتج واحد على الأقل عشان نحسب لك أرخص سلة');
   }, true);
 })();
 </script>
