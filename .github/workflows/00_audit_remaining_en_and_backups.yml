@@ -1,0 +1,57 @@
+name: "00 - Audit Remaining Arabic & Old Backups (Read-Only)"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit-en-and-backups:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find exact source lines & compare with backups
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+
+          print("=== 1) BACKUP FILES PRESENT ===")
+          for fn in ("index.html", "index-pre-clean.html", "index-backup.html", "full.html"):
+              if os.path.exists(fn):
+                  print(f"FILE {fn}: {os.path.getsize(fn)} bytes")
+
+          with open("index.html", "r", encoding="utf-8") as f:
+              lines = f.read().splitlines()
+
+          print("\n=== 2) EXACT REMAINING ARABIC LINES IN INDEX.HTML ===")
+          kws = [
+              "أداة مجانية مستقلة",
+              "الاستعانة بمندوب اختيارية",
+              "تم القبول",
+              "المندوب:",
+              "من أصل",
+              "مخبوزات وحلويات",
+              "أساسيات",
+              "إضافة +",
+              "+ إضافة",
+              "name_en",
+              "nameEn",
+          ]
+          for kw in kws:
+              hits = [(i+1, l.strip()[:180]) for i, l in enumerate(lines) if kw in l]
+              print(f"\n[{kw}] ({len(hits)} hits)")
+              for ln, txt in hits[:5]:
+                  print(f"  L{ln}: {txt}")
+
+          print("\n=== 3) COMPARE CATEGORIES & DRIVER EN IN BACKUPS ===")
+          for fn in ("index-pre-clean.html", "index-backup.html", "full.html"):
+              if not os.path.exists(fn):
+                  continue
+              with open(fn, "r", encoding="utf-8") as f:
+                  b = f.read()
+              print(f"\nBACKUP {fn}:")
+              for kw in ("Showing ", "Accepted", "Driver:", "Bakery & Sweets", "Essentials", "wf_v2_lang", "name_en"):
+                  c = b.count(kw)
+                  if c:
+                      print(f"  contains '{kw}': {c}")
+          PYEOF
