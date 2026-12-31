@@ -2973,7 +2973,7 @@ html[dir="ltr"] ul, html[dir="ltr"] li { direction: ltr !important; text-align: 
     if (!grid) return;
     if (sub) sub.textContent = allItems.length + ' منتج حي من متاجر البحرين';
     var list = getFiltered();
-    if (cnt) cnt.textContent = 'عرض ' + Math.min(shown, list.length) + ' من أصل ' + list.length + ' منتج';
+    if (cnt) cnt.textContent = ((document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? ('Showing ' + Math.min(shown, list.length) + ' of ' + list.length + ' products') : ('عرض ' + Math.min(shown, list.length) + ' من أصل ' + list.length + ' منتج'));
     if (!list.length) {
       grid.innerHTML = '<div class="cv-empty">' + (!dataLoaded ? 'جاري تحميل المنتجات الحية من متاجر البحرين...' : 'ما لقينا منتج مطابق للبحث. جرّب كلمة ثانية.') + '</div>';
       if (moreWrap) moreWrap.style.display = 'none';
@@ -2993,7 +2993,7 @@ html[dir="ltr"] ul, html[dir="ltr"] li { direction: ltr !important; text-align: 
             '<span class="cv-price">' + it.min.toFixed(3) + ' د.ب</span>' +
             (it.max > it.min ? '<span class="cv-old">' + it.max.toFixed(3) + '</span>' : '') +
           '</div>' +
-          '<button type="button" class="cv-add" data-add="' + esc(it.id) + '">+ إضافة</button>' +
+          '<button type="button" class="cv-add" data-add="' + esc(it.id) + '">' + ((document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? '+ Add' : '+ إضافة') + '</button>' +
         '</div>'
       );
     }).join('');
@@ -4442,7 +4442,7 @@ function _wfFindProdMatch(prods, rawLine){
   var DRIVER_KEY = 'wf_v2_driver_profile';
   var STATUS_LABEL = {
     'new': 'طلب جديد',
-    'accepted': 'تم القبول',
+    'accepted': ((document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? 'Accepted' : 'تم القبول'),
     'shopping': 'قيد الشراء',
     'delivering': 'في الطريق',
     'delivered': 'تم التوصيل'
@@ -4523,7 +4523,7 @@ function _wfFindProdMatch(prods, rawLine){
       html += '<div class="wf-track-card">' +
         '<div class="wf-track-row"><strong>' + esc(id) + '</strong>' + stBadge(d.status || 'new') + '</div>';
       if (d.driverName) {
-        html += '<div style="margin-top:6px;font-size:12.5px;color:#374151;">المندوب: <strong>' + esc(d.driverName) + '</strong>';
+        html += '<div style="margin-top:6px;font-size:12.5px;color:#374151;">' + ((document.documentElement.dir === "ltr" || (localStorage.getItem("wf_v2_lang") || "").toLowerCase() === "en") ? 'Driver:' : 'المندوب:') + ' <strong>' + esc(d.driverName) + '</strong>';
         if (d.driverPhone) {
           html += ' — <a href="tel:' + esc(d.driverPhone) + '" style="color:#059669;font-weight:700;">' + esc(d.driverPhone) + '</a>';
         }
@@ -7051,6 +7051,23 @@ function _wfFindProdMatch(prods, rawLine){
   }
 
   var RAW_DICT = [
+
+    ['تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين - الاستعانة بمندوب اختيارية بالكامل.', 'Notice: Waffirha is a free independent price-comparison guide in Bahrain - driver ordering is completely optional.'],
+    ['تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل.', 'Notice: Waffirha is a free independent price-comparison guide in Bahrain – driver ordering is completely optional.'],
+    ['أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في «Waffirha» :تنويه', 'Notice: Waffirha is a free independent price-comparison guide'],
+    ['الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث', 'driver ordering is completely optional, and prices are indicative based on the latest update'],
+    ['الاستعانة بمندوب اختيارية بالكامل', 'driver ordering is completely optional'],
+    ['أداة مجانية مستقلة لمقارنة الأسعار', 'free independent price-comparison tool'],
+    ['البحرين - الاستعانة بمندوب اختيارية بالكامل', 'Bahrain - driver ordering is completely optional'],
+    ['البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Bahrain – driver ordering is completely optional'],
+    ['مخبوزات وحلويات', 'Bakery & Sweets'],
+    ['تم القبول', 'Accepted'],
+    ['المندوب:', 'Driver:'],
+    ['إضافة +', '+ Add'],
+    ['+ إضافة', '+ Add'],
+    ['أساسيات', 'Essentials'],
+    ['الكل (', 'All ('],
+
     ['ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثقة', 'Go back home and add items from search or verified deals'],
     ['ما لقينا تفاصيل المنتجات المحفوظة. جرب أضفها من جديد.', 'Could not load saved basket details. Try adding them again.'],
     ['متابعة تنفيذ الطلب / المندوب (اختياري)', 'Continue to Order / Driver (optional)'],
@@ -7134,7 +7151,7 @@ function _wfFindProdMatch(prods, rawLine){
     try {
       if (document.documentElement.dir === 'ltr') return true;
       if ((document.documentElement.lang || '').toLowerCase() === 'en') return true;
-      var l = (localStorage.getItem('wf_lang') || localStorage.getItem('lang') || localStorage.getItem('wf_v2_lang') || '').toLowerCase();
+      var l = (localStorage.getItem('wf_v2_lang') || localStorage.getItem('lang') || localStorage.getItem('wf_lang') || '').toLowerCase();
       if (l === 'en') return true;
       // Ground-truth check: if bottom nav toggle shows "عربي", the app IS in English mode!
       var els = document.querySelectorAll('button, a, span, div');
