@@ -1818,7 +1818,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
 </style>
 <style id="wf-refresh-pos-v215">#wf-v207-refresh,#wf-refresh-btn-v207,.wf-refresh-btn-v207,[data-wf-refresh]{position:fixed !important;top:12px !important;bottom:auto !important;left:12px !important;right:auto !important;width:32px !important;height:32px !important;min-width:32px !important;min-height:32px !important;font-size:16px !important;line-height:30px !important;padding:0 !important;border-radius:999px !important;background:rgba(255,255,255,0.18) !important;color:#ffffff !important;border:1px solid rgba(255,255,255,0.38) !important;box-shadow:none !important;backdrop-filter:blur(6px) !important;-webkit-backdrop-filter:blur(6px) !important;z-index:999 !important;}body.wf-subview-open #wf-v207-refresh,body.wf-subview-open #wf-refresh-btn-v207,body.wf-subview-open .wf-refresh-btn-v207,body.wf-subview-open [data-wf-refresh]{top:16px !important;left:114px !important;}html[dir="ltr"] body.wf-subview-open #wf-v207-refresh,html[dir="ltr"] body.wf-subview-open #wf-refresh-btn-v207,html[dir="ltr"] body.wf-subview-open .wf-refresh-btn-v207,html[dir="ltr"] body.wf-subview-open [data-wf-refresh]{left:auto !important;right:114px !important;top:16px !important;}html[dir="ltr"] body:has(#catalog-view.open) #wf-v207-refresh,html[dir="ltr"] body:has(#basket-view.open) #wf-v207-refresh,html[dir="ltr"] body:has(#driver-view.open) #wf-v207-refresh{left:auto !important;right:114px !important;top:16px !important;}
 </style>
-<style id="wf-card-btn-align">.deal-card .deal-add,.cv-card .cv-add{height:36px !important;min-height:36px !important;line-height:1 !important;display:flex !important;align-items:center !important;justify-content:center !important;margin-top:auto !important;box-sizing:border-box !important;border-radius:999px !important;touch-action:manipulation !important;}.deal-card,.cv-card{display:flex !important;flex-direction:column !important;}</style>
+<style id="wf-card-btn-align">.deal-card .deal-add,.cv-card .cv-add{height:36px !important;min-height:36px !important;line-height:1 !important;display:flex !important;align-items:center !important;justify-content:center !important;margin-top:auto !important;box-sizing:border-box !important;border-radius:999px !important;touch-action:manipulation !important;}.deal-card .deal-add[data-wf203-hidden="1"],.cv-card .cv-add[data-wf203-hidden="1"],button[data-wf203-hidden="1"]{display:none !important;}.deal-card,.cv-card{display:flex !important;flex-direction:column !important;}</style>
 </head>
 <body>
 <div class="app">
@@ -6733,7 +6733,7 @@ function _wfFindProdMatch(prods, rawLine){
       if (b.getAttribute("data-wf203-hidden") === "1") continue;
       if (b.closest(".wf-v203-stepper, #wf-v200-basket, #nav-basket-btn")) continue;
       var txt = (b.textContent || "").trim();
-      if (txt !== "+ إضافة" && txt !== "+ للسلة" && txt !== "+ Add") continue;
+      if (txt.indexOf("إضافة") === -1 && txt.indexOf("للسلة") === -1 && txt.indexOf("+ Add") === -1) continue;
       var k = cardKey(b);
       if (!k) continue;
       var sMap2 = readJSON(MAP_KEY, {});
@@ -6803,7 +6803,9 @@ function _wfFindProdMatch(prods, rawLine){
   // Keep steppers synced when switching tabs/pages or filtering
   /* v207: event-driven only */
   window.wfSyncCatSteppers = syncSteppers;
-  setTimeout(syncSteppers, 250);
+  setTimeout(syncSteppers, 100);
+  setTimeout(syncSteppers, 600);
+  setTimeout(syncSteppers, 1400);
 })();
 </script>
 <script id="wf-driver-summary-signup-v205">
