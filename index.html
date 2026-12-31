@@ -7044,163 +7044,6 @@ function _wfFindProdMatch(prods, rawLine){
   }, false);
 })();
 </script>
-<script id="wf-en-strings-v223">
-(function(){
-  function stripTashkeel(s){
-    return String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '');
-  }
-
-  var RAW_DICT = [
-
-    ['تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين - الاستعانة بمندوب اختيارية بالكامل.', 'Notice: Waffirha is a free independent price-comparison guide in Bahrain - driver ordering is completely optional.'],
-    ['تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل.', 'Notice: Waffirha is a free independent price-comparison guide in Bahrain – driver ordering is completely optional.'],
-    ['أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في «Waffirha» :تنويه', 'Notice: Waffirha is a free independent price-comparison guide'],
-    ['الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث', 'driver ordering is completely optional, and prices are indicative based on the latest update'],
-    ['الاستعانة بمندوب اختيارية بالكامل', 'driver ordering is completely optional'],
-    ['أداة مجانية مستقلة لمقارنة الأسعار', 'free independent price-comparison tool'],
-    ['البحرين - الاستعانة بمندوب اختيارية بالكامل', 'Bahrain - driver ordering is completely optional'],
-    ['البحرين – الاستعانة بمندوب اختيارية بالكامل', 'Bahrain – driver ordering is completely optional'],
-    ['مخبوزات وحلويات', 'Bakery & Sweets'],
-    ['تم القبول', 'Accepted'],
-    ['المندوب:', 'Driver:'],
-    ['إضافة +', '+ Add'],
-    ['+ إضافة', '+ Add'],
-    ['أساسيات', 'Essentials'],
-    ['الكل (', 'All ('],
-
-    ['ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثقة', 'Go back home and add items from search or verified deals'],
-    ['ما لقينا تفاصيل المنتجات المحفوظة. جرب أضفها من جديد.', 'Could not load saved basket details. Try adding them again.'],
-    ['متابعة تنفيذ الطلب / المندوب (اختياري)', 'Continue to Order / Driver (optional)'],
-    ['مقارنة أرخص سوبرماركت في البحرين', 'Compare the cheapest supermarkets in Bahrain'],
-    ['السعر موحد حاليا بين المتاجر المغطاة', 'Price is currently the same across covered stores'],
-    ['إضافة هذه السلة إلى سلتي الذكية', 'Add this basket to my Smart Basket'],
-    ['اضافة هذه السلة الى سلتي الذكية', 'Add this basket to my Smart Basket'],
-    ['رقم الجوال (8 أرقام على الأقل)', 'Phone number (at least 8 digits)'],
-    ['منتج حي من متاجر البحرين', 'live products from Bahrain stores'],
-    ['قبل إرسال الطلب للمندوب.', 'before sending the order to a driver.'],
-    ['جار تحميل الأسعار حاليا...', 'Loading prices...'],
-    ['طلب جديد من تطبيق وفرها (البحرين)', 'New order from Waffirha app (Bahrain)'],
-    ['أرخص سوبرماركت لسلتك', 'Cheapest supermarket for your basket'],
-    ['حسب التغطية ثم الأرخص', 'by coverage then cheapest'],
-    ['لا توجد نتائج مطابقة لـ', 'No matching results for'],
-    ['تم نسخ تفاصيل الطلب ✓', 'Order details copied ✓'],
-    ['قائمة مشتريات وفرها:', 'Waffirha Shopping List:'],
-    ['تصفح وإضافة منتجات', 'Browse & Add Products'],
-    ['سلتك الذكية فاضية', 'Your Smart Basket is empty'],
-    ['ترتيب السوبرماركت', 'Supermarket Ranking'],
-    ['المنتجات في السلة', 'Items in basket'],
-    ['جهازا في البحرين', 'devices in Bahrain'],
-    ['سوبرماركت الجزيرة', 'AlJazira Supermarket'],
-    ['سوبرماركت الحلي', 'Al Helli Supermarket'],
-    ['رامز هايبرماركت', 'Ramez Hypermarket'],
-    ['لولو هايبرماركت', 'LuLu Hypermarket'],
-    ['نستو هايبرماركت', 'Nesto Hypermarket'],
-    ['مقارنة بأعلى متجر', 'vs highest store'],
-    ['د.ب بدلا من', 'BHD instead of'],
-    ['توفير يصل إلى', 'Savings up to'],
-    ['منتجات في سلتك', 'items in your basket'],
-    ['وجبات ومشروبات', 'Snacks & Drinks'],
-    ['تنظيف وعناية', 'Cleaning & Care'],
-    ['لحوم ومجمدات', 'Meat & Frozen'],
-    ['منتجات أساسية', 'essential items'],
-    ['مواد غذائية', 'Groceries'],
-    ['أنصار جاليري', 'Ansar Gallery'],
-    ['انصار جاليري', 'Ansar Gallery'],
-    ['أسواق الأسرة', 'Alosra'],
-    ['بحرين برايد', 'Bahrain Pride'],
-    ['محدث اليوم', 'Updated Today'],
-    ['تفريغ السلة', 'Clear Basket'],
-    ['نسخ القائمة', 'Copy list'],
-    ['تم النسخ ✓', 'Copied ✓'],
-    ['يرجى تعبئة', 'Please fill in'],
-    ['أقل مجموع:', 'Lowest total:'],
-    ['هايبر ماكس', 'HyperMax'],
-    ['داي تو داي', 'Day to Day'],
-    ['طلال ماركت', 'Talal Market'],
-    ['اقترح سلة', 'Suggest Basket'],
-    ['أرسل الآن', 'Send Now'],
-    ['تحديث حي', 'Live update'],
-    ['عرض موثق', 'Verified deal'],
-    ['ميجامارت', 'MegaMart'],
-    ['الساتر', 'Al Sater'],
-    ['الأرخص', 'Cheapest'],
-    ['أرخص:', 'Cheapest:'],
-    ['ملاحظات:', 'Notes:'],
-    ['متنوعة', 'Other'],
-    ['الجوال:', 'Phone:'],
-    ['المنطقة:', 'Area:'],
-    ['الاسم:', 'Name:'],
-    ['متاح ✓', 'Added ✓'],
-    ['✓ أضيف', 'Added ✓'],
-    ['✓ تم', 'Added ✓'],
-    ['متوفرة', 'Available'],
-    ['متوفر', 'Available'],
-    ['ميدوي', 'Midway'],
-    ['جواد', 'Jawad'],
-    ['قطعة', 'item'],
-    ['متجرا', 'stores'],
-    ['متاجر', 'stores'],
-    ['متجر', 'stores'],
-    ['د.ب', 'BHD']
-  ];
-
-  // Pre-build tashkeel-stripped keys
-  var DICT = RAW_DICT.map(function(pair){ return [stripTashkeel(pair[0]), pair[1]]; });
-
-  function isEnMode(){
-    try {
-      if (document.documentElement.dir === 'ltr') return true;
-      if ((document.documentElement.lang || '').toLowerCase() === 'en') return true;
-      var l = (localStorage.getItem('wf_v2_lang') || localStorage.getItem('lang') || localStorage.getItem('wf_lang') || '').toLowerCase();
-      if (l === 'en') return true;
-      // Ground-truth check: if bottom nav toggle shows "عربي", the app IS in English mode!
-      var els = document.querySelectorAll('button, a, span, div');
-      for (var i = 0; i < els.length; i++){
-        if (els[i].children.length === 0 && (els[i].textContent || '').trim() === 'عربي'){
-          return true;
-        }
-      }
-    } catch(e){}
-    return false;
-  }
-
-  function applyEn(){
-    if (!isEnMode()) return;
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var node;
-    while ((node = walker.nextNode())){
-      var p = node.parentNode;
-      if (!p) continue;
-      var tag = p.tagName;
-      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
-      var orig = node.nodeValue;
-      if (!orig || !/[\u0600-\u06FF]/.test(orig)) continue;
-      if (orig.trim() === 'عربي') continue;
-      var clean = stripTashkeel(orig);
-      var out = clean;
-      for (var i = 0; i < DICT.length; i++){
-        if (out.indexOf(DICT[i][0]) !== -1){
-          out = out.split(DICT[i][0]).join(DICT[i][1]);
-        }
-      }
-      out = out.replace(/(\d)\s*كجم\b/g, '$1 kg')
-               .replace(/(\d)\s*جم\b/g, '$1 g')
-               .replace(/(\d)\s*مل\b/g, '$1 ml')
-               .replace(/(\d)\s*لتر\b/g, '$1 L');
-      if (out !== clean) node.nodeValue = out;
-    }
-  }
-
-  document.addEventListener('click', function(){
-    setTimeout(applyEn, 50);
-    setTimeout(applyEn, 220);
-    setTimeout(applyEn, 550);
-  }, true);
-  window.addEventListener('load', function(){ setTimeout(applyEn, 150); setTimeout(applyEn, 600); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyEn, 150); });
-  else setTimeout(applyEn, 150);
-})();
-</script>
 <script id="wf-lang-nav-v225">
 (function(){
   function isEnNow(){
@@ -7295,6 +7138,159 @@ function _wfFindProdMatch(prods, rawLine){
     location.hash = '';
     location.href = './';
   }, true);
+})();
+</script>
+<script id="wf-root-clean-en-v230">
+(function(){
+  var _enNameMap = null;
+  var _enLoading = false;
+
+  function isEn(){
+    try {
+      if (typeof window.__wfIsEn === 'function') return window.__wfIsEn();
+      if (document.documentElement.dir === 'ltr') return true;
+      if ((document.documentElement.lang || '').toLowerCase().indexOf('en') === 0) return true;
+      var v = (localStorage.getItem('wf_v2_lang') || '').toLowerCase();
+      if (v === 'en') return true;
+      var els = document.querySelectorAll('button, a, span, div');
+      for (var i = 0; i < els.length; i++){
+        if (els[i].children.length === 0 && (els[i].textContent || '').trim() === 'عربي') return true;
+      }
+    } catch(e){}
+    return false;
+  }
+
+  // Full exact-match dictionary ONLY (never substring-replace inside sentences!)
+  var EXACT = {
+    'أضف منتجات لمقارنة أسعار المتاجر': 'Add items to compare store prices',
+    'أضف منتجات لمقارنة الفرق بين المتاجر': 'Add items to compare store prices',
+    'أضف أغراضك لمقارنة أسعار المتاجر': 'Add items to compare store prices',
+    'تنويه: «وفرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين - الاستعانة بمندوب اختيارية بالكامل.': 'Notice: Waffirha is a free independent price-comparison guide in Bahrain — driver ordering is completely optional.',
+    'تنويه: «وفرها» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل.': 'Notice: Waffirha is a free independent price-comparison guide in Bahrain — driver ordering is completely optional.',
+    'تنويه: «Waffirha» أداة مجانية مستقلة لمقارنة الأسعار الاسترشادية في البحرين – الاستعانة بمندوب اختيارية بالكامل.': 'Notice: Waffirha is a free independent price-comparison guide in Bahrain — driver ordering is completely optional.',
+    'وفرها أداة مجانية مستقلة لمقارنة الأسعار في البحرين – الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث.': 'Waffirha is a free independent price-comparison tool in Bahrain — driver ordering is completely optional, and prices are indicative based on the latest update.',
+    'وفرها أداة مجانية مستقلة لمقارنة الأسعار في البحرين - الاستعانة بمندوب اختيارية بالكامل، والأسعار استرشادية حسب آخر تحديث.': 'Waffirha is a free independent price-comparison tool in Bahrain — driver ordering is completely optional, and prices are indicative based on the latest update.',
+    'محدّث اليوم': 'Updated Today',
+    'محدث اليوم': 'Updated Today',
+    'سلّتك الذكية فاضية': 'Your Smart Basket is empty',
+    'سلتك الذكية فاضية': 'Your Smart Basket is empty',
+    'مقارنة أرخص سوبرماركت في البحرين': 'Compare the cheapest supermarkets in Bahrain',
+    'ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثقة': 'Go back home and add items from search or verified deals',
+    'تصفح وإضافة منتجات': 'Browse & Add Products',
+    'تم القبول': 'Accepted',
+    'المندوب:': 'Driver:',
+    'مخبوزات وحلويات': 'Bakery & Sweets',
+    'أساسيات': 'Essentials',
+    'إضافة +': '+ Add',
+    '+ إضافة': '+ Add'
+  };
+
+  function parseCsvRow(line){
+    var out = [], cur = '', q = false;
+    for (var i = 0; i < line.length; i++){
+      var c = line[i];
+      if (c === '"'){
+        if (q && line[i+1] === '"'){ cur += '"'; i++; }
+        else q = !q;
+      } else if (c === ',' && !q){
+        out.push(cur); cur = '';
+      } else cur += c;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  function ensureEnNames(cb){
+    if (_enNameMap){ cb(); return; }
+    if (_enLoading) return;
+    _enLoading = true;
+    fetch('./prices.csv', { cache: 'no-store' })
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var lines = txt.replace(/^\uFEFF/, '').split(/\r?\n/);
+        if (lines.length < 2){ _enLoading = false; return; }
+        var hdr = parseCsvRow(lines[0]).map(function(h){ return h.trim().toLowerCase(); });
+        var iId = hdr.indexOf('id');
+        var iAr = hdr.indexOf('name_ar');
+        if (iAr === -1) iAr = hdr.indexOf('name');
+        var iEn = hdr.indexOf('name_en');
+        if (iEn === -1) iEn = hdr.indexOf('product_en');
+        if (iEn === -1) iEn = hdr.indexOf('en_name');
+        var map = Object.create(null);
+        if (iEn !== -1){
+          for (var i = 1; i < lines.length; i++){
+            if (!lines[i]) continue;
+            var cols = parseCsvRow(lines[i]);
+            var en = (cols[iEn] || '').trim();
+            if (!en || /[\u0600-\u06FF]/.test(en)) continue;
+            if (iAr !== -1 && cols[iAr]) map[cols[iAr].trim()] = en;
+            if (iId !== -1 && cols[iId]) map[cols[iId].trim()] = en;
+          }
+        }
+        _enNameMap = map;
+        _enLoading = false;
+        cb();
+      })
+      .catch(function(){ _enLoading = false; });
+  }
+
+  function cleanUiAndTitles(){
+    if (!isEn()) return;
+
+    // 1) Fix the two known mixed/corrupted disclaimer & savings lines cleanly
+    var nodes = document.querySelectorAll('p, div, span, button, h1, h2, h3, h4, small, a');
+    for (var i = 0; i < nodes.length; i++){
+      var el = nodes[i];
+      if (el.children.length === 0){
+        var t = (el.textContent || '').trim();
+        if (!t) continue;
+        if (EXACT[t]){
+          el.textContent = EXACT[t];
+          continue;
+        }
+        // Handle already-partially-translated strings cleanly as whole blocks
+        if (t.indexOf('لمقارنة الفرق بين') !== -1 || (t.indexOf('أضف') !== -1 && t.indexOf('stores') !== -1)){
+          el.textContent = 'Add items to compare store prices';
+        } else if ((t.indexOf('الاسترشادية') !== -1 || t.indexOf('تنويه') !== -1) && t.indexOf('Waffirha') !== -1){
+          el.textContent = 'Notice: Waffirha is a free independent price-comparison guide in Bahrain — driver ordering is completely optional.';
+        } else if (t.indexOf('الاستعانة بمندوب اختيارية بالكامل') !== -1){
+          el.textContent = 'Waffirha is a free independent price-comparison tool in Bahrain — driver ordering is completely optional, and prices are indicative based on the latest update.';
+        } else if (t.indexOf('أساسيات (') === 0){
+          el.textContent = t.replace('أساسيات', 'Essentials');
+        } else if (t.indexOf('مخبوزات وحلويات (') === 0){
+          el.textContent = t.replace('مخبوزات وحلويات', 'Bakery & Sweets');
+        } else if (t.indexOf('الكل (') === 0){
+          el.textContent = t.replace('الكل', 'All');
+        }
+      }
+    }
+
+    // 2) Replace Arabic product titles in Categories & cards using REAL prices.csv name_en
+    ensureEnNames(function(){
+      if (!_enNameMap || !isEn()) return;
+      var titleEls = document.querySelectorAll('.cv-name, .deal-name, .p-name, .card-title, .prod-name');
+      for (var j = 0; j < titleEls.length; j++){
+        var te = titleEls[j];
+        var cur = (te.textContent || '').trim();
+        if (cur && _enNameMap[cur]){
+          te.textContent = _enNameMap[cur];
+        }
+      }
+    });
+  }
+
+  // Run on load + clicks only (zero polling / zero MutationObserver)
+  document.addEventListener('click', function(){
+    setTimeout(cleanUiAndTitles, 80);
+    setTimeout(cleanUiAndTitles, 300);
+  }, true);
+  window.addEventListener('load', function(){
+    setTimeout(cleanUiAndTitles, 120);
+    setTimeout(cleanUiAndTitles, 450);
+  });
+  if (document.readyState !== 'loading'){
+    setTimeout(cleanUiAndTitles, 120);
+  }
 })();
 </script>
 </body>
