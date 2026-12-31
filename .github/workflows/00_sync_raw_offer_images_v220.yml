@@ -1,0 +1,88 @@
+name: "00 - Merge Ready Ansar/Alosra Photos into images.json (v220)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge-images-v220:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Match 829 ready raw_offers.json images into images.json using strict fetch_images matcher (v220)
+        run: |
+          python3 - << 'PYEOF'
+          import csv, datetime, json, os, sys
+
+          sys.path.insert(0, os.path.abspath("scripts"))
+          import fetch_images as fi
+
+          # Load prices.csv
+          with open("prices.csv", "r", encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.DictReader(f))
+
+          # Load images.json
+          with open("images.json", "r", encoding="utf-8") as f:
+              img_doc = json.load(f)
+          images_map = dict(img_doc.get("images", {}))
+          before = len(images_map)
+
+          # Load raw_offers.json candidates
+          with open("raw_offers.json", "r", encoding="utf-8") as f:
+              ro = json.load(f)
+          offers = ro.get("offers", []) if isinstance(ro, dict) else []
+
+          # Build candidates as (title, img_url) tuples — check what format match_candidates expects
+          candidates = []
+          for o in offers:
+              nm = (o.get("name") or "").strip()
+              url = (o.get("image") or o.get("img") or o.get("image_url") or "").strip()
+              if nm and url and url.startswith("http"):
+                  candidates.append((nm, url))
+
+          print(f"START cached={before} prices={len(rows)} raw_img_candidates={len(candidates)}")
+
+          # Reuse exact strict matcher from scripts/fetch_images.py (preserves brand + size checks!)
+          matchers = fi.build_matchers(rows, images_map)
+          added = fi.match_candidates(candidates, matchers, images_map)
+
+          # Handle return type whether int or list
+          if isinstance(added, int):
+              new_count = added
+          else:
+              new_count = len(images_map) - before
+
+          after = len(images_map)
+          print(f"MATCHED_NEW={after - before} TOTAL_IMAGES={after} STILL_MISSING={len(rows) - after}")
+
+          if after > before:
+              img_doc["images"] = images_map
+              img_doc["count"] = after
+              img_doc["updated_at"] = datetime.date.today().isoformat()
+              with open("images.json", "w", encoding="utf-8") as f:
+                  json.dump(img_doc, f, ensure_ascii=False, indent=2)
+              print("IMAGES_JSON_UPDATED=1")
+          else:
+              print("IMAGES_JSON_UPDATED=0 (no new strict matches)")
+
+          print("MERGE_IMAGES_V220_OK")
+          PYEOF
+
+      - name: Run CI integrity gate before commit
+        run: python3 scripts/ci_verify.py
+
+      - name: Commit updated images.json
+        run: |
+          if git diff --quiet; then
+            echo "No new images to commit"
+            exit 0
+          fi
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add images.json
+          git commit -m "feat(images): merge ready Ansar Gallery & Alosra photos from raw_offers.json (v220)"
+          git push
