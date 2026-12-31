@@ -2568,21 +2568,67 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
       : (_en2 ? 'Add items to compare store prices' : 'أضف منتجات لمقارنة الفرق بين المتاجر');
   }
 
+  function _bvStoreEn(s) {
+    if (typeof window.wfIsEn === 'function' && !window.wfIsEn()) return s;
+    var map = {
+      'لولو هايبرماركت': 'Lulu Hypermarket',
+      'نستو هايبرماركت': 'Nesto Hypermarket',
+      'رامز هايبرماركت': 'Ramez Hypermarket',
+      'هايبر ماكس': 'HyperMax',
+      'سوبرماركت الجزيرة': 'Aljazira Supermarket',
+      'ميغامارت': 'MegaMart',
+      'سوبرماركت ميدوي': 'Midway Supermarket',
+      'أسواق الأسرة': 'Alosra Supermarket',
+      'أسواق العوافي': 'Al Awafi Market',
+      'سوبرماركت الحلي': 'Al Helli Market',
+      'أسواق الحلي': 'Al Helli Market',
+      'سوبرماركت جواد': 'Jawad Supermarket',
+      'بحرين برايد': 'Bahrain Pride',
+      'أنصار جاليري': 'Ansar Gallery',
+      'طلال ماركت': 'Talal Market',
+      'داي تو داي': 'Day to Day',
+      'تو داي': '2Day Market',
+      'أسواق المنتزه': 'Al Muntazah Market',
+      'الساتر': 'Al Sater'
+    };
+    return map[s] || s;
+  }
+
+  function _bvProdName(it, en) {
+    if (!en) return it.name || '';
+    if (it.name_en) return it.name_en;
+    try {
+      var list = (typeof allProducts !== 'undefined' && Array.isArray(allProducts)) ? allProducts : (Array.isArray(window.allProducts) ? window.allProducts : null);
+      if (list) {
+        for (var i = 0; i < list.length; i++) {
+          var p = list[i];
+          if ((it.id && p.id === it.id) || (it.name && p.name === it.name)) {
+            if (p.name_en) { it.name_en = p.name_en; return p.name_en; }
+            break;
+          }
+        }
+      }
+    } catch (e) {}
+    return it.name || '';
+  }
+
   function renderBasketView() {
     var box = document.getElementById('bv-content');
     var sub = document.getElementById('bv-sub');
     if (!box) return;
+    var en = (typeof window.wfIsEn === 'function') ? window.wfIsEn() : (document.documentElement.dir === 'ltr');
+    var cur = en ? 'BHD' : 'د.ب';
     var keys = Object.keys(basketMap);
     var tq = totalQty();
-    if (sub) sub.textContent = tq ? (window.wfIsEn() ? (tq + ' items • ' + keys.length + ' products') : (tq + ' قطعة • ' + keys.length + ' أصناف')) : (window.wfIsEn() ? 'Compare cheapest supermarkets in Bahrain' : 'مقارنة أرخص سوبرماركت في البحرين');
+    if (sub) sub.textContent = tq ? (en ? (tq + ' items • ' + keys.length + ' products') : (tq + ' قطعة • ' + keys.length + ' أصناف')) : (en ? 'Compare cheapest supermarkets in Bahrain' : 'مقارنة أرخص سوبرماركت في البحرين');
 
     if (!keys.length) {
       box.innerHTML =
         '<div class="bv-empty">' +
           '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>' +
-          '<h3>' + (window.wfIsEn()?'Your Smart Basket is empty':'سلّتك الذكية فاضية') + '</h3>' +
-          '<p>' + (window.wfIsEn()?'Go back home and add items from search or verified deals':'ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثّقة') + '</p>' +
-          '<button type="button" class="bv-btn primary" id="bv-go-shop">' + (window.wfIsEn()?'Browse & Add Products':'تصفح وإضافة منتجات') + '</button>' +
+          '<h3>' + (en ? 'Your Smart Basket is empty' : 'سلّتك الذكية فاضية') + '</h3>' +
+          '<p>' + (en ? 'Go back home and add items from search or verified deals' : 'ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثّقة') + '</p>' +
+          '<button type="button" class="bv-btn primary" id="bv-go-shop">' + (en ? 'Browse & Add Products' : 'تصفح وإضافة منتجات') + '</button>' +
         '</div>';
       var gs = box.querySelector('#bv-go-shop');
       if (gs) gs.addEventListener('click', function(ev){ if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (typeof showHome === 'function') showHome(); else if (typeof window.wfShowHome === 'function') window.wfShowHome(); });
@@ -2610,32 +2656,36 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
       var sameCov = totals.filter(function (t) { return t.covered === best.covered; });
       var worst = sameCov[sameCov.length - 1];
       var save = Math.max(0, worst.sum - best.sum);
+      var bestLbl = en ? _bvStoreEn(best.store) : best.store;
+      var worstLbl = en ? _bvStoreEn(worst.store) : worst.store;
       out +=
         '<div class="bv-winner">' +
-          '<span class="bv-win-tag">أرخص سوبرماركت لسلّتك</span>' +
+          '<span class="bv-win-tag">' + (en ? 'Cheapest Supermarket for Your Basket' : 'أرخص سوبرماركت لسلّتك') + '</span>' +
           '<div class="bv-win-row">' +
             '<div>' +
-              '<div class="bv-win-store">' + escAttr(best.store) + '</div>' +
-              '<div class="bv-win-cov">متوفر: ' + best.covered + ' / ' + keys.length + ' أصناف</div>' +
+              '<div class="bv-win-store">' + escAttr(bestLbl) + '</div>' +
+              '<div class="bv-win-cov">' + (en ? ('Available: ' + best.covered + ' / ' + keys.length + ' items') : ('متوفر: ' + best.covered + ' / ' + keys.length + ' أصناف')) + '</div>' +
             '</div>' +
-            '<div class="bv-win-price">' + best.sum.toFixed(3) + ' د.ب</div>' +
+            '<div class="bv-win-price">' + best.sum.toFixed(3) + ' ' + cur + '</div>' +
           '</div>' +
           (save > 0
-            ? '<div class="bv-win-save">توفير يصل إلى ' + save.toFixed(3) + ' د.ب مقارنة بأعلى متجر (' + escAttr(worst.store) + ')</div>'
-            : '<div class="bv-win-save">السعر موحّد حالياً بين المتاجر المغطاة</div>') +
+            ? '<div class="bv-win-save">' + (en ? ('Save up to ' + save.toFixed(3) + ' BHD vs highest store (' + escAttr(worstLbl) + ')') : ('توفير يصل إلى ' + save.toFixed(3) + ' د.ب مقارنة بأعلى متجر (' + escAttr(worstLbl) + ')')) + '</div>'
+            : '<div class="bv-win-save">' + (en ? 'Price is currently the same across covered stores' : 'السعر موحّد حالياً بين المتاجر المغطاة') + '</div>') +
         '</div>';
     }
 
-    out += '<div class="bv-card"><h3 class="bv-card-title"><span>المنتجات في السلة</span><span style="font-size:11.5px;color:#059669;">' + tq + ' قطعة</span></h3>';
+    out += '<div class="bv-card"><h3 class="bv-card-title"><span>' + (en ? 'Items in Basket' : 'المنتجات في السلة') + '</span><span style="font-size:11.5px;color:#059669;">' + (en ? (tq + ' items') : (tq + ' قطعة')) + '</span></h3>';
     keys.forEach(function (k) {
       var it = basketMap[k];
       var img = it.img || imageMap[it.id] || imageMap[it.name] || FALLBACK_SVG;
+      var pName = _bvProdName(it, en);
+      var stName = en ? _bvStoreEn(it.minStore) : it.minStore;
       out +=
         '<div class="bv-item">' +
           '<img class="bv-thumb" src="' + escAttr(img) + '" alt="" data-fb="1" />' +
           '<div class="bv-info">' +
-            '<div class="bv-name">' + escAttr(it.name) + '</div>' +
-            '<div class="bv-meta">' + (it.min * it.qty).toFixed(3) + ' د.ب • ' + escAttr(it.minStore) + '</div>' +
+            '<div class="bv-name">' + escAttr(pName) + '</div>' +
+            '<div class="bv-meta">' + (it.min * it.qty).toFixed(3) + ' ' + cur + ' • ' + escAttr(stName) + '</div>' +
           '</div>' +
           '<div class="bv-qty">' +
             '<button type="button" data-act="inc" data-key="' + escAttr(k) + '">+</button>' +
@@ -2649,20 +2699,21 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     if (totals.length) {
       var bestSum = totals[0].sum;
       var bestCov = totals[0].covered;
-      out += '<div class="bv-card"><h3 class="bv-card-title"><span>ترتيب السوبرماركت</span><span style="font-size:11px;color:#64748b;">حسب التغطية ثم الأرخص</span></h3>';
+      out += '<div class="bv-card"><h3 class="bv-card-title"><span>' + (en ? 'Store Ranking' : 'ترتيب السوبرماركت') + '</span><span style="font-size:11px;color:#64748b;">' + (en ? 'By availability, then cheapest' : 'حسب التغطية ثم الأرخص') + '</span></h3>';
       totals.slice(0, 8).forEach(function (t, i) {
         var diff = t.sum - bestSum;
+        var stLbl = en ? _bvStoreEn(t.store) : t.store;
         out +=
           '<div class="bv-store-row ' + (i === 0 ? 'best' : '') + '">' +
-            '<div><div class="bv-st-name">' + (i + 1) + '. ' + escAttr(t.store) + '</div>' +
-            '<div class="bv-st-cov">متوفر: ' + t.covered + ' / ' + keys.length + '</div></div>' +
+            '<div><div class="bv-st-name">' + (i + 1) + '. ' + escAttr(stLbl) + '</div>' +
+            '<div class="bv-st-cov">' + (en ? ('Available: ' + t.covered + ' / ' + keys.length) : ('متوفر: ' + t.covered + ' / ' + keys.length)) + '</div></div>' +
             '<div>' +
-              '<div class="bv-st-price">' + t.sum.toFixed(3) + ' د.ب</div>' +
+              '<div class="bv-st-price">' + t.sum.toFixed(3) + ' ' + cur + '</div>' +
               (i === 0
-                ? '<div class="bv-st-best">الأرخص</div>'
+                ? '<div class="bv-st-best">' + (en ? 'Cheapest' : 'الأرخص') + '</div>'
                 : (t.covered === bestCov && diff > 0
-                    ? '<div class="bv-st-diff">+' + diff.toFixed(3) + ' د.ب</div>'
-                    : '<div class="bv-st-cov">تغطية أقل</div>')) +
+                    ? '<div class="bv-st-diff">+' + diff.toFixed(3) + ' ' + cur + '</div>'
+                    : '<div class="bv-st-cov">' + (en ? 'Lower coverage' : 'تغطية أقل') + '</div>')) +
             '</div>' +
           '</div>';
       });
@@ -2671,9 +2722,9 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
 
     out +=
       '<div class="bv-actions">' +
-        '<a href="#driver" class="bv-btn primary">متابعة لتنفيذ الطلب / المندوب (اختياري) ←</a>' +
-        '<button type="button" class="bv-btn emerald" id="bv-copy-btn">نسخ القائمة</button>' +
-        '<button type="button" class="bv-btn ghost" id="bv-clear-btn">تفريغ السلة</button>' +
+        '<a href="#driver" class="bv-btn primary">' + (en ? 'Continue to Order / Driver (optional) →' : 'متابعة لتنفيذ الطلب / المندوب (اختياري) ←') + '</a>' +
+        '<button type="button" class="bv-btn emerald" id="bv-copy-btn">' + (en ? 'Copy List' : 'نسخ القائمة') + '</button>' +
+        '<button type="button" class="bv-btn ghost" id="bv-clear-btn">' + (en ? 'Clear Basket' : 'تفريغ السلة') + '</button>' +
       '</div>';
 
     box.innerHTML = out;
@@ -2693,6 +2744,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
           if (basketMap[k].qty <= 0) delete basketMap[k];
         }
         saveBasket();
+        if (typeof window.wfSyncCatSteppers === 'function') window.wfSyncCatSteppers();
         updateBadgesAndSavings();
         renderBasketView();
       });
@@ -2701,17 +2753,19 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     var copyBtn = box.querySelector('#bv-copy-btn');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
-        var lines = ['قائمة مشتريات وَفّرها:'];
+        var lines = [en ? 'Waffirha Shopping List:' : 'قائمة مشتريات وَفّرها:'];
         Object.keys(basketMap).forEach(function (k) {
           var it = basketMap[k];
-          lines.push('- ' + it.name + ' (×' + it.qty + ') — من ' + it.minStore + ' (' + (it.min * it.qty).toFixed(3) + ' د.ب)');
+          var pN = _bvProdName(it, en);
+          var sN = en ? _bvStoreEn(it.minStore) : it.minStore;
+          lines.push('- ' + pN + ' (×' + it.qty + ') — ' + (en ? 'from ' : 'من ') + sN + ' (' + (it.min * it.qty).toFixed(3) + ' ' + cur + ')');
         });
-        if (totals.length) lines.push('', 'أرخص سوبرماركت: ' + totals[0].store + ' (' + totals[0].sum.toFixed(3) + ' د.ب)');
+        if (totals.length) lines.push('', (en ? 'Cheapest supermarket: ' : 'أرخص سوبرماركت: ') + (en ? _bvStoreEn(totals[0].store) : totals[0].store) + ' (' + totals[0].sum.toFixed(3) + ' ' + cur + ')');
         var txt = lines.join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(function () {
-            copyBtn.textContent = '✓ تم النسخ';
-            setTimeout(function () { copyBtn.textContent = 'نسخ القائمة'; }, 1400);
+            copyBtn.textContent = en ? '✓ Copied' : '✓ تم النسخ';
+            setTimeout(function () { copyBtn.textContent = en ? 'Copy List' : 'نسخ القائمة'; }, 1400);
           });
         }
       });
@@ -2723,7 +2777,10 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
         if (ev) { ev.preventDefault(); ev.stopPropagation(); }
         basketMap = {};
         saveBasket();
-        if (typeof window.wfClearAllBaskets === 'function') window.wfClearAllBaskets();
+        if (typeof window.wfClearAllBaskets === 'function') {
+          window.wfClearAllBaskets();
+          return;
+        }
         updateBadgesAndSavings();
         renderBasketView();
       });
