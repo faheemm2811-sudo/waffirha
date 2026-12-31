@@ -7044,38 +7044,42 @@ function _wfFindProdMatch(prods, rawLine){
   }, false);
 })();
 </script>
-<script id="wf-en-strings-v222">
+<script id="wf-en-strings-v223">
 (function(){
-  // Ordered longest-first so compound phrases translate cleanly before short words
-  var DICT = [
-    ['ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثّقة', 'Go back home and add items from search or verified deals'],
-    ['ما لقينا تفاصيل المنتجات المحفوظة. جرّب أضفها من جديد.', 'Could not load saved basket details. Try adding them again.'],
+  function stripTashkeel(s){
+    return String(s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+  }
+
+  var RAW_DICT = [
+    ['ارجع للرئيسية وأضف أغراضك من البحث أو العروض الموثقة', 'Go back home and add items from search or verified deals'],
+    ['ما لقينا تفاصيل المنتجات المحفوظة. جرب أضفها من جديد.', 'Could not load saved basket details. Try adding them again.'],
     ['متابعة تنفيذ الطلب / المندوب (اختياري)', 'Continue to Order / Driver (optional)'],
     ['مقارنة أرخص سوبرماركت في البحرين', 'Compare the cheapest supermarkets in Bahrain'],
-    ['السعر موحد حالياً بين المتاجر المغطاة', 'Price is currently the same across covered stores'],
-    ['إضافة هذه السلة إلى سلّتي الذكية', 'Add this basket to my Smart Basket'],
+    ['السعر موحد حاليا بين المتاجر المغطاة', 'Price is currently the same across covered stores'],
+    ['إضافة هذه السلة إلى سلتي الذكية', 'Add this basket to my Smart Basket'],
+    ['اضافة هذه السلة الى سلتي الذكية', 'Add this basket to my Smart Basket'],
     ['رقم الجوال (8 أرقام على الأقل)', 'Phone number (at least 8 digits)'],
     ['منتج حي من متاجر البحرين', 'live products from Bahrain stores'],
     ['قبل إرسال الطلب للمندوب.', 'before sending the order to a driver.'],
-    ['جارٍ تحميل الأسعار حالياً...', 'Loading prices...'],
+    ['جار تحميل الأسعار حاليا...', 'Loading prices...'],
     ['طلب جديد من تطبيق وفرها (البحرين)', 'New order from Waffirha app (Bahrain)'],
-    ['أرخص سوبرماركت لسلّتك', 'Cheapest supermarket for your basket'],
+    ['أرخص سوبرماركت لسلتك', 'Cheapest supermarket for your basket'],
     ['حسب التغطية ثم الأرخص', 'by coverage then cheapest'],
     ['لا توجد نتائج مطابقة لـ', 'No matching results for'],
     ['تم نسخ تفاصيل الطلب ✓', 'Order details copied ✓'],
     ['قائمة مشتريات وفرها:', 'Waffirha Shopping List:'],
     ['تصفح وإضافة منتجات', 'Browse & Add Products'],
-    ['سلّتك الذكية فاضية', 'Your Smart Basket is empty'],
+    ['سلتك الذكية فاضية', 'Your Smart Basket is empty'],
     ['ترتيب السوبرماركت', 'Supermarket Ranking'],
     ['المنتجات في السلة', 'Items in basket'],
-    ['جهازاً في البحرين', 'devices in Bahrain'],
+    ['جهازا في البحرين', 'devices in Bahrain'],
     ['سوبرماركت الجزيرة', 'AlJazira Supermarket'],
     ['سوبرماركت الحلي', 'Al Helli Supermarket'],
     ['رامز هايبرماركت', 'Ramez Hypermarket'],
     ['لولو هايبرماركت', 'LuLu Hypermarket'],
     ['نستو هايبرماركت', 'Nesto Hypermarket'],
     ['مقارنة بأعلى متجر', 'vs highest store'],
-    ['د.ب بدلاً من', 'BHD instead of'],
+    ['د.ب بدلا من', 'BHD instead of'],
     ['توفير يصل إلى', 'Savings up to'],
     ['منتجات في سلتك', 'items in your basket'],
     ['وجبات ومشروبات', 'Snacks & Drinks'],
@@ -7087,7 +7091,6 @@ function _wfFindProdMatch(prods, rawLine){
     ['انصار جاليري', 'Ansar Gallery'],
     ['أسواق الأسرة', 'Alosra'],
     ['بحرين برايد', 'Bahrain Pride'],
-    ['محدّث اليوم', 'Updated Today'],
     ['محدث اليوم', 'Updated Today'],
     ['تفريغ السلة', 'Clear Basket'],
     ['نسخ القائمة', 'Copy list'],
@@ -7118,23 +7121,33 @@ function _wfFindProdMatch(prods, rawLine){
     ['ميدوي', 'Midway'],
     ['جواد', 'Jawad'],
     ['قطعة', 'item'],
-    ['متجراً', 'stores'],
+    ['متجرا', 'stores'],
     ['متاجر', 'stores'],
     ['متجر', 'stores'],
     ['د.ب', 'BHD']
   ];
 
+  // Pre-build tashkeel-stripped keys
+  var DICT = RAW_DICT.map(function(pair){ return [stripTashkeel(pair[0]), pair[1]]; });
+
   function isEnMode(){
     try {
       if (document.documentElement.dir === 'ltr') return true;
-      var l = (localStorage.getItem('wf_lang') || localStorage.getItem('lang') || '').toLowerCase();
-      if (l === 'en') return true;
       if ((document.documentElement.lang || '').toLowerCase() === 'en') return true;
+      var l = (localStorage.getItem('wf_lang') || localStorage.getItem('lang') || localStorage.getItem('wf_v2_lang') || '').toLowerCase();
+      if (l === 'en') return true;
+      // Ground-truth check: if bottom nav toggle shows "عربي", the app IS in English mode!
+      var els = document.querySelectorAll('button, a, span, div');
+      for (var i = 0; i < els.length; i++){
+        if (els[i].children.length === 0 && (els[i].textContent || '').trim() === 'عربي'){
+          return true;
+        }
+      }
     } catch(e){}
     return false;
   }
 
-  function applyEnText(){
+  function applyEn(){
     if (!isEnMode()) return;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     var node;
@@ -7143,11 +7156,11 @@ function _wfFindProdMatch(prods, rawLine){
       if (!p) continue;
       var tag = p.tagName;
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') continue;
-      var v = node.nodeValue;
-      if (!v || !/[\u0600-\u06FF]/.test(v)) continue;
-      // Keep the bottom-nav toggle button showing "عربي" so user can switch back
-      if (v.trim() === 'عربي') continue;
-      var out = v;
+      var orig = node.nodeValue;
+      if (!orig || !/[\u0600-\u06FF]/.test(orig)) continue;
+      if (orig.trim() === 'عربي') continue;
+      var clean = stripTashkeel(orig);
+      var out = clean;
       for (var i = 0; i < DICT.length; i++){
         if (out.indexOf(DICT[i][0]) !== -1){
           out = out.split(DICT[i][0]).join(DICT[i][1]);
@@ -7157,17 +7170,18 @@ function _wfFindProdMatch(prods, rawLine){
                .replace(/(\d)\s*جم\b/g, '$1 g')
                .replace(/(\d)\s*مل\b/g, '$1 ml')
                .replace(/(\d)\s*لتر\b/g, '$1 L');
-      if (out !== v) node.nodeValue = out;
+      if (out !== clean) node.nodeValue = out;
     }
   }
 
   document.addEventListener('click', function(){
-    setTimeout(applyEnText, 80);
-    setTimeout(applyEnText, 300);
+    setTimeout(applyEn, 50);
+    setTimeout(applyEn, 220);
+    setTimeout(applyEn, 550);
   }, true);
-  window.addEventListener('load', function(){ setTimeout(applyEnText, 120); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyEnText, 120); });
-  else setTimeout(applyEnText, 120);
+  window.addEventListener('load', function(){ setTimeout(applyEn, 150); setTimeout(applyEn, 600); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyEn, 150); });
+  else setTimeout(applyEn, 150);
 })();
 </script>
 </body>
