@@ -82,7 +82,7 @@ UNIT_GROUPS = {
     "pcs": ("pcs", "pc", "s", "pack", "packs", "bags", "bag", "rolls", "roll", "teabags", "count", "sticks", "cubes"),
 }
 
-BAD_IMG_RE = re.compile(r'(?:placeholder|default|banner|promo|collage|lifestyle|family[_-]?pack[_-]?banner)', re.IGNORECASE)
+BAD_IMG_RE = re.compile(r'(?:placeholder|no[-_]?image|default|logo|blank|banner|promo|offer|poster|collage|lifestyle|family[_-]?pack[_-]?banner|[_-](?:[2-9]|10)\.(?:jpg|jpeg|png|webp)(?:\?|$))', re.IGNORECASE)
 
 
 
