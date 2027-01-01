@@ -116,8 +116,7 @@ def _walk_ld(obj):
 
 
 def extract_live_price(html_text: str) -> Optional[float]:
-    """Return the lowest valid selling price, ignoring crossed-out MSRP/highPrice."""
-    candidates: List[float] = []
+    """Read ONLY the primary Product JSON-LD offer (ignoring related/recommended items)."""
     for block in re.findall(
         r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
         html_text,
@@ -129,25 +128,36 @@ def extract_live_price(html_text: str) -> Optional[float]:
             continue
         for node in _walk_ld(data):
             ntype = str(node.get("@type", "")).lower()
-            if ntype == "aggregateoffer":
-                p = _to_float(node.get("lowPrice") or node.get("price"))
+            if "product" not in ntype:
+                continue
+            name = str(node.get("name") or "").lower()
+            if "renewed" in name or "مجدد" in name:
+                continue
+            offers = node.get("offers")
+            if isinstance(offers, dict):
+                off_list = [offers]
+            elif isinstance(offers, list):
+                off_list = [o for o in offers if isinstance(o, dict)]
+            else:
+                continue
+            for off in off_list:
+                otype = str(off.get("@type", "")).lower()
+                raw_p = off.get("lowPrice") if otype == "aggregateoffer" else (off.get("price") or off.get("lowPrice"))
+                p = _to_float(raw_p)
                 if p:
-                    candidates.append(p)
-            elif ntype == "offer":
-                p = _to_float(node.get("price") or node.get("lowPrice"))
-                if p:
-                    candidates.append(p)
+                    return p
+
+    # Fallback: product-level meta tags only (never sweep unrelated page offers)
     for pat in (
         r'<meta[^>]+property=["\']product:price:amount["\'][^>]+content=["\']([\d.,]+)["\']',
-        r'"sale_price"\s*:\s*["\']?([\d.]+)',
         r'"final_price"\s*:\s*["\']?([\d.]+)',
-        r'"offerPrice"\s*:\s*["\']?([\d.]+)',
     ):
-        for m in re.finditer(pat, html_text, re.I):
+        m = re.search(pat, html_text, re.I)
+        if m:
             p = _to_float(m.group(1))
             if p:
-                candidates.append(p)
-    return min(candidates) if candidates else None
+                return p
+    return None
 
 
 def accept_refreshed_price(new_price: Optional[float], old_price: float, old_was: float) -> bool:
