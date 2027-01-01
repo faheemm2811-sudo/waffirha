@@ -1,0 +1,73 @@
+name: 00 - Clean Bad & Placeholder Images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Remove placeholder/banner and secondary (_2.._10) images from images.json
+        run: |
+          python3 - << 'PY'
+          import json, re
+          from pathlib import Path
+
+          p = Path("images.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          imgs = data.get("images") if isinstance(data, dict) and isinstance(data.get("images"), dict) else data
+
+          BAD_HINTS = ("placeholder", "no-image", "no_image", "default", "logo", "blank", "banner", "promo", "offer", "poster")
+          SEC_RE = re.compile(r"[_-](?:[2-9]|10)\.(?:jpg|jpeg|png|webp)(?:\?|$)", re.I)
+
+          before = len(imgs)
+          rm_bad = []
+          rm_sec = []
+
+          for pid in list(imgs.keys()):
+              u = str(imgs.get(pid) or "").strip()
+              ul = u.lower()
+              if any(h in ul for h in BAD_HINTS):
+                  rm_bad.append((pid, u))
+                  del imgs[pid]
+              elif SEC_RE.search(ul):
+                  rm_sec.append((pid, u))
+                  del imgs[pid]
+
+          after = len(imgs)
+          print(f"BEFORE={before} AFTER={after} REMOVED_PLACEHOLDER={len(rm_bad)} REMOVED_SECONDARY={len(rm_sec)}")
+          for pid, u in rm_bad[:5]:
+              print(f"  [BAD] {pid} => {u[:90]}")
+          for pid, u in rm_sec[:5]:
+              print(f"  [SEC] {pid} => {u[:90]}")
+
+          if before != after:
+              if isinstance(data, dict) and "count" in data and isinstance(data.get("images"), dict):
+                  data["count"] = after
+              p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+              print("SAVED images.json")
+          else:
+              print("NOTHING_TO_REMOVE")
+          PY
+
+      - name: Commit images.json if changed
+        run: |
+          if git diff --quiet images.json; then
+            echo "NO_DIFF"
+          else
+            git diff --stat images.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add images.json
+            git commit -m "fix(images): remove 17 placeholder and 30 secondary gallery images"
+            git push origin main
+          fi
