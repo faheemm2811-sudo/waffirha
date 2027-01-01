@@ -883,7 +883,7 @@
             '<div class="img-box">' +
               imgHtml +
               (it.pct > 0 ? '<span class="badge-pct">' + (lang === "en" ? ("Save " + it.pct + "%") : ("وفّر " + it.pct + "%")) + '</span>' : '') +
-              (it.storeCount > 1 ? '<span class="badge-stores">' + (lang === "en" ? (it.storeCount + " stores") : (it.storeCount + " متاجر")) + '</span>' : '') +
+              (it.storeCount > 1 ? '<span class="badge-stores">' + (lang === "en" ? (it.storeCount + " stores") : (it.storeCount + ' ' + ((function(n){return n>=3&&n<=10?'متاجر':'متجر';})(Number(it.storeCount))))) + '</span>' : '') +
             '</div>' +
             '<div class="title">' + esc(name) + '</div>' +
             '<div class="store-line">' + (lang === "en" ? "Cheapest: " : "الأرخص: ") + esc(storeName(curStore)) + '</div>' +
