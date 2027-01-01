@@ -116,6 +116,8 @@ def _walk_ld(obj):
 
 
 def extract_live_price(html_text: str) -> Optional[float]:
+    """Return the lowest valid selling price, ignoring crossed-out MSRP/highPrice."""
+    candidates: List[float] = []
     for block in re.findall(
         r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
         html_text,
@@ -126,22 +128,38 @@ def extract_live_price(html_text: str) -> Optional[float]:
         except Exception:
             continue
         for node in _walk_ld(data):
-            if str(node.get("@type", "")).lower() in ("offer", "aggregateoffer"):
+            ntype = str(node.get("@type", "")).lower()
+            if ntype == "aggregateoffer":
+                p = _to_float(node.get("lowPrice") or node.get("price"))
+                if p:
+                    candidates.append(p)
+            elif ntype == "offer":
                 p = _to_float(node.get("price") or node.get("lowPrice"))
                 if p:
-                    return p
+                    candidates.append(p)
     for pat in (
         r'<meta[^>]+property=["\']product:price:amount["\'][^>]+content=["\']([\d.,]+)["\']',
         r'"sale_price"\s*:\s*["\']?([\d.]+)',
         r'"final_price"\s*:\s*["\']?([\d.]+)',
         r'"offerPrice"\s*:\s*["\']?([\d.]+)',
     ):
-        m = re.search(pat, html_text, re.I)
-        if m:
+        for m in re.finditer(pat, html_text, re.I):
             p = _to_float(m.group(1))
             if p:
-                return p
-    return None
+                candidates.append(p)
+    return min(candidates) if candidates else None
+
+
+def accept_refreshed_price(new_price: Optional[float], old_price: float, old_was: float) -> bool:
+    """Reject crossed-out MSRP (was) prices and extreme out-of-band jumps."""
+    if not new_price:
+        return False
+    if old_was > old_price and abs(new_price - old_was) <= 0.15:
+        return False
+    if old_price > 0:
+        if new_price < old_price * 0.55 or new_price > old_price * 1.40:
+            return False
+    return True
 
 
 def compute_qualified(items: List[Dict], min_stores: int, min_diff_bhd: float) -> List[Dict]:
@@ -247,7 +265,9 @@ def main() -> int:
                 checked += 1
                 if body:
                     p = extract_live_price(body)
-                    if p and abs(p - float(slot.get("price") or 0)) <= max(100.0, float(slot.get("price") or 0) * 0.6):
+                    old_p = _to_float(slot.get("price")) or 0.0
+                    old_was = _to_float(slot.get("was")) or 0.0
+                    if accept_refreshed_price(p, old_p, old_was):
                         slot["price"] = p
                         refreshed += 1
                 time.sleep(0.7)
