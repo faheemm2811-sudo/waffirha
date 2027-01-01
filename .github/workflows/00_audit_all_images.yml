@@ -1,0 +1,85 @@
+name: 00 - Audit All Product Images (Read-Only)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Audit images.json against prices.csv (read-only)
+        run: |
+          python3 - << 'PY'
+          import csv, json, re
+          from collections import Counter, defaultdict
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          img_data = json.loads(Path("images.json").read_text(encoding="utf-8"))
+          imgs = img_data.get("images") if isinstance(img_data, dict) and isinstance(img_data.get("images"), dict) else img_data
+
+          names = {}
+          with open("prices.csv", encoding="utf-8", errors="replace") as f:
+              for row in csv.reader(f):
+                  if len(row) >= 3 and row[0].startswith("p"):
+                      names[row[0].strip()] = (row[1].strip(), row[2].strip())
+
+          print(f"TOTAL_IMAGES={len(imgs)} | CSV_PRODUCTS={len(names)}")
+
+          domains = Counter()
+          by_url = defaultdict(list)
+          placeholders = []
+          secondary_imgs = []
+          orphans = []
+          bad_scheme = []
+
+          BAD_HINTS = ("placeholder", "no-image", "no_image", "default", "logo", "blank", "banner", "promo", "offer", "poster")
+          SEC_RE = re.compile(r"[_-](?:[2-9]|10)\.(?:jpg|jpeg|png|webp)(?:\?|$)", re.I)
+
+          for pid, url in imgs.items():
+              u = str(url or "").strip()
+              if not u.startswith("http"):
+                  bad_scheme.append((pid, u[:80]))
+                  continue
+              domains[urlparse(u).netloc.lower()] += 1
+              by_url[u].append(pid)
+              if pid not in names:
+                  orphans.append(pid)
+              ul = u.lower()
+              if any(h in ul for h in BAD_HINTS):
+                  placeholders.append((pid, names.get(pid, ("?", "?"))[0], u[:110]))
+              elif SEC_RE.search(ul):
+                  secondary_imgs.append((pid, names.get(pid, ("?", "?"))[0], u[:110]))
+
+          dups = [(u, pids) for u, pids in by_url.items() if len(pids) > 1]
+          dups.sort(key=lambda x: -len(x[1]))
+
+          print("=== TOP DOMAINS ===")
+          for d, c in domains.most_common(10):
+              print(f"  {d}: {c}")
+
+          print(f"=== SUMMARY ===")
+          print(f"  bad_scheme={len(bad_scheme)}")
+          print(f"  orphan_ids={len(orphans)}")
+          print(f"  duplicate_url_groups={len(dups)} (total extra refs={sum(len(p)-1 for _, p in dups)})")
+          print(f"  banner_or_placeholder_urls={len(placeholders)}")
+          print(f"  secondary_gallery_urls(_2.._10)={len(secondary_imgs)}")
+
+          print("=== TOP DUPLICATE URLS (max 15) ===")
+          for u, pids in dups[:15]:
+              labels = [f"{pid}:{names.get(pid,('?',))[0][:22]}" for pid in pids[:4]]
+              print(f"  [{len(pids)}x] {', '.join(labels)} => {u[:90]}")
+
+          print("=== BANNER / PLACEHOLDER SAMPLES (max 15) ===")
+          for pid, ar, u in placeholders[:15]:
+              print(f"  {pid} ({ar[:28]}) => {u}")
+
+          print("=== SECONDARY GALLERY SAMPLES (_2.._10, max 15) ===")
+          for pid, ar, u in secondary_imgs[:15]:
+              print(f"  {pid} ({ar[:28]}) => {u}")
+
+          print("AUDIT_IMAGES_DONE")
+          PY
