@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2027-01-01",
   "source": "LuLu BH, eXtra BH, Bin Hindi Samsung BH & Sharaf DG BH",
   "stores": {
     "lulu": {
@@ -124,8 +124,7 @@
       },
       "sharaf": {
         "price": 384.98,
-        "was": 439.989,
-        "url": ""
+        "was": 439.989
       },
       "jarir": {
         "price": 386.99,
@@ -611,7 +610,8 @@
         "price": 499.99,
         "url": "https://www.jarir.com/bh-en/samsung-galaxy-s26-ultra-smartphones-677548.html",
         "updatedAt": "2026-12-22"
-      }
+      },
+      "fallback": "📱"
     },
     {
       "id": "apple-airpods-pro-3",
@@ -650,7 +650,8 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/android/samsung-galaxy-tab-a11-plus-5g-128-gb-silver/p/100484703",
         "updatedAt": "2026-12-28",
         "outOfStock": false
-      }
+      },
+      "fallback": "📲"
     },
     {
       "id": "ipad-11-a16-128-wifi",
@@ -673,7 +674,8 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/tablets/ipad/apple-ipad-11th-gen-wi-fi-11-inch-128gb-silver/p/100396415",
         "updatedAt": "2026-12-28",
         "outOfStock": false
-      }
+      },
+      "fallback": "📲"
     },
     {
       "id": "ps5-slim-disc-1tb",
@@ -688,7 +690,8 @@
         "price": 273.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-disk-edition-gaming-console-cfi-2116a01y/p/2569810/",
         "updatedAt": "2026-12-30"
-      }
+      },
+      "fallback": "🎮"
     },
     {
       "id": "samsung-watch-7-44-lte",
@@ -704,15 +707,16 @@
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-watch-7-smartwatch-15-inches-super-amoled-display-silver/p/2314531/",
         "updatedAt": "2026-12-30"
-      }
+      },
+      "fallback": "⌚"
     },
     {
       "id": "apple-airpods-4",
       "brand": "Apple",
       "cat": "audio",
       "model": "MXP63ZE/A",
-      "titleAr": "",
-      "titleEn": "",
+      "titleAr": "سماعات أبل إيربودز 4",
+      "titleEn": "Apple AirPods 4",
       "specs": "MXP63ZE/A · H2 Chip · Spatial Audio · USB-C · IP54",
       "img": "https://media.extra.com/s/aurora/100365127_800/Apple-Airpods-4-Type-C-Charging-Port%2C-White?locale=en-GB,en-*,*",
       "lulu": {
@@ -725,15 +729,16 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/tws/apple-airpods-4-type-c-charging-port-white/p/100365127",
         "updatedAt": "2026-12-28",
         "outOfStock": false
-      }
+      },
+      "fallback": "🎧"
     },
     {
       "id": "apple-airpods-4-anc",
       "brand": "Apple",
       "cat": "audio",
       "model": "MXP93ZE/A",
-      "titleAr": "",
-      "titleEn": "",
+      "titleAr": "سماعات أبل إيربودز 4 (عزل ضوضاء ANC)",
+      "titleEn": "Apple AirPods 4 with Active Noise Cancellation",
       "specs": "MXP93ZE/A · H2 Chip · Active Noise Cancellation · USB-C",
       "img": "https://media.extra.com/s/aurora/100365128_800/Apple-AirPods-4-with-Active-Noise-Cancellation%2CWhite?locale=en-GB,en-*,*",
       "extra": {
@@ -749,8 +754,7 @@
       },
       "lulu": {
         "price": 79.99,
-        "was": null,
-        "url": "https://gcc.luluhypermarket.com/en-bh/4-Days-Mega-Offer/c/CPBHN015?page=1"
+        "was": null
       },
       "fallback": "🎧"
     },
@@ -759,8 +763,8 @@
       "brand": "Samsung",
       "cat": "audio",
       "model": "SM-R530",
-      "titleAr": "",
-      "titleEn": "",
+      "titleAr": "سماعات سامسونج جالاكسي بادز 3",
+      "titleEn": "Samsung Galaxy Buds3",
       "specs": "SM-R530 · ANC · Hi-Fi 24bit · Bluetooth 5.4 · IP57",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/09/31272/84f1abab-719c-4532-9549-9b05631d5314.jpg",
       "sharaf": {
@@ -772,15 +776,16 @@
         "price": 54.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-tws-galaxy-buds-3-earbuds-silver-smr530/p/2314599/",
         "updatedAt": "2026-12-30"
-      }
+      },
+      "fallback": "🎧"
     },
     {
       "id": "ps5-dualsense-white",
       "brand": "Sony",
       "cat": "gaming",
       "model": "CFI-ZCT1W",
-      "titleAr": "",
-      "titleEn": "",
+      "titleAr": "يد تحكم سوني DualSense (PS5 · أبيض)",
+      "titleEn": "Sony PS5 DualSense Wireless Controller (White)",
       "specs": "CFI-ZCT1W · Haptic Feedback · Adaptive Triggers · USB-C",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2026/02/26/643235/ee060438-4957-49cb-8235-01a260e2af21.webp",
       "sharaf": {
@@ -797,15 +802,16 @@
         "price": 37.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-ps5-dualsense-wireless-controller-white/p/2639432/",
         "updatedAt": "2026-12-30"
-      }
+      },
+      "fallback": "🎮"
     },
     {
       "id": "nintendo-switch-oled-64",
       "brand": "Nintendo",
       "cat": "gaming",
       "model": "HEG-S-KABAA",
-      "titleAr": "",
-      "titleEn": "",
+      "titleAr": "نينتندو سويتش OLED (64 جيجابايت)",
+      "titleEn": "Nintendo Switch OLED Model (64GB)",
       "specs": "7\" OLED · 64GB · Neon Blue/Red Joy-Con · LAN Dock",
       "img": "https://media.extra.com/s/aurora/100392897_800/Nintendo-Switch-Console%2C-64GB%2C-7-Inch-OLED%2C-Neon-Blue-Neon-Red?locale=en-GB,en-*,*",
       "extra": {
@@ -825,15 +831,16 @@
         "price": 129.99,
         "url": "https://gcc.luluhypermarket.com/en-bh/nintendo-switch-oled-model-with-neon-red-neon-blue-joy-con-64gb/p/1903207/",
         "updatedAt": "2026-12-30"
-      }
+      },
+      "fallback": "🎮"
     },
     {
       "id": "iphone-16e-128",
       "brand": "Apple",
       "cat": "phone",
       "model": "MD1F4AH/A",
-      "titleAr": "",
-      "titleEn": "",
+      "titleAr": "أبل آيفون 16e (128 جيجابايت)",
+      "titleEn": "Apple iPhone 16e (128GB)",
       "specs": "128GB · 6.1\" OLED · A18 Chip · 48MP · 5G",
       "img": "https://media.extra.com/s/aurora/100395703_800/Apple-iPhone-16E-%2C-5G-%2C-6-1-%2C-128GB-%2C-White?locale=en-GB,en-*,*",
       "sharaf": {
@@ -845,15 +852,16 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-16e-5g-6-1-128gb-white/p/100395703",
         "updatedAt": "2026-12-28",
         "outOfStock": false
-      }
+      },
+      "fallback": "📱"
     },
     {
       "id": "samsung-a26-128",
       "brand": "Samsung",
       "cat": "phone",
       "model": "SM-A266B",
-      "titleAr": "",
-      "titleEn": "",
+      "titleAr": "سامسونج جالاكسي A26 (128 جيجابايت · 5G)",
+      "titleEn": "Samsung Galaxy A26 5G (128GB)",
       "specs": "SM-A266B · 6GB RAM · 128GB · 6.7\" AMOLED · IP67",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/09/353621/9180115e-1148-43f9-b0f6-8181db1428ce.jpg",
       "lulu": {
@@ -866,15 +874,16 @@
         "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-a26-5g-128gb-6gb-ram-black-smartphone/",
         "was": 111.5,
         "updatedAt": "2026-12-25"
-      }
+      },
+      "fallback": "📱"
     },
     {
       "id": "samsung-a16-128-5g",
       "brand": "Samsung",
       "cat": "phone",
       "model": "SM-A166",
-      "titleAr": "",
-      "titleEn": "",
+      "titleAr": "سامسونج جالاكسي A16 (128 جيجابايت · 5G)",
+      "titleEn": "Samsung Galaxy A16 5G (128GB)",
       "specs": "SM-A166 · 4GB RAM · 128GB · 6.7\" AMOLED 90Hz · IP54",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/20/213849/a4749c4d-c7a5-47cc-ad98-d6064e615f35.jpg",
       "sharaf": {
@@ -887,7 +896,8 @@
         "outOfStock": true,
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-a16-5g-smartphone-4-gb-ram-128-gb-storage-blue-black-sm-a166ezkdmea/p/2364114/",
         "updatedAt": "2026-12-30"
-      }
+      },
+      "fallback": "📱"
     },
     {
       "id": "macbook-air-m4-13-256",
@@ -909,7 +919,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-13-inches-macbook-air-apple-m4-chipset-16-gb-unified-memory-256-gb-ssd-midnight-mw123ab-a/p/2454302/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://media.extra.com/s/aurora/100396506_800/APPLE-MacBook-Air%2C-M4%2C-16GB%2C-256GB-SSD%2C-13-inch%2C-8-Core-GPU%2C-Midnight?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100396506_800/APPLE-MacBook-Air%2C-M4%2C-16GB%2C-256GB-SSD%2C-13-inch%2C-8-Core-GPU%2C-Midnight?locale=en-GB,en-*,*",
+      "fallback": "💻"
     },
     {
       "id": "ipad-air-11-m4-128-wifi",
@@ -937,7 +948,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-11-inch-wi-fi-ipad-air-2026-m4-chipset-128-gb-storage-purple/p/2645784/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://media.extra.com/s/aurora/100506638_800/Apple-iPad-Air-11-M4%2C-WiFi-%2C-128GB-%2C-Space-Gray?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100506638_800/Apple-iPad-Air-11-M4%2C-WiFi-%2C-128GB-%2C-Space-Gray?locale=en-GB,en-*,*",
+      "fallback": "📲"
     },
     {
       "id": "samsung-tab-s10-fe-128-wifi",
@@ -959,7 +971,8 @@
         "was": 207.0,
         "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-tab-s10-fe-tablet-wifi-128gb-8gb-ram-10-9inch-gray/"
       },
-      "img": "https://media.extra.com/s/aurora/100401426_800/SAMSUNG-Galaxy-Tab-S10-FE%2C-WIFI%2C-128-GB%2C-Gray?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100401426_800/SAMSUNG-Galaxy-Tab-S10-FE%2C-WIFI%2C-128-GB%2C-Gray?locale=en-GB,en-*,*",
+      "fallback": "📲"
     },
     {
       "id": "samsung-galaxy-buds3-pro",
@@ -980,7 +993,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/samsung-tws-galaxy-buds-3-pro-earbuds-white-smr630/p/2314600/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/06/31335/04578128-56d3-4a57-9abb-054fccbf5436.jpg"
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/06/31335/04578128-56d3-4a57-9abb-054fccbf5436.jpg",
+      "fallback": "🎧"
     },
     {
       "id": "ps5-pro-digital-2tb",
@@ -1002,7 +1016,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-pro-digital-console-cfi7021b01y/p/2355297/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://media.extra.com/s/aurora/100513265_800/Sony-PS5-PRO-2TB-Gaming-Console-Digital-Edition-With-1-Wireless-Controller-White?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100513265_800/Sony-PS5-PRO-2TB-Gaming-Console-Digital-Edition-With-1-Wireless-Controller-White?locale=en-GB,en-*,*",
+      "fallback": "🎮"
     },
     {
       "id": "samsung-galaxy-watch-ultra-47",
@@ -1023,7 +1038,8 @@
         "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-watch-ultra-2025-lte-47mm-titanium-blue-middle-east-version/",
         "updatedAt": "2026-12-27"
       },
-      "img": "https://media.extra.com/s/aurora/100374735_800/Samsung-Galaxy-Watch-Ultra%2C-47MM%2C-Titanium-Grey?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100374735_800/Samsung-Galaxy-Watch-Ultra%2C-47MM%2C-Titanium-Grey?locale=en-GB,en-*,*",
+      "fallback": "⌚"
     },
     {
       "id": "samsung-tab-a9-plus-64-wifi",
@@ -1045,7 +1061,8 @@
         "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-tab-a9-sm-x210nzsamea-tablet-wi-fi-64gb-4gb-11inch-mystic-silver/",
         "updatedAt": "2026-12-27"
       },
-      "img": "https://media.extra.com/s/aurora/100351955_800/Samsung-Galaxy-Tab-A9%2B%2C-WiFi%2C-11-Inch%2C-64GB%2C-Grey?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100351955_800/Samsung-Galaxy-Tab-A9%2B%2C-WiFi%2C-11-Inch%2C-64GB%2C-Grey?locale=en-GB,en-*,*",
+      "fallback": "📲"
     },
     {
       "id": "macbook-air-m4-15-256",
@@ -1066,7 +1083,8 @@
         "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m4-15-inch-2025-10-core-cpu-16gb-ram-256gb-ssd-10-core-gpu-macos-sequoia-english-arabic-keyboard-sky-blue-middle-east-version/",
         "updatedAt": "2026-12-27"
       },
-      "img": "https://media.extra.com/s/aurora/100396484_800/APPLE-MacBook-Air%2C-M4%2C-16GB%2C-256GB-SSD%2C-15-inch%2C-10-Core-GPU%2C-Midnight?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100396484_800/APPLE-MacBook-Air%2C-M4%2C-16GB%2C-256GB-SSD%2C-15-inch%2C-10-Core-GPU%2C-Midnight?locale=en-GB,en-*,*",
+      "fallback": "💻"
     },
     {
       "id": "ipad-air-13-m4-128-wifi",
@@ -1089,7 +1107,8 @@
         "updatedAt": "2026-12-28",
         "outOfStock": false
       },
-      "img": "https://media.extra.com/s/aurora/100506636_800/Apple-iPad-Air-13-M4%2C-WiFi-%2C-128GB-%2C-Blue?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100506636_800/Apple-iPad-Air-13-M4%2C-WiFi-%2C-128GB-%2C-Blue?locale=en-GB,en-*,*",
+      "fallback": "📲"
     },
     {
       "id": "sony-wh-1000xm5-black",
@@ -1112,7 +1131,8 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-over-ear-noise-cancelling-headphones-black/p/100314591",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100314591_800/Sony-Wireless-Over-Ear-Noise-Cancelling-Headphones%2C-Black?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100314591_800/Sony-Wireless-Over-Ear-Noise-Cancelling-Headphones%2C-Black?locale=en-GB,en-*,*",
+      "fallback": "🎧"
     },
     {
       "id": "apple-watch-s10-42-gps",
@@ -1135,7 +1155,8 @@
         "outOfStock": true,
         "url": "https://www.jarir.com/bh-en/apple-watch-series-10-42-smartwatch-642577.html"
       },
-      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212072/11540d6c-8f53-45b5-ab6b-a0ac83a1fadc.jpg"
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212072/11540d6c-8f53-45b5-ab6b-a0ac83a1fadc.jpg",
+      "fallback": "⌚"
     },
     {
       "id": "ps-portal-white",
@@ -1165,7 +1186,15 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-portal-remote-player-for-ps5-console-cfipsppo/p/2236026/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/23/137296/7b528036-2a9b-43b1-b848-a1ce25f242bb.jpg"
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/23/137296/7b528036-2a9b-43b1-b848-a1ce25f242bb.jpg",
+      "extra": {
+        "price": 111.0,
+        "was": 0,
+        "url": "https://www.extra.com/en-bh/electronic-games/device/playstation/playstation-portal-remote-player-midnight-black/p/100393620",
+        "updatedAt": "2026-12-28",
+        "outOfStock": false
+      },
+      "fallback": "🎮"
     },
     {
       "id": "ipad-mini-7-128-wifi",
@@ -1189,7 +1218,8 @@
         "url": "https://bahrain.sharafdg.com/product/ipad-mini-2024-wi-fi-128gb-blue-middle-east-version-with-facetime/",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100347381_800/Apple-iPad-Mini-7-Gen%2C-Wi-Fi%2C-8-3-inch%2C-128GB%2C-Space-Grey?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100347381_800/Apple-iPad-Mini-7-Gen%2C-Wi-Fi%2C-8-3-inch%2C-128GB%2C-Space-Grey?locale=en-GB,en-*,*",
+      "fallback": "📲"
     },
     {
       "id": "honor-x9c-5g-256",
@@ -1212,7 +1242,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/honor-x9c-5g-smartphone-12-gb-ram-256-gb-storage-titanium-black/p/2372797/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/20/320556/688a18df-d2f6-4c45-a1d2-b8855f65b32b.jpg"
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2026/06/20/320556/688a18df-d2f6-4c45-a1d2-b8855f65b32b.jpg",
+      "fallback": "📱"
     },
     {
       "id": "macbook-pro-14-m4-512",
@@ -1235,7 +1266,8 @@
         "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-pro-m4-16gb-512gb-ssd-14-2-inch-10-core-gpu-silver/p/100389330",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100389330_800/APPLE-MacBook-Pro%2C-M4%2C-16GB%2C-512GB-SSD%2C-14-2-inch%2C-10-Core-GPU%2C-Silver?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100389330_800/APPLE-MacBook-Pro%2C-M4%2C-16GB%2C-512GB-SSD%2C-14-2-inch%2C-10-Core-GPU%2C-Silver?locale=en-GB,en-*,*",
+      "fallback": "💻"
     },
     {
       "id": "nintendo-switch-2-256",
@@ -1258,7 +1290,8 @@
         "url": "https://www.extra.com/en-bh/electronic-games/device/nintendo/nintendo-switch-2-light-blue-and-light-red/p/100401420",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100401420_800/Nintendo-Switch-2%2C-Light-Blue-and-Light-Red?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100401420_800/Nintendo-Switch-2%2C-Light-Blue-and-Light-Red?locale=en-GB,en-*,*",
+      "fallback": "🎮"
     },
     {
       "id": "macbook-air-m5-13-512",
@@ -1281,7 +1314,8 @@
         "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m5-16gb-512gb-ssd-13-inch-ips-8-core-gpu-silver/p/100506782",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100506782_800/APPLE-MacBook-Air%2C-M5%2C-16GB%2C-512GB-SSD%2C-13-Inch-IPS%2C-8-Core-GPU%2C-Silver?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100506782_800/APPLE-MacBook-Air%2C-M5%2C-16GB%2C-512GB-SSD%2C-13-Inch-IPS%2C-8-Core-GPU%2C-Silver?locale=en-GB,en-*,*",
+      "fallback": "💻"
     },
     {
       "id": "macbook-air-m5-15-512",
@@ -1304,7 +1338,8 @@
         "outOfStock": false,
         "url": "https://bahrain.sharafdg.com/product/apple-macbook-air-m5-15-inch-2026-10-core-cpu-16gb-ram-512gb-ssd-10%E2%80%91core-gpu-macos-tahoe-english-arabic-keyboard-silver-middle-east-version/"
       },
-      "img": "https://media.extra.com/s/aurora/100506834_800/APPLE-MacBook-Air%2C-M5%2C-16GB%2C-512GB-SSD%2C-15-Inch-IPS%2C-10-Core-GPU%2C-Midnight?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100506834_800/APPLE-MacBook-Air%2C-M5%2C-16GB%2C-512GB-SSD%2C-15-Inch-IPS%2C-10-Core-GPU%2C-Midnight?locale=en-GB,en-*,*",
+      "fallback": "💻"
     },
     {
       "id": "ipad-air-13-m3-128-wifi",
@@ -1328,7 +1363,8 @@
         "url": "https://bahrain.sharafdg.com/product/13-inch-ipad-air-m3-2025-wi-fi-128gb-blue-middle-east-version-with-facetime/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://media.extra.com/s/aurora/100396424_800/APPLE-IPAD-AIR-M3-GEN-2025%2C-Wi-Fi%2C-13-INCH%2C-128GB%2C-Blue?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100396424_800/APPLE-IPAD-AIR-M3-GEN-2025%2C-Wi-Fi%2C-13-INCH%2C-128GB%2C-Blue?locale=en-GB,en-*,*",
+      "fallback": "📲"
     },
     {
       "id": "sony-wh-1000xm6-black",
@@ -1351,7 +1387,8 @@
         "outOfStock": false,
         "url": "https://bahrain.sharafdg.com/ar/product/sony-wireless-over-ear-headphone-black-wh1000xm6-b/"
       },
-      "img": "https://media.extra.com/s/aurora/100449373_800/Sony-Wireless-Headphones%2C-Noise-Cancellation%2C-Black?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100449373_800/Sony-Wireless-Headphones%2C-Noise-Cancellation%2C-Black?locale=en-GB,en-*,*",
+      "fallback": "🎧"
     },
     {
       "id": "sony-wh-ch720n-blue",
@@ -1375,7 +1412,8 @@
         "url": "https://bahrain.sharafdg.com/ar/product/sony-whch720n-wireless-over-ear-headphone-blue/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://media.extra.com/s/aurora/100334493_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100334493_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*",
+      "fallback": "🎧"
     },
     {
       "id": "iphone-14-128",
@@ -1399,7 +1437,8 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-14-5g-128gb-blue/p/100322175",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100322175_800/Apple-iPhone-14%2C-5G%2C-128GB%2C-Blue?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100322175_800/Apple-iPhone-14%2C-5G%2C-128GB%2C-Blue?locale=en-GB,en-*,*",
+      "fallback": "📱"
     },
     {
       "id": "apple-airpods-max-2",
@@ -1422,7 +1461,8 @@
         "outOfStock": false,
         "url": "https://bahrain.sharafdg.com/ar/product/airpods-max-2-blue/"
       },
-      "img": "https://media.extra.com/s/aurora/100383299_800/Apple-Airpods-Max-2-Over-Ear-Headphone%2C-Purple?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100383299_800/Apple-Airpods-Max-2-Over-Ear-Headphone%2C-Purple?locale=en-GB,en-*,*",
+      "fallback": "🎧"
     },
     {
       "id": "samsung-galaxy-buds-fe",
@@ -1445,7 +1485,8 @@
         "outOfStock": true,
         "url": "https://bahrain.sharafdg.com/product/samsung-sm-r400nzwamea-buds-fe-graphite/"
       },
-      "img": "https://media.extra.com/s/aurora/100351801_800/Samsung-Galaxy-Buds-FE%2C-Black-?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100351801_800/Samsung-Galaxy-Buds-FE%2C-Black-?locale=en-GB,en-*,*",
+      "fallback": "🎧"
     },
     {
       "id": "apple-watch-s10-46-gps",
@@ -1468,7 +1509,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/apple-watch-series-10-gps-46mm-silver-aluminium-case-with-denim-sport-band/p/2348230/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212078/9f4e0779-5691-4db1-8a3c-c78a4f124a45.jpg"
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212078/9f4e0779-5691-4db1-8a3c-c78a4f124a45.jpg",
+      "fallback": "⌚"
     },
     {
       "id": "apple-watch-ultra-2-49",
@@ -1484,7 +1526,8 @@
         "outOfStock": true,
         "url": "https://bahrain.sharafdg.com/ar/product/apple-watch-ultra-2-gps-cellular-49mm-titanium-case-with-blue-black-trail-loop-m-l/"
       },
-      "img": "https://media.extra.com/s/aurora/100378921_800/Apple-Watch-Ultra-2-GPS-%2B-Cellular-49MM-Black-Titanium-Case-with-Black-Ocean-Band?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100378921_800/Apple-Watch-Ultra-2-GPS-%2B-Cellular-49MM-Black-Titanium-Case-with-Black-Ocean-Band?locale=en-GB,en-*,*",
+      "fallback": "⌚"
     },
     {
       "id": "huawei-watch-gt5-46",
@@ -1508,7 +1551,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/huawei-watch-gt-5-smartwatch-143-inches-amoled-display-brown/p/2348033/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212194/87c52c2b-39db-44d3-a9dc-29ad393512e2.jpg"
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/11/21/212194/87c52c2b-39db-44d3-a9dc-29ad393512e2.jpg",
+      "fallback": "⌚"
     },
     {
       "id": "ps5-pulse-elite",
@@ -1539,7 +1583,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-pulse-elite-wireless-headset-cfipseh/p/2236031/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://media.extra.com/s/aurora/100354500_800/SONY-Pulse-Elite-Wireless-Headset%2C-White?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100354500_800/SONY-Pulse-Elite-Wireless-Headset%2C-White?locale=en-GB,en-*,*",
+      "fallback": "🎮"
     },
     {
       "id": "ps5-dualsense-edge-black",
@@ -1563,7 +1608,8 @@
         "url": "https://www.extra.com/en-bh/electronic-games/accessories/controller/dualsense-edge-wireless-controller-midnight-black/p/100393623",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100393623_800/DualSense-Edge%E2%84%A2Wireless-Controller%2CMidnight-Black?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100393623_800/DualSense-Edge%E2%84%A2Wireless-Controller%2CMidnight-Black?locale=en-GB,en-*,*",
+      "fallback": "🎮"
     },
     {
       "id": "ps5-dualsense-black",
@@ -1587,7 +1633,8 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-dualsense-wireless-controller-01x-midnight-black/p/1843887/",
         "updatedAt": "2026-12-30"
       },
-      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/07/50669/0a9af315-4cd1-448c-804f-f752dab761fe.jpg"
+      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/07/50669/0a9af315-4cd1-448c-804f-f752dab761fe.jpg",
+      "fallback": "🎮"
     },
     {
       "id": "macbook-air-m2-13-256",
@@ -1604,7 +1651,8 @@
         "url": "https://www.extra.com/en-bh/computer/laptops/macbook/apple-macbook-air-m2-16gb-256gb-ssd-13-6-inch-8-core-gpu-starlight/p/100389352",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100389352_800/APPLE-MacBook-Air%2C-M2%2C-16GB%2C-256GB-SSD%2C-13-6-inch%2C-8-Core-GPU%2C-Starlight?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100389352_800/APPLE-MacBook-Air%2C-M2%2C-16GB%2C-256GB-SSD%2C-13-6-inch%2C-8-Core-GPU%2C-Starlight?locale=en-GB,en-*,*",
+      "fallback": "💻"
     },
     {
       "id": "honor-magic-7-pro-512",
@@ -1621,7 +1669,8 @@
         "url": "https://bahrain.sharafdg.com/ar/product/honor-magic7-pro-512gb-black-5g-smartphone/",
         "updatedAt": "2026-12-25"
       },
-      "img": "https://media.extra.com/s/aurora/100392313_800/Honor-Magic-7-Pro%2C-5G%2C-512-GB%2C-Black?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100392313_800/Honor-Magic-7-Pro%2C-5G%2C-512-GB%2C-Black?locale=en-GB,en-*,*",
+      "fallback": "📱"
     },
     {
       "id": "samsung-watch-7-40-lte",
@@ -1637,7 +1686,8 @@
         "outOfStock": false,
         "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-watch7-lte-40mm-cream/"
       },
-      "img": "https://media.extra.com/s/aurora/100374738_800/Samsung-Galaxy-Watch-7-LTE%2C-40MM%2C-Beige?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100374738_800/Samsung-Galaxy-Watch-7-LTE%2C-40MM%2C-Beige?locale=en-GB,en-*,*",
+      "fallback": "⌚"
     },
     {
       "id": "sony-wh-ch520",
@@ -1660,7 +1710,8 @@
         "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-bluetooth-blue/p/100334495",
         "updatedAt": "2026-12-28"
       },
-      "img": "https://media.extra.com/s/aurora/100334495_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*"
+      "img": "https://media.extra.com/s/aurora/100334495_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*",
+      "fallback": "🎧"
     },
     {
       "id": "iphone-18-pro-256",
@@ -1827,7 +1878,7 @@
       "titleEn": "Apple iPhone 17 Pro (512GB)",
       "specs": "6.3\" · 512GB · 5G",
       "img": "https://media.extra.com/s/aurora/100460646_800/Apple-iPhone-17-Pro%2C-5G%2C-6-3-inch-512GB%2C-Deep-Blue?locale=en-GB,en-*,*&$Listing-Product-2x$",
-      "fallback": {},
+      "fallback": "📱",
       "sharaf": {
         "price": 499.99,
         "was": 631.994,
@@ -1851,7 +1902,7 @@
       "titleEn": "Apple Watch SE 3 GPS (40mm Midnight)",
       "specs": "40mm · GPS · Midnight",
       "img": "https://media.extra.com/s/aurora/100472728_800/Apple-Watch-SE-3%C2%A0GPS-40mm%C2%A0Midnight-Aluminium-Case-with-Midnight-Sport-Band-S-M?locale=en-GB,en-*,*&$Listing-Product-2x$",
-      "fallback": {},
+      "fallback": "⌚",
       "extra": {
         "price": 89.99,
         "was": 112.99,
@@ -1876,7 +1927,7 @@
       "titleEn": "Sony PlayStation VR2 (CFI-ZVR1)",
       "specs": "PS5 VR2 · OLED · 4K HDR",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/19/50482/92369d24-49bc-4185-9579-e4f0c01c70de.jpg",
-      "fallback": {},
+      "fallback": "🎮",
       "sharaf": {
         "price": 239.9,
         "was": 285.0,
@@ -1899,7 +1950,7 @@
       "titleEn": "Apple Pencil Pro (White)",
       "specs": "Wireless · Squeeze · Haptic",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/06/43373/7b9d9dd4-3481-424e-9035-fe9239401e14.jpg",
-      "fallback": {},
+      "fallback": "📲",
       "lulu": {
         "price": 63.99,
         "was": 63.99,
@@ -1922,7 +1973,7 @@
       "titleEn": "Apple iPad Pro 11\" M4 (Wi-Fi 256GB)",
       "specs": "11\" · M4 · 256GB · Wi-Fi",
       "img": "https://media.extra.com/s/aurora/100365033_800/APPLE-IPAD-PRO-2024%2C-Wi-Fi%2C-11-INCH%2C-256-GB%2C-SILVER?locale=en-GB,en-*,*&$Listing-Product-2x$",
-      "fallback": {},
+      "fallback": "📲",
       "extra": {
         "price": 486.99,
         "was": null,
@@ -1938,30 +1989,6 @@
       }
     },
     {
-      "id": "sony-playstation-portal",
-      "cat": "gaming",
-      "brand": "Sony",
-      "model": "CFI-Y1016 / CFI-PS-PPO",
-      "specs": "8\" LCD • 1080p 60fps • DualSense",
-      "titleAr": "سوني بلايستيشن بورتال (PS5)",
-      "titleEn": "Sony PlayStation Portal Remote Player (PS5)",
-      "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/23/137296/7b528036-2a9b-43b1-b848-a1ce25f242bb.jpg",
-      "fallback": {},
-      "lulu": {
-        "price": 110.99,
-        "was": 0,
-        "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-portal-remote-player-for-ps5-console-cfipsppo/p/2236026/",
-        "updatedAt": "2026-12-30"
-      },
-      "extra": {
-        "price": 111.0,
-        "was": 0,
-        "url": "https://www.extra.com/en-bh/electronic-games/device/playstation/playstation-portal-remote-player-midnight-black/p/100393620",
-        "updatedAt": "2026-12-28",
-        "outOfStock": false
-      }
-    },
-    {
       "id": "jbl-charge-6",
       "cat": "audio",
       "brand": "JBL",
@@ -1970,7 +1997,7 @@
       "titleAr": "سماعة JBL Charge 6 بلوتوث",
       "titleEn": "JBL Charge 6 Portable Bluetooth Speaker",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2025/03/26/356873/8b95c2da-c1af-4e30-ad39-152dcc96f3fc.jpg",
-      "fallback": {},
+      "fallback": "🎧",
       "lulu": {
         "price": 68.99,
         "was": 0,
@@ -1994,7 +2021,7 @@
       "titleAr": "تلفزيون سامسونج 55 بوصة QLED ذكي 4K (Q7F)",
       "titleEn": "Samsung 55\" Q7F QLED 4K Smart TV",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2025/07/04/379976/084ec6e6-db04-4095-9e52-b2a099d7b65d.jpg",
-      "fallback": {},
+      "fallback": "📺",
       "lulu": {
         "price": 149.99,
         "was": 174.9,
@@ -2018,7 +2045,7 @@
       "titleAr": "قلاية فيليبس الهوائية بسلتين 9 لتر",
       "titleEn": "Philips 3000 Series 9L Dual Basket Air Fryer",
       "img": "https://media.extra.com/s/aurora/100397471_800/Philips%2C-Air-Fryer%2C-Dual-Basket%2C-9L%2C-2750W%2C-Black?locale=en-GB,en-*,*",
-      "fallback": {},
+      "fallback": "🍳",
       "extra": {
         "price": 60.99,
         "was": 89.99,
@@ -2042,7 +2069,7 @@
       "titleAr": "قلاية فيليبس الهوائية 6.2 لتر",
       "titleEn": "Philips 1000 Series 6.2L Air Fryer",
       "img": "https://media.extra.com/s/aurora/100375058_800/Philips%2C-6-2L%2C-Manual-1000-Series-Air-Fryer%2C-1700W%2C-Black?locale=en-GB,en-*,*",
-      "fallback": {},
+      "fallback": "🍳",
       "extra": {
         "price": 30.99,
         "was": 49.99,
@@ -2066,7 +2093,7 @@
       "titleAr": "آلة إسبريسو ديلونجي ديديكا ديو (حار وبارد)",
       "titleEn": "DeLonghi Dedica Duo Espresso & Cold Brew",
       "img": "https://bf1af2.akinoncloudcdn.com/products/2025/08/19/610442/da916867-1bbf-48e0-af9d-59b8c327ad7d.jpg",
-      "fallback": {},
+      "fallback": "☕",
       "lulu": {
         "price": 99.99,
         "was": 0,
@@ -2082,5 +2109,5 @@
       }
     }
   ],
-  "count": 90
+  "count": 89
 }
