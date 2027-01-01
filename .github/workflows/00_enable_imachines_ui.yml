@@ -15,88 +15,47 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Inspect and safely add imachines to live electronics.html
+      - name: Add imachines to STORE_ORDER and add color in live electronics.html
         run: |
           python3 - << 'PY'
           import re
           from pathlib import Path
 
           p = Path("electronics.html")
-          if not p.exists():
-              print("MISSING electronics.html")
-              raise SystemExit(1)
-
           orig = p.read_text(encoding="utf-8")
-          print(f"LIVE_SIZE={len(orig.encode('utf-8'))} bytes")
-
-          print("=== LINES WITH binhindi / jarir / sharaf ===")
-          for i, line in enumerate(orig.splitlines(), 1):
-              ll = line.lower()
-              if any(k in ll for k in ("binhindi", "jarir", "imachines", "stores", "store_order", "storeorder")):
-                  print(f"{i}: {line[:180]}")
-
-          if "imachines" in orig.lower():
-              print("IMACHINES_ALREADY_PRESENT")
-              raise SystemExit(0)
-
           txt = orig
           changes = []
 
-          # 1) Add 'imachines' to arrays containing 'sharaf' and 'jarir' or 'binhindi'
-          def _add_to_array(m):
+          # 1) Add color: '#1d1d1f' to existing imachines entry if missing
+          new_txt, n1 = re.subn(
+              r"imachines:\s*\{\s*ar:\s*'آي ماشينز',\s*en:\s*'iMachines'\s*\},",
+              "imachines: { ar: 'آي ماشينز', en: 'iMachines', color: '#1d1d1f' },",
+              txt,
+          )
+          if n1:
+              txt = new_txt
+              changes.append("ADDED_COLOR")
+
+          # 2) Add 'imachines' to STORE_ORDER array if missing
+          def _patch_order(m):
               inner = m.group(1)
-              if "imachines" in inner.lower():
+              if "imachines" in inner:
                   return m.group(0)
-              quote = "'" if "'" in inner else '"'
-              changes.append("ARRAY_ADD_IMACHINES")
-              return f"[{inner}, {quote}imachines{quote}]"
+              changes.append("ADDED_TO_STORE_ORDER")
+              return f"const STORE_ORDER = [{inner}, 'imachines'];"
 
           txt = re.sub(
-              r"\[([^\]]*(?:['\"]sharaf['\"])[^\]]*(?:['\"](?:jarir|binhindi)['\"])[^\]]*)\]",
-              _add_to_array,
+              r"const\s+STORE_ORDER\s*=\s*\[([^\]]+)\];",
+              _patch_order,
               txt,
           )
 
-          # 2) Add imachines label entry next to binhindi object line if standard { ar: ..., en: ... }
-          def _add_obj_entry(m):
-              indent, entry, trail = m.group(1), m.group(2), m.group(3)
-              if "ar:" in entry and "en:" in entry:
-                  changes.append("STORE_META_AR_EN")
-                  return (
-                      f"{indent}{entry}{trail}\n"
-                      f"{indent}imachines: {{ ar: 'آي ماشينز', en: 'iMachines' }},"
-                  )
-              if "binhindi:" in entry and ("'بن هندي" in entry or '"بن هندي' in entry):
-                  changes.append("STORE_LABEL_AR")
-                  return f"{indent}{entry}{trail}\n{indent}imachines: 'آي ماشينز',"
-              return m.group(0)
-
-          txt = re.sub(
-              r"^([ \t]*)((?:['\"]?binhindi['\"]?\s*:\s*\{[^\n]*\}|['\"]?binhindi['\"]?\s*:\s*['\"][^'\"]+['\"]))(,?)[ \t]*$",
-              _add_obj_entry,
-              txt,
-              flags=re.M,
-          )
-
-          # 3) Add imachines color/badge line next to binhindi if present
-          def _add_color_entry(m):
-              indent, key, quote, val, trail = m.group(1), m.group(2), m.group(3), m.group(4), m.group(5)
-              changes.append("STORE_COLOR_ENTRY")
-              return f"{indent}{key}{quote}{val}{quote}{trail}\n{indent}imachines: {quote}#1d1d1f{quote},"
-
-          txt = re.sub(
-              r"^([ \t]*)(['\"]?binhindi['\"]?\s*:\s*)(['\"])(#[0-9a-fA-F]{3,6})\3(,?)[ \t]*$",
-              _add_color_entry,
-              txt,
-              flags=re.M,
-          )
-
-          print("CHANGES_APPLIED:", changes)
+          print("CHANGES:", changes)
           if txt != orig:
               p.write_text(txt, encoding="utf-8")
-              print(f"NEW_SIZE={len(txt.encode('utf-8'))} bytes")
+              print(f"LIVE_SIZE={len(orig.encode('utf-8'))} -> NEW_SIZE={len(txt.encode('utf-8'))}")
           else:
-              print("NO_AUTO_CHANGE_MADE (see lines printed above)")
+              print("NO_CHANGE_NEEDED")
           PY
 
       - name: Show diff and commit if changed
@@ -109,6 +68,6 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git pull --rebase --autostash origin main
             git add electronics.html
-            git commit -m "feat(electronics): add iMachines store display to live electronics.html"
+            git commit -m "feat(electronics): add imachines to STORE_ORDER and badge color"
             git push origin main
           fi
