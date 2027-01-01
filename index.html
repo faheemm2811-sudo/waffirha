@@ -1839,6 +1839,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
 <style id="wf-refresh-pos-v215">#wf-v207-refresh,#wf-refresh-btn-v207,.wf-refresh-btn-v207,[data-wf-refresh]{position:fixed !important;bottom:84px !important;left:12px !important;top:auto !important;right:auto !important;width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;font-size:17px !important;line-height:34px !important;padding:0 !important;border-radius:999px !important;background:rgba(91,33,182,0.88) !important;color:#ffffff !important;border:1.5px solid rgba(255,255,255,0.75) !important;box-shadow:0 4px 12px rgba(46,8,84,0.28) !important;backdrop-filter:blur(6px) !important;-webkit-backdrop-filter:blur(6px) !important;z-index:999 !important;}</style>
 <style id="wf-card-btn-align">.deal-card .deal-add,.cv-card .cv-add{height:36px !important;min-height:36px !important;line-height:1 !important;display:flex !important;align-items:center !important;justify-content:center !important;margin-top:auto !important;box-sizing:border-box !important;border-radius:999px !important;touch-action:manipulation !important;}.deal-card .deal-add[data-wf203-hidden="1"],.cv-card .cv-add[data-wf203-hidden="1"],button[data-wf203-hidden="1"]{display:none !important;}.deal-card,.cv-card{display:flex !important;flex-direction:column !important;}</style>
 <style id="wf-deal-ctrl-css">.wf-deal-ctrl{margin-top:auto !important;width:100% !important;min-height:36px !important;}</style>
+<link rel="manifest" href="./manifest.json">
 </head>
 <body>
 <div class="app">
@@ -7647,6 +7648,129 @@ function _wfFindProdMatch(prods, rawLine){
     document.addEventListener('DOMContentLoaded', startObserver);
   } else {
     startObserver();
+  }
+})();
+</script>
+<script id="wf-pwa-install-v237">
+(function () {
+  var deferredPrompt = null;
+  var isStandalone = false;
+  try {
+    isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  } catch (e) {}
+
+  function isEn() {
+    try { return typeof window.wfIsEn === 'function' ? !!window.wfIsEn() : false; }
+    catch (e) { return false; }
+  }
+
+  function isIOS() {
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  }
+
+  function ensureCard() {
+    if (isStandalone) return;
+    if (document.getElementById('wf-install-app-card')) return;
+    var anchor = document.getElementById('wf-v2-disclaimer-box');
+    var parent = (anchor && anchor.parentNode) || document.querySelector('main.content') || document.querySelector('main');
+    if (!parent) return;
+
+    var en = isEn();
+    var card = document.createElement('div');
+    card.id = 'wf-install-app-card';
+    card.style.cssText = [
+      'background:#ffffff',
+      'border:1px solid #e2d9f3',
+      'border-radius:16px',
+      'padding:14px 16px',
+      'margin:12px 0 6px',
+      'box-shadow:0 4px 14px -8px rgba(46,8,84,0.18)',
+      'text-align:center'
+    ].join(';');
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'wf-install-app-btn';
+    btn.textContent = en ? '📲 Install Waffirha App' : '📲 تثبيت تطبيق وَفّرها';
+    btn.style.cssText = [
+      'width:100%',
+      'max-width:320px',
+      'border:none',
+      'border-radius:12px',
+      'padding:12px 16px',
+      'font-size:14.5px',
+      'font-weight:800',
+      'font-family:inherit',
+      'color:#ffffff',
+      'background:linear-gradient(135deg,#2e0854 0%,#6d28d9 100%)',
+      'cursor:pointer',
+      'box-shadow:0 6px 14px -6px rgba(109,40,217,0.55)',
+      'touch-action:manipulation'
+    ].join(';');
+
+    var sub = document.createElement('div');
+    sub.id = 'wf-install-app-note';
+    sub.textContent = en
+      ? 'Quick access directly from your home screen'
+      : 'وصول سريع للتطبيق مباشرة من الشاشة الرئيسية لجوالك';
+    sub.style.cssText = 'font-size:12px;color:#64748b;margin-top:8px;line-height:1.5;font-weight:600;';
+
+    btn.addEventListener('click', function () {
+      var enNow = isEn();
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            card.style.display = 'none';
+          }
+          deferredPrompt = null;
+        }).catch(function () {});
+        return;
+      }
+      if (isIOS()) {
+        sub.textContent = enNow
+          ? 'Tap Share icon, then choose "Add to Home Screen"'
+          : 'اضغط زر المشاركة ثم اختر "إضافة إلى الشاشة الرئيسية"';
+      } else {
+        sub.textContent = enNow
+          ? 'Open browser menu (⋮) and tap "Install app" or "Add to Home screen"'
+          : 'افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"';
+      }
+      sub.style.color = '#4c1d95';
+    });
+
+    card.appendChild(btn);
+    card.appendChild(sub);
+
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(card, anchor.nextSibling);
+    } else {
+      parent.appendChild(card);
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    ensureCard();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    var c = document.getElementById('wf-install-app-card');
+    if (c) c.style.display = 'none';
+    deferredPrompt = null;
+  });
+
+  function boot() {
+    ensureCard();
+    setTimeout(ensureCard, 400);
+    setTimeout(ensureCard, 1200);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
   }
 })();
 </script>
