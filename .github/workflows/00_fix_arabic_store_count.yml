@@ -1,0 +1,75 @@
+name: 00 - Fix Arabic Store Count Grammar (today.html)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-grammar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fix 11+ متاجر -> متجر in live today.html
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          p = Path("today.html")
+          if not p.exists():
+              print("MISSING today.html")
+              raise SystemExit(1)
+
+          orig = p.read_text(encoding="utf-8")
+          print("=== LINES WITH متاجر ===")
+          for i, line in enumerate(orig.splitlines(), 1):
+              if "متاجر" in line:
+                  print(f"{i}: {line[:180]}")
+
+          txt = orig
+          changes = []
+
+          # 1) Template literal: `${expr} متاجر` -> `${expr} ${((Number(expr)>=3&&Number(expr)<=10)?'متاجر':'متجر')}`
+          def _fix_tpl(m):
+              expr = m.group(1).strip()
+              changes.append(f"TPL:{expr}")
+              return f"${{{expr}}} ${{(function(n){{return n>=3&&n<=10?'متاجر':'متجر';}})(Number({expr}))}}"
+
+          txt = re.sub(r"\$\{([^}]+)\}\s+متاجر", _fix_tpl, txt)
+
+          # 2) String concat: + ' متاجر' or + " متاجر"
+          def _fix_concat(m):
+              expr = m.group(1).strip()
+              q = m.group(2)
+              changes.append(f"CONCAT:{expr}")
+              return f"{expr} + ' ' + ((function(n){{return n>=3&&n<=10?'متاجر':'متجر';}})(Number({expr})))"
+
+          txt = re.sub(r"([A-Za-z0-9_.\[\]]+)\s*\+\s*(['\"])\s+متاجر\2", _fix_concat, txt)
+
+          print("CHANGES:", changes)
+          if txt != orig:
+              p.write_text(txt, encoding="utf-8")
+              print(f"SAVED today.html ({len(orig.encode('utf-8'))} -> {len(txt.encode('utf-8'))})")
+          else:
+              print("NO_AUTO_CHANGE_MADE")
+          PY
+
+      - name: Show diff and commit if changed
+        run: |
+          if git diff --quiet today.html; then
+            echo "NO_DIFF"
+          else
+            git diff today.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add today.html
+            git commit -m "fix(i18n): use singular 'متجر' for 11+ stores in today.html"
+            git push origin main
+          fi
