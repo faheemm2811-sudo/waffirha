@@ -7847,5 +7847,224 @@ function _wfFindProdMatch(prods, rawLine){
   }
 })();
 </script>
+<script id="wf-report-error-v239">
+(function () {
+  var REPO_ISSUES = 'https://github.com/faheemm2811-sudo/waffirha/issues/new';
+
+  function isEn() {
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    if (l === 'en') return true;
+    try {
+      var s = (localStorage.getItem('wf_lang') || localStorage.getItem('lang') || '').toLowerCase();
+      if (s === 'en') return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function closeModal() {
+    var m = document.getElementById('wf-report-modal-bg');
+    if (m) m.style.display = 'none';
+  }
+
+  function openModal() {
+    var en = isEn();
+    var bg = document.getElementById('wf-report-modal-bg');
+    if (bg) bg.remove();
+
+    bg = document.createElement('div');
+    bg.id = 'wf-report-modal-bg';
+    bg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;';
+
+    var box = document.createElement('div');
+    box.dir = en ? 'ltr' : 'rtl';
+    box.style.cssText = 'background:#fff;width:100%;max-width:420px;border-radius:18px;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:inherit;max-height:90vh;overflow:auto;';
+
+    var header = document.createElement('div');
+    header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;';
+    var title = document.createElement('div');
+    title.style.cssText = 'font-size:16px;font-weight:800;color:#4c1d95;';
+    title.textContent = en ? 'Report a price or photo error' : 'بلّغ عن سعر أو صورة غلط';
+    var xBtn = document.createElement('button');
+    xBtn.type = 'button';
+    xBtn.textContent = '×';
+    xBtn.style.cssText = 'border:0;background:#f1f5f9;color:#334155;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer;';
+    xBtn.onclick = closeModal;
+    header.appendChild(title);
+    header.appendChild(xBtn);
+
+    var note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;color:#475569;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:8px 10px;margin-bottom:12px;line-height:1.5;';
+    note.textContent = en
+      ? 'We review every report before updating live prices. Please do not include personal data, phone numbers, or card details.'
+      : 'نراجع كل بلاغ قبل تعديل الأسعار بالموقع. الرجاء عدم كتابة اسمك أو رقم جوالك أو بيانات بطاقتك.';
+
+    function mkLabel(txt) {
+      var l = document.createElement('label');
+      l.style.cssText = 'display:block;font-size:12px;font-weight:700;color:#1e293b;margin:8px 0 4px;';
+      l.textContent = txt;
+      return l;
+    }
+
+    var inpStyle = 'width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:14px;font-family:inherit;background:#fff;';
+
+    var selType = document.createElement('select');
+    selType.style.cssText = inpStyle;
+    var types = en
+      ? [['price', 'Different / wrong price'], ['image', 'Wrong product photo'], ['stock', 'Out of stock / unavailable']]
+      : [['price', 'سعر مختلف أو خطأ'], ['image', 'صورة غير مطابقة للمنتج'], ['stock', 'المنتج غير متوفر']];
+    types.forEach(function (t) {
+      var o = document.createElement('option');
+      o.value = t[0];
+      o.textContent = t[1];
+      selType.appendChild(o);
+    });
+
+    var inpProd = document.createElement('input');
+    inpProd.type = 'text';
+    inpProd.placeholder = en ? 'e.g. Abu Kass Basmati Rice 10kg' : 'مثال: أرز بسمتي أبو كاس 10 كجم';
+    inpProd.style.cssText = inpStyle;
+
+    var inpStore = document.createElement('input');
+    inpStore.type = 'text';
+    inpStore.placeholder = en ? 'e.g. LuLu, Talal, eXtra...' : 'مثال: لولو، طلال، إكسترا...';
+    inpStore.style.cssText = inpStyle;
+
+    var inpDetail = document.createElement('textarea');
+    inpDetail.rows = 2;
+    inpDetail.placeholder = en ? 'Correct price (BHD) or short note...' : 'السعر الصحيح (د.ب) أو ملاحظة قصيرة...';
+    inpDetail.style.cssText = inpStyle + 'resize:vertical;';
+
+    var statusMsg = document.createElement('div');
+    statusMsg.style.cssText = 'font-size:12px;color:#047857;font-weight:700;min-height:18px;margin-top:8px;text-align:center;';
+
+    function buildText() {
+      var prod = (inpProd.value || '').trim();
+      var store = (inpStore.value || '').trim();
+      var det = (inpDetail.value || '').trim();
+      var tLabel = selType.options[selType.selectedIndex].textContent;
+      var lines = [
+        (en ? 'Waffirha Report — ' : 'بلاغ وَفّرها — ') + tLabel,
+        (en ? 'Product: ' : 'المنتج: ') + (prod || '-'),
+        (en ? 'Store: ' : 'المتجر: ') + (store || '-'),
+        (en ? 'Details: ' : 'التفاصيل: ') + (det || '-')
+      ];
+      return {
+        subject: '[Report] ' + tLabel + (prod ? ': ' + prod : ''),
+        body: lines.join('\n')
+      };
+    }
+
+    var btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;';
+
+    var btnCopy = document.createElement('button');
+    btnCopy.type = 'button';
+    btnCopy.textContent = en ? 'Copy report' : 'نسخ البلاغ';
+    btnCopy.style.cssText = 'flex:1;min-width:120px;border:1px solid #6d28d9;background:#fff;color:#6d28d9;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;';
+    btnCopy.onclick = function () {
+      var payload = buildText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload.body).then(function () {
+          statusMsg.textContent = en ? 'Copied!' : 'تم نسخ البلاغ!';
+        }).catch(function () {
+          statusMsg.textContent = payload.body;
+        });
+      } else {
+        statusMsg.textContent = payload.body;
+      }
+    };
+
+    var btnGh = document.createElement('button');
+    btnGh.type = 'button';
+    btnGh.textContent = en ? 'Send report' : 'إرسال البلاغ';
+    btnGh.style.cssText = 'flex:1;min-width:120px;border:0;background:#6d28d9;color:#fff;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;';
+    btnGh.onclick = function () {
+      if (!(inpProd.value || '').trim()) {
+        statusMsg.style.color = '#b91c1c';
+        statusMsg.textContent = en ? 'Please enter the product name.' : 'اكتب اسم المنتج أولاً.';
+        return;
+      }
+      var payload = buildText();
+      var url = REPO_ISSUES + '?title=' + encodeURIComponent(payload.subject) + '&body=' + encodeURIComponent(payload.body);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      statusMsg.style.color = '#047857';
+      statusMsg.textContent = en ? 'Report page opened.' : 'تم فتح صفحة إرسال البلاغ.';
+    };
+
+    btnRow.appendChild(btnGh);
+    btnRow.appendChild(btnCopy);
+
+    box.appendChild(header);
+    box.appendChild(note);
+    box.appendChild(mkLabel(en ? 'Issue type' : 'نوع البلاغ'));
+    box.appendChild(selType);
+    box.appendChild(mkLabel(en ? 'Product name' : 'اسم المنتج'));
+    box.appendChild(inpProd);
+    box.appendChild(mkLabel(en ? 'Store (optional)' : 'المتجر (اختياري)'));
+    box.appendChild(inpStore);
+    box.appendChild(mkLabel(en ? 'Correct price or note (optional)' : 'السعر الصحيح أو ملاحظة (اختياري)'));
+    box.appendChild(inpDetail);
+    box.appendChild(statusMsg);
+    box.appendChild(btnRow);
+
+    bg.appendChild(box);
+    bg.addEventListener('click', function (e) {
+      if (e.target === bg) closeModal();
+    });
+    document.body.appendChild(bg);
+  }
+
+  function ensureCard() {
+    var en = isEn();
+    var existing = document.getElementById('wf-report-error-card');
+    if (existing) {
+      var b = existing.querySelector('button');
+      var s = existing.querySelector('.wf-rep-sub');
+      if (b) b.textContent = en ? 'Report a wrong price or photo' : 'بلّغ عن سعر أو صورة غلط';
+      if (s) s.textContent = en ? 'Help keep Waffirha accurate — reviewed before publishing' : 'ساعدنا نحافظ على دقة الأسعار — نراجع كل بلاغ قبل النشر';
+      return;
+    }
+
+    var anchor = document.getElementById('wf-install-app-card') || document.getElementById('wf-v2-disclaimer-box');
+    var parent = (anchor && anchor.parentNode) ? anchor.parentNode : document.body;
+
+    var card = document.createElement('div');
+    card.id = 'wf-report-error-card';
+    card.style.cssText = 'margin:12px 14px 20px;padding:14px;border-radius:16px;background:#faf5ff;border:1px solid #e9d5ff;text-align:center;';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = en ? 'Report a wrong price or photo' : 'بلّغ عن سعر أو صورة غلط';
+    btn.style.cssText = 'width:100%;max-width:340px;border:1px solid #6d28d9;background:#fff;color:#4c1d95;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;';
+    btn.addEventListener('click', openModal);
+
+    var sub = document.createElement('div');
+    sub.className = 'wf-rep-sub';
+    sub.textContent = en ? 'Help keep Waffirha accurate — reviewed before publishing' : 'ساعدنا نحافظ على دقة الأسعار — نراجع كل بلاغ قبل النشر';
+    sub.style.cssText = 'font-size:12px;color:#64748b;margin-top:8px;line-height:1.5;font-weight:600;';
+
+    card.appendChild(btn);
+    card.appendChild(sub);
+
+    if (anchor && anchor.parentNode) {
+      anchor.parentNode.insertBefore(card, anchor.nextSibling);
+    } else {
+      parent.appendChild(card);
+    }
+  }
+
+  function boot() {
+    ensureCard();
+    setTimeout(ensureCard, 500);
+    setTimeout(ensureCard, 1300);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>
