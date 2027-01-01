@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2027-01-01T07:46:40Z",
+  "updatedAt": "2027-01-01T08:02:45Z",
   "engine": "curl_cffi",
   "filters": {
     "minStores": 3,
     "minDiffBHD": 5.0
   },
-  "count": 12,
+  "count": 11,
   "qualifiedDeals": [
     {
       "id": "samsung-s26-ultra-256",
@@ -13,10 +13,10 @@
       "titleAr": "سامسونج جالاكسي S26 Ultra",
       "titleEn": "Samsung Galaxy S26 Ultra (256GB)",
       "storeCount": 4,
-      "minPrice": 312.0,
-      "maxPrice": 439.99,
-      "priceDiffBHD": 127.99,
-      "cheapestStore": "jarir",
+      "minPrice": 409.0,
+      "maxPrice": 552.0,
+      "priceDiffBHD": 143.0,
+      "cheapestStore": "extra",
       "offers": {
         "lulu": {
           "price": 439.99,
@@ -34,7 +34,7 @@
           "outOfStock": false
         },
         "jarir": {
-          "price": 312.0,
+          "price": 552.0,
           "url": "https://www.jarir.com/bh-en/samsung-galaxy-s26-ultra-smartphones-677548.html",
           "outOfStock": false
         }
@@ -69,34 +69,6 @@
         "jarir": {
           "price": 89.99,
           "url": "https://www.jarir.com/bh-en/sony-playstation-p-player-other-gaming-accessories-629653.html",
-          "outOfStock": true
-        }
-      }
-    },
-    {
-      "id": "iphone-17-256",
-      "cat": "phone",
-      "titleAr": "آيفون 17",
-      "titleEn": "Apple iPhone 17",
-      "storeCount": 3,
-      "minPrice": 316.0,
-      "maxPrice": 389.99,
-      "priceDiffBHD": 73.99,
-      "cheapestStore": "jarir",
-      "offers": {
-        "extra": {
-          "price": 389.99,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-256gb-sage/p/100460144",
-          "outOfStock": false
-        },
-        "sharaf": {
-          "price": 384.98,
-          "url": "",
-          "outOfStock": false
-        },
-        "jarir": {
-          "price": 316.0,
-          "url": "https://www.jarir.com/bh-en/apple-iphone-17-smartphones-666790.html",
           "outOfStock": true
         }
       }
@@ -270,34 +242,6 @@
       }
     },
     {
-      "id": "ps5-slim-digital-825",
-      "cat": "gaming",
-      "titleAr": "سوني بلايستيشن 5 سليم (النسخة الرقمية)",
-      "titleEn": "Sony PlayStation 5 Slim Digital Edition",
-      "storeCount": 3,
-      "minPrice": 228.99,
-      "maxPrice": 246.901,
-      "priceDiffBHD": 17.911,
-      "cheapestStore": "jarir",
-      "offers": {
-        "lulu": {
-          "price": 246.9,
-          "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-slim-digital-edition-gaming-console-cfi-2116b01/p/2569965/",
-          "outOfStock": false
-        },
-        "sharaf": {
-          "price": 246.901,
-          "url": "https://bahrain.sharafdg.com/product/sony-playstation-5-slim-edition-home-console-825gb-white-cfi-2116b01y-b/",
-          "outOfStock": false
-        },
-        "jarir": {
-          "price": 228.99,
-          "url": "https://www.jarir.com/bh-en/sony-ps5-consoles-4518.html",
-          "outOfStock": true
-        }
-      }
-    },
-    {
       "id": "apple-airpods-4-anc",
       "cat": "audio",
       "titleAr": "سماعات أبل إيربودز 4 (عزل ضوضاء ANC)",
@@ -352,20 +296,47 @@
           "outOfStock": false
         }
       }
+    },
+    {
+      "id": "iphone-17-256",
+      "cat": "phone",
+      "titleAr": "آيفون 17",
+      "titleEn": "Apple iPhone 17",
+      "storeCount": 3,
+      "minPrice": 384.98,
+      "maxPrice": 389.99,
+      "priceDiffBHD": 5.01,
+      "cheapestStore": "sharaf",
+      "offers": {
+        "extra": {
+          "price": 389.99,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-256gb-sage/p/100460144",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 384.98,
+          "url": "",
+          "outOfStock": false
+        },
+        "jarir": {
+          "price": 386.99,
+          "url": "https://www.jarir.com/bh-en/apple-iphone-17-smartphones-666790.html",
+          "outOfStock": true
+        }
+      }
     }
   ],
   "newExtraCandidatesCount": 0,
   "candidates": [],
   "liveDiagnostics": {
     "checked": 32,
-    "refreshed": 16,
+    "refreshed": 17,
     "stores": {
       "lulu": {
         "HTTP_200": 12
       },
       "extra": {
-        "CFFI_Timeout": 1,
-        "HTTP_200": 12
+        "HTTP_200": 13
       },
       "jarir": {
         "HTTP_200": 5
