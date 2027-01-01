@@ -1,0 +1,134 @@
+name: 00 - Daily Quality Check
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Waffirha Daily Quality Audit (Read-Only)
+        run: |
+          python3 - << 'PY'
+          import csv, json, re
+          from pathlib import Path
+
+          warnings = []
+
+          # 1) images.json
+          img_p = Path("images.json")
+          if img_p.exists():
+              raw = json.loads(img_p.read_text(encoding="utf-8"))
+              imgs = raw.get("images") if isinstance(raw, dict) and isinstance(raw.get("images"), dict) else raw
+              BAD_HINTS = ("placeholder", "no-image", "no_image", "default", "logo", "blank", "banner", "promo", "offer", "poster")
+              SEC_RE = re.compile(r"[_-](?:[2-9]|10)\.(?:jpg|jpeg|png|webp)(?:\?|$)", re.I)
+              bad_urls = []
+              sec_urls = []
+              for pid, u in imgs.items():
+                  ul = str(u or "").strip().lower()
+                  if any(h in ul for h in BAD_HINTS):
+                      bad_urls.append((pid, str(u)[:80]))
+                  elif SEC_RE.search(ul):
+                      sec_urls.append((pid, str(u)[:80]))
+              print(f"[IMAGES] total={len(imgs)} bad_placeholder_or_banner={len(bad_urls)} secondary_slides={len(sec_urls)}")
+              if bad_urls:
+                  warnings.append(f"images: {len(bad_urls)} placeholder/banner URLs")
+                  for pid, u in bad_urls[:5]:
+                      print(f"  WARN_IMG_BAD: {pid} => {u}")
+              if sec_urls:
+                  warnings.append(f"images: {len(sec_urls)} secondary (_2.._10) URLs")
+                  for pid, u in sec_urls[:5]:
+                      print(f"  WARN_IMG_SEC: {pid} => {u}")
+          else:
+              warnings.append("images.json missing")
+
+          # 2) electronics.json
+          el_p = Path("electronics.json")
+          if el_p.exists():
+              el = json.loads(el_p.read_text(encoding="utf-8"))
+              items = el.get("items", [])
+              stores = ("lulu", "extra", "sharaf", "jarir", "binhindi", "imachines", "sonyworld")
+              counts = {s: 0 for s in stores}
+              missing_titles = 0
+              empty_urls = 0
+              seen_ids = set()
+              dup_ids = 0
+              for it in items:
+                  iid = it.get("id")
+                  if iid in seen_ids:
+                      dup_ids += 1
+                  seen_ids.add(iid)
+                  if not it.get("titleAr") or not it.get("titleEn"):
+                      missing_titles += 1
+                  for s in stores:
+                      slot = it.get(s)
+                      if isinstance(slot, dict) and slot.get("price"):
+                          counts[s] += 1
+                          if "url" in slot and not str(slot.get("url") or "").strip():
+                              empty_urls += 1
+              print(f"[ELECTRONICS] items={len(items)} dup_ids={dup_ids} missing_titles={missing_titles} empty_urls={empty_urls} stores={json.dumps(counts)}")
+              if dup_ids or missing_titles or empty_urls:
+                  warnings.append(f"electronics: dup={dup_ids} missing_titles={missing_titles} empty_urls={empty_urls}")
+          else:
+              warnings.append("electronics.json missing")
+
+          # 3) prices.csv extreme spread check (max/min >= 2.2x)
+          csv_p = Path("prices.csv")
+          if csv_p.exists():
+              outliers = []
+              total_rows = 0
+              with open(csv_p, encoding="utf-8", errors="replace") as f:
+                  for row in csv.reader(f):
+                      if len(row) < 5 or not row[0].startswith("p"):
+                          continue
+                      total_rows += 1
+                      vals = []
+                      for c in row[4:]:
+                          try:
+                              v = float(c)
+                              if v > 0:
+                                  vals.append(v)
+                          except ValueError:
+                              pass
+                      if len(vals) >= 2:
+                          mn, mx = min(vals), max(vals)
+                          if mn > 0 and mx / mn >= 2.2:
+                              outliers.append((row[0], row[1][:26], mn, mx, round(mx / mn, 2)))
+              outliers.sort(key=lambda x: -x[4])
+              print(f"[GROCERY] products={total_rows} extreme_spread_2.2x={len(outliers)}")
+              for pid, ar, mn, mx, ratio in outliers[:6]:
+                  print(f"  WARN_SPREAD: {pid} ({ar}) min={mn:.3f} max={mx:.3f} ({ratio}x)")
+              if outliers:
+                  warnings.append(f"prices.csv: {len(outliers)} products with >=2.2x store price spread")
+
+          # 4) UI grammar & key anchors
+          today_p = Path("today.html")
+          if today_p.exists():
+              t_txt = today_p.read_text(encoding="utf-8")
+              naive_tpl = len(re.findall(r"\$\{[^}]+\}\s+متاجر", t_txt))
+              print(f"[UI_TODAY] naive_plural_templates={naive_tpl}")
+              if naive_tpl:
+                  warnings.append(f"today.html: {naive_tpl} naive 'متاجر' template(s) remaining")
+
+          idx_p = Path("index.html")
+          if idx_p.exists():
+              i_txt = idx_p.read_text(encoding="utf-8")
+              has_isen = "window.wfIsEn" in i_txt
+              has_rep = "wf-report-error-v239" in i_txt
+              print(f"[UI_INDEX] has_wfIsEn={has_isen} has_report_card={has_rep}")
+              if not has_isen or not has_rep:
+                  warnings.append("index.html: missing wfIsEn or report-error card")
+
+          print("=" * 40)
+          if warnings:
+              print(f"QC_STATUS=WARNINGS ({len(warnings)})")
+              for w in warnings:
+                  print(" -", w)
+          else:
+              print("QC_STATUS=CLEAN (0 warnings)")
+          PY
