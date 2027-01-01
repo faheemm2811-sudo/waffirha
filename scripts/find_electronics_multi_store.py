@@ -35,7 +35,7 @@ CHECK_LIVE = os.environ.get("CHECK_LIVE", "1").strip() == "1"
 MAX_LIVE_PER_RUN = int(os.environ.get("MAX_LIVE_PER_RUN", "60"))
 
 OPEN_STORES = ("lulu", "extra", "jarir", "binhindi", "ansar")
-ALL_STORES = ("lulu", "extra", "sharaf", "jarir", "binhindi", "ansar")
+ALL_STORES = ("lulu", "extra", "sharaf", "jarir", "binhindi", "ansar", "imachines")
 
 EXTRA_CATEGORIES = [
     ("phone", "https://www.extra.com/en-bh/mobiles-tablets/mobiles/c/2-201"),
@@ -239,6 +239,158 @@ def discover_extra_new_items(existing_titles: set, c_requests=None) -> Tuple[Lis
     return found, statuses
 
 
+
+IMACHINES_URL = "https://imachines.bh/collections/all"
+IMACHINES_ACCESSORY_WORDS = (
+    "case", "cover", "strap", "band", "cable", "charger", "adapter", "protector",
+    "tempered", "glass", "sleeve", "bag", "stand", "mount", "hub", "dock", "skin",
+    "pouch", "film", "lens", "tip", "nib", "loop", "keyboard", "mouse", "trackpad",
+    "folio", "magic keyboard", "wallet", "airtag", "keychain",
+)
+
+
+def parse_imachines_html(html_text: str) -> List[Dict]:
+    """Extract Apple device offers (title, price BHD, url) from iMachines HTML."""
+    found: List[Dict] = []
+    seen_urls = set()
+
+    # Pass 1: anchor links pointing to /products/<handle> with nearby BHD price
+    for m in re.finditer(
+        r'<a[^>]+href=["\']([^"\']*?/products/[^"\'#?]+)[^"\']*["\'][^>]*>(.*?)</a>',
+        html_text,
+        re.S | re.I,
+    ):
+        href = m.group(1).strip()
+        if href.startswith("/"):
+            href = "https://imachines.bh" + href
+        if href in seen_urls:
+            continue
+        raw_title = re.sub(r"<[^>]+>", " ", m.group(2))
+        title = re.sub(r"\s+", " ", raw_title).strip()
+        if len(title) < 6 or len(title) > 140:
+            continue
+        tl = title.lower()
+        if any(w in tl for w in IMACHINES_ACCESSORY_WORDS):
+            continue
+        window = re.sub(r"<[^>]+>", " ", html_text[m.end(): m.end() + 1200])
+        pm = re.search(r"(?:BHD|BD)\s*([\d,]+\.\d{2,3})|([\d,]+\.\d{2,3})\s*(?:BHD|BD)\b", window, re.I)
+        if not pm:
+            continue
+        price = _to_float(pm.group(1) or pm.group(2))
+        if not price or price < 25.0:
+            continue
+        seen_urls.add(href)
+        found.append({"title": title, "price": price, "url": href})
+    return found
+
+
+def _apple_sig(text: str) -> Optional[Tuple[str, ...]]:
+    """Build strict Apple model signature so variants never collide."""
+    t = re.sub(r"[^a-z0-9]+", " ", (text or "").lower())
+    if "iphone" in t:
+        for model in ("18 pro max", "18 pro", "18", "17 pro max", "17 pro", "17", "16e", "16 plus", "16 pro max", "16 pro", "16", "15 pro max", "15 pro", "15", "14", "air"):
+            if re.search(rf"iphone\s+{model}\b", t):
+                cap = re.search(r"\b(128|256|512|1024|1tb)(?:gb)?\b", t)
+                if not cap:
+                    return None
+                c = "1tb" if cap.group(1) in ("1024", "1tb") else cap.group(1)
+                return ("iphone", model, c)
+    if "airpods" in t:
+        if "pro 3" in t:
+            return ("airpods", "pro 3")
+        if "pro 2" in t:
+            return ("airpods", "pro 2")
+        if "max 2" in t or "max" in t and "usb" in t:
+            return ("airpods", "max 2")
+        if "airpods 4" in t:
+            return ("airpods", "4", "anc" if "anc" in t or "noise" in t else "std")
+    if "macbook air" in t:
+        chip = re.search(r"\b(m2|m3|m4|m5)\b", t)
+        sz = re.search(r"\b(13|15)\b", t)
+        cap = re.search(r"\b(256|512)(?:gb)?\b", t)
+        if chip and sz and cap:
+            return ("macbook_air", chip.group(1), sz.group(1), cap.group(1))
+    if "macbook pro" in t:
+        chip = re.search(r"\b(m3|m4|m5)\b", t)
+        sz = re.search(r"\b(14|16)\b", t)
+        cap = re.search(r"\b(512|1tb)(?:gb)?\b", t)
+        if chip and sz and cap:
+            return ("macbook_pro", chip.group(1), sz.group(1), cap.group(1))
+    if "ipad" in t:
+        if "mini 7" in t or ("mini" in t and "a17" in t):
+            cap = re.search(r"\b(128|256|512)(?:gb)?\b", t)
+            if cap:
+                return ("ipad_mini", "7", cap.group(1))
+        if "air" in t:
+            chip = re.search(r"\b(m2|m3|m4)\b", t)
+            sz = re.search(r"\b(11|13)\b", t)
+            cap = re.search(r"\b(128|256|512)(?:gb)?\b", t)
+            if chip and sz and cap:
+                return ("ipad_air", chip.group(1), sz.group(1), cap.group(1))
+        if "pro" in t:
+            chip = re.search(r"\b(m4|m5)\b", t)
+            sz = re.search(r"\b(11|13)\b", t)
+            cap = re.search(r"\b(256|512)(?:gb)?\b", t)
+            if chip and sz and cap:
+                return ("ipad_pro", chip.group(1), sz.group(1), cap.group(1))
+        if "a16" in t:
+            cap = re.search(r"\b(128|256)(?:gb)?\b", t)
+            if cap:
+                return ("ipad", "a16", cap.group(1))
+    if "apple watch" in t or "watch s" in t:
+        if "ultra 3" in t:
+            return ("watch", "ultra 3", "49")
+        if "ultra 2" in t:
+            return ("watch", "ultra 2", "49")
+        s_m = re.search(r"(?:series|s)\s*(10|11|se\s*3|se3)\b", t)
+        sz = re.search(r"\b(40|42|44|46)\b", t)
+        if s_m and sz:
+            return ("watch", s_m.group(1).replace(" ", ""), sz.group(1))
+    return None
+
+
+def match_imachines_to_items(items: List[Dict], im_catalog: List[Dict]) -> List[Dict]:
+    """Attach verified iMachines price onto matching Apple items (in-memory only)."""
+    by_sig: Dict[Tuple[str, ...], Dict] = {}
+    for p in im_catalog:
+        sig = _apple_sig(p.get("title", ""))
+        if not sig:
+            continue
+        if sig not in by_sig or p["price"] < by_sig[sig]["price"]:
+            by_sig[sig] = p
+
+    matches: List[Dict] = []
+    for it in items:
+        label = f"{it.get('titleEn', '')} {it.get('model', '')} {it.get('specs', '')}"
+        sig = _apple_sig(label)
+        if not sig or sig not in by_sig:
+            continue
+        m_offer = by_sig[sig]
+        # Sanity check against existing average price so wrong variants never sneak in
+        existing = [
+            _to_float(it[k].get("price"))
+            for k in ("lulu", "extra", "sharaf", "jarir", "binhindi")
+            if isinstance(it.get(k), dict) and _to_float(it[k].get("price"))
+        ]
+        if existing:
+            avg = sum(existing) / len(existing)
+            if m_offer["price"] < avg * 0.55 or m_offer["price"] > avg * 1.45:
+                continue
+        it["imachines"] = {
+            "price": m_offer["price"],
+            "url": m_offer["url"],
+            "outOfStock": False,
+        }
+        matches.append({
+            "id": it.get("id"),
+            "titleEn": it.get("titleEn"),
+            "imachinesPrice": m_offer["price"],
+            "imachinesTitle": m_offer["title"],
+            "url": m_offer["url"],
+        })
+    return matches
+
+
 def main() -> int:
     c_requests = _ensure_curl_cffi()
     engine = "curl_cffi" if c_requests is not None else "urllib"
@@ -282,6 +434,16 @@ def main() -> int:
                         refreshed += 1
                 time.sleep(0.7)
 
+    # Fetch iMachines Bahrain (verified open HTTP 200 HTML for Apple devices)
+    im_matches: List[Dict] = []
+    im_status = "SKIPPED"
+    im_parsed = 0
+    im_body, im_status = fetch_html(IMACHINES_URL, c_requests=c_requests, timeout=25)
+    if im_body:
+        im_catalog = parse_imachines_html(im_body)
+        im_parsed = len(im_catalog)
+        im_matches = match_imachines_to_items(items, im_catalog)
+
     qualified = compute_qualified(items, MIN_STORES, MIN_DIFF_BHD)
     existing_titles = {str(it.get("titleEn") or "") for it in items}
     new_extra, cat_diag = discover_extra_new_items(existing_titles, c_requests=c_requests)
@@ -294,14 +456,16 @@ def main() -> int:
         "qualifiedDeals": qualified,
         "newExtraCandidatesCount": len(new_extra),
         "candidates": new_extra,
-        "liveDiagnostics": {"checked": checked, "refreshed": refreshed, "stores": diag, "categories": cat_diag},
+        "imachinesMatchesCount": len(im_matches),
+        "imachinesMatches": im_matches,
+        "liveDiagnostics": {"checked": checked, "refreshed": refreshed, "stores": diag, "categories": cat_diag, "imachines": {"status": im_status, "parsed": im_parsed, "matched": len(im_matches)}},
     }
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     print(
         f"DONE | qualified_deals={len(qualified)} new_extra_candidates={len(new_extra)} "
-        f"live_checked={checked} live_refreshed={refreshed} diag={json.dumps(diag)}"
+        f"live_checked={checked} live_refreshed={refreshed} imachines_status={im_status} imachines_parsed={im_parsed} imachines_matched={len(im_matches)} diag={json.dumps(diag)}"
     )
     for q in qualified[:8]:
         print(
