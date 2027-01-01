@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Find electronics sold across 3+ (or 4) Bahrain retailers with real price gaps.
 
-Zero external dependencies (Python stdlib only). Reads existing electronics.json,
-checks public listing/search endpoints across Sharaf DG, eXtra, LuLu, and Jarir
-Bahrain, matches identical models strictly, and writes qualified candidates to
-electronics_new_candidates.json without modifying electronics.json directly.
+Reuses the working transport stack from update_electronics.py:
+- curl_cffi (impersonate="chrome") with graceful urllib fallback for:
+  lulu (LuLu BH), extra (eXtra BH), jarir (Jarir BH)
+- Optional HasData Google SERP Light API for bahrain.sharafdg.com when
+  HASDATA_API_KEY is set in GitHub Secrets (capped conservatively per run).
+
+Writes ONLY to electronics_new_candidates.json (never modifies electronics.json).
 """
 
 from __future__ import annotations
@@ -21,35 +24,45 @@ import urllib.parse
 import urllib.request
 from typing import Dict, List, Optional, Tuple
 
+try:
+    from curl_cffi import requests as cffi_requests
+    HAS_CFFI = True
+except Exception:
+    cffi_requests = None
+    HAS_CFFI = False
+
 ELECTRONICS_PATH = "electronics.json"
 OUT_PATH = "electronics_new_candidates.json"
 
 MIN_STORES = int(os.environ.get("MIN_STORES", "3"))
 MIN_DIFF_BHD = float(os.environ.get("MIN_DIFF_BHD", "5.0"))
-REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "1.5"))
+REQUEST_DELAY = float(os.environ.get("REQUEST_DELAY", "1.4"))
 
-UA = (
-    "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
-)
+HASDATA_ENDPOINT = "https://api.hasdata.com/scrape/google-light/serp"
+HASDATA_MAX_QUERIES = int(os.environ.get("HASDATA_MAX_QUERIES", "4"))
 
-# High-demand Bahrain electronics search seeds across categories (heavy on home & multi-store items)
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "en-BH,en;q=0.9,ar;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Upgrade-Insecure-Requests": "1",
+}
+
+# Prioritized high-demand Bahrain models across categories (home-heavy)
 SEED_QUERIES: List[Tuple[str, str, str]] = [
-    ("home", "Philips", "Philips Airfryer NA230"),
-    ("home", "Philips", "Philips Airfryer NA350"),
-    ("home", "Philips", "Philips Airfryer NA555"),
-    ("home", "Dyson", "Dyson V8"),
     ("home", "Dyson", "Dyson V15 Detect"),
-    ("home", "Dyson", "Dyson V12 Detect"),
-    ("home", "Samsung", "Samsung 55 QLED"),
+    ("home", "Dyson", "Dyson V8"),
+    ("home", "Philips", "Philips Airfryer NA230"),
+    ("home", "Philips", "Philips Airfryer NA555"),
     ("home", "Samsung", "Samsung 65 Crystal UHD"),
     ("home", "LG", "LG 55 OLED C4"),
-    ("home", "LG", "LG 55 QNED"),
-    ("home", "DeLonghi", "DeLonghi Dedica"),
     ("home", "Toshiba", "Toshiba Microwave"),
     ("gaming", "Sony", "PlayStation 5 Slim"),
     ("gaming", "Sony", "PlayStation 5 Pro"),
-    ("gaming", "Sony", "PlayStation VR2"),
     ("gaming", "Microsoft", "Xbox Series X"),
     ("gaming", "Meta", "Meta Quest 3 512"),
     ("gaming", "Nintendo", "Nintendo Switch OLED"),
@@ -58,18 +71,15 @@ SEED_QUERIES: List[Tuple[str, str, str]] = [
     ("audio", "Sony", "Sony WH-1000XM5"),
     ("audio", "Bose", "Bose QuietComfort Ultra"),
     ("audio", "JBL", "JBL Charge 5"),
-    ("audio", "JBL", "JBL Flip 6"),
     ("watch", "Apple", "Apple Watch Ultra 2"),
     ("watch", "Apple", "Apple Watch Series 10"),
     ("watch", "Samsung", "Samsung Galaxy Watch 7"),
-    ("watch", "Garmin", "Garmin Fenix 8"),
     ("tablet", "Apple", "iPad Pro 13 M4"),
     ("tablet", "Samsung", "Samsung Galaxy Tab S10 Ultra"),
     ("laptop", "Apple", "MacBook Air 13 M3"),
     ("laptop", "Apple", "MacBook Pro 14 M4"),
 ]
 
-# Stopwords ignored when matching titles
 STOPWORDS = {
     "the", "with", "for", "and", "new", "edition", "version", "middle", "east",
     "international", "bahrain", "inch", "smart", "wireless", "cordless", "black",
@@ -79,44 +89,46 @@ STOPWORDS = {
     "bluetooth", "color", "colour", "in", "of", "to", "a", "an",
 }
 
+INSTALLMENT_WORDS = ("/mo", "per month", "monthly", "installment", "emi", "month")
 
-def fetch_url(url: str, timeout: int = 18) -> Tuple[Optional[str], str]:
-    """Fetch URL with polite headers. Returns (body_or_None, status_note)."""
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": UA,
-            "Accept": "text/html,application/json;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
-        },
-    )
+
+def fetch_url(url: str, timeout: int = 22) -> Tuple[Optional[str], str]:
+    """Fetch URL with curl_cffi Chrome impersonation (fallback to urllib)."""
+    if HAS_CFFI and cffi_requests is not None:
+        try:
+            resp = cffi_requests.get(
+                url,
+                headers=HEADERS,
+                impersonate="chrome",
+                timeout=timeout,
+                allow_redirects=True,
+            )
+            if resp.status_code == 200 and resp.text:
+                return resp.text, "HTTP_200"
+            return None, f"HTTP_{resp.status_code}"
+        except Exception as e:
+            return None, f"CFFI_{type(e).__name__}"
+
+    req = urllib.request.Request(url, headers=HEADERS)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
-            return raw, f"HTTP {resp.status}"
+            return raw, f"HTTP_{resp.status}"
     except urllib.error.HTTPError as e:
-        return None, f"HTTP {e.code}"
+        return None, f"HTTP_{e.code}"
     except Exception as e:
-        return None, f"ERR {type(e).__name__}"
+        return None, f"ERR_{type(e).__name__}"
 
 
-def parse_bhd_price(text: str) -> Optional[float]:
-    """Extract a realistic BHD price from text."""
-    if not text:
-        return None
-    cleaned = text.replace(",", "")
-    m = re.search(r"(?:BHD|BD\.?)\s*(\d+(?:\.\d{1,3})?)", cleaned, re.IGNORECASE)
-    if not m:
-        m = re.search(r"(\d+(?:\.\d{1,3})?)\s*(?:BHD|BD)\b", cleaned, re.IGNORECASE)
-    if not m:
-        return None
+def _to_float(val) -> Optional[float]:
     try:
-        val = round(float(m.group(1)), 3)
-        if 5.0 <= val <= 5000.0:
-            return val
+        cleaned = re.sub(r"[^\d.]", "", str(val))
+        if not cleaned:
+            return None
+        num = float(cleaned)
+        return round(num, 3) if 5.0 <= num <= 5000.0 else None
     except ValueError:
         return None
-    return None
 
 
 def normalize_tokens(text: str) -> set:
@@ -124,8 +136,17 @@ def normalize_tokens(text: str) -> set:
     return {w for w in t.split() if len(w) >= 2 and w not in STOPWORDS}
 
 
+def title_matches_query(query: str, title: str) -> bool:
+    q_toks = normalize_tokens(query)
+    t_toks = normalize_tokens(title)
+    if not q_toks or not t_toks:
+        return False
+    overlap = q_toks & t_toks
+    needed = max(2, len(q_toks) - 1) if len(q_toks) >= 3 else len(q_toks)
+    return len(overlap) >= needed
+
+
 def extract_json_ld_products(page_html: str) -> List[Dict]:
-    """Extract Product objects from JSON-LD <script> tags."""
     out: List[Dict] = []
     for m in re.finditer(
         r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
@@ -151,33 +172,51 @@ def extract_json_ld_products(page_html: str) -> List[Dict]:
                     for el in node["itemListElement"]:
                         if isinstance(el, dict) and isinstance(el.get("item"), dict):
                             stack.append(el["item"])
-                if node.get("@type") == "Product":
+                if str(node.get("@type", "")).lower() == "product":
                     name = str(node.get("name") or "").strip()
                     url = str(node.get("url") or "").strip()
                     offers = node.get("offers")
                     price = None
                     if isinstance(offers, dict):
-                        raw_p = offers.get("price") or offers.get("lowPrice")
-                        if raw_p is not None:
-                            try:
-                                price = round(float(str(raw_p).replace(",", "")), 3)
-                            except ValueError:
-                                price = None
+                        price = _to_float(offers.get("price") or offers.get("lowPrice"))
                         if not url and offers.get("url"):
                             url = str(offers["url"]).strip()
-                    if name and price and 5.0 <= price <= 5000.0:
+                    if name and price:
                         out.append({"name": name, "price": price, "url": url})
     return out
 
 
-def title_matches_query(query: str, title: str) -> bool:
-    q_toks = normalize_tokens(query)
-    t_toks = normalize_tokens(title)
-    if not q_toks or not t_toks:
-        return False
-    overlap = q_toks & t_toks
-    needed = max(2, len(q_toks) - 1) if len(q_toks) >= 3 else len(q_toks)
-    return len(overlap) >= needed
+def extract_anchor_price_cards(page_html: str, base_domain: str, query: str) -> List[Dict]:
+    """Fallback parser: find <a> product links with nearby BHD price text."""
+    out: List[Dict] = []
+    for m in re.finditer(
+        r'<a[^>]+href=["\']([^"\']*(?:/p/\d+|/product/|-\d{6}\.html)[^"\']*)["\'][^>]*>(.*?)</a>',
+        page_html,
+        re.DOTALL | re.IGNORECASE,
+    ):
+        href = html.unescape(m.group(1)).strip()
+        label = re.sub(r"<[^>]+>", " ", m.group(2))
+        label = re.sub(r"\s+", " ", html.unescape(label)).strip()
+        if len(label) < 6 or not title_matches_query(query, label):
+            continue
+        window = re.sub(r"<[^>]+>", " ", page_html[m.end(): m.end() + 900])
+        pm = re.search(
+            r"(?:BHD|BD)\s*([\d,]+\.\d{2,3})|([\d,]+\.\d{2,3})\s*(?:BHD|BD)\b",
+            window,
+            re.IGNORECASE,
+        )
+        if not pm:
+            continue
+        after = window[pm.end(): pm.end() + 18].lower()
+        if any(w in after for w in INSTALLMENT_WORDS):
+            continue
+        price = _to_float(pm.group(1) or pm.group(2))
+        if not price:
+            continue
+        if href.startswith("/"):
+            href = base_domain.rstrip("/") + href
+        out.append({"name": label[:120], "price": price, "url": href})
+    return out
 
 
 def pick_best_offer(query: str, products: List[Dict], base_domain: str) -> Optional[Dict]:
@@ -194,22 +233,15 @@ def pick_best_offer(query: str, products: List[Dict], base_domain: str) -> Optio
         score = len(q_toks & normalize_tokens(name))
         if score > best_score:
             best_score = score
-            best = {
-                "name": name,
-                "price": p["price"],
-                "url": url,
-            }
+            best = {"name": name, "price": p["price"], "url": url}
     return best
 
 
-def search_store(store: str, query: str) -> Tuple[Optional[Dict], str]:
+def search_open_store(store: str, query: str) -> Tuple[Optional[Dict], str]:
     q = urllib.parse.quote_plus(query)
     if store == "extra":
         url = f"https://www.extra.com/en-bh/search/?text={q}"
         base = "https://www.extra.com"
-    elif store == "sharaf":
-        url = f"https://bahrain.sharafdg.com/?q={q}&post_type=product"
-        base = "https://bahrain.sharafdg.com"
     elif store == "lulu":
         url = f"https://gcc.luluhypermarket.com/en-bh/search/?text={q}"
         base = "https://gcc.luluhypermarket.com"
@@ -226,8 +258,69 @@ def search_store(store: str, query: str) -> Tuple[Optional[Dict], str]:
     products = extract_json_ld_products(body)
     best = pick_best_offer(query, products, base)
     if best:
-        return best, f"{status} (hit)"
-    return None, f"{status} (no match, ld={len(products)})"
+        return best, f"{status}_LD_HIT"
+
+    cards = extract_anchor_price_cards(body, base, query)
+    best = pick_best_offer(query, cards, base)
+    if best:
+        return best, f"{status}_CARD_HIT"
+
+    return None, f"{status}_NOMATCH"
+
+
+def search_sharaf_hasdata(api_key: str, query: str) -> Tuple[Optional[Dict], str]:
+    q = f'site:bahrain.sharafdg.com "{query}" BHD'
+    params = urllib.parse.urlencode({"q": q, "gl": "bh", "hl": "en", "num": 5})
+    url = f"{HASDATA_ENDPOINT}?{params}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Content-Type": "application/json",
+            "x-api-key": api_key,
+            "Accept": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+    except urllib.error.HTTPError as e:
+        return None, f"HASDATA_{e.code}"
+    except Exception as e:
+        return None, f"HASDATA_{type(e).__name__}"
+
+    results = data.get("organicResults") or []
+    best_url = ""
+    best_name = query
+    prices: List[float] = []
+    for res in results:
+        if not isinstance(res, dict):
+            continue
+        link = str(res.get("link") or "")
+        if "bahrain.sharafdg.com" not in link:
+            continue
+        if "/product/" in link and not best_url:
+            best_url = link
+            best_name = str(res.get("title") or query)
+        blob = " | ".join([
+            str(res.get("title") or ""),
+            str(res.get("snippet") or ""),
+            json.dumps(res.get("richSnippet") or {}, ensure_ascii=False),
+        ])
+        for m in re.finditer(
+            r"\b(?:BHD|BD)\s*([\d,]+\.\d{2,3})\b|\b([\d,]+\.\d{2,3})\s*(?:BHD|BD)\b",
+            blob,
+            re.IGNORECASE,
+        ):
+            after = blob[m.end(): m.end() + 18].lower()
+            if any(w in after for w in INSTALLMENT_WORDS):
+                continue
+            p = _to_float(m.group(1) or m.group(2))
+            if p:
+                prices.append(p)
+
+    if prices and best_url:
+        return {"name": best_name, "price": min(prices), "url": best_url}, "HASDATA_HIT"
+    return None, "HASDATA_NOMATCH"
 
 
 def evaluate_candidate(
@@ -238,7 +331,6 @@ def evaluate_candidate(
     min_stores: int,
     min_diff_bhd: float,
 ) -> Optional[Dict]:
-    """Return candidate dict iff it meets store-count & price-spread rules."""
     valid = {
         sk: sv
         for sk, sv in offers.items()
@@ -266,86 +358,86 @@ def evaluate_candidate(
         "priceDiffBHD": diff,
         "cheapestStore": cheapest_store,
         "offers": valid,
-        "foundAt": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "foundAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
 
-def load_existing_index(path: str) -> Tuple[set, set]:
+def load_existing_urls(path: str) -> set:
     if not os.path.exists(path):
-        return set(), set()
+        return set()
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            items = json.load(f).get("items", [])
+        items = json.load(open(path, "r", encoding="utf-8")).get("items", [])
     except Exception:
-        return set(), set()
+        return set()
     urls = set()
-    ids = set()
     for x in items:
-        ids.add((x.get("id") or "").lower())
         for sk in ("lulu", "extra", "sharaf", "jarir", "binhindi", "ansar"):
             sv = x.get(sk)
             if isinstance(sv, dict) and sv.get("url"):
                 urls.add(sv["url"].strip().rstrip("/"))
-    return ids, urls
+    return urls
 
 
 def main() -> int:
-    existing_ids, existing_urls = load_existing_index(ELECTRONICS_PATH)
-    print(f"Loaded existing electronics.json: ids={len(existing_ids)} urls={len(existing_urls)}")
-    print(f"Filter rules: MIN_STORES={MIN_STORES} MIN_DIFF_BHD={MIN_DIFF_BHD:.3f}")
+    engine = "curl_cffi" if HAS_CFFI else "urllib"
+    hasdata_key = (os.environ.get("HASDATA_API_KEY") or "").strip()
+    print(f"ENGINE={engine} HASDATA={'on' if hasdata_key else 'off'} MIN_STORES={MIN_STORES} MIN_DIFF_BHD={MIN_DIFF_BHD:.3f}")
 
-    stores = ("sharaf", "extra", "lulu", "jarir")
+    existing_urls = load_existing_urls(ELECTRONICS_PATH)
+    open_stores = ("extra", "lulu", "jarir")
+    diag: Dict[str, Dict[str, int]] = {s: {} for s in ("extra", "lulu", "jarir", "sharaf")}
     candidates: List[Dict] = []
-    store_status_counts: Dict[str, Dict[str, int]] = {s: {} for s in stores}
+    hasdata_used = 0
 
     for cat, brand, query in SEED_QUERIES:
         offers: Dict[str, Dict] = {}
-        for sk in stores:
-            offer, note = search_store(sk, query)
-            bucket = note.split(" ")[0] if note else "OTHER"
-            store_status_counts[sk][bucket] = store_status_counts[sk].get(bucket, 0) + 1
+        for sk in open_stores:
+            offer, note = search_open_store(sk, query)
+            diag[sk][note] = diag[sk].get(note, 0) + 1
             if offer:
-                # Skip if exact URL is already in electronics.json
                 u_norm = (offer.get("url") or "").strip().rstrip("/")
                 if u_norm and u_norm in existing_urls:
                     offer["alreadyTrackedUrl"] = True
                 offers[sk] = offer
             time.sleep(REQUEST_DELAY)
 
+        # Call HasData for Sharaf DG ONLY when query already matched 2+ open stores (saves free credits!)
+        if hasdata_key and hasdata_used < HASDATA_MAX_QUERIES and len(offers) >= max(2, MIN_STORES - 1):
+            hasdata_used += 1
+            s_offer, s_note = search_sharaf_hasdata(hasdata_key, query)
+            diag["sharaf"][s_note] = diag["sharaf"].get(s_note, 0) + 1
+            if s_offer:
+                u_norm = (s_offer.get("url") or "").strip().rstrip("/")
+                if u_norm and u_norm in existing_urls:
+                    s_offer["alreadyTrackedUrl"] = True
+                offers["sharaf"] = s_offer
+            time.sleep(1.2)
+
         cand = evaluate_candidate(cat, brand, query, offers, MIN_STORES, MIN_DIFF_BHD)
         if cand:
-            # Skip only if ALL matched URLs already exist in electronics.json
-            all_tracked = all(v.get("alreadyTrackedUrl") for v in cand["offers"].values())
-            if all_tracked:
-                print(f"[SKIP-DUP] {query} (already tracked)")
+            if all(v.get("alreadyTrackedUrl") for v in cand["offers"].values()):
+                print(f"[SKIP-DUP] {query}")
             else:
                 candidates.append(cand)
-                print(
-                    f"[ADD] {query} | stores={cand['storeCount']} "
-                    f"min={cand['minPrice']} max={cand['maxPrice']} diff={cand['priceDiffBHD']} BHD"
-                )
+                print(f"[ADD] {query} | stores={cand['storeCount']} diff={cand['priceDiffBHD']} BHD")
         else:
-            print(f"[SKIP] {query} | matched_stores={len(offers)}")
+            print(f"[SKIP] {query} | matched={list(offers.keys())}")
 
     candidates.sort(key=lambda c: (-c["storeCount"], -c["priceDiffBHD"]))
 
     payload = {
-        "updatedAt": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "filters": {
-            "minStores": MIN_STORES,
-            "minDiffBHD": MIN_DIFF_BHD,
-        },
+        "updatedAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "engine": engine,
+        "filters": {"minStores": MIN_STORES, "minDiffBHD": MIN_DIFF_BHD},
         "count": len(candidates),
         "candidates": candidates,
-        "storeDiagnostics": store_status_counts,
+        "storeDiagnostics": diag,
+        "hasdataQueriesUsed": hasdata_used,
     }
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    print(
-        f"DONE | checked_queries={len(SEED_QUERIES)} qualified={len(candidates)} "
-        f"diagnostics={json.dumps(store_status_counts)}"
-    )
+    print(f"DONE | checked={len(SEED_QUERIES)} qualified={len(candidates)} hasdata_used={hasdata_used} diag={json.dumps(diag)}")
     return 0
 
 
