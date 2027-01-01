@@ -1,0 +1,70 @@
+name: 00 - Guard Daily Image Sync Against Bad URLs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  guard-images:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Harden BAD_IMG_RE in live scripts/fetch_images.py and audit image writers
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          print("=== FILES WRITING images.json ===")
+          for folder in (Path("scripts"), Path(".github/workflows")):
+              if not folder.exists():
+                  continue
+              for f in sorted(folder.iterdir()):
+                  if not f.is_file():
+                      continue
+                  txt = f.read_text(encoding="utf-8", errors="ignore")
+                  if "images.json" in txt and f.name != "00_guard_image_sync.yml":
+                      print("  WRITER:", f)
+
+          p = Path("scripts/fetch_images.py")
+          if not p.exists():
+              print("MISSING scripts/fetch_images.py")
+              raise SystemExit(0)
+
+          orig = p.read_text(encoding="utf-8")
+          new_re = (
+              r"BAD_IMG_RE = re.compile("
+              r"r'(?:placeholder|no[-_]?image|default|logo|blank|banner|promo|offer|poster|collage|lifestyle|family[_-]?pack[_-]?banner|"
+              r"[_-](?:[2-9]|10)\.(?:jpg|jpeg|png|webp)(?:\?|$))', re.IGNORECASE)"
+          )
+          txt, n = re.subn(r"^BAD_IMG_RE\s*=\s*re\.compile\([^\n]+\)", new_re, orig, count=1, flags=re.M)
+          print(f"PATCHED_BAD_IMG_RE={n}")
+
+          if n and txt != orig:
+              p.write_text(txt, encoding="utf-8")
+              print("SAVED scripts/fetch_images.py")
+          elif "no[-_]?image" in orig:
+              print("ALREADY_GUARDED")
+          else:
+              print("BAD_IMG_RE_LINE_NOT_FOUND")
+          PY
+
+      - name: Commit scripts/fetch_images.py if changed
+        run: |
+          if git diff --quiet scripts/fetch_images.py; then
+            echo "NO_DIFF"
+          else
+            git diff scripts/fetch_images.py
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add scripts/fetch_images.py
+            git commit -m "fix(images): block placeholder, banner, and secondary gallery URLs in fetch_images.py"
+            git push origin main
+          fi
