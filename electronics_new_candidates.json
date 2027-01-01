@@ -1,5 +1,6 @@
 {
-  "updatedAt": "2027-01-01T01:06:02Z",
+  "updatedAt": "2027-01-01T06:59:08Z",
+  "engine": "urllib",
   "filters": {
     "minStores": 3,
     "minDiffBHD": 5.0
@@ -7,17 +8,16 @@
   "count": 0,
   "candidates": [],
   "storeDiagnostics": {
-    "sharaf": {
-      "HTTP": 32
-    },
     "extra": {
-      "HTTP": 32
+      "HTTP_200_NOMATCH": 24
     },
     "lulu": {
-      "HTTP": 32
+      "HTTP_404": 24
     },
     "jarir": {
-      "HTTP": 32
-    }
-  }
+      "HTTP_200_NOMATCH": 24
+    },
+    "sharaf": {}
+  },
+  "hasdataQueriesUsed": 0
 }
