@@ -1,0 +1,76 @@
+name: 00 - Remove Wrong Abu Kass Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Remove wrong Abu Shaiba photo from p255 (Abu Kass 10kg) in images.json
+        run: |
+          python3 - << 'PY'
+          import json
+          from pathlib import Path
+
+          p = Path("images.json")
+          if not p.exists():
+              print("MISSING images.json")
+              raise SystemExit(1)
+
+          data = json.loads(p.read_text(encoding="utf-8"))
+          removed = []
+          target_keys = ("p255", "أرز بسمتي أبو كاس 10 كجم", "Abu Kass Basmati Rice 10kg")
+
+          if isinstance(data, dict):
+              for k in list(data.keys()):
+                  val = str(data.get(k) or "")
+                  if k in target_keys or "p255" == k.lower() or "abu kass basmati rice 10" in k.lower() or "أبو كاس 10" in k or "shaiba" in val.lower() or "sheiba" in val.lower():
+                      # Only delete Abu Kass 10kg / p255 (don't delete real Abu Shaiba items!)
+                      if k in target_keys or "p255" == k.lower() or "abu kass" in k.lower() or "أبو كاس" in k:
+                          removed.append((k, val))
+                          del data[k]
+          elif isinstance(data, list):
+              new_list = []
+              for item in data:
+                  blob = json.dumps(item, ensure_ascii=False).lower()
+                  if "p255" in blob or "abu kass basmati rice 10" in blob or "أبو كاس 10" in blob:
+                      removed.append(("list_item", blob[:180]))
+                  else:
+                      new_list.append(item)
+              data = new_list
+
+          print("REMOVED:", removed)
+          if removed:
+              p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+              print("SAVED images.json")
+          else:
+              print("NO_MATCH_IN_IMAGES_JSON")
+              # Print sample keys mentioning rice or p255 or abu
+              if isinstance(data, dict):
+                  for k, v in list(data.items()):
+                      if any(w in (str(k) + " " + str(v)).lower() for w in ("p255", "abu", "kass", "shaiba", "كاس", "شيبة")):
+                          print(f"  SAMPLE: {k} => {str(v)[:140]}")
+          PY
+
+      - name: Commit images.json if changed
+        run: |
+          if git diff --quiet images.json; then
+            echo "NO_DIFF"
+          else
+            git diff images.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add images.json
+            git commit -m "fix(images): remove wrong Abu Shaiba photo from Abu Kass 10kg (p255)"
+            git push origin main
+          fi
