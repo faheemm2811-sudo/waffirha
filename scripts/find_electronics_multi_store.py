@@ -35,7 +35,7 @@ CHECK_LIVE = os.environ.get("CHECK_LIVE", "1").strip() == "1"
 MAX_LIVE_PER_RUN = int(os.environ.get("MAX_LIVE_PER_RUN", "60"))
 
 OPEN_STORES = ("lulu", "extra", "jarir", "binhindi", "ansar")
-ALL_STORES = ("lulu", "extra", "sharaf", "jarir", "binhindi", "ansar", "imachines")
+ALL_STORES = ("lulu", "extra", "sharaf", "jarir", "binhindi", "ansar", "imachines", "sonyworld")
 
 EXTRA_CATEGORIES = [
     ("phone", "https://www.extra.com/en-bh/mobiles-tablets/mobiles/c/2-201"),
@@ -588,6 +588,127 @@ def match_imachines_to_items(items: List[Dict], im_catalog: List[Dict]) -> List[
     return matches
 
 
+SONYWORLD_JSON_URL = "https://sonyworld.bh/products.json?limit=250"
+
+
+def _sony_sig(text: str) -> Optional[Tuple[str, ...]]:
+    """Strict Sony / PlayStation model signature so colors/editions never collide."""
+    t = re.sub(r"[^a-z0-9]+", " ", (text or "").lower())
+    # Skip games, bundles, charging stations, cameras, covers
+    if any(w in t for w in ("charging station", "camera", "skin", "cover", "stand", "cable", "limited edition", "wolverine", "death stranding", "bundle")):
+        return None
+    if "portal" in t and ("playstation" in t or "ps5" in t or "sony" in t):
+        if "black" in t or "midnight" in t:
+            return ("ps_portal", "black")
+        return ("ps_portal", "white")
+    if "pulse elite" in t:
+        return ("ps5_pulse_elite",)
+    if "dualsense edge" in t:
+        if "black" in t or "midnight" in t:
+            return ("ps5_dualsense_edge", "black")
+        return ("ps5_dualsense_edge", "white")
+    if "dualsense" in t:
+        if any(c in t for c in ("indigo", "pearl", "teal", "cobalt", "volcanic", "sterling", "pink", "purple", "red", "blue", "camo", "gray", "grey", "30th")):
+            return None
+        if "black" in t or "midnight" in t:
+            return ("ps5_dualsense", "black")
+        return ("ps5_dualsense", "white")
+    if "vr2" in t or "psvr2" in t or "ps vr2" in t:
+        return ("psvr2",)
+    if "playstation 5" in t or "ps5" in t:
+        if "pro" in t:
+            return ("ps5_pro",)
+        if "digital" in t:
+            return ("ps5_slim", "digital")
+        if "disc" in t:
+            return ("ps5_slim", "disc")
+    if "wh 1000xm6" in t or "wh1000xm6" in t:
+        return ("sony_wh1000xm6",)
+    if "wh 1000xm5" in t or "wh1000xm5" in t:
+        return ("sony_wh1000xm5",)
+    if "wh ch720n" in t or "whch720n" in t:
+        return ("sony_wh_ch720n",)
+    if "wh ch520" in t or "whch520" in t:
+        return ("sony_wh_ch520",)
+    return None
+
+
+def fetch_sonyworld_catalog(c_requests=None) -> Tuple[List[Dict], str]:
+    """Fetch Ashrafs' official Sony World BH Shopify JSON catalog."""
+    catalog: List[Dict] = []
+    statuses: List[str] = []
+    for page in (1, 2):
+        url = f"{SONYWORLD_JSON_URL}&page={page}"
+        body, st = fetch_html(url, c_requests=c_requests, timeout=20)
+        statuses.append(f"p{page}:{st}")
+        if not body or not body.lstrip().startswith("{"):
+            break
+        try:
+            data = json.loads(body)
+        except Exception:
+            break
+        prods = data.get("products") or []
+        for prod in prods:
+            title = str(prod.get("title") or "").strip()
+            handle = str(prod.get("handle") or "").strip()
+            prod_url = f"https://sonyworld.bh/products/{handle}" if handle else "https://sonyworld.bh/collections/gaming"
+            variants = prod.get("variants") or []
+            for v in variants:
+                if v.get("available") is False:
+                    continue
+                price = _to_float(v.get("price"))
+                if not price or price < 10.0:
+                    continue
+                vtitle = str(v.get("title") or "").strip()
+                full = title if not vtitle or vtitle.lower() == "default title" else f"{title} {vtitle}"
+                catalog.append({"title": full, "price": price, "url": prod_url})
+        if len(prods) < 250:
+            break
+        time.sleep(0.4)
+    return catalog, ",".join(statuses)
+
+
+def match_sonyworld_to_items(items: List[Dict], sw_catalog: List[Dict]) -> List[Dict]:
+    """Attach verified Sony World BH (Ashrafs) prices onto matching items (in-memory only)."""
+    by_sig: Dict[Tuple[str, ...], Dict] = {}
+    for entry in sw_catalog:
+        sig = _sony_sig(entry.get("title", ""))
+        if not sig:
+            continue
+        if sig not in by_sig or entry["price"] < by_sig[sig]["price"]:
+            by_sig[sig] = entry
+
+    matches: List[Dict] = []
+    for it in items:
+        label = f"{it.get('titleEn', '')} {it.get('model', '')} {it.get('id', '')}"
+        sig = _sony_sig(label)
+        if not sig or sig not in by_sig:
+            continue
+        offer = by_sig[sig]
+        existing = [
+            _to_float(it[k].get("price"))
+            for k in ("lulu", "extra", "sharaf", "jarir", "binhindi", "imachines")
+            if isinstance(it.get(k), dict) and _to_float(it[k].get("price"))
+        ]
+        if existing:
+            avg = sum(existing) / len(existing)
+            if offer["price"] < avg * 0.55 or offer["price"] > avg * 1.45:
+                continue
+        it["sonyworld"] = {
+            "price": offer["price"],
+            "url": offer["url"],
+            "outOfStock": False,
+        }
+        matches.append({
+            "id": it.get("id"),
+            "titleEn": it.get("titleEn"),
+            "sonyworldPrice": offer["price"],
+            "sonyworldTitle": offer["title"],
+            "url": offer["url"],
+        })
+    return matches
+
+
 def main() -> int:
     c_requests = _ensure_curl_cffi()
     engine = "curl_cffi" if c_requests is not None else "urllib"
@@ -681,6 +802,12 @@ def main() -> int:
         im_matches = match_imachines_to_items(items, im_catalog)
     print(f"IMACHINES_DETAIL_SUMMARY: fetched={detail_fetched} parsed={detail_parsed} matched={len(im_matches)}")
 
+    # Fetch Sony World BH (Ashrafs official Sony/PlayStation Shopify JSON)
+    sw_catalog, sw_status = fetch_sonyworld_catalog(c_requests=c_requests)
+    sw_matches = match_sonyworld_to_items(items, sw_catalog) if sw_catalog else []
+    for sm in sw_matches:
+        print(f"SONYWORLD_MATCH: {sm['id']} | BHD {sm['sonyworldPrice']:.3f} | {sm['sonyworldTitle']} | {sm['url']}")
+
     qualified = compute_qualified(items, MIN_STORES, MIN_DIFF_BHD)
     existing_titles = {str(it.get("titleEn") or "") for it in items}
     new_extra, cat_diag = discover_extra_new_items(existing_titles, c_requests=c_requests)
@@ -695,14 +822,16 @@ def main() -> int:
         "candidates": new_extra,
         "imachinesMatchesCount": len(im_matches),
         "imachinesMatches": im_matches,
-        "liveDiagnostics": {"checked": checked, "refreshed": refreshed, "stores": diag, "categories": cat_diag, "imachines": {"status": im_status, "parsed": im_parsed, "matched": len(im_matches)}},
+        "sonyworldMatchesCount": len(sw_matches),
+        "sonyworldMatches": sw_matches,
+        "liveDiagnostics": {"checked": checked, "refreshed": refreshed, "stores": diag, "categories": cat_diag, "imachines": {"status": im_status, "parsed": im_parsed, "matched": len(im_matches)}, "sonyworld": {"status": sw_status, "parsed": len(sw_catalog), "matched": len(sw_matches)}},
     }
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
     print(
         f"DONE | qualified_deals={len(qualified)} new_extra_candidates={len(new_extra)} "
-        f"live_checked={checked} live_refreshed={refreshed} imachines_status={im_status} imachines_parsed={im_parsed} imachines_matched={len(im_matches)} diag={json.dumps(diag)}"
+        f"live_checked={checked} live_refreshed={refreshed} imachines_matched={len(im_matches)} sonyworld_status={sw_status} sonyworld_parsed={len(sw_catalog)} sonyworld_matched={len(sw_matches)} diag={json.dumps(diag)}"
     )
     for q in qualified[:8]:
         print(
