@@ -1,5 +1,23 @@
 {
-  "updatedAt": "2026-12-31T11:02:19Z",
+  "updatedAt": "2027-01-01T01:06:02Z",
+  "filters": {
+    "minStores": 3,
+    "minDiffBHD": 5.0
+  },
   "count": 0,
-  "candidates": []
+  "candidates": [],
+  "storeDiagnostics": {
+    "sharaf": {
+      "HTTP": 32
+    },
+    "extra": {
+      "HTTP": 32
+    },
+    "lulu": {
+      "HTTP": 32
+    },
+    "jarir": {
+      "HTTP": 32
+    }
+  }
 }
