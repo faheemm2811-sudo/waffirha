@@ -1,0 +1,49 @@
+name: 00 - Find Multi-Store Electronics Deals
+
+on:
+  schedule:
+    - cron: '45 4 * * *'
+  workflow_dispatch:
+    inputs:
+      min_stores:
+        description: 'Minimum number of stores (3 or 4)'
+        required: false
+        default: '3'
+      min_diff_bhd:
+        description: 'Minimum price difference in BHD'
+        required: false
+        default: '5.0'
+
+permissions:
+  contents: write
+
+jobs:
+  find-deals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Find multi-store electronics with price differences
+        env:
+          MIN_STORES: ${{ github.event.inputs.min_stores || '3' }}
+          MIN_DIFF_BHD: ${{ github.event.inputs.min_diff_bhd || '5.0' }}
+        run: python3 scripts/find_electronics_multi_store.py
+
+      - name: Commit electronics_new_candidates.json if updated
+        run: |
+          if git diff --quiet electronics_new_candidates.json; then
+            echo "No changes to electronics_new_candidates.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add electronics_new_candidates.json
+          git commit -m "chore(electronics): update multi-store price-gap candidates"
+          git pull --rebase --autostash origin main
+          git push origin main
