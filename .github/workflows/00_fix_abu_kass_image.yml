@@ -15,50 +15,30 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Remove wrong Abu Shaiba photo from p255 (Abu Kass 10kg) in images.json
+      - name: Remove p255 (wrong Abu Shaiba photo) from data["images"]
         run: |
           python3 - << 'PY'
           import json
           from pathlib import Path
 
           p = Path("images.json")
-          if not p.exists():
-              print("MISSING images.json")
-              raise SystemExit(1)
-
           data = json.loads(p.read_text(encoding="utf-8"))
-          removed = []
-          target_keys = ("p255", "أرز بسمتي أبو كاس 10 كجم", "Abu Kass Basmati Rice 10kg")
+          target = data.get("images") if isinstance(data, dict) and isinstance(data.get("images"), dict) else data
 
-          if isinstance(data, dict):
-              for k in list(data.keys()):
-                  val = str(data.get(k) or "")
-                  if k in target_keys or "p255" == k.lower() or "abu kass basmati rice 10" in k.lower() or "أبو كاس 10" in k or "shaiba" in val.lower() or "sheiba" in val.lower():
-                      # Only delete Abu Kass 10kg / p255 (don't delete real Abu Shaiba items!)
-                      if k in target_keys or "p255" == k.lower() or "abu kass" in k.lower() or "أبو كاس" in k:
-                          removed.append((k, val))
-                          del data[k]
-          elif isinstance(data, list):
-              new_list = []
-              for item in data:
-                  blob = json.dumps(item, ensure_ascii=False).lower()
-                  if "p255" in blob or "abu kass basmati rice 10" in blob or "أبو كاس 10" in blob:
-                      removed.append(("list_item", blob[:180]))
-                  else:
-                      new_list.append(item)
-              data = new_list
+          removed = []
+          for key in ("p255", "P255"):
+              if key in target:
+                  removed.append((key, target[key]))
+                  del target[key]
 
           print("REMOVED:", removed)
           if removed:
+              if isinstance(data, dict) and "count" in data and isinstance(data.get("images"), dict):
+                  data["count"] = len(data["images"])
               p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-              print("SAVED images.json")
+              print("SAVED images.json | total_images=", len(target))
           else:
-              print("NO_MATCH_IN_IMAGES_JSON")
-              # Print sample keys mentioning rice or p255 or abu
-              if isinstance(data, dict):
-                  for k, v in list(data.items()):
-                      if any(w in (str(k) + " " + str(v)).lower() for w in ("p255", "abu", "kass", "shaiba", "كاس", "شيبة")):
-                          print(f"  SAMPLE: {k} => {str(v)[:140]}")
+              print("P255_NOT_IN_IMAGES")
           PY
 
       - name: Commit images.json if changed
