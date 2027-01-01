@@ -3552,9 +3552,9 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
       currentLines = [];
       bestStoreName = '';
       bestStoreTotal = 0;
-      if (cntEl) cntEl.textContent = '0 منتجات';
+      if (cntEl) cntEl.textContent = (window.wfIsEn && window.wfIsEn()) ? '0 items' : '0 منتجات';
       if (totBox) totBox.style.display = 'none';
-      listEl.innerHTML = '<div class="dv-empty">سلّتك فاضية حالياً. تقدر تكتب طلبك في الملاحظات أو تضيف منتجات من الرئيسية.</div>';
+      listEl.innerHTML = '<div class="dv-empty">' + ((window.wfIsEn && window.wfIsEn()) ? 'Your basket is empty. Add items from Home or write your order in the notes below.' : 'سلّتك فاضية حالياً. تقدر تكتب طلبك في الملاحظات أو تضيف منتجات من الرئيسية.') + '</div>';
       return;
     }
 
@@ -3626,15 +3626,18 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
         });
         totals.sort(function (a, b) { return b.cov - a.cov || a.sum - b.sum; });
 
+        var _dvEn = (window.wfIsEn && window.wfIsEn());
+        var _dvMap = window.wfNameEnMap || {};
         listEl.innerHTML = matched.map(function (m) {
-          return '<div class="dv-summary-line"><span>' + esc(m.p.name) + ' (×' + m.qty + ')</span><strong>' + (m.p.min * m.qty).toFixed(3) + ' د.ب</strong></div>';
+          var _nm = (_dvEn && (m.p.name_en || _dvMap[m.p.id] || _dvMap[m.p.name])) ? (m.p.name_en || _dvMap[m.p.id] || _dvMap[m.p.name]) : m.p.name;
+          return '<div class="dv-summary-line"><span>' + esc(_nm) + ' (×' + m.qty + ')</span><strong>' + (m.p.min * m.qty).toFixed(3) + (_dvEn ? ' BHD' : ' د.ب') + '</strong></div>';
         }).join('');
 
         if (totals.length) {
           bestStoreName = totals[0].store;
           bestStoreTotal = totals[0].sum;
-          if (stEl) stEl.textContent = 'أرخص متجر: ' + bestStoreName;
-          if (totEl) totEl.textContent = bestStoreTotal.toFixed(3) + ' د.ب';
+          if (stEl) stEl.textContent = (_dvEn ? 'Cheapest store: ' : 'أرخص متجر: ') + ((_dvEn && window._bvStoreEn) ? window._bvStoreEn(bestStoreName) : bestStoreName);
+          if (totEl) totEl.textContent = bestStoreTotal.toFixed(3) + (_dvEn ? ' BHD' : ' د.ب');
           if (totBox) totBox.style.display = 'flex';
         }
       })
@@ -4258,12 +4261,16 @@ function _wfFindProdMatch(prods, rawLine){
         out.innerHTML = '<div style="text-align:center;padding:12px;color:#64748b;">جرّب ميزانية أكبر (مثلاً 5 د.ب).</div>';
         return;
       }
+      var _bEn = (window.wfIsEn && window.wfIsEn());
+      var _bMap = window.wfNameEnMap || {};
       out.innerHTML =
-        '<div class="wf-bud-summary"><span>' + picked.length + ' منتجات أساسية</span><span>' + sum.toFixed(3) + ' من ' + budget.toFixed(3) + ' د.ب</span></div>' +
+        '<div class="wf-bud-summary"><span>' + picked.length + (_bEn ? ' essential items' : ' منتجات أساسية') + '</span><span>' + sum.toFixed(3) + (_bEn ? ' of ' : ' من ') + budget.toFixed(3) + (_bEn ? ' BHD' : ' د.ب') + '</span></div>' +
         picked.map(function (p) {
-          return '<div class="wf-bud-line"><span>' + esc(p.name) + ' <small style="color:#64748b;">(' + esc(p.minStore) + ')</small></span><strong>' + p.min.toFixed(3) + ' د.ب</strong></div>';
+          var _pNm = (_bEn && (p.name_en || _bMap[p.id] || _bMap[p.name])) ? (p.name_en || _bMap[p.id] || _bMap[p.name]) : p.name;
+          var _pSt = (_bEn && window._bvStoreEn) ? window._bvStoreEn(p.minStore) : p.minStore;
+          return '<div class="wf-bud-line"><span>' + esc(_pNm) + ' <small style="color:#64748b;">(' + esc(_pSt) + ')</small></span><strong>' + p.min.toFixed(3) + (_bEn ? ' BHD' : ' د.ب') + '</strong></div>';
         }).join('') +
-        '<button type="button" id="wf-bud-apply-btn" class="wf-bud-apply">إضافة هذه السلة إلى سلّتي الذكية</button>';
+        '<button type="button" id="wf-bud-apply-btn" class="wf-bud-apply">' + (_bEn ? 'Add this basket to my Smart Basket' : 'إضافة هذه السلة إلى سلّتي الذكية') + '</button>';
     });
   }
 
@@ -5362,7 +5369,7 @@ function _wfFindProdMatch(prods, rawLine){
       });
       var pill = document.getElementById('dv-count-pill') || dv.querySelector('span');
       if (pill && pill.textContent && pill.textContent.indexOf('0 منتجات') !== -1){
-        pill.textContent = totalQty + ' قطعة • ' + keys.length + ' أصناف';
+        pill.textContent = (window.wfIsEn && window.wfIsEn()) ? (totalQty + ' items • ' + keys.length + ' products') : (totalQty + ' قطعة • ' + keys.length + ' أصناف');
       }
       var bestHtml = bestStore
         ? '<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;display:flex;justify-content:space-between;font-weight:800;color:#065f46;"><span>أرخص متجر: ' + bestStore + '</span><span>' + bestSum.toFixed(3) + ' د.ب</span></div>'
@@ -5792,6 +5799,35 @@ function _wfFindProdMatch(prods, rawLine){
     ['تنويهات', 'Notes'],
     ['منتج حي', 'live products'],
     ['من أصل', 'of'],
+    ['عرض المزيد', 'Show more'],
+    ['خدمة اختيارية — أرسل قائمتك بسهولة', 'Optional service — send your list easily'],
+    ['خدمة اختيارية – أرسل قائمتك بسهولة', 'Optional service — send your list easily'],
+    ['سلّتك فاضية حالياً. تقدر تكتب طلبك في الملاحظات أو تضيف منتجات من الرئيسية.', 'Your basket is empty. Add items from Home or write your order in the notes below.'],
+    ['ما فيه طلبات مسجّلة للمتابعة الحين.', 'No saved orders to track right now.'],
+    ['ما فيه طلبات مسجلة للمتابعة الحين.', 'No saved orders to track right now.'],
+    ['ما فيه طلبات ظاهرة في السحابة للحين.', 'No cloud orders to show yet.'],
+    ['جاري اختيار أفضل أساسيات ضمن ميزانيتك...', 'Picking the best essentials for your budget...'],
+    ['تعذّر تحميل المنتجات حالياً.', 'Unable to load products right now.'],
+    ['إضافة هذه السلة إلى سلّتي الذكية', 'Add this basket to my Smart Basket'],
+    ['اقترح سلة', 'Suggest Basket'],
+    ['منتجات أساسية', 'essential items'],
+    ['أرخص متجر:', 'Cheapest store:'],
+    ['0 منتجات', '0 items'],
+    ['رامز هايبرماركت', 'Ramez Hypermarket'],
+    ['طلال ماركت', 'Talal Market'],
+    ['أنصار جاليري', 'Ansar Gallery'],
+    ['انصار جاليري', 'Ansar Gallery'],
+    ['بحرين برايد', 'Bahrain Pride'],
+    ['سوبرماركت الحلي', 'Al Helli Supermarket'],
+    ['سوبرماركت الجزيرة', 'Al Jazira Supermarket'],
+    ['لولو هايبرماركت', 'LuLu Hypermarket'],
+    ['نستو هايبرماركت', 'Nesto Hypermarket'],
+    ['أسواق الأسرة', 'Alosra Supermarket'],
+    ['الأسرة', 'Alosra'],
+    ['أصناف', 'items'],
+    ['قطعة', 'pcs'],
+    ['منتجات', 'items'],
+    [' د.ب', ' BHD'],
     ['عرض ', 'Showing '],
     // Sort options & Categories
     ['مخبوزات وحلويات', 'Bakery & Sweets'],
