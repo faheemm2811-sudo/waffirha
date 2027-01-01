@@ -240,23 +240,30 @@ def discover_extra_new_items(existing_titles: set, c_requests=None) -> Tuple[Lis
 
 
 
-IMACHINES_URL = "https://imachines.bh/collections/all"
+IMACHINES_URL = "https://imachines.bh/iphone"
+IMACHINES_URLS = [
+    "https://imachines.bh/iphone",
+    "https://imachines.bh/collections/iphone",
+    "https://imachines.bh/ipad",
+    "https://imachines.bh/buy/ipad-pro",
+    "https://imachines.bh/buy/macbook-air",
+]
 IMACHINES_ACCESSORY_WORDS = (
     "case", "cover", "strap", "band", "cable", "charger", "adapter", "protector",
     "tempered", "glass", "sleeve", "bag", "stand", "mount", "hub", "dock", "skin",
     "pouch", "film", "lens", "tip", "nib", "loop", "keyboard", "mouse", "trackpad",
-    "folio", "magic keyboard", "wallet", "airtag", "keychain",
+    "folio", "magic keyboard", "wallet", "airtag", "keychain", "applecare",
 )
 
 
-def parse_imachines_html(html_text: str) -> List[Dict]:
-    """Extract Apple device offers (title, price BHD, url) from iMachines HTML/JSON."""
+def parse_imachines_html(html_text: str, source_url: str = IMACHINES_URL) -> List[Dict]:
+    """Extract Apple device offers (title, price BHD, url) from iMachines lineup/buy pages."""
     found: List[Dict] = []
     seen_keys = set()
 
-    # Pass 1: anchor links pointing to /products/<handle> with text OR img alt
+    # Pass 1: anchor links pointing to /products/<handle> or /buy/<handle>
     for m in re.finditer(
-        r'<a[^>]+href=["\']([^"\']*?/products/[^"\'#?]+)[^"\']*["\'][^>]*>(.*?)</a>',
+        r'<a[^>]+href=["\']([^"\']*?/(?:products|buy)/[^"\'#?]+)[^"\']*["\'][^>]*>(.*?)</a>',
         html_text,
         re.S | re.I,
     ):
@@ -271,7 +278,10 @@ def parse_imachines_html(html_text: str) -> List[Dict]:
                 title = alt_m.group(1).strip()
         if len(title) < 6 or len(title) > 140:
             continue
-        if any(w in title.lower() for w in IMACHINES_ACCESSORY_WORDS):
+        tl = title.lower()
+        if not any(b in tl for b in ("iphone", "ipad", "macbook", "airpods", "watch")):
+            continue
+        if any(w in tl for w in IMACHINES_ACCESSORY_WORDS):
             continue
         window = re.sub(r"<[^>]+>", " ", html_text[m.end(): m.end() + 1400])
         pm = re.search(r"(?:BHD|BD)\s*([\d,]+\.\d{2,3})|([\d,]+\.\d{2,3})\s*(?:BHD|BD)\b", window, re.I)
@@ -280,36 +290,61 @@ def parse_imachines_html(html_text: str) -> List[Dict]:
         price = _to_float(pm.group(1) or pm.group(2))
         if not price or price < 25.0:
             continue
-        if href in seen_keys:
+        key = (tl[:50], price)
+        if key in seen_keys:
             continue
-        seen_keys.add(href)
+        seen_keys.add(key)
         found.append({"title": title, "price": price, "url": href})
 
-    # Pass 2: embedded JSON objects with title/name + price/amount (handles React/Next/custom JS)
-    if not found:
-        for jm in re.finditer(
-            r'"(?:title|name)"\s*:\s*"([^"]{8,120}(?:iPhone|iPad|MacBook|AirPods|Watch)[^"]{0,80})"[^{}]{0,350}"(?:price|amount|sale_price|final_price)"\s*:\s*["\']?(\d+(?:\.\d{1,3})?)',
-            html_text,
-            re.I,
-        ):
-            title = jm.group(1).strip()
-            if any(w in title.lower() for w in IMACHINES_ACCESSORY_WORDS):
-                continue
-            price = _to_float(jm.group(2))
-            if not price or price < 25.0:
-                continue
-            key = (title.lower()[:40], price)
-            if key in seen_keys:
-                continue
-            seen_keys.add(key)
-            found.append({"title": title, "price": price, "url": IMACHINES_URL})
+    # Pass 2: embedded JSON objects with title/name + price/amount
+    for jm in re.finditer(
+        r'"(?:title|name)"\s*:\s*"([^"]{6,120}(?:iPhone|iPad|MacBook|AirPods|Watch)[^"]{0,80})"[^{}]{0,350}"(?:price|amount|sale_price|final_price)"\s*:\s*["\']?(\d+(?:\.\d{1,3})?)',
+        html_text,
+        re.I | re.S,
+    ):
+        title = jm.group(1).strip()
+        tl = title.lower()
+        if any(w in tl for w in IMACHINES_ACCESSORY_WORDS):
+            continue
+        price = _to_float(jm.group(2))
+        if not price or price < 25.0:
+            continue
+        key = (tl[:50], price)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        found.append({"title": title, "price": price, "url": source_url})
 
-    # Diagnostic sample if still empty so next run reveals exact HTML structure
+    # Pass 3: stripped plain-text multi-line cards (e.g. "iPhone 17 Pro ... From BHD 534.985")
+    text_only = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html_text, flags=re.S | re.I)
+    text_only = re.sub(r"<[^>]+>", " ", text_only)
+    text_only = re.sub(r"\s+", " ", text_only)
+    card_pat = re.compile(
+        r"((?:iPhone|iPad|MacBook|AirPods|Apple Watch)\s+[A-Za-z0-9][A-Za-z0-9\s\-inch+/.]{1,90}?)"
+        r"\s+(?:From\s+)?(?:BHD|BD)\s*([\d,]+\.\d{2,3})",
+        re.I,
+    )
+    for cm in card_pat.finditer(text_only):
+        title = re.sub(r"\s+", " ", cm.group(1)).strip(" -|:,.")
+        tl = title.lower()
+        if len(title) < 7 or len(title) > 100:
+            continue
+        if any(w in tl for w in IMACHINES_ACCESSORY_WORDS):
+            continue
+        price = _to_float(cm.group(2))
+        if not price or price < 25.0:
+            continue
+        key = (tl[:50], price)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        found.append({"title": title, "price": price, "url": source_url})
+
+    # Diagnostic sample if still empty on this page
     if not found:
-        samples = re.findall(r'.{0,90}(?:BHD|BD)\s*\d+\.\d{2,3}.{0,90}', html_text, re.I)[:2]
+        samples = re.findall(r".{0,70}(?:BHD|BD)\s*\d+\.\d{2,3}.{0,70}", text_only, re.I)[:2]
         for i, s in enumerate(samples):
-            clean_s = re.sub(r"\s+", " ", s)[:180]
-            print(f"IMACHINES_SAMPLE_{i+1}: {clean_s}")
+            print(f"IMACHINES_SAMPLE ({source_url}) #{i+1}: {s.strip()[:180]}")
 
     return found
 
@@ -464,14 +499,23 @@ def main() -> int:
                         refreshed += 1
                 time.sleep(0.7)
 
-    # Fetch iMachines Bahrain (verified open HTTP 200 HTML for Apple devices)
+    # Fetch iMachines Bahrain lightweight lineup/buy pages (Apple devices)
     im_matches: List[Dict] = []
-    im_status = "SKIPPED"
-    im_parsed = 0
-    im_body, im_status = fetch_html(IMACHINES_URL, c_requests=c_requests, timeout=25)
-    if im_body:
-        im_catalog = parse_imachines_html(im_body)
-        im_parsed = len(im_catalog)
+    im_catalog: List[Dict] = []
+    im_page_statuses: Dict[str, str] = {}
+    for im_url in IMACHINES_URLS:
+        im_body, st = fetch_html(im_url, c_requests=c_requests, timeout=25)
+        short = im_url.replace("https://imachines.bh", "") or "/"
+        im_page_statuses[short] = st
+        if im_body:
+            page_items = parse_imachines_html(im_body, source_url=im_url)
+            im_catalog.extend(page_items)
+        time.sleep(0.5)
+    im_status = ",".join(f"{k}:{v}" for k, v in im_page_statuses.items())
+    im_parsed = len(im_catalog)
+    for sample in im_catalog[:6]:
+        print(f"IMACHINES_ITEM: {sample['title']} | BHD {sample['price']:.3f} | {sample['url']}")
+    if im_catalog:
         im_matches = match_imachines_to_items(items, im_catalog)
 
     qualified = compute_qualified(items, MIN_STORES, MIN_DIFF_BHD)
