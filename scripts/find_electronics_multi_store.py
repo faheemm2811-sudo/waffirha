@@ -250,11 +250,11 @@ IMACHINES_ACCESSORY_WORDS = (
 
 
 def parse_imachines_html(html_text: str) -> List[Dict]:
-    """Extract Apple device offers (title, price BHD, url) from iMachines HTML."""
+    """Extract Apple device offers (title, price BHD, url) from iMachines HTML/JSON."""
     found: List[Dict] = []
-    seen_urls = set()
+    seen_keys = set()
 
-    # Pass 1: anchor links pointing to /products/<handle> with nearby BHD price
+    # Pass 1: anchor links pointing to /products/<handle> with text OR img alt
     for m in re.finditer(
         r'<a[^>]+href=["\']([^"\']*?/products/[^"\'#?]+)[^"\']*["\'][^>]*>(.*?)</a>',
         html_text,
@@ -263,24 +263,54 @@ def parse_imachines_html(html_text: str) -> List[Dict]:
         href = m.group(1).strip()
         if href.startswith("/"):
             href = "https://imachines.bh" + href
-        if href in seen_urls:
-            continue
-        raw_title = re.sub(r"<[^>]+>", " ", m.group(2))
-        title = re.sub(r"\s+", " ", raw_title).strip()
+        inner = m.group(2)
+        title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", inner)).strip()
+        if len(title) < 6:
+            alt_m = re.search(r'alt=["\']([^"\']{6,140})["\']', inner, re.I)
+            if alt_m:
+                title = alt_m.group(1).strip()
         if len(title) < 6 or len(title) > 140:
             continue
-        tl = title.lower()
-        if any(w in tl for w in IMACHINES_ACCESSORY_WORDS):
+        if any(w in title.lower() for w in IMACHINES_ACCESSORY_WORDS):
             continue
-        window = re.sub(r"<[^>]+>", " ", html_text[m.end(): m.end() + 1200])
+        window = re.sub(r"<[^>]+>", " ", html_text[m.end(): m.end() + 1400])
         pm = re.search(r"(?:BHD|BD)\s*([\d,]+\.\d{2,3})|([\d,]+\.\d{2,3})\s*(?:BHD|BD)\b", window, re.I)
         if not pm:
             continue
         price = _to_float(pm.group(1) or pm.group(2))
         if not price or price < 25.0:
             continue
-        seen_urls.add(href)
+        if href in seen_keys:
+            continue
+        seen_keys.add(href)
         found.append({"title": title, "price": price, "url": href})
+
+    # Pass 2: embedded JSON objects with title/name + price/amount (handles React/Next/custom JS)
+    if not found:
+        for jm in re.finditer(
+            r'"(?:title|name)"\s*:\s*"([^"]{8,120}(?:iPhone|iPad|MacBook|AirPods|Watch)[^"]{0,80})"[^{}]{0,350}"(?:price|amount|sale_price|final_price)"\s*:\s*["\']?(\d+(?:\.\d{1,3})?)',
+            html_text,
+            re.I,
+        ):
+            title = jm.group(1).strip()
+            if any(w in title.lower() for w in IMACHINES_ACCESSORY_WORDS):
+                continue
+            price = _to_float(jm.group(2))
+            if not price or price < 25.0:
+                continue
+            key = (title.lower()[:40], price)
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+            found.append({"title": title, "price": price, "url": IMACHINES_URL})
+
+    # Diagnostic sample if still empty so next run reveals exact HTML structure
+    if not found:
+        samples = re.findall(r'.{0,90}(?:BHD|BD)\s*\d+\.\d{2,3}.{0,90}', html_text, re.I)[:2]
+        for i, s in enumerate(samples):
+            clean_s = re.sub(r"\s+", " ", s)[:180]
+            print(f"IMACHINES_SAMPLE_{i+1}: {clean_s}")
+
     return found
 
 
