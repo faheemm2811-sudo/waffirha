@@ -1,0 +1,105 @@
+name: 00 - Enable Sony World (Ashrafs) Live
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  enable-sonyworld:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync sonyworldMatches into electronics.json and enable in electronics.html
+        run: |
+          python3 - << 'PY'
+          import json, re
+          from pathlib import Path
+
+          cand_p = Path("electronics_new_candidates.json")
+          el_p = Path("electronics.json")
+          html_p = Path("electronics.html")
+
+          cand = json.loads(cand_p.read_text(encoding="utf-8"))
+          sw_matches = cand.get("sonyworldMatches") or []
+          if not sw_matches:
+              print("NO_SONYWORLD_MATCHES_IN_CANDIDATES")
+              raise SystemExit(1)
+
+          by_id = {m["id"]: m for m in sw_matches if m.get("id") and m.get("sonyworldPrice")}
+          el = json.loads(el_p.read_text(encoding="utf-8"))
+          el.setdefault("stores", {})["sonyworld"] = {
+              "ar": "سوني وورلد (أشرف)",
+              "en": "Sony World (Ashrafs)",
+          }
+
+          updated = 0
+          for it in el.get("items", []):
+              iid = it.get("id")
+              if iid in by_id:
+                  m = by_id[iid]
+                  it["sonyworld"] = {
+                      "price": round(float(m["sonyworldPrice"]), 3),
+                      "was": None,
+                      "url": m.get("url") or "https://sonyworld.bh/collections/gaming",
+                      "updatedAt": str(cand.get("updatedAt") or "2027-01-01")[:10],
+                      "outOfStock": False,
+                  }
+                  print(f"ADDED: {iid} | BHD {float(m['sonyworldPrice']):.3f} | {m.get('url')}")
+                  updated += 1
+
+          el_p.write_text(json.dumps(el, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(f"ELECTRONICS_JSON_UPDATED: {updated} items")
+
+          html = html_p.read_text(encoding="utf-8")
+          orig_html = html
+          changes = []
+
+          if "sonyworld:" not in html:
+              new_html, n1 = re.subn(
+                  r"(imachines:\s*\{[^\n]*\},)",
+                  "\1\n  sonyworld: { ar: 'سوني وورلد (أشرف)', en: 'Sony World (Ashrafs)', color: '#003087' },",
+                  html,
+                  count=1,
+              )
+              if n1:
+                  html = new_html
+                  changes.append("ADDED_META")
+
+          def _add_order(m):
+              inner = m.group(1)
+              if "sonyworld" in inner:
+                  return m.group(0)
+              changes.append("ADDED_TO_STORE_ORDER")
+              return f"const STORE_ORDER = [{inner}, 'sonyworld'];"
+
+          html = re.sub(
+              r"const\s+STORE_ORDER\s*=\s*\[([^\]]+)\];",
+              _add_order,
+              html,
+          )
+
+          print("HTML_CHANGES:", changes)
+          if html != orig_html:
+              html_p.write_text(html, encoding="utf-8")
+              print(f"HTML_UPDATED: {len(orig_html.encode('utf-8'))} -> {len(html.encode('utf-8'))}")
+          PY
+
+      - name: Show diff and commit
+        run: |
+          if git diff --quiet electronics.json electronics.html; then
+            echo "NO_DIFF"
+          else
+            git diff electronics.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add electronics.json electronics.html
+            git commit -m "feat(electronics): enable Sony World (Ashrafs) live prices and UI"
+            git push origin main
+          fi
