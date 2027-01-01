@@ -1,12 +1,50 @@
 {
-  "updatedAt": "2027-01-01T18:17:37Z",
+  "updatedAt": "2027-01-01T19:12:28Z",
   "engine": "curl_cffi",
   "filters": {
     "minStores": 3,
     "minDiffBHD": 5.0
   },
-  "count": 12,
+  "count": 16,
   "qualifiedDeals": [
+    {
+      "id": "ps-portal-white",
+      "cat": "gaming",
+      "titleAr": "جهاز سوني بلايستيشن بورتال (أبيض · 8 بوصة)",
+      "titleEn": "Sony PlayStation Portal Remote Player (White)",
+      "storeCount": 5,
+      "minPrice": 89.99,
+      "maxPrice": 111.0,
+      "priceDiffBHD": 21.01,
+      "cheapestStore": "jarir",
+      "offers": {
+        "lulu": {
+          "price": 110.99,
+          "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-portal-remote-player-for-ps5-console-cfipsppo/p/2236026/",
+          "outOfStock": false
+        },
+        "extra": {
+          "price": 111.0,
+          "url": "https://www.extra.com/en-bh/electronic-games/device/playstation/playstation-portal-remote-player-midnight-black/p/100393620",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 109.8,
+          "url": "https://bahrain.sharafdg.com/product/sony-playstation-portal-remote-player-for-ps5-console/",
+          "outOfStock": false
+        },
+        "jarir": {
+          "price": 89.99,
+          "url": "https://www.jarir.com/bh-en/sony-playstation-p-player-other-gaming-accessories-629653.html",
+          "outOfStock": true
+        },
+        "sonyworld": {
+          "price": 111.0,
+          "url": "https://sonyworld.bh/products/sony-playstation-portal™-remote-player",
+          "outOfStock": false
+        }
+      }
+    },
     {
       "id": "iphone-air-256",
       "cat": "phone",
@@ -52,7 +90,7 @@
       "cheapestStore": "extra",
       "offers": {
         "lulu": {
-          "price": 499.99,
+          "price": 439.99,
           "url": "https://gcc.luluhypermarket.com/en-bh/samsung-galaxy-s26-ultra-5g-smartphone-12-gb-ram-256-gb-storage-sky-blue/p/2638626/",
           "outOfStock": true
         },
@@ -173,67 +211,6 @@
       }
     },
     {
-      "id": "ps-portal-white",
-      "cat": "gaming",
-      "titleAr": "جهاز سوني بلايستيشن بورتال (أبيض · 8 بوصة)",
-      "titleEn": "Sony PlayStation Portal Remote Player (White)",
-      "storeCount": 4,
-      "minPrice": 89.99,
-      "maxPrice": 111.0,
-      "priceDiffBHD": 21.01,
-      "cheapestStore": "jarir",
-      "offers": {
-        "lulu": {
-          "price": 110.99,
-          "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-portal-remote-player-for-ps5-console-cfipsppo/p/2236026/",
-          "outOfStock": false
-        },
-        "extra": {
-          "price": 111.0,
-          "url": "https://www.extra.com/en-bh/electronic-games/device/playstation/playstation-portal-remote-player-midnight-black/p/100393620",
-          "outOfStock": false
-        },
-        "sharaf": {
-          "price": 109.8,
-          "url": "https://bahrain.sharafdg.com/product/sony-playstation-portal-remote-player-for-ps5-console/",
-          "outOfStock": false
-        },
-        "jarir": {
-          "price": 89.99,
-          "url": "https://www.jarir.com/bh-en/sony-playstation-p-player-other-gaming-accessories-629653.html",
-          "outOfStock": true
-        }
-      }
-    },
-    {
-      "id": "samsung-s25-ultra-256",
-      "cat": "phone",
-      "titleAr": "سامسونج جالاكسي S25 Ultra",
-      "titleEn": "Samsung Galaxy S25 Ultra",
-      "storeCount": 3,
-      "minPrice": 319.99,
-      "maxPrice": 552.0,
-      "priceDiffBHD": 232.01,
-      "cheapestStore": "sharaf",
-      "offers": {
-        "extra": {
-          "price": 324.0,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s25-ultra-5g-256-gb-titanium-whitesilver/p/100392612",
-          "outOfStock": false
-        },
-        "sharaf": {
-          "price": 319.99,
-          "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-s25-ultra-5g-256gb-12gb-ram-titanium-black-ai-smartphone-middle-east-version/?srsltid=AY6E961STMHZGtLZvc2FQE4hRgkrInMxSY2BJcmdE88hqemrOIDeBER3",
-          "outOfStock": false
-        },
-        "binhindi": {
-          "price": 552.0,
-          "url": "https://www.bheshop.com/ar/Products/ProductDetails/839",
-          "outOfStock": false
-        }
-      }
-    },
-    {
       "id": "iphone-16-pro-max-256",
       "cat": "phone",
       "titleAr": "آيفون 16 برو ماكس",
@@ -290,6 +267,34 @@
       }
     },
     {
+      "id": "sony-wh-1000xm5-black",
+      "cat": "audio",
+      "titleAr": "سماعة سوني WH-1000XM5 اللاسلكية (أسود)",
+      "titleEn": "Sony WH-1000XM5 Wireless Noise-Cancelling Headphones (Black)",
+      "storeCount": 3,
+      "minPrice": 89.99,
+      "maxPrice": 130.0,
+      "priceDiffBHD": 40.01,
+      "cheapestStore": "sharaf",
+      "offers": {
+        "extra": {
+          "price": 119.9,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-over-ear-noise-cancelling-headphones-black/p/100314591",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 89.99,
+          "url": "https://bahrain.sharafdg.com/ar/product/sony-wh1000xm5-b-true-wireless-over-ear-headphone-black/",
+          "outOfStock": false
+        },
+        "sonyworld": {
+          "price": 130.0,
+          "url": "https://sonyworld.bh/products/sony-wh-1000xm5-wireless-noise-cancelling-headphones-midnight-blue",
+          "outOfStock": false
+        }
+      }
+    },
+    {
       "id": "ipad-air-11-m4-128-wifi",
       "cat": "tablet",
       "titleAr": "آيباد إير 11 بوصة M4 (واي فاي · 128GB)",
@@ -313,6 +318,34 @@
         "sharaf": {
           "price": 297.9,
           "url": "https://bahrain.sharafdg.com/ipad-air-m4/",
+          "outOfStock": false
+        }
+      }
+    },
+    {
+      "id": "sony-wh-1000xm6-black",
+      "cat": "audio",
+      "titleAr": "سماعة سوني WH-1000XM6 اللاسلكية (أسود)",
+      "titleEn": "Sony WH-1000XM6 Wireless Noise-Cancelling Headphones (Black)",
+      "storeCount": 3,
+      "minPrice": 136.0,
+      "maxPrice": 169.901,
+      "priceDiffBHD": 33.901,
+      "cheapestStore": "sonyworld",
+      "offers": {
+        "extra": {
+          "price": 169.9,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-noise-cancellation-black/p/100449373",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 169.901,
+          "url": "https://bahrain.sharafdg.com/ar/product/sony-wireless-over-ear-headphone-black-wh1000xm6-b/",
+          "outOfStock": false
+        },
+        "sonyworld": {
+          "price": 136.0,
+          "url": "https://sonyworld.bh/products/sony-wh-1000xm6-wireless-noise-canceling-headphones",
           "outOfStock": false
         }
       }
@@ -346,6 +379,34 @@
       }
     },
     {
+      "id": "samsung-s25-ultra-256",
+      "cat": "phone",
+      "titleAr": "سامسونج جالاكسي S25 Ultra",
+      "titleEn": "Samsung Galaxy S25 Ultra",
+      "storeCount": 3,
+      "minPrice": 319.99,
+      "maxPrice": 339.0,
+      "priceDiffBHD": 19.01,
+      "cheapestStore": "sharaf",
+      "offers": {
+        "extra": {
+          "price": 324.0,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/samsung-galaxy-s25-ultra-5g-256-gb-titanium-whitesilver/p/100392612",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 319.99,
+          "url": "https://bahrain.sharafdg.com/product/samsung-galaxy-s25-ultra-5g-256gb-12gb-ram-titanium-black-ai-smartphone-middle-east-version/?srsltid=AY6E961STMHZGtLZvc2FQE4hRgkrInMxSY2BJcmdE88hqemrOIDeBER3",
+          "outOfStock": false
+        },
+        "binhindi": {
+          "price": 339.0,
+          "url": "https://www.bheshop.com/ar/Products/ProductDetails/839",
+          "outOfStock": false
+        }
+      }
+    },
+    {
       "id": "apple-airpods-4-anc",
       "cat": "audio",
       "titleAr": "سماعات أبل إيربودز 4 (عزل ضوضاء ANC)",
@@ -369,6 +430,62 @@
         "sharaf": {
           "price": 84.986,
           "url": "https://bahrain.sharafdg.com/product/apple-airpods-4-with-active-noise-cancellation/",
+          "outOfStock": false
+        }
+      }
+    },
+    {
+      "id": "ps5-dualsense-black",
+      "cat": "gaming",
+      "titleAr": "يد تحكم PS5 DualSense اللاسلكية (أسود)",
+      "titleEn": "Sony PS5 DualSense Wireless Controller (Midnight Black)",
+      "storeCount": 3,
+      "minPrice": 26.899,
+      "maxPrice": 36.0,
+      "priceDiffBHD": 9.101,
+      "cheapestStore": "sharaf",
+      "offers": {
+        "lulu": {
+          "price": 35.99,
+          "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-dualsense-wireless-controller-01x-midnight-black/p/1843887/",
+          "outOfStock": true
+        },
+        "sharaf": {
+          "price": 26.899,
+          "url": "https://bahrain.sharafdg.com/ar/product/sony-ps5-dualsense-wireless-controller-midnight-black/",
+          "outOfStock": false
+        },
+        "sonyworld": {
+          "price": 36.0,
+          "url": "https://sonyworld.bh/products/sony-ps5-dualsense-wireless-cont",
+          "outOfStock": false
+        }
+      }
+    },
+    {
+      "id": "sony-wh-ch720n-blue",
+      "cat": "audio",
+      "titleAr": "سماعة سوني WH-CH720N اللاسلكية (أزرق)",
+      "titleEn": "Sony WH-CH720N Wireless Noise-Cancelling Headphones (Blue)",
+      "storeCount": 3,
+      "minPrice": 36.9,
+      "maxPrice": 42.0,
+      "priceDiffBHD": 5.1,
+      "cheapestStore": "extra",
+      "offers": {
+        "extra": {
+          "price": 36.9,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/portable-audio/head-phones/sony-wireless-headphones-bluetooth-blue/p/100334493",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 36.9,
+          "url": "https://bahrain.sharafdg.com/ar/product/sony-whch720n-wireless-over-ear-headphone-blue/",
+          "outOfStock": false
+        },
+        "sonyworld": {
+          "price": 42.0,
+          "url": "https://sonyworld.bh/products/sony-wh-ch720n-wireless-headphones-in-pink",
           "outOfStock": false
         }
       }
@@ -414,12 +531,78 @@
       "url": "https://imachines.bh/buy/iphone-air"
     }
   ],
+  "sonyworldMatchesCount": 9,
+  "sonyworldMatches": [
+    {
+      "id": "ps5-slim-digital-825",
+      "titleEn": "Sony PlayStation 5 Slim Digital Edition",
+      "sonyworldPrice": 246.9,
+      "sonyworldTitle": "Sony PlayStation 5 Digital Slim Console",
+      "url": "https://sonyworld.bh/products/sony-ps5-digital-slim-console"
+    },
+    {
+      "id": "ps5-slim-disc-1tb",
+      "titleEn": "Sony PS5 Slim Disc Edition (1TB)",
+      "sonyworldPrice": 269.5,
+      "sonyworldTitle": "Sony PlayStation 5 Disc Slim Console",
+      "url": "https://sonyworld.bh/products/sony-ps5-disc-slim-console"
+    },
+    {
+      "id": "ps5-dualsense-white",
+      "titleEn": "Sony PS5 DualSense Wireless Controller (White)",
+      "sonyworldPrice": 36.0,
+      "sonyworldTitle": "Sony PlayStation PS5 DualSense Wireless Controller WHITE",
+      "url": "https://sonyworld.bh/products/sony-ps5-dualsense-wireless-cont"
+    },
+    {
+      "id": "sony-wh-1000xm5-black",
+      "titleEn": "Sony WH-1000XM5 Wireless Noise-Cancelling Headphones (Black)",
+      "sonyworldPrice": 130.0,
+      "sonyworldTitle": "Sony WH-1000XM5 Wireless Noise Cancelling Headphones | Midnight Blue +WFC510B",
+      "url": "https://sonyworld.bh/products/sony-wh-1000xm5-wireless-noise-cancelling-headphones-midnight-blue"
+    },
+    {
+      "id": "ps-portal-white",
+      "titleEn": "Sony PlayStation Portal Remote Player (White)",
+      "sonyworldPrice": 111.0,
+      "sonyworldTitle": "Sony PlayStation Portal™ Remote Player",
+      "url": "https://sonyworld.bh/products/sony-playstation-portal™-remote-player"
+    },
+    {
+      "id": "sony-wh-1000xm6-black",
+      "titleEn": "Sony WH-1000XM6 Wireless Noise-Cancelling Headphones (Black)",
+      "sonyworldPrice": 136.0,
+      "sonyworldTitle": "Sony WH-1000XM6 Wireless Noise Canceling Headphones Olive Gray",
+      "url": "https://sonyworld.bh/products/sony-wh-1000xm6-wireless-noise-canceling-headphones"
+    },
+    {
+      "id": "sony-wh-ch720n-blue",
+      "titleEn": "Sony WH-CH720N Wireless Noise-Cancelling Headphones (Blue)",
+      "sonyworldPrice": 42.0,
+      "sonyworldTitle": "Sony WH-CH720N Wireless Headphones in Pink",
+      "url": "https://sonyworld.bh/products/sony-wh-ch720n-wireless-headphones-in-pink"
+    },
+    {
+      "id": "ps5-dualsense-black",
+      "titleEn": "Sony PS5 DualSense Wireless Controller (Midnight Black)",
+      "sonyworldPrice": 36.0,
+      "sonyworldTitle": "Sony PlayStation PS5 DualSense Wireless Controller BLACK",
+      "url": "https://sonyworld.bh/products/sony-ps5-dualsense-wireless-cont"
+    },
+    {
+      "id": "sony-wh-ch520",
+      "titleEn": "Sony WH-CH520 Wireless On-Ear Headphones",
+      "sonyworldPrice": 15.0,
+      "sonyworldTitle": "Sony WH-CH520 Wireless Headphones Black",
+      "url": "https://sonyworld.bh/products/sony-wh-ch520-wireless-headphones"
+    }
+  ],
   "liveDiagnostics": {
-    "checked": 32,
-    "refreshed": 19,
+    "checked": 33,
+    "refreshed": 18,
     "stores": {
       "lulu": {
-        "HTTP_200": 12
+        "HTTP_200": 13
       },
       "extra": {
         "HTTP_200": 13
@@ -443,6 +626,11 @@
       "status": "/iphone:HTTP_200,/collections/iphone:HTTP_200,/ipad:HTTP_200,/buy/ipad-pro:HTTP_200,/buy/macbook-air:HTTP_200,/buy/iphone-duo:HTTP_200,/buy/iphone-18-pro:HTTP_200,/buy/iphone-17-pro:HTTP_200,/buy/iphone-air:HTTP_200,/buy/iphone-17:HTTP_200,/buy/iphone-17e:HTTP_200,/buy/ipad-mini-2026:HTTP_200",
       "parsed": 30,
       "matched": 5
+    },
+    "sonyworld": {
+      "status": "p1:HTTP_200",
+      "parsed": 235,
+      "matched": 9
     }
   }
 }
