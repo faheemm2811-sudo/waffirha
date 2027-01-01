@@ -8,7 +8,7 @@ on:
       batch_limit:
         description: 'Max missing products to check per run'
         required: false
-        default: '120'
+        default: '60'
 
 permissions:
   contents: write
@@ -27,8 +27,8 @@ jobs:
 
       - name: Fetch missing images from Open Food Facts
         env:
-          OFF_BATCH_LIMIT: ${{ github.event.inputs.batch_limit || '120' }}
-          OFF_DELAY_SEC: '1.2'
+          OFF_BATCH_LIMIT: ${{ github.event.inputs.batch_limit || '60' }}
+          OFF_DELAY_SEC: '3.5'
         run: python3 scripts/fetch_images_off.py
 
       - name: Commit images.json if updated
@@ -41,4 +41,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add images.json
           git commit -m "chore(images): add verified Open Food Facts product images"
+          git pull --rebase --autostash origin main
           git push
