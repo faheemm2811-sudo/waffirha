@@ -34,20 +34,21 @@ jobs:
 
           txt = orig
           changes = []
+          D = chr(36)
+          L = chr(123)
+          R = chr(125)
 
-          # 1) Template literal: `${expr} متاجر` -> `${expr} ${((Number(expr)>=3&&Number(expr)<=10)?'متاجر':'متجر')}`
           def _fix_tpl(m):
               expr = m.group(1).strip()
-              changes.append(f"TPL:{expr}")
-              return f"${{{expr}}} ${{(function(n){{return n>=3&&n<=10?'متاجر':'متجر';}})(Number({expr}))}}"
+              changes.append("TPL:" + expr)
+              return f"{D}{L}{expr}{R} {D}{L}(function(n){{return n>=3&&n<=10?'متاجر':'متجر';}})(Number({expr})){R}"
 
-          txt = re.sub(r"\$\{([^}]+)\}\s+متاجر", _fix_tpl, txt)
+          tpl_pat = re.escape(D + L) + r"([^}]+)" + re.escape(R) + r"\s+متاجر"
+          txt = re.sub(tpl_pat, _fix_tpl, txt)
 
-          # 2) String concat: + ' متاجر' or + " متاجر"
           def _fix_concat(m):
               expr = m.group(1).strip()
-              q = m.group(2)
-              changes.append(f"CONCAT:{expr}")
+              changes.append("CONCAT:" + expr)
               return f"{expr} + ' ' + ((function(n){{return n>=3&&n<=10?'متاجر':'متجر';}})(Number({expr})))"
 
           txt = re.sub(r"([A-Za-z0-9_.\[\]]+)\s*\+\s*(['\"])\s+متاجر\2", _fix_concat, txt)
