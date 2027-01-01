@@ -349,6 +349,138 @@ def parse_imachines_html(html_text: str, source_url: str = IMACHINES_URL) -> Lis
     return found
 
 
+MAX_IMACHINES_DETAIL_PAGES = int(os.environ.get("MAX_IMACHINES_DETAIL_PAGES", "10"))
+IMACHINES_IGNORE_PRICE_WORDS = (
+    "/mo", "per month", "monthly", "installment", "emi", "trade-in", "trade in",
+    "save ", "discount", "off", "deposit", "down payment", "was bhd", "was bd",
+)
+
+
+def _slug_to_model_name(url: str) -> str:
+    slug = url.rstrip("/").split("/")[-1].split("?")[0]
+    words = slug.replace("-", " ").split()
+    out = []
+    for w in words:
+        wl = w.lower()
+        if wl == "iphone":
+            out.append("iPhone")
+        elif wl == "ipad":
+            out.append("iPad")
+        elif wl == "macbook":
+            out.append("MacBook")
+        elif wl == "airpods":
+            out.append("AirPods")
+        else:
+            out.append(w.upper() if re.fullmatch(r"m[2-5]|se|se3", wl) else w.capitalize())
+    return " ".join(out)
+
+
+def parse_imachines_detail_page(html_text: str, url: str) -> List[Dict]:
+    """Extract exact capacity-specific Apple offers from an iMachines /buy/<slug> page."""
+    found: List[Dict] = []
+    seen = set()
+    base_model = _slug_to_model_name(url)
+
+    # Guard: skip if page URL is clearly not a device we track
+    bl = base_model.lower()
+    if not any(k in bl for k in ("iphone", "ipad", "macbook", "airpods", "watch")):
+        return found
+    if any(w in bl for w in IMACHINES_ACCESSORY_WORDS):
+        return found
+
+    def _add(title: str, price: Optional[float]):
+        if not price or price < 60.0:
+            return
+        tl = title.lower()
+        if any(w in tl for w in IMACHINES_ACCESSORY_WORDS):
+            return
+        sig = _apple_sig(title)
+        if not sig:
+            return
+        key = (sig, price)
+        if key in seen:
+            return
+        seen.add(key)
+        found.append({"title": title, "price": price, "url": url})
+
+    # Pass A: JSON-LD Product / Offer blocks with explicit capacity in name/title
+    for block in re.findall(
+        r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+        html_text,
+        re.S | re.I,
+    ):
+        try:
+            data = json.loads(block.strip())
+        except Exception:
+            continue
+        for node in _walk_ld(data):
+            if "product" not in str(node.get("@type", "")).lower():
+                continue
+            name = str(node.get("name") or "").strip()
+            if not name or "renewed" in name.lower():
+                continue
+            full_name = name if any(b in name.lower() for b in ("iphone", "ipad", "macbook")) else f"{base_model} {name}"
+            offers = node.get("offers")
+            off_list = [offers] if isinstance(offers, dict) else (offers if isinstance(offers, list) else [])
+            for off in off_list:
+                if not isinstance(off, dict):
+                    continue
+                p = _to_float(off.get("price") or off.get("lowPrice"))
+                _add(full_name, p)
+
+    # Pass B: embedded JSON variant objects containing capacity (128GB/256GB/512GB/1TB) + price
+    for jm in re.finditer(
+        r'"(?:title|name|label|option\d|storage|capacity)"\s*:\s*"([^"]{0,80}\b(?:128|256|512|1024)\s*GB\b[^"]{0,40}|\b1\s*TB\b[^"]{0,40})"[^{}]{0,260}"(?:price|amount|sale_price|final_price)"\s*:\s*["\']?(\d+(?:\.\d{1,3})?)',
+        html_text,
+        re.I | re.S,
+    ):
+        raw_label = re.sub(r"\s+", " ", jm.group(1)).strip()
+        raw_price = _to_float(jm.group(2))
+        if raw_price and raw_price > 5000:
+            raw_price = None
+        # Handle integer cents/fils-style price strings only if clearly in BHD range
+        if not raw_price:
+            try:
+                v = float(jm.group(2))
+                if 60000 <= v <= 1500000:
+                    raw_price = round(v / 1000.0, 3)
+            except ValueError:
+                raw_price = None
+        title = raw_label if base_model.lower() in raw_label.lower() else f"{base_model} {raw_label}"
+        _add(title, raw_price)
+
+    # Pass C: stripped text patterns like "256GB ... BHD 534.985" (skip monthly/installment/was)
+    text_only = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html_text, flags=re.S | re.I)
+    text_only = re.sub(r"<[^>]+>", " ", text_only)
+    text_only = re.sub(r"\s+", " ", text_only)
+    for cm in re.finditer(
+        r"\b(128|256|512|1024)\s*GB\b|\b(1\s*TB)\b",
+        text_only,
+        re.I,
+    ):
+        cap = (cm.group(1) + "GB") if cm.group(1) else "1TB"
+        win = text_only[cm.end(): cm.end() + 90]
+        wl = win.lower()
+        pm = re.search(r"(?:BHD|BD)\s*([\d,]+\.\d{2,3})", win, re.I)
+        if not pm:
+            continue
+        before_price = wl[: pm.start()]
+        after_price = wl[pm.end(): pm.end() + 20]
+        if any(w in before_price for w in IMACHINES_IGNORE_PRICE_WORDS):
+            continue
+        if any(w in after_price for w in ("/mo", "per month", "month")):
+            continue
+        p = _to_float(pm.group(1))
+        _add(f"{base_model} {cap}", p)
+
+    if not found:
+        sample_m = re.search(r".{0,60}(?:256\s*GB|BHD\s*\d+\.\d{2,3}).{0,80}", text_only, re.I)
+        if sample_m:
+            print(f"IMACHINES_DETAIL_SAMPLE ({url}): {sample_m.group(0).strip()[:180]}")
+
+    return found
+
+
 def _apple_sig(text: str) -> Optional[Tuple[str, ...]]:
     """Build strict Apple model signature so variants never collide."""
     t = re.sub(r"[^a-z0-9]+", " ", (text or "").lower())
@@ -511,12 +643,43 @@ def main() -> int:
             page_items = parse_imachines_html(im_body, source_url=im_url)
             im_catalog.extend(page_items)
         time.sleep(0.5)
+    # Follow individual /buy/<slug> pages discovered from lineup to grab exact GB variant prices
+    detail_urls: List[str] = []
+    seen_detail = set(IMACHINES_URLS)
+    for it_im in im_catalog:
+        u = str(it_im.get("url") or "").split("#")[0].split("?")[0].rstrip("/")
+        if "/buy/" not in u or u in seen_detail:
+            continue
+        ul = u.lower()
+        if any(w in ul for w in IMACHINES_ACCESSORY_WORDS):
+            continue
+        if not any(b in ul for b in ("iphone", "ipad", "macbook", "airpods", "watch")):
+            continue
+        seen_detail.add(u)
+        detail_urls.append(u)
+
+    detail_fetched = 0
+    detail_parsed = 0
+    for durl in detail_urls[:MAX_IMACHINES_DETAIL_PAGES]:
+        dbody, dst = fetch_html(durl, c_requests=c_requests, timeout=22)
+        short = durl.replace("https://imachines.bh", "")
+        im_page_statuses[short] = dst
+        detail_fetched += 1
+        if dbody:
+            d_items = parse_imachines_detail_page(dbody, durl)
+            detail_parsed += len(d_items)
+            for di in d_items[:3]:
+                print(f"IMACHINES_DETAIL: {di['title']} | BHD {di['price']:.3f} | {di['url']}")
+            im_catalog.extend(d_items)
+        time.sleep(0.5)
+
     im_status = ",".join(f"{k}:{v}" for k, v in im_page_statuses.items())
     im_parsed = len(im_catalog)
     for sample in im_catalog[:6]:
         print(f"IMACHINES_ITEM: {sample['title']} | BHD {sample['price']:.3f} | {sample['url']}")
     if im_catalog:
         im_matches = match_imachines_to_items(items, im_catalog)
+    print(f"IMACHINES_DETAIL_SUMMARY: fetched={detail_fetched} parsed={detail_parsed} matched={len(im_matches)}")
 
     qualified = compute_qualified(items, MIN_STORES, MIN_DIFF_BHD)
     existing_titles = {str(it.get("titleEn") or "") for it in items}
