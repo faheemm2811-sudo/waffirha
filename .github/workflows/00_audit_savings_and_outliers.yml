@@ -1,0 +1,63 @@
+name: 00 - Audit Savings Math & Price Outliers (Read-Only)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit-savings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect today.html savings formula and prices.csv outliers
+        run: |
+          python3 - << 'PY'
+          import csv
+          from pathlib import Path
+
+          t_p = Path("today.html")
+          if t_p.exists():
+              print("=== TODAY.HTML SAVINGS LINES ===")
+              for i, line in enumerate(t_p.read_text(encoding="utf-8").splitlines(), 1):
+                  ll = line.lower()
+                  if any(k in ll for k in ("إجمالي التوفير", "save", "saving", "totaldiff", "totalsav")):
+                      print(f"{i}: {line[:180]}")
+
+          csv_p = Path("prices.csv")
+          with open(csv_p, encoding="utf-8", errors="replace") as f:
+              rows = list(csv.reader(f))
+
+          header = rows[0] if rows else []
+          store_cols = header[4:]
+          print(f"\n=== PRICES.CSV HEADER STORES ({len(store_cols)}) ===")
+          print(", ".join(store_cols))
+
+          outliers = []
+          for r in rows[1:]:
+              if len(r) < 5 or not r[0].startswith("p"):
+                  continue
+              pairs = []
+              for idx, c in enumerate(r[4:]):
+                  try:
+                      v = float(c)
+                      if v > 0:
+                          st = store_cols[idx] if idx < len(store_cols) else f"col{idx}"
+                          pairs.append((v, st))
+                  except ValueError:
+                      pass
+              if len(pairs) >= 2:
+                  mn_v, mn_s = min(pairs, key=lambda x: x[0])
+                  mx_v, mx_s = max(pairs, key=lambda x: x[0])
+                  if mn_v > 0 and mx_v / mn_v >= 2.2:
+                      outliers.append((mx_v / mn_v, r[0], r[1][:26], mn_v, mn_s, mx_v, mx_s))
+              if any(k in r[0] for k in ("p255", "p1174")):
+                  print(f"WATCH {r[0]} ({r[1]}): {[(s, v) for v, s in pairs]}")
+
+          outliers.sort(key=lambda x: -x[0])
+          print(f"\n=== TOP 20 OUTLIERS (total={len(outliers)}) ===")
+          for ratio, pid, ar, mn_v, mn_s, mx_v, mx_s in outliers[:20]:
+              print(f"  {pid} ({ar}) | {mn_v:.3f} ({mn_s}) -> {mx_v:.3f} ({mx_s}) | {ratio:.2f}x | diff={mx_v-mn_v:.3f}")
+
+          print("AUDIT_SAVINGS_DONE")
+          PY
