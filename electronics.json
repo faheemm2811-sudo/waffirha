@@ -25,6 +25,10 @@
     "imachines": {
       "ar": "آي ماشينز",
       "en": "iMachines"
+    },
+    "sonyworld": {
+      "ar": "سوني وورلد (أشرف)",
+      "en": "Sony World (Ashrafs)"
     }
   },
   "items": [
@@ -379,6 +383,13 @@
         "url": "https://www.jarir.com/bh-en/sony-ps5-consoles-4518.html",
         "updatedAt": "2026-12-22",
         "outOfStock": true
+      },
+      "sonyworld": {
+        "price": 246.9,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-ps5-digital-slim-console",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
       }
     },
     {
@@ -716,7 +727,14 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-playstation-5-disk-edition-gaming-console-cfi-2116a01y/p/2569810/",
         "updatedAt": "2026-12-30"
       },
-      "fallback": "🎮"
+      "fallback": "🎮",
+      "sonyworld": {
+        "price": 269.5,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-ps5-disc-slim-console",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
+      }
     },
     {
       "id": "samsung-watch-7-44-lte",
@@ -828,7 +846,14 @@
         "url": "https://gcc.luluhypermarket.com/en-bh/sony-ps5-dualsense-wireless-controller-white/p/2639432/",
         "updatedAt": "2026-12-30"
       },
-      "fallback": "🎮"
+      "fallback": "🎮",
+      "sonyworld": {
+        "price": 36.0,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-ps5-dualsense-wireless-cont",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
+      }
     },
     {
       "id": "nintendo-switch-oled-64",
@@ -1157,7 +1182,14 @@
         "updatedAt": "2026-12-28"
       },
       "img": "https://media.extra.com/s/aurora/100314591_800/Sony-Wireless-Over-Ear-Noise-Cancelling-Headphones%2C-Black?locale=en-GB,en-*,*",
-      "fallback": "🎧"
+      "fallback": "🎧",
+      "sonyworld": {
+        "price": 130.0,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-wh-1000xm5-wireless-noise-cancelling-headphones-midnight-blue",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
+      }
     },
     {
       "id": "apple-watch-s10-42-gps",
@@ -1219,7 +1251,14 @@
         "updatedAt": "2026-12-28",
         "outOfStock": false
       },
-      "fallback": "🎮"
+      "fallback": "🎮",
+      "sonyworld": {
+        "price": 111.0,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-playstation-portal™-remote-player",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
+      }
     },
     {
       "id": "ipad-mini-7-128-wifi",
@@ -1413,7 +1452,14 @@
         "url": "https://bahrain.sharafdg.com/ar/product/sony-wireless-over-ear-headphone-black-wh1000xm6-b/"
       },
       "img": "https://media.extra.com/s/aurora/100449373_800/Sony-Wireless-Headphones%2C-Noise-Cancellation%2C-Black?locale=en-GB,en-*,*",
-      "fallback": "🎧"
+      "fallback": "🎧",
+      "sonyworld": {
+        "price": 136.0,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-wh-1000xm6-wireless-noise-canceling-headphones",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
+      }
     },
     {
       "id": "sony-wh-ch720n-blue",
@@ -1438,7 +1484,14 @@
         "updatedAt": "2026-12-30"
       },
       "img": "https://media.extra.com/s/aurora/100334493_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*",
-      "fallback": "🎧"
+      "fallback": "🎧",
+      "sonyworld": {
+        "price": 42.0,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-wh-ch720n-wireless-headphones-in-pink",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
+      }
     },
     {
       "id": "iphone-14-128",
@@ -1659,7 +1712,14 @@
         "updatedAt": "2026-12-30"
       },
       "img": "https://bf1af2.akinoncloudcdn.com/products/2024/09/07/50669/0a9af315-4cd1-448c-804f-f752dab761fe.jpg",
-      "fallback": "🎮"
+      "fallback": "🎮",
+      "sonyworld": {
+        "price": 36.0,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-ps5-dualsense-wireless-cont",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
+      }
     },
     {
       "id": "macbook-air-m2-13-256",
@@ -1736,7 +1796,14 @@
         "updatedAt": "2026-12-28"
       },
       "img": "https://media.extra.com/s/aurora/100334495_800/SONY-Wireless-Headphones-Bluetooth%2C-Blue?locale=en-GB,en-*,*",
-      "fallback": "🎧"
+      "fallback": "🎧",
+      "sonyworld": {
+        "price": 15.0,
+        "was": null,
+        "url": "https://sonyworld.bh/products/sony-wh-ch520-wireless-headphones",
+        "updatedAt": "2027-01-01",
+        "outOfStock": false
+      }
     },
     {
       "id": "iphone-18-pro-256",
