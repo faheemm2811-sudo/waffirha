@@ -13,6 +13,42 @@ window.wfIsEn = function () {
     return document.documentElement.dir === 'ltr' || (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   } catch (e) { return false; }
 };
+window._bvStoreEn = function (s) {
+  var k = String(s || '').trim();
+  var map = {
+    'رامز هايبرماركت': 'Ramez Hypermarket',
+    'رامز': 'Ramez',
+    'طلال ماركت': 'Talal Market',
+    'طلال': 'Talal Market',
+    'أنصار جاليري': 'Ansar Gallery',
+    'انصار جاليري': 'Ansar Gallery',
+    'أنصار': 'Ansar Gallery',
+    'بحرين برايد': 'Bahrain Pride',
+    'سوبرماركت الحلي': 'Al Helli Supermarket',
+    'الحلي': 'Al Helli Supermarket',
+    'سوبرماركت الجزيرة': 'Al Jazira Supermarket',
+    'الجزيرة': 'Al Jazira Supermarket',
+    'لولو هايبرماركت': 'LuLu Hypermarket',
+    'لولو البحرين': 'LuLu Bahrain',
+    'لولو': 'LuLu',
+    'نستو هايبرماركت': 'Nesto Hypermarket',
+    'نستو': 'Nesto',
+    'أسواق الأسرة': 'Alosra Supermarket',
+    'الأسرة': 'Alosra',
+    'الاسرة': 'Alosra',
+    'كارفور البحرين': 'Carrefour Bahrain',
+    'كارفور': 'Carrefour',
+    'إكسترا البحرين': 'eXtra Bahrain',
+    'إكسترا': 'eXtra',
+    'شرف دي جي': 'Sharaf DG',
+    'مكتبة جرير': 'Jarir Bookstore',
+    'جرير': 'Jarir',
+    'بن هندي': 'Bin Hindi',
+    'بن هندي (سامسونج)': 'Bin Hindi (Samsung)',
+    'هايبرماكس': 'HyperMax'
+  };
+  return map[k] || k;
+};
 window.wfClearAllBaskets = function () {
   try {
     localStorage.setItem('wf_v2_cart_items', '{}');
@@ -1840,6 +1876,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
 <style id="wf-card-btn-align">.deal-card .deal-add,.cv-card .cv-add{height:36px !important;min-height:36px !important;line-height:1 !important;display:flex !important;align-items:center !important;justify-content:center !important;margin-top:auto !important;box-sizing:border-box !important;border-radius:999px !important;touch-action:manipulation !important;}.deal-card .deal-add[data-wf203-hidden="1"],.cv-card .cv-add[data-wf203-hidden="1"],button[data-wf203-hidden="1"]{display:none !important;}.deal-card,.cv-card{display:flex !important;flex-direction:column !important;}</style>
 <style id="wf-deal-ctrl-css">.wf-deal-ctrl{margin-top:auto !important;width:100% !important;min-height:36px !important;}</style>
 <link rel="manifest" href="./manifest.json">
+<style id="wf-price-nowrap-v238">.dv-summary-line strong,.wf-bud-line strong{white-space:nowrap;flex-shrink:0;margin-inline-start:10px;}</style>
 </head>
 <body>
 <div class="app">
@@ -2646,7 +2683,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     _bvDedupeBasketMap();
     var keys = Object.keys(basketMap);
     var tq = totalQty();
-    if (sub) sub.textContent = tq ? (en ? (tq + ' items • ' + keys.length + ' products') : (tq + ' قطعة • ' + keys.length + ' أصناف')) : (en ? 'Compare cheapest supermarkets in Bahrain' : 'مقارنة أرخص سوبرماركت في البحرين');
+    if (sub) sub.textContent = tq ? (en ? (tq + ' items • ' + keys.length + ' products') : (((window.wfIsEn && window.wfIsEn()) ? (tq + ' items • ' + keys.length + ' types') : (tq + ' قطعة • ' + keys.length + ' أصناف')))) : (en ? 'Compare cheapest supermarkets in Bahrain' : 'مقارنة أرخص سوبرماركت في البحرين');
 
     if (!keys.length) {
       box.innerHTML =
@@ -3608,7 +3645,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
         });
 
         currentLines = matched;
-        if (cntEl) cntEl.textContent = totalPieces + ' قطعة • ' + matched.length + ' أصناف';
+        if (cntEl) cntEl.textContent = ((window.wfIsEn && window.wfIsEn()) ? (totalPieces + ' items • ' + matched.length + ' types') : (totalPieces + ' قطعة • ' + matched.length + ' أصناف'));
         if (!matched.length) {
           if (totBox) totBox.style.display = 'none';
           listEl.innerHTML = '<div class="dv-empty">ما لقينا تفاصيل المنتجات المحفوظة. جرّب أضفها من جديد.</div>';
@@ -5369,7 +5406,7 @@ function _wfFindProdMatch(prods, rawLine){
       });
       var pill = document.getElementById('dv-count-pill') || dv.querySelector('span');
       if (pill && pill.textContent && pill.textContent.indexOf('0 منتجات') !== -1){
-        pill.textContent = (window.wfIsEn && window.wfIsEn()) ? (totalQty + ' items • ' + keys.length + ' products') : (totalQty + ' قطعة • ' + keys.length + ' أصناف');
+        pill.textContent = (window.wfIsEn && window.wfIsEn()) ? (totalQty + ' items • ' + keys.length + ' products') : (((window.wfIsEn && window.wfIsEn()) ? (totalQty + ' items • ' + keys.length + ' types') : (totalQty + ' قطعة • ' + keys.length + ' أصناف')));
       }
       var bestHtml = bestStore
         ? '<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;display:flex;justify-content:space-between;font-weight:800;color:#065f46;"><span>أرخص متجر: ' + bestStore + '</span><span>' + bestSum.toFixed(3) + ' د.ب</span></div>'
