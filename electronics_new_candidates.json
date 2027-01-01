@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T13:12:53Z",
+  "updatedAt": "2027-01-01T18:17:37Z",
   "engine": "curl_cffi",
   "filters": {
     "minStores": 3,
@@ -7,6 +7,39 @@
   },
   "count": 12,
   "qualifiedDeals": [
+    {
+      "id": "iphone-air-256",
+      "cat": "phone",
+      "titleAr": "آيفون إير (256 جيجا)",
+      "titleEn": "Apple iPhone Air (256GB)",
+      "storeCount": 4,
+      "minPrice": 329.99,
+      "maxPrice": 488.994,
+      "priceDiffBHD": 159.004,
+      "cheapestStore": "extra",
+      "offers": {
+        "lulu": {
+          "price": 349.9,
+          "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-air-5g-smartphone-256-gb-storage-sky-blue/p/2565661/",
+          "outOfStock": false
+        },
+        "extra": {
+          "price": 329.99,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 349.99,
+          "url": "https://bahrain.sharafdg.com/product/apple-iphone-air-256gb-sky-blue-middle-east-version-with-facetime/",
+          "outOfStock": false
+        },
+        "imachines": {
+          "price": 488.994,
+          "url": "https://imachines.bh/buy/iphone-air",
+          "outOfStock": false
+        }
+      }
+    },
     {
       "id": "samsung-s26-ultra-256",
       "cat": "phone",
@@ -36,6 +69,105 @@
         "jarir": {
           "price": 552.0,
           "url": "https://www.jarir.com/bh-en/samsung-galaxy-s26-ultra-smartphones-677548.html",
+          "outOfStock": false
+        }
+      }
+    },
+    {
+      "id": "iphone-17-pro-256",
+      "cat": "phone",
+      "titleAr": "آيفون 17 برو",
+      "titleEn": "Apple iPhone 17 Pro",
+      "storeCount": 4,
+      "minPrice": 419.99,
+      "maxPrice": 534.985,
+      "priceDiffBHD": 114.995,
+      "cheapestStore": "extra",
+      "offers": {
+        "lulu": {
+          "price": 429.9,
+          "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-17-pro-5g-smartphone-256-gb-storage-cosmic-orange/p/2565671/",
+          "outOfStock": false
+        },
+        "extra": {
+          "price": 419.99,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 419.99,
+          "url": "https://bahrain.sharafdg.com/apple-iphone-17-pro/",
+          "outOfStock": false
+        },
+        "imachines": {
+          "price": 534.985,
+          "url": "https://imachines.bh/buy/iphone-17-pro",
+          "outOfStock": false
+        }
+      }
+    },
+    {
+      "id": "iphone-17-256",
+      "cat": "phone",
+      "titleAr": "آيفون 17",
+      "titleEn": "Apple iPhone 17",
+      "storeCount": 4,
+      "minPrice": 384.98,
+      "maxPrice": 434.438,
+      "priceDiffBHD": 49.458,
+      "cheapestStore": "sharaf",
+      "offers": {
+        "extra": {
+          "price": 389.99,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-256gb-sage/p/100460144",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 384.98,
+          "url": "",
+          "outOfStock": false
+        },
+        "jarir": {
+          "price": 386.99,
+          "url": "https://www.jarir.com/bh-en/apple-iphone-17-smartphones-666790.html",
+          "outOfStock": true
+        },
+        "imachines": {
+          "price": 434.438,
+          "url": "https://imachines.bh/buy/iphone-17",
+          "outOfStock": false
+        }
+      }
+    },
+    {
+      "id": "iphone-18-pro-256",
+      "cat": "phone",
+      "titleAr": "آيفون 18 برو (256 جيجا)",
+      "titleEn": "Apple iPhone 18 Pro (256GB)",
+      "storeCount": 4,
+      "minPrice": 554.99,
+      "maxPrice": 576.994,
+      "priceDiffBHD": 22.004,
+      "cheapestStore": "extra",
+      "offers": {
+        "lulu": {
+          "price": 576.99,
+          "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-18-pro-5g-smartphone-256-gb-storage-burgundy/p/2744771/",
+          "outOfStock": false
+        },
+        "extra": {
+          "price": 554.99,
+          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-5g-6-3-inch-256gb-black/p/100528767",
+          "outOfStock": false
+        },
+        "sharaf": {
+          "price": 554.99,
+          "url": "https://bahrain.sharafdg.com/product/apple-iphone-18-pro-256gb-black-middle-east-version/",
+          "outOfStock": false
+        },
+        "imachines": {
+          "price": 576.994,
+          "url": "https://imachines.bh/buy/iphone-18-pro",
           "outOfStock": false
         }
       }
@@ -214,62 +346,6 @@
       }
     },
     {
-      "id": "iphone-18-pro-256",
-      "cat": "phone",
-      "titleAr": "آيفون 18 برو (256 جيجا)",
-      "titleEn": "Apple iPhone 18 Pro (256GB)",
-      "storeCount": 3,
-      "minPrice": 554.99,
-      "maxPrice": 576.99,
-      "priceDiffBHD": 22.0,
-      "cheapestStore": "extra",
-      "offers": {
-        "lulu": {
-          "price": 576.99,
-          "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-18-pro-5g-smartphone-256-gb-storage-burgundy/p/2744771/",
-          "outOfStock": false
-        },
-        "extra": {
-          "price": 554.99,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-18-pro-5g-6-3-inch-256gb-black/p/100528767",
-          "outOfStock": false
-        },
-        "sharaf": {
-          "price": 554.99,
-          "url": "https://bahrain.sharafdg.com/product/apple-iphone-18-pro-256gb-black-middle-east-version/",
-          "outOfStock": false
-        }
-      }
-    },
-    {
-      "id": "iphone-air-256",
-      "cat": "phone",
-      "titleAr": "آيفون إير (256 جيجا)",
-      "titleEn": "Apple iPhone Air (256GB)",
-      "storeCount": 3,
-      "minPrice": 329.99,
-      "maxPrice": 349.99,
-      "priceDiffBHD": 20.0,
-      "cheapestStore": "extra",
-      "offers": {
-        "lulu": {
-          "price": 349.9,
-          "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-air-5g-smartphone-256-gb-storage-sky-blue/p/2565661/",
-          "outOfStock": false
-        },
-        "extra": {
-          "price": 329.99,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-air-5g-6-5-inch-256gb-space-black/p/100460169",
-          "outOfStock": false
-        },
-        "sharaf": {
-          "price": 349.99,
-          "url": "https://bahrain.sharafdg.com/product/apple-iphone-air-256gb-sky-blue-middle-east-version-with-facetime/",
-          "outOfStock": false
-        }
-      }
-    },
-    {
       "id": "apple-airpods-4-anc",
       "cat": "audio",
       "titleAr": "سماعات أبل إيربودز 4 (عزل ضوضاء ANC)",
@@ -296,74 +372,46 @@
           "outOfStock": false
         }
       }
-    },
-    {
-      "id": "iphone-17-pro-256",
-      "cat": "phone",
-      "titleAr": "آيفون 17 برو",
-      "titleEn": "Apple iPhone 17 Pro",
-      "storeCount": 3,
-      "minPrice": 419.99,
-      "maxPrice": 429.9,
-      "priceDiffBHD": 9.91,
-      "cheapestStore": "extra",
-      "offers": {
-        "lulu": {
-          "price": 429.9,
-          "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-17-pro-5g-smartphone-256-gb-storage-cosmic-orange/p/2565671/",
-          "outOfStock": false
-        },
-        "extra": {
-          "price": 419.99,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-pro-5g-6-3-inch-256gb-deep-blue/p/100460369",
-          "outOfStock": false
-        },
-        "sharaf": {
-          "price": 419.99,
-          "url": "https://bahrain.sharafdg.com/apple-iphone-17-pro/",
-          "outOfStock": false
-        }
-      }
-    },
-    {
-      "id": "iphone-17-256",
-      "cat": "phone",
-      "titleAr": "آيفون 17",
-      "titleEn": "Apple iPhone 17",
-      "storeCount": 3,
-      "minPrice": 384.98,
-      "maxPrice": 389.99,
-      "priceDiffBHD": 5.01,
-      "cheapestStore": "sharaf",
-      "offers": {
-        "extra": {
-          "price": 389.99,
-          "url": "https://www.extra.com/en-bh/mobiles-tablets/mobiles/smartphone/apple-iphone-17-5g-6-3-inch-256gb-sage/p/100460144",
-          "outOfStock": false
-        },
-        "sharaf": {
-          "price": 384.98,
-          "url": "",
-          "outOfStock": false
-        },
-        "jarir": {
-          "price": 386.99,
-          "url": "https://www.jarir.com/bh-en/apple-iphone-17-smartphones-666790.html",
-          "outOfStock": true
-        }
-      }
     }
   ],
   "newExtraCandidatesCount": 0,
   "candidates": [],
-  "imachinesMatchesCount": 1,
+  "imachinesMatchesCount": 5,
   "imachinesMatches": [
+    {
+      "id": "iphone-17-256",
+      "titleEn": "Apple iPhone 17",
+      "imachinesPrice": 434.438,
+      "imachinesTitle": "iPhone 17 256GB",
+      "url": "https://imachines.bh/buy/iphone-17"
+    },
+    {
+      "id": "iphone-17-pro-256",
+      "titleEn": "Apple iPhone 17 Pro",
+      "imachinesPrice": 534.985,
+      "imachinesTitle": "iPhone 17 Pro 256GB",
+      "url": "https://imachines.bh/buy/iphone-17-pro"
+    },
     {
       "id": "iphone-16-pro-max-256",
       "titleEn": "Apple iPhone 16 Pro Max",
       "imachinesPrice": 449.4,
       "imachinesTitle": "iPhone iPhone 16 Pro Max 256 GB Desert Titanium MYWJ3AH/A Available options",
       "url": "https://imachines.bh/collections/iphone"
+    },
+    {
+      "id": "iphone-18-pro-256",
+      "titleEn": "Apple iPhone 18 Pro (256GB)",
+      "imachinesPrice": 576.994,
+      "imachinesTitle": "iPhone 18 Pro 256GB",
+      "url": "https://imachines.bh/buy/iphone-18-pro"
+    },
+    {
+      "id": "iphone-air-256",
+      "titleEn": "Apple iPhone Air (256GB)",
+      "imachinesPrice": 488.994,
+      "imachinesTitle": "iPhone Air 256GB",
+      "url": "https://imachines.bh/buy/iphone-air"
     }
   ],
   "liveDiagnostics": {
@@ -392,9 +440,9 @@
       "home:1-109": "HTTP_200"
     },
     "imachines": {
-      "status": "/iphone:HTTP_200,/collections/iphone:HTTP_200,/ipad:HTTP_200,/buy/ipad-pro:HTTP_200,/buy/macbook-air:HTTP_200",
-      "parsed": 26,
-      "matched": 1
+      "status": "/iphone:HTTP_200,/collections/iphone:HTTP_200,/ipad:HTTP_200,/buy/ipad-pro:HTTP_200,/buy/macbook-air:HTTP_200,/buy/iphone-duo:HTTP_200,/buy/iphone-18-pro:HTTP_200,/buy/iphone-17-pro:HTTP_200,/buy/iphone-air:HTTP_200,/buy/iphone-17:HTTP_200,/buy/iphone-17e:HTTP_200,/buy/ipad-mini-2026:HTTP_200",
+      "parsed": 30,
+      "matched": 5
     }
   }
 }
