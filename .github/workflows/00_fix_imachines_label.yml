@@ -1,0 +1,53 @@
+name: 00 - Restore iMachines Label Beside Sony World
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore imachines label line above sonyworld in electronics.html
+        run: |
+          python3 - << 'PY'
+          from pathlib import Path
+
+          p = Path("electronics.html")
+          orig = p.read_text(encoding="utf-8")
+          txt = orig.replace("\x01", "")
+          target = "  sonyworld: { ar: 'سوني وورلد (أشرف)', en: 'Sony World (Ashrafs)', color: '#003087' },"
+          im_line = "  imachines: { ar: 'آي ماشينز', en: 'iMachines', color: '#1d1d1f' },"
+
+          if "imachines: {" not in txt and target in txt:
+              txt = txt.replace(target, im_line + "\n" + target, 1)
+              print("RESTORED_IMACHINES_META")
+          elif "imachines: {" in txt:
+              print("IMACHINES_META_ALREADY_OK")
+          else:
+              print("TARGET_NOT_FOUND")
+              raise SystemExit(1)
+
+          p.write_text(txt, encoding="utf-8")
+          PY
+
+      - name: Show diff and commit
+        run: |
+          if git diff --quiet electronics.html; then
+            echo "NO_DIFF"
+          else
+            git diff electronics.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add electronics.html
+            git commit -m "fix(electronics): restore imachines label line above sonyworld"
+            git push origin main
+          fi
