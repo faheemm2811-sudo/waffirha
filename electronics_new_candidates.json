@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2027-01-01T12:20:05Z",
+  "updatedAt": "2027-01-01T12:35:29Z",
   "engine": "curl_cffi",
   "filters": {
     "minStores": 3,
     "minDiffBHD": 5.0
   },
-  "count": 11,
+  "count": 12,
   "qualifiedDeals": [
     {
       "id": "samsung-s26-ultra-256",
@@ -97,6 +97,34 @@
         "binhindi": {
           "price": 552.0,
           "url": "https://www.bheshop.com/ar/Products/ProductDetails/839",
+          "outOfStock": false
+        }
+      }
+    },
+    {
+      "id": "iphone-16-pro-max-256",
+      "cat": "phone",
+      "titleAr": "آيفون 16 برو ماكس",
+      "titleEn": "Apple iPhone 16 Pro Max",
+      "storeCount": 3,
+      "minPrice": 449.4,
+      "maxPrice": 579.986,
+      "priceDiffBHD": 130.586,
+      "cheapestStore": "imachines",
+      "offers": {
+        "lulu": {
+          "price": 464.99,
+          "url": "https://gcc.luluhypermarket.com/en-bh/apple-iphone-16-pro-max-5g-smartphone-256-gb-storage-desert-titanium/p/2347814/",
+          "outOfStock": true
+        },
+        "sharaf": {
+          "price": 579.986,
+          "url": "https://bahrain.sharafdg.com/product/apple-iphone-16-pro-max-256gb-desert-titanium/",
+          "outOfStock": false
+        },
+        "imachines": {
+          "price": 449.4,
+          "url": "https://imachines.bh/collections/iphone",
           "outOfStock": false
         }
       }
@@ -328,8 +356,16 @@
   ],
   "newExtraCandidatesCount": 0,
   "candidates": [],
-  "imachinesMatchesCount": 0,
-  "imachinesMatches": [],
+  "imachinesMatchesCount": 1,
+  "imachinesMatches": [
+    {
+      "id": "iphone-16-pro-max-256",
+      "titleEn": "Apple iPhone 16 Pro Max",
+      "imachinesPrice": 449.4,
+      "imachinesTitle": "iPhone iPhone 16 Pro Max 256 GB Desert Titanium MYWJ3AH/A Available options",
+      "url": "https://imachines.bh/collections/iphone"
+    }
+  ],
   "liveDiagnostics": {
     "checked": 32,
     "refreshed": 19,
@@ -356,9 +392,9 @@
       "home:1-109": "HTTP_200"
     },
     "imachines": {
-      "status": "HTTP_200",
-      "parsed": 0,
-      "matched": 0
+      "status": "/iphone:HTTP_200,/collections/iphone:HTTP_200,/ipad:HTTP_200,/buy/ipad-pro:HTTP_200,/buy/macbook-air:HTTP_200",
+      "parsed": 26,
+      "matched": 1
     }
   }
 }
