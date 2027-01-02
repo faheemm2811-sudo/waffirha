@@ -1,0 +1,103 @@
+name: 00 - Clean 12 Verified Pack-Mismatch Cells (prices.csv)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean-packs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Clear only the 12 verified wrong-size/pack price cells
+        run: |
+          python3 - << 'PY'
+          import csv
+          from pathlib import Path
+
+          p = Path("prices.csv")
+          if not p.exists():
+              print("MISSING prices.csv")
+              raise SystemExit(1)
+
+          # (pid, store_name_substring, exact_bad_price)
+          TARGETS = [
+              ("p4279", "داي تو داي", 0.795),
+              ("p4257", "لولو هايبرماركت", 0.950),
+              ("p1106", "داي تو داي", 6.750),
+              ("p629",  "داي تو داي", 0.425),
+              ("p250",  "لولو هايبرماركت", 3.490),
+              ("p249",  "لولو هايبرماركت", 3.080),
+              ("p212",  "نستو هايبرماركت", 2.490),
+              ("p369",  "رامز هايبرماركت", 8.500),
+              ("p628",  "أنصار جاليري", 2.995),
+              ("p71",   "طلال ماركت", 2.390),
+              ("p347",  "أسواق الأسرة", 4.635),
+              ("p1004", "لولو هايبرماركت", 0.525),
+          ]
+
+          with p.open("r", encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.reader(f))
+
+          header = rows[0]
+          id_idx = next((i for i, h in enumerate(header) if h.strip().lower() in ("id", "pid")), 0)
+          cleared = []
+
+          for pid, store_sub, bad_val in TARGETS:
+              col_idx = next((i for i, h in enumerate(header) if store_sub in h.strip()), None)
+              if col_idx is None:
+                  print(f"SKIP_NO_COL {pid} {store_sub}")
+                  continue
+              matched = False
+              for row in rows[1:]:
+                  if len(row) <= max(id_idx, col_idx):
+                      continue
+                  if row[id_idx].strip() == pid:
+                      raw = row[col_idx].strip().replace(",", "")
+                      try:
+                          cur = float(raw)
+                      except ValueError:
+                          print(f"SKIP_NON_NUM {pid} {header[col_idx]} raw={raw!r}")
+                          break
+                      if abs(cur - bad_val) <= 0.01:
+                          row[col_idx] = ""
+                          cleared.append((pid, header[col_idx].strip(), f"{cur:.3f}"))
+                          matched = True
+                      else:
+                          print(f"SKIP_CHANGED {pid} {header[col_idx]} cur={cur:.3f} != {bad_val:.3f}")
+                      break
+              if not matched:
+                  print(f"NOT_CLEARED {pid} {store_sub}")
+
+          print(f"CLEARED_COUNT={len(cleared)}")
+          for item in cleared:
+              print("  CLR", item[0], "|", item[1], "|", item[2])
+
+          if cleared:
+              with p.open("w", encoding="utf-8-sig", newline="") as f:
+                  w = csv.writer(f)
+                  w.writerows(rows)
+              print("SAVED prices.csv")
+          else:
+              print("NO_CHANGES_MADE")
+          PY
+
+      - name: Show diff and commit if changed
+        run: |
+          if git diff --quiet prices.csv; then
+            echo "NO_DIFF"
+          else
+            git diff prices.csv
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add prices.csv
+            git commit -m "fix(prices): clear 12 verified pack/size mismatch cells"
+            git push origin main
+          fi
