@@ -1,0 +1,149 @@
+name: 00 - Guard All 4 images.json Writers (BAD_IMG_RE)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  guard-writers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Add unified BAD_IMG_RE guard to all 4 image writers
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          BAD_RE_LINE = (
+              r're.compile(r"(?:placeholder|no[-_]?image|default|logo|blank|banner|promo|'
+              r'offer|poster|collage|lifestyle|family[-_]?pack[-_]?banner|'
+              r'loader|spinner|data:image|[-_](?:[2-9]|10)\.(?:jpg|jpeg|png|webp))", re.I)'
+          )
+
+          changed = []
+
+          def patch_file(rel, fn):
+              p = Path(rel)
+              if not p.exists():
+                  print(f"SKIP_MISSING {rel}")
+                  return
+              orig = p.read_text(encoding="utf-8")
+              new = fn(orig)
+              if new != orig:
+                  # Verify valid Python syntax before writing
+                  compile(new, rel, "exec")
+                  p.write_text(new, encoding="utf-8")
+                  changed.append(rel)
+                  print(f"PATCHED {rel} ({len(orig)} -> {len(new)})")
+              else:
+                  print(f"NO_CHANGE {rel}")
+
+          def patch_discover_3(txt):
+              old_pat = re.compile(r'([ \t]*return not any\(h in low for h in BAD_IMG_HINTS\))')
+              def _rep(m):
+                  indent = re.match(r'[ \t]*', m.group(1)).group(0)
+                  return (
+                      f"{indent}# wf-bad-img-guard\n"
+                      + f"{indent}if re.search(r'(?:banner|promo|offer|poster|collage|lifestyle|family[-_]?pack[-_]?banner|[-_](?:[2-9]|10)\\.(?:jpg|jpeg|png|webp))', low):\n"
+                      + f"{indent}    return False\n"
+                      + m.group(1)
+                  )
+              if "# wf-bad-img-guard" not in txt:
+                  txt = old_pat.sub(_rep, txt, count=1)
+              # Also guard final save
+              save_pat = re.compile(r'([ \t]*)(img_data\["images"\]\s*=\s*images_map)')
+              if "# wf-save-img-guard" not in txt:
+                  def _rep_save(m):
+                      ind = m.group(1)
+                      return (
+                          f"{ind}# wf-save-img-guard\n"
+                          f"{ind}_wf_bad_re = {BAD_RE_LINE}\n"
+                          f"{ind}images_map = {{k: v for k, v in images_map.items() if isinstance(v, str) and not _wf_bad_re.search(v)}}\n"
+                          f"{ind}{m.group(2)}"
+                      )
+                  txt = save_pat.sub(_rep_save, txt, count=1)
+              return txt
+
+          def patch_discover_lulu(txt):
+              old_pat = re.compile(r'([ \t]*if not u or "placeholder" in u\.lower\(\) or "data:image" in u\.lower\(\):)')
+              if "# wf-bad-img-guard" not in txt:
+                  def _rep(m):
+                      ind = re.match(r'[ \t]*', m.group(1)).group(0)
+                      return (
+                          f"{ind}# wf-bad-img-guard\n"
+                          f"{ind}_wf_bad_re = {BAD_RE_LINE}\n"
+                          f"{ind}if not u or _wf_bad_re.search(u):"
+                      )
+                  txt = old_pat.sub(_rep, txt, count=1)
+              return txt
+
+          def patch_discover_new(txt):
+              old_pat = re.compile(r'([ \t]*)(img_map\[pid\]\s*=\s*img_url)')
+              if "# wf-bad-img-guard" not in txt:
+                  def _rep(m):
+                      ind = m.group(1)
+                      return (
+                          f"{ind}# wf-bad-img-guard\n"
+                          f"{ind}_wf_bad_re = {BAD_RE_LINE}\n"
+                          f"{ind}if img_url and not _wf_bad_re.search(str(img_url)):\n"
+                          f"{ind}    {m.group(2)}"
+                      )
+                  txt = old_pat.sub(_rep, txt, count=1)
+              return txt
+
+          def patch_price_matcher(txt):
+              old_pat = re.compile(r'([ \t]*)(img_data\["images"\]\s*=\s*images_map)')
+              if "# wf-bad-img-guard" not in txt:
+                  def _rep(m):
+                      ind = m.group(1)
+                      return (
+                          f"{ind}# wf-bad-img-guard\n"
+                          f"{ind}import re as _wf_re\n"
+                          f"{ind}_wf_bad_re = _wf_re.compile(r'(?:placeholder|no[-_]?image|default|logo|blank|banner|promo|offer|poster|collage|lifestyle|family[-_]?pack[-_]?banner|loader|spinner|data:image|[-_](?:[2-9]|10)\\.(?:jpg|jpeg|png|webp))', _wf_re.I)\n"
+                          f"{ind}images_map = {{k: v for k, v in images_map.items() if isinstance(v, str) and not _wf_bad_re.search(v)}}\n"
+                          f"{ind}{m.group(2)}"
+                      )
+                  txt = old_pat.sub(_rep, txt, count=1)
+              return txt
+
+          patch_file("scripts/discover_3_stores.py", patch_discover_3)
+          patch_file("scripts/discover_lulu_bh.py", patch_discover_lulu)
+          patch_file("scripts/discover_new_groceries.py", patch_discover_new)
+          patch_file("scripts/price_matcher.py", patch_price_matcher)
+
+          # Ensure 're' is imported in scripts where used directly
+          for rel in ["scripts/discover_3_stores.py", "scripts/discover_lulu_bh.py", "scripts/discover_new_groceries.py"]:
+              p = Path(rel)
+              if p.exists():
+                  t = p.read_text(encoding="utf-8")
+                  if "wf-bad-img-guard" in t and not re.search(r"^\s*import re\b", t, re.M):
+                      t = "import re\n" + t
+                      compile(t, rel, "exec")
+                      p.write_text(t, encoding="utf-8")
+                      print(f"ADDED_IMPORT_RE {rel}")
+
+          print(f"TOTAL_PATCHED={len(changed)} FILES={changed}")
+          if not changed:
+              raise SystemExit(1)
+          PY
+
+      - name: Show diff and commit if changed
+        run: |
+          if git diff --quiet scripts/; then
+            echo "NO_DIFF"
+          else
+            git diff scripts/
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add scripts/
+            git commit -m "fix(images): add unified BAD_IMG_RE guard to all 4 image writers"
+            git push origin main
+          fi
