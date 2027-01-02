@@ -1,0 +1,123 @@
+name: 00 - Add History Badges to today.html (drop / check)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-badges:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Add Price drop / Check size badges using price_history.json
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          p = Path("today.html")
+          if not p.exists():
+              print("MISSING today.html")
+              raise SystemExit(1)
+
+          orig = p.read_text(encoding="utf-8")
+          txt = orig
+          if "wf-hist-badge" in txt:
+              print("ALREADY_PATCHED")
+              raise SystemExit(0)
+
+          steps = []
+
+          # 1. CSS right before </style>
+          css = (
+              "\n.wf-hist-badge{display:inline-block;font-size:11px;font-weight:700;"
+              "padding:2px 8px;border-radius:999px;margin-top:4px;line-height:1.4;}"
+              "\n.wf-hist-drop{background:#e8f8f0;color:#0b6e4f;border:1px solid #b6e6cf;}"
+              "\n.wf-hist-check{background:#fff4e5;color:#9a4a00;border:1px solid #ffd59e;}\n"
+          )
+          if "</style>" in txt:
+              txt = txt.replace("</style>", css + "</style>", 1)
+              steps.append("CSS")
+
+          # 2. Fetch price_history.json safely after Promise.all block
+          pa_pat = re.compile(r'(var\s+res\s*=\s*await\s+Promise\.all\(\[[\s\S]*?\]\);)')
+          if pa_pat.search(txt):
+              txt = pa_pat.sub(
+                  r'\1\n                var histData = null;\n                try { histData = await fetchJSON("price_history.json"); } catch (e) {}',
+                  txt,
+                  count=1,
+              )
+              steps.append("FETCH_HIST")
+
+          # 3. Compute histFlag right after var pct = avgPrice ...
+          pct_pat = re.compile(
+              r'(var\s+pct\s*=\s*avgPrice\s*>\s*0\s*&&\s*save\s*>\s*0\s*\?\s*Math\.round\(\(save\s*/\s*avgPrice\)\s*\*\s*100\)\s*:\s*0;)'
+          )
+          hist_js = (
+              "\n                    var histFlag = '';"
+              "\n                    try {"
+              "\n                      var hEntry = histData && histData.items && histData.items[id];"
+              "\n                      if (hEntry && typeof hEntry === 'object') {"
+              "\n                        var hDates = Object.keys(hEntry).sort();"
+              "\n                        if (hDates.length >= 2) {"
+              "\n                          var hVals = hDates.map(function (d) { return Number(hEntry[d]) || 0; }).filter(function (v) { return v > 0; });"
+              "\n                          if (hVals.length >= 2) {"
+              "\n                            var hMin = Math.min.apply(null, hVals);"
+              "\n                            var hMax = Math.max.apply(null, hVals);"
+              "\n                            if (hMax > lowPrice * 1.15) histFlag = 'drop';"
+              "\n                            else if (Math.abs(hMax - hMin) <= 0.05 && stKeys.length >= 4 && lowPrice <= avgPrice * 0.68) histFlag = 'check';"
+              "\n                          }"
+              "\n                        }"
+              "\n                      }"
+              "\n                    } catch (e) {}"
+          )
+          txt, n_pct = pct_pat.subn(lambda m: m.group(1) + hist_js, txt, count=1)
+          if n_pct:
+              steps.append("CALC_HIST")
+
+          # 4. Save histFlag into pushed item right after pct: pct,
+          txt, n_field = re.subn(r'(pct:\s*pct,)', r'\1\n                      histFlag: histFlag,', txt, count=1)
+          if n_field:
+              steps.append("ITEM_FIELD")
+
+          # 5. Render badge right after save-pill line
+          pill_pat = re.compile(r"(\(it\.save\s*>\s*0\s*\?\s*'<span class=\"save-pill\">'[^\n]+)")
+          badge_js = (
+              "\n                      (it.histFlag === 'drop'"
+              " ? '<div class=\"wf-hist-badge wf-hist-drop\">' + (lang === 'en' ? 'Price drop ✅' : 'نزل سعره ✅') + '</div>'"
+              " : (it.histFlag === 'check'"
+              " ? '<div class=\"wf-hist-badge wf-hist-check\">' + (lang === 'en' ? 'Check size ⚠️' : 'تأكد من الحجم ⚠️') + '</div>'"
+              " : '')) +"
+          )
+          txt, n_pill = pill_pat.subn(lambda m: m.group(1) + badge_js, txt, count=1)
+          if n_pill:
+              steps.append("RENDER_BADGE")
+
+          print("STEPS_APPLIED:", steps)
+          if len(steps) != 5:
+              print("INCOMPLETE_PATCH_ABORTING")
+              raise SystemExit(1)
+
+          p.write_text(txt, encoding="utf-8")
+          print(f"SAVED today.html ({len(orig.encode('utf-8'))} -> {len(txt.encode('utf-8'))})")
+          PY
+
+      - name: Show diff and commit if changed
+        run: |
+          if git diff --quiet today.html; then
+            echo "NO_DIFF"
+          else
+            git diff today.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add today.html
+            git commit -m "feat(today): show Price drop / Check size badges from price_history.json"
+            git push origin main
+          fi
