@@ -1,0 +1,97 @@
+name: 00 - Fix Today Savings Formula (avgPrice)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix-savings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update save and pct in today.html to compare lowPrice vs avgPrice
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          p = Path("today.html")
+          if not p.exists():
+              print("MISSING today.html")
+              raise SystemExit(1)
+
+          orig = p.read_text(encoding="utf-8")
+          txt = orig
+          changed = 0
+
+          # Block 1: pMap
+          pat_pmap = re.compile(
+              r"(var\s+lowPrice\s*=\s*pMap\[lowStore\];\s*\n"
+              r"\s*var\s+highPrice\s*=\s*pMap\[highStore\];\s*\n)"
+              r"\s*var\s+save\s*=\s*highPrice\s*>\s*lowPrice\s*\?\s*highPrice\s*-\s*lowPrice\s*:\s*0;\s*\n"
+              r"\s*var\s+pct\s*=\s*highPrice\s*>\s*0\s*&&\s*save\s*>\s*0\s*\?\s*Math\.round\(\(save\s*/\s*highPrice\)\s*\*\s*100\)\s*:\s*0;"
+          )
+          def _rep_pmap(m):
+              global changed
+              changed += 1
+              return (
+                  m.group(1)
+                  + "                    var sumPrice = 0;\n"
+                  + "                    stKeys.forEach(function (s) { sumPrice += Number(pMap[s]) || 0; });\n"
+                  + "                    var avgPrice = stKeys.length > 0 ? sumPrice / stKeys.length : lowPrice;\n"
+                  + "                    var save = avgPrice > lowPrice ? avgPrice - lowPrice : 0;\n"
+                  + "                    var pct = avgPrice > 0 && save > 0 ? Math.round((save / avgPrice) * 100) : 0;"
+              )
+          txt = pat_pmap.sub(_rep_pmap, txt)
+
+          # Block 2: row.prices (fallback if present)
+          pat_row = re.compile(
+              r"(var\s+lowPrice\s*=\s*row\.prices\[lowStore\];\s*\n"
+              r"\s*var\s+highPrice\s*=\s*row\.prices\[highStore\];\s*\n)"
+              r"\s*var\s+save\s*=\s*highPrice\s*>\s*lowPrice\s*\?\s*highPrice\s*-\s*lowPrice\s*:\s*0;\s*\n"
+              r"\s*var\s+pct\s*=\s*highPrice\s*>\s*0\s*&&\s*save\s*>\s*0\s*\?\s*Math\.round\(\(save\s*/\s*highPrice\)\s*\*\s*100\)\s*:\s*0;"
+          )
+          def _rep_row(m):
+              global changed
+              changed += 1
+              return (
+                  m.group(1)
+                  + "                    var sumPrice = 0;\n"
+                  + "                    stKeys.forEach(function (s) { sumPrice += Number(row.prices[s]) || 0; });\n"
+                  + "                    var avgPrice = stKeys.length > 0 ? sumPrice / stKeys.length : lowPrice;\n"
+                  + "                    var save = avgPrice > lowPrice ? avgPrice - lowPrice : 0;\n"
+                  + "                    var pct = avgPrice > 0 && save > 0 ? Math.round((save / avgPrice) * 100) : 0;"
+              )
+          txt = pat_row.sub(_rep_row, txt)
+
+          print("BLOCKS_UPDATED=" + str(changed))
+          if changed == 0:
+              print("=== DEBUG: lines with highPrice or var save ===")
+              for i, line in enumerate(orig.splitlines(), 1):
+                  if "highPrice" in line or "var save =" in line or "var pct =" in line:
+                      print(f"{i}: {line}")
+              raise SystemExit(1)
+
+          p.write_text(txt, encoding="utf-8")
+          print(f"SAVED today.html ({len(orig.encode('utf-8'))} -> {len(txt.encode('utf-8'))})")
+          PY
+
+      - name: Show diff and commit if changed
+        run: |
+          if git diff --quiet today.html; then
+            echo "NO_DIFF"
+          else
+            git diff today.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add today.html
+            git commit -m "fix(today): calculate savings vs avgPrice instead of highPrice"
+            git push origin main
+          fi
