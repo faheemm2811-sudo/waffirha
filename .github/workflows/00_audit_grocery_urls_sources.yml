@@ -1,0 +1,37 @@
+name: 00 - Audit Grocery Scrapers for Product URLs (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-urls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check which grocery scripts already fetch product URLs/slugs
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          scripts = sorted(Path("scripts").glob("*.py"))
+          for p in scripts:
+              txt = p.read_text(encoding="utf-8", errors="replace")
+              # Skip electronics-only scripts
+              if "electronics" in p.name.lower():
+                  continue
+              hits = []
+              for i, ln in enumerate(txt.splitlines(), 1):
+                  if re.search(r'"url"|"link"|"slug"|"permalink"|href|product_url|raw_offers', ln, re.I):
+                      if not ln.strip().startswith("#"):
+                          hits.append((i, ln.strip()[:140]))
+              if hits:
+                  print(f"=== {p.name} (hits={len(hits)}) ===")
+                  for i, s in hits[:10]:
+                      print(f"  {i}: {s}")
+          PY
