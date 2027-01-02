@@ -225,7 +225,7 @@ def sane_price(new_price: float, old_price: float) -> bool:
 def sharaf_sane_price(new_price: float, old_price: float) -> bool:
     if old_price <= 0:
         return 15.0 <= new_price <= 1500.0
-    return (old_price * 0.55) <= new_price <= (old_price * 1.80)
+    return (old_price * 0.78) <= new_price <= (old_price * 1.45)
 
 
 def extract_prices_from_text(text: str, old_price: float) -> list[float]:
@@ -403,6 +403,24 @@ def run_sharaf_hasdata(items: list[dict]) -> tuple[int, int, int, int]:
             print(f"SHARAF_SKIP_OR_MSRP {item_id} old={old_price:.3f} was={old_was:.3f}")
             skipped += 1
             continue
+
+        other_prices = [
+            float(v.get("price") or 0)
+            for k, v in item.items()
+            if k != "sharaf" and isinstance(v, dict)
+            and float(v.get("price") or 0) > 0
+            and not v.get("outOfStock")
+        ]
+        if other_prices:
+            peer_min = min(other_prices)
+            peer_max = max(other_prices)
+            if new_price < peer_min * 0.78 or new_price > peer_max * 1.45:
+                print(
+                    f"SHARAF_CROSS_STORE_REJECT {item_id} "
+                    f"candidate={new_price:.3f} peers=[{peer_min:.3f}..{peer_max:.3f}]"
+                )
+                skipped += 1
+                continue
 
         if abs(new_price - old_price) >= 0.05:
             print(f"UPDATED {item_id} [sharaf] {old_price:.3f} -> {new_price:.3f}")
