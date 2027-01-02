@@ -227,10 +227,6 @@ def main():
 
     # Write images.json
     if isinstance(img_data, dict):
-        # wf-bad-img-guard
-        import re as _wf_re
-        _wf_bad_re = _wf_re.compile(r'(?:placeholder|no[-_]?image|default|logo|blank|banner|promo|offer|poster|collage|lifestyle|family[-_]?pack[-_]?banner|loader|spinner|data:image|[-_](?:[2-9]|10)\.(?:jpg|jpeg|png|webp))', _wf_re.I)
-        images_map = {k: v for k, v in images_map.items() if isinstance(v, str) and not _wf_bad_re.search(v)}
         img_data["images"] = images_map
         img_data["count"] = len(images_map)
         img_data["updated_at"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
