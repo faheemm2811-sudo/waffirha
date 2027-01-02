@@ -717,8 +717,11 @@
         });
         var lowPrice = pMap[lowStore];
         var highPrice = pMap[highStore];
-        var save = highPrice > lowPrice ? highPrice - lowPrice : 0;
-        var pct = highPrice > 0 && save > 0 ? Math.round((save / highPrice) * 100) : 0;
+                    var sumPrice = 0;
+                    stKeys.forEach(function (s) { sumPrice += Number(pMap[s]) || 0; });
+                    var avgPrice = stKeys.length > 0 ? sumPrice / stKeys.length : lowPrice;
+                    var save = avgPrice > lowPrice ? avgPrice - lowPrice : 0;
+                    var pct = avgPrice > 0 && save > 0 ? Math.round((save / avgPrice) * 100) : 0;
         var img = imgMap[id] ? (typeof imgMap[id] === "string" ? imgMap[id] : (imgMap[id].url || "")) : "";
         var itemDate = (verDates[id] && typeof verDates[id] === "string") ? verDates[id] : updatedDate;
 
