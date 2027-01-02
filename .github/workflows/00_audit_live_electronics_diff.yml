@@ -1,0 +1,87 @@
+name: 00 - Audit Live Electronics Diff
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit-elec:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Audit electronics.json and مرجعي logic
+        run: |
+          python3 - << 'PY'
+          import json, re, os
+
+          with open('electronics.json', 'r', encoding='utf-8') as f:
+              data = json.load(f)
+
+          items = data if isinstance(data, list) else data.get('items', data.get('products', []))
+          print(f'TOTAL_ITEMS={len(items)}')
+          if isinstance(data, dict):
+              print('TOP_KEYS=', list(data.keys()))
+              for k in ('updatedAt', 'updated_at', 'meta', 'lastUpdated'):
+                  if k in data:
+                      print(f'META_{k}=', data[k])
+
+          STORE_KEYS = ('extra', 'sharaf', 'lulu', 'jarir', 'imachines', 'sonyworld', 'ansar', 'virgin', 'computia', 'bahrain')
+          def get_offers(it):
+              offers = []
+              for k, v in it.items():
+                  if isinstance(v, dict) and isinstance(v.get('price'), (int, float)) and v.get('price') > 0:
+                      offers.append((k, v))
+              return sorted(offers, key=lambda x: x[1]['price'])
+
+          print('\n=== TARGET ITEMS ===')
+          for tid in ('iphone-17-pro-256', 'samsung-s26-ultra-256'):
+              found = [it for it in items if it.get('id') == tid]
+              if not found:
+                  print(f'NOT_FOUND: {tid}')
+                  continue
+              it = found[0]
+              print(f'--- {tid} | {it.get("titleAr")} ---')
+              for store, v in get_offers(it):
+                  print(
+                      f'  {store:10s} price={v.get("price"):.3f} was={v.get("was")} '
+                      f'upd={v.get("updatedAt")} oos={v.get("outOfStock")} '
+                      f'ref={v.get("ref") or v.get("isRef") or v.get("reference") or v.get("source")} '
+                      f'url={v.get("url")}'
+                  )
+
+          print('\n=== SUSPICIOUS GAPS (diff >= 150 BHD OR min < 0.72 * 2nd_lowest) ===')
+          flagged = []
+          for it in items:
+              offers = [x for x in get_offers(it) if not x[1].get('outOfStock')]
+              if len(offers) < 2:
+                  offers = get_offers(it)
+              if len(offers) < 2:
+                  continue
+              low_s, low_v = offers[0]
+              sec_s, sec_v = offers[1]
+              hi_s, hi_v = offers[-1]
+              p_low, p_sec, p_hi = low_v['price'], sec_v['price'], hi_v['price']
+              diff = p_hi - p_low
+              ratio = p_low / p_sec if p_sec > 0 else 1.0
+              if diff >= 150 or ratio < 0.72:
+                  flagged.append((diff, ratio, it.get('id'), it.get('titleAr'), low_s, p_low, low_v.get('updatedAt'), sec_s, p_sec, hi_s, p_hi))
+
+          flagged.sort(key=lambda x: x[0], reverse=True)
+          print(f'FLAGGED_COUNT={len(flagged)}')
+          for diff, ratio, iid, title, ls, pl, lu, ss, ps, hs, ph in flagged:
+              print(f'  [{iid}] {title} | diff={diff:.3f} ratio={ratio:.2f} | low={ls}:{pl:.3f}({lu}) 2nd={ss}:{ps:.3f} hi={hs}:{ph:.3f}')
+
+          print('\n=== CHECK 299.99 / مرجعي IN REPO FILES ===')
+          for fname in ('electronics.html', 'electronics.json'):
+              if not os.path.exists(fname):
+                  continue
+              with open(fname, 'r', encoding='utf-8', errors='replace') as f:
+                  txt = f.read()
+              hits_299 = [m.start() for m in re.finditer(r'299\.99', txt)]
+              hits_ref = [m.start() for m in re.finditer(r'مرجعي', txt)]
+              print(f'{fname}: size={len(txt)}B | 299.99_hits={len(hits_299)} | مرجعي_hits={len(hits_ref)}')
+              for pos in hits_ref[:5]:
+                  snippet = txt[max(0, pos-120):pos+80].replace('\n', ' ')
+                  print('  REF_CTX:', snippet)
+          PY
