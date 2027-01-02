@@ -1,0 +1,52 @@
+name: 00 - Audit Other images.json Writers (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-writers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check BAD_IMG_RE and images.json writes in scripts/
+        run: |
+          python3 - << 'PY'
+          from pathlib import Path
+          import re
+
+          targets = [
+              "scripts/discover_3_stores.py",
+              "scripts/discover_lulu_bh.py",
+              "scripts/discover_new_groceries.py",
+              "scripts/price_matcher.py",
+              "scripts/fetch_images.py",
+          ]
+
+          for rel in targets:
+              p = Path(rel)
+              print(f"=== {rel} ===")
+              if not p.exists():
+                  print("MISSING")
+                  continue
+              lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+              has_bad = any("BAD_IMG" in ln or "placeholder" in ln.lower() for ln in lines)
+              print(f"LINES={len(lines)} HAS_BAD_IMG_OR_PLACEHOLDER_CHECK={has_bad}")
+              hits = []
+              for i, ln in enumerate(lines, 1):
+                  if re.search(r"images\.json|BAD_IMG|placeholder|_2\.jpg|image_url|img_map|imgs\[|images\[", ln):
+                      hits.append(i)
+              print(f"HIT_COUNT={len(hits)}")
+              shown = set()
+              for i in hits[:25]:
+                  for j in range(max(1, i - 1), min(len(lines), i + 2) + 1):
+                      if j not in shown:
+                          shown.add(j)
+                          print(f"  {j}: {lines[j-1][:180]}")
+              if len(hits) > 25:
+                  print(f"  ... ({len(hits) - 25} more matching lines)")
+          PY
