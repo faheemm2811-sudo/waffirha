@@ -1,0 +1,98 @@
+name: 00 - Discover Verified New Electronics (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discover-elec:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install curl_cffi
+        run: pip install -q curl_cffi
+
+      - name: List new verified candidates from Sony World & iMachines (not in electronics.json)
+        run: |
+          python3 - << 'PY'
+          import json, re
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "scripts")
+          import find_electronics_multi_store as fems
+
+          ej = json.loads(Path("electronics.json").read_text(encoding="utf-8-sig"))
+          existing = ej.get("items", ej) if isinstance(ej, dict) else ej
+          existing_urls = set()
+          existing_titles = set()
+          for it in existing:
+              if not isinstance(it, dict):
+                  continue
+              existing_titles.add((it.get("title_en") or it.get("title") or "").lower())
+              for u in (it.get("urls") or {}).values():
+                  if u:
+                      existing_urls.add(str(u).split("?")[0].rstrip("/"))
+              for o in (it.get("offers") or []):
+                  if isinstance(o, dict) and o.get("url"):
+                      existing_urls.add(str(o["url"]).split("?")[0].rstrip("/"))
+
+          print(f"EXISTING_ITEMS={len(existing)} EXISTING_URLS={len(existing_urls)}")
+
+          c_requests = fems._ensure_curl_cffi()
+
+          # 1. Sony World (clean Shopify JSON with exact title + price + image + URL)
+          sw_cat, sw_status = fems.fetch_sonyworld_catalog(c_requests)
+          print(f"SONYWORLD status={sw_status} total_parsed={len(sw_cat)}")
+          BAD_SW = ("cable", "case", "cover", "adapter", "mount", "bracket", "strap", "pouch", "bag", "battery", "charger", "filter", "hood", "cap", "stand", "skin", "protector", "remote control")
+          sw_new = []
+          for x in sw_cat:
+              url = (x.get("url") or "").split("?")[0].rstrip("/")
+              title = (x.get("title") or "").strip()
+              price = float(x.get("price") or 0)
+              if not url or not title or price < 15.0 or price > 3500.0:
+                  continue
+              if url in existing_urls:
+                  continue
+              tl = title.lower()
+              if any(w in tl for w in BAD_SW):
+                  continue
+              # Focus on major electronics only
+              if any(k in tl for k in ("tv", "bravia", "headphone", "earbud", "wf-", "wh-", "speaker", "soundbar", "playstation", "ps5", "dualsense", "camera", "alpha", "zv-", "lens", "projector", "monitor")):
+                  sw_new.append((price, title, url))
+
+          sw_new.sort(key=lambda t: t[0])
+          print(f"\n=== SONYWORLD NEW VERIFIED CANDIDATES (total={len(sw_new)}, showing first 35) ===")
+          for price, title, url in sw_new[:35]:
+              print(f"SW | BHD {price:8.3f} | {title} | {url}")
+
+          # 2. iMachines detail pages (exact GB variants)
+          im_found = []
+          for im_url in fems.IMACHINES_URLS:
+              html, st = fems.fetch_html(im_url, c_requests=c_requests)
+              if html:
+                  im_found.extend(fems.parse_imachines_html(html, im_url))
+          im_new = []
+          seen_im = set()
+          for x in im_found:
+              url = (x.get("url") or "").split("?")[0].rstrip("/")
+              title = (x.get("title") or "").strip()
+              price = float(x.get("price") or 0)
+              if not url or not title or price < 80.0 or (title, price) in seen_im:
+                  continue
+              if url in existing_urls:
+                  continue
+              seen_im.add((title, price))
+              im_new.append((price, title, url))
+          print(f"\n=== IMACHINES NEW CANDIDATES (total={len(im_new)}, showing first 20) ===")
+          for price, title, url in im_new[:20]:
+              print(f"IM | BHD {price:8.3f} | {title} | {url}")
+          PY
