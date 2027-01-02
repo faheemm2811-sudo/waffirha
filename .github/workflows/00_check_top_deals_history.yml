@@ -1,0 +1,90 @@
+name: 00 - Check Top Deals History (price_history.json)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-history:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify whether top deals actually dropped in price
+        run: |
+          python3 - << 'PY'
+          import csv, json, statistics
+          from pathlib import Path
+
+          ph = json.loads(Path("price_history.json").read_text(encoding="utf-8-sig"))
+          items_h = ph.get("items", {})
+          print(f"HISTORY updated={ph.get('updated')} days_tracked={ph.get('days_tracked')} tracked_items={len(items_h)}")
+
+          # Load prices.csv
+          with Path("prices.csv").open("r", encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.reader(f))
+          hdr = rows[0]
+          id_idx = next((i for i, h in enumerate(hdr) if h.strip().lower() in ("id", "pid")), 0)
+          name_idx = next((i for i, h in enumerate(hdr) if h.strip().lower() in ("name_ar", "name", "name_en", "title")), 1)
+          meta = {"id", "pid", "name", "name_ar", "name_en", "title", "category", "cat", "unit", "size", "brand", "barcode", "image", "img", "updated", "date"}
+          st_idxs = [i for i, h in enumerate(hdr) if h.strip().lower() not in meta and h.strip()]
+
+          # Collect screenshot targets + biggest gap products
+          WANTED_IDS = {"p1195", "p2397", "p2094", "p3714", "p257"}
+          WANTED_SUBS = ["تيلدا 10", "الوليمة 10", "بامبرز مقاس 5", "أبو شيبة 20", "محسن 20"]
+
+          candidates = []
+          for r in rows[1:]:
+              if len(r) <= max(id_idx, name_idx):
+                  continue
+              pid = r[id_idx].strip()
+              nm = r[name_idx].strip()
+              vals = []
+              for i in st_idxs:
+                  if i < len(r) and r[i].strip():
+                      try:
+                          v = float(r[i].strip().replace(",", ""))
+                          if v > 0:
+                              vals.append((hdr[i].strip(), v))
+                      except ValueError:
+                          pass
+              if len(vals) < 3:
+                  continue
+              vals.sort(key=lambda x: x[1])
+              mn_store, mn = vals[0]
+              mx = vals[-1][1]
+              med = statistics.median([v for _, v in vals])
+              ratio = mx / mn if mn > 0 else 0
+              is_wanted = pid in WANTED_IDS or any(s in nm for s in WANTED_SUBS)
+              if is_wanted or ratio >= 2.1:
+                  candidates.append((is_wanted, ratio, pid, nm, mn_store, mn, med, mx))
+
+          candidates.sort(key=lambda x: (not x[0], -x[1]))
+          print("=== CHECKING SCREENSHOT ITEMS + TOP BIGGEST-GAP PRODUCTS ===")
+          for is_w, ratio, pid, nm, mn_store, mn, med, mx in candidates[:20]:
+              entry = items_h.get(pid, {})
+              if isinstance(entry, dict) and entry:
+                  dates = sorted(entry.keys())
+                  vals_h = [float(entry[d]) for d in dates]
+                  h_min, h_max = min(vals_h), max(vals_h)
+                  first_d, first_v = dates[0], vals_h[0]
+                  last_d, last_v = dates[-1], vals_h[-1]
+                  if len(dates) < 2:
+                      verdict = "ONLY_1_DAY"
+                  elif h_max > mn * 1.15:
+                      verdict = "REAL_DROP"
+                  elif abs(h_max - h_min) <= 0.05 and mn <= med * 0.72:
+                      verdict = "ALWAYS_LOW_CHECK_SIZE"
+                  else:
+                      verdict = "STABLE"
+                  hist_str = f"days={len(dates)} {first_d}:{first_v:.3f} -> {last_d}:{last_v:.3f} (hist_max={h_max:.3f})"
+              else:
+                  verdict = "NO_HISTORY"
+                  hist_str = "no_history"
+              tag = "[IMG]" if is_w else "[GAP]"
+              print(f"{tag} {pid} | {verdict} | {mn_store}={mn:.3f} (med={med:.3f} max={mx:.3f}) | {nm}")
+              print(f"      {hist_str}")
+          PY
