@@ -1,0 +1,81 @@
+name: 00 - Audit Remaining 2.2x Price Spreads (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-spreads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: List all products in prices.csv with max/min >= 2.2x
+        run: |
+          python3 - << 'PY'
+          import csv, statistics
+          from pathlib import Path
+
+          p = Path("prices.csv")
+          if not p.exists():
+              print("MISSING prices.csv")
+              raise SystemExit(1)
+
+          with p.open("r", encoding="utf-8-sig", newline="") as f:
+              reader = list(csv.reader(f))
+
+          if not reader:
+              print("EMPTY prices.csv")
+              raise SystemExit(1)
+
+          header = reader[0]
+          print("HEADER_COLS:", len(header))
+
+          # Detect metadata vs store columns
+          meta_names = {"id", "pid", "name", "name_ar", "name_en", "title", "category", "cat", "unit", "size", "brand", "barcode", "image", "img", "updated", "date"}
+          store_idxs = [i for i, h in enumerate(header) if h.strip().lower() not in meta_names and h.strip() != ""]
+
+          # Find id and name columns
+          id_idx = next((i for i, h in enumerate(header) if h.strip().lower() in ("id", "pid")), 0)
+          name_idx = next((i for i, h in enumerate(header) if h.strip().lower() in ("name_ar", "name", "name_en", "title")), 1)
+
+          flagged = []
+          for row in reader[1:]:
+              if len(row) <= max(id_idx, name_idx):
+                  continue
+              pid = row[id_idx].strip()
+              name = row[name_idx].strip()
+              prices = []
+              for i in store_idxs:
+                  if i >= len(row):
+                      continue
+                  raw = row[i].strip().replace(",", "")
+                  if not raw:
+                      continue
+                  try:
+                      val = float(raw)
+                  except ValueError:
+                      continue
+                  if val > 0:
+                      prices.append((header[i].strip(), val))
+              if len(prices) < 2:
+                  continue
+              vals = [v for _, v in prices]
+              mn, mx = min(vals), max(vals)
+              ratio = mx / mn if mn > 0 else 0
+              if ratio >= 2.2:
+                  med = statistics.median(vals)
+                  flagged.append((ratio, pid, name, mn, mx, med, prices))
+
+          flagged.sort(key=lambda x: x[0], reverse=True)
+          print(f"TOTAL_FLAGGED_2.2x={len(flagged)}")
+          print("=" * 60)
+          for rank, (ratio, pid, name, mn, mx, med, prices) in enumerate(flagged, 1):
+              prices_sorted = sorted(prices, key=lambda x: x[1])
+              store_str = " | ".join(f"{s}={v:.3f}" for s, v in prices_sorted)
+              print(f"{rank:02d}. {pid} | {ratio:.2f}x | n={len(prices)} | min={mn:.3f} med={med:.3f} max={mx:.3f} | {name}")
+              print(f"    {store_str}")
+          PY
