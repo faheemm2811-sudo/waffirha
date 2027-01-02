@@ -1,0 +1,34 @@
+name: 00 - Inspect Grocery URL Fields (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-url-fields:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect product URL fields in lulu, ansar, hypermax scripts
+        run: |
+          python3 - << 'PY'
+          from pathlib import Path
+
+          for rel, start, end in [
+              ("scripts/update_hypermax.py", 35, 95),
+              ("scripts/discover_lulu_bh.py", 105, 165),
+              ("scripts/discover_new_groceries.py", 95, 145),
+          ]:
+              p = Path(rel)
+              print(f"=== {rel} ({start}-{end}) ===")
+              if not p.exists():
+                  print("MISSING")
+                  continue
+              lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+              for i in range(max(1, start), min(len(lines), end) + 1):
+                  print(f"{i:03d}: {lines[i-1][:170]}")
+          PY
