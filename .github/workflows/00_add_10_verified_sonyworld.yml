@@ -1,0 +1,123 @@
+name: 00 - Add 10 Verified Sony World Items (89 -> 99)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-sony10:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch live Sony World JSON and append 10 verified items
+        run: |
+          python3 - << 'PY'
+          import datetime, json, urllib.request
+          from pathlib import Path
+
+          ej_path = Path("electronics.json")
+          data = json.loads(ej_path.read_text(encoding="utf-8-sig"))
+          items = data.get("items", [])
+          existing_ids = {x.get("id") for x in items if isinstance(x, dict)}
+
+          req = urllib.request.Request(
+              "https://sonyworld.bh/products.json?limit=250",
+              headers={"User-Agent": "Mozilla/5.0 (compatible; WaffirhaBot/1.0)"},
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              sw_products = json.loads(resp.read().decode("utf-8")).get("products", [])
+
+          # Map handle -> product dict
+          by_handle = {p.get("handle", ""): p for p in sw_products if isinstance(p, dict)}
+          today = datetime.date.today().isoformat()
+
+          SPECS = [
+              ("sony-srs-xb100", "sony-xb100-portable-wireless-speaker", "audio", "SRS-XB100", "سماعة سوني بلوتوث SRS-XB100 (أسود)", "Sony SRS-XB100 Portable Wireless Speaker (Black)", "Portable · Bluetooth · IP67 · USB-C", "🔊", 20.0),
+              ("sony-wf-c510", "sony-wf-c510-truly-wireless-earbuds", "audio", "WF-C510", "سماعات سوني WF-C510 اللاسلكية (أسود)", "Sony WF-C510 Truly Wireless Earbuds (Black)", "Bluetooth · Compact · Up to 22h · IPX4", "🎧", 20.0),
+              ("sony-wh-ch530", "sony-wh-ch530-wireless-headphones-with-microphone", "audio", "WH-CH530", "سماعة رأس سوني WH-CH530 (أسود)", "Sony WH-CH530 Wireless Headphones with Microphone (Black)", "On-Ear · Bluetooth · Built-in Mic", "🎧", 24.0),
+              ("ps5-hd-camera", "sony-ps5-hd-camera", "gaming", "CFI-ZEY1", "كاميرا PlayStation PS5 HD", "Sony PlayStation PS5 HD Camera", "1080p Dual Lenses · Built-in Stand", "🎮", 28.5),
+              ("ps5-death-stranding-2", "sony-playstation-death-stranding-2-on-the-beach", "gaming", "PS5-DS2", "لعبة Death Stranding 2: On The Beach (PS5)", "Sony PlayStation Death Stranding 2: On The Beach", "PS5 Game Disc · Official Release", "🎮", 30.9),
+              ("sony-wf-c710n", "sony-wf-c710n-wireless-noise-cancelling-headphones", "audio", "WF-C710N", "سماعات سوني WF-C710N بإلغاء الضوضاء (أسود)", "Sony WF-C710N Wireless Noise Cancelling Earbuds (Black)", "ANC · Bluetooth · Ambient Mode", "🎧", 35.0),
+              ("sony-ht-s100f", "sony-ht-s100f-2ch-single-soundbar-with-bluetooth-r-technology-ht-s100f", "audio", "HT-S100F", "ساوند بار سوني HT-S100F (2ch · بلوتوث)", "Sony HT-S100F 2ch Soundbar with Bluetooth", "120W · HDMI ARC · Bass Reflex", "🔊", 35.0),
+              ("ps5-dualsense-chroma-pearl", "sony-playstation-ps5-dualsense-wireless-controller-chroma-pearl", "gaming", "CFI-ZCT1-CP", "يد تحكم سوني DualSense (PS5 · Chroma Pearl)", "Sony PS5 DualSense Controller (Chroma Pearl)", "Haptic Feedback · Adaptive Triggers · USB-C", "🎮", 38.0),
+              ("ps5-dualsense-chroma-indigo", "sony-playstation-ps5-dualsense-wireless-controller-chroma-indigo", "gaming", "CFI-ZCT1-CI", "يد تحكم سوني DualSense (PS5 · Chroma Indigo)", "Sony PS5 DualSense Controller (Chroma Indigo)", "Haptic Feedback · Adaptive Triggers · USB-C", "🎮", 38.0),
+              ("ps5-dualsense-nova-pink", "sony-playstation-ps5-dualsense-wireless-controller-nova-pink", "gaming", "CFI-ZCT1-NP", "يد تحكم سوني DualSense (PS5 · Nova Pink)", "Sony PS5 DualSense Controller (Nova Pink)", "Haptic Feedback · Adaptive Triggers · USB-C", "🎮", 38.0),
+          ]
+
+          added = []
+          for pid, handle, cat, model, ar, en, specs, fb, fallback_price in SPECS:
+              if pid in existing_ids:
+                  print(f"SKIP_EXISTS {pid}")
+                  continue
+              prod = by_handle.get(handle)
+              if not prod:
+                  print(f"SKIP_NOT_FOUND {pid} handle={handle}")
+                  continue
+              variants = prod.get("variants") or []
+              price = None
+              if variants:
+                  try:
+                      price = round(float(variants[0].get("price") or 0), 3)
+                  except (ValueError, TypeError):
+                      price = None
+              if not price or price <= 0:
+                  print(f"SKIP_NO_PRICE {pid}")
+                  continue
+              imgs = prod.get("images") or []
+              img_url = imgs[0].get("src", "") if imgs and isinstance(imgs[0], dict) else ""
+              url = f"https://sonyworld.bh/products/{handle}"
+              item = {
+                  "id": pid,
+                  "brand": "Sony",
+                  "cat": cat,
+                  "model": model,
+                  "titleAr": ar,
+                  "titleEn": en,
+                  "specs": specs,
+                  "img": img_url,
+                  "sonyworld": {
+                      "price": price,
+                      "url": url,
+                      "updatedAt": today,
+                  },
+                  "fallback": fb,
+              }
+              items.append(item)
+              existing_ids.add(pid)
+              added.append((pid, price, url))
+              print(f"ADDED {pid} | BHD {price:.3f} | img={bool(img_url)} | {url}")
+
+          if added:
+              data["items"] = items
+              data["count"] = len(items)
+              data["updatedAt"] = today
+              ej_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              print(f"TOTAL_ADDED={len(added)} NEW_COUNT={len(items)}")
+          else:
+              print("NO_ITEMS_ADDED")
+          PY
+
+      - name: Show diff and commit if changed
+        run: |
+          if git diff --quiet electronics.json; then
+            echo "NO_DIFF"
+          else
+            git diff --stat electronics.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add electronics.json
+            git commit -m "feat(electronics): add 10 verified Sony World products with live URLs & images"
+            git push origin main
+          fi
