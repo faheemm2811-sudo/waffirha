@@ -1,0 +1,80 @@
+name: 00 - Audit Price History & Grocery URLs (Read-Only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-history:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check price_history files, script, workflow & raw_offers URLs
+        run: |
+          python3 - << 'PY'
+          import json
+          from pathlib import Path
+
+          print("=== 1. HISTORY FILES ===")
+          for name in ["price_history.json", "price_history.csv", "history.json", "scripts/track_price_history.py", ".github/workflows/track_price_history.yml"]:
+              p = Path(name)
+              if p.exists():
+                  print(f"EXISTS {name} ({p.stat().st_size} B)")
+              else:
+                  print(f"MISSING {name}")
+
+          ph = Path("price_history.json")
+          if ph.exists():
+              try:
+                  d = json.loads(ph.read_text(encoding="utf-8-sig"))
+                  if isinstance(d, dict):
+                      print("PH_TOP_KEYS:", list(d.keys())[:10])
+                      sample_k = next(iter(d.keys()), None)
+                      if sample_k:
+                          print(f"PH_SAMPLE[{sample_k}]:", str(d[sample_k])[:260])
+                  elif isinstance(d, list):
+                      print("PH_LIST_LEN:", len(d), "SAMPLE:", str(d[:1])[:260])
+              except Exception as e:
+                  print("PH_READ_ERR:", e)
+
+          ph_csv = Path("price_history.csv")
+          if ph_csv.exists():
+              lines = ph_csv.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+              print(f"PH_CSV_LINES={len(lines)}")
+              if lines:
+                  print("PH_CSV_HDR:", lines[0][:180])
+                  print("PH_CSV_FIRST:", lines[1][:180] if len(lines) > 1 else "")
+                  print("PH_CSV_LAST:", lines[-1][:180] if len(lines) > 1 else "")
+
+          print("\n=== 2. WORKFLOWS MENTIONING history ===")
+          wf_dir = Path(".github/workflows")
+          if wf_dir.exists():
+              for wf in sorted(wf_dir.glob("*.yml")):
+                  txt = wf.read_text(encoding="utf-8", errors="replace")
+                  if "history" in txt.lower():
+                      print("WF_REF:", wf.name)
+
+          print("\n=== 3. CHECK raw_offers.json FOR GROCERY URLS ===")
+          ro = Path("raw_offers.json")
+          if ro.exists():
+              try:
+                  rd = json.loads(ro.read_text(encoding="utf-8-sig"))
+                  items = rd.get("offers", rd) if isinstance(rd, dict) else rd
+                  if isinstance(items, dict):
+                      print("RO_TOP_KEYS:", list(rd.keys())[:10])
+                      for k, v in list(items.items())[:3]:
+                          print(f"RO_SAMPLE[{k}]:", str(v)[:200])
+                  elif isinstance(items, list):
+                      with_url = sum(1 for x in items if isinstance(x, dict) and (x.get("url") or x.get("link")))
+                      print(f"RO_LIST_LEN={len(items)} WITH_URL={with_url}")
+                      if items:
+                          print("RO_SAMPLE_0:", str(items[0])[:220])
+              except Exception as e:
+                  print("RO_ERR:", e)
+          else:
+              print("MISSING raw_offers.json")
+          PY
