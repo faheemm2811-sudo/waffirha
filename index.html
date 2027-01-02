@@ -733,7 +733,11 @@ try {
       padding: 0 4px;
     }
     .nav-badge.show { display: grid; }
-  </style>
+  
+.cv-hist-badge{display:inline-flex;align-items:center;width:fit-content;max-width:100%;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin:2px 0 4px;line-height:1.4;align-self:flex-start;}
+.cv-hist-drop{background:#e8f8f0;color:#0b6e4f;border:1px solid #b6e6cf;}
+.cv-hist-check{background:#fff4e5;color:#9a4a00;border:1px solid #ffd59e;}
+</style>
 <style id="wf-v2-basket-css">
   #basket-view {
     display: none;
@@ -3187,8 +3191,10 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
               window.wfNameEnMap[nm] = nmEn;
               if (pid) window.wfNameEnMap[pid] = nmEn;
             }
+            var _wfAvg = (typeof _wfVals !== 'undefined' && _wfVals.length) ? (_wfVals.reduce(function(a,b){return a+b;},0)/_wfVals.length) : min;
             allItems.push({
               id: pid || nm,
+              avg: _wfAvg,
               name: nm,
               name_en: nmEn,
               cat: cat,
@@ -3331,6 +3337,31 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
     });
   }
 
+  window._wfCatHist = window._wfCatHist || null;
+  window._wfCatHistTried = window._wfCatHistTried || false;
+  function _ensureCatHist() {
+    if (window._wfCatHistTried) return;
+    window._wfCatHistTried = true;
+    try {
+      fetch('price_history.json').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+        if (d && d.items) { window._wfCatHist = d; try { renderGrid(); } catch(e){} }
+      }).catch(function(){});
+    } catch(e) {}
+  }
+  function _cvHistFlag(it) {
+    try {
+      var h = window._wfCatHist && window._wfCatHist.items && window._wfCatHist.items[it.id];
+      if (!h || typeof h !== 'object') return '';
+      var ds = Object.keys(h).sort();
+      if (ds.length < 2) return '';
+      var vs = ds.map(function(d){ return Number(h[d]) || 0; }).filter(function(v){ return v > 0; });
+      if (vs.length < 2) return '';
+      var hMin = Math.min.apply(null, vs), hMax = Math.max.apply(null, vs);
+      if (hMax > it.min * 1.15) return 'drop';
+      if (Math.abs(hMax - hMin) <= 0.05 && it.storeCount >= 4 && it.avg > 0 && it.min <= it.avg * 0.68) return 'check';
+    } catch(e) {}
+    return '';
+  }
   window.wfCatalogRefresh = function(){ try { renderChips(); renderGrid(); } catch(e){} };
   function renderGrid() {
     var grid = document.getElementById('cv-grid');
@@ -3346,8 +3377,10 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
       if (moreWrap) moreWrap.style.display = 'none';
       return;
     }
+    _ensureCatHist();
     var slice = list.slice(0, shown);
     grid.innerHTML = slice.map(function (it) {
+      var _hf = _cvHistFlag(it);
       var showBadge = it.pct >= 5 && it.pct <= 65 && it.storeCount >= 2;
       var img = it.img || FALLBACK_SVG;
       return (
@@ -3360,6 +3393,7 @@ html[dir="ltr"] #wf-live-track-box .wf-lt-row { direction: ltr !important; }
             '<span class="cv-price">' + it.min.toFixed(3) + (_cvIsEn() ? ' BHD' : ' د.ب') + '</span>' +
             (it.max > it.min ? '<span class="cv-old">' + it.max.toFixed(3) + '</span>' : '') +
           '</div>' +
+          (_hf === 'drop' ? '<span class="cv-hist-badge cv-hist-drop">' + (_cvIsEn() ? 'Price drop ✅' : 'نزل سعره ✅') + '</span>' : (_hf === 'check' ? '<span class="cv-hist-badge cv-hist-check">' + (_cvIsEn() ? 'Check size ⚠️' : 'تأكد من الحجم ⚠️') + '</span>' : '')) +
           '<button type="button" class="cv-add" data-add="' + esc(it.id) + '">' + (window.wfIsEn() ? '+ Add' : '+ إضافة') + '</button>' +
         '</div>'
       );
@@ -7733,8 +7767,18 @@ function _wfFindProdMatch(prods, rawLine){
   } catch (e) {}
 
   function isEn() {
-    try { return typeof window.wfIsEn === 'function' ? !!window.wfIsEn() : false; }
-    catch (e) { return false; }
+    try {
+      if (typeof window.wfIsEn === 'function' && window.wfIsEn()) return true;
+      var u = new URLSearchParams(window.location.search).get('lang');
+      if (u === 'en') return true;
+      if (u === 'ar') return false;
+      var s = (localStorage.getItem('wf_v2_lang') || localStorage.getItem('wf_lang') || localStorage.getItem('waffirha_lang') || '').toLowerCase();
+      if (s === 'en') return true;
+      if (s === 'ar') return false;
+      var nb = document.getElementById('wf-v2-disclaimer-box');
+      if (nb && /Waffirha Notes/i.test(nb.textContent || '')) return true;
+    } catch (e) {}
+    return false;
   }
 
   function isIOS() {
@@ -7743,7 +7787,16 @@ function _wfFindProdMatch(prods, rawLine){
 
   function ensureCard() {
     if (isStandalone) return;
-    if (document.getElementById('wf-install-app-card')) return;
+    var ex = document.getElementById('wf-install-app-card');
+    if (ex) {
+      var enEx = isEn();
+      var eb = ex.querySelector('button');
+      var es = ex.querySelector('div');
+      if (eb) eb.textContent = enEx ? '📲 Install Waffirha App' : '📲 تثبيت تطبيق وَفّرها';
+      if (es && !es.dataset.hintShown) es.textContent = enEx ? 'Quick access to the app from your phone home screen' : 'وصول سريع للتطبيق مباشرة من الشاشة الرئيسية لجوالك';
+      ex.dir = enEx ? 'ltr' : 'rtl';
+      return;
+    }
     var anchor = document.getElementById('wf-v2-disclaimer-box');
     var parent = (anchor && anchor.parentNode) || document.querySelector('main.content') || document.querySelector('main');
     if (!parent) return;
@@ -7852,11 +7905,16 @@ function _wfFindProdMatch(prods, rawLine){
   var REPO_ISSUES = 'https://github.com/faheemm2811-sudo/waffirha/issues/new';
 
   function isEn() {
-    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
-    if (l === 'en') return true;
     try {
-      var s = (localStorage.getItem('wf_lang') || localStorage.getItem('lang') || '').toLowerCase();
+      if (typeof window.wfIsEn === 'function' && window.wfIsEn()) return true;
+      var u = new URLSearchParams(window.location.search).get('lang');
+      if (u === 'en') return true;
+      if (u === 'ar') return false;
+      var s = (localStorage.getItem('wf_v2_lang') || localStorage.getItem('wf_lang') || localStorage.getItem('waffirha_lang') || '').toLowerCase();
       if (s === 'en') return true;
+      if (s === 'ar') return false;
+      var nb = document.getElementById('wf-v2-disclaimer-box');
+      if (nb && /Waffirha Notes/i.test(nb.textContent || '')) return true;
     } catch (e) {}
     return false;
   }
@@ -8022,6 +8080,7 @@ function _wfFindProdMatch(prods, rawLine){
       var s = existing.querySelector('.wf-rep-sub');
       if (b) b.textContent = en ? 'Report a wrong price or photo' : 'بلّغ عن سعر أو صورة غلط';
       if (s) s.textContent = en ? 'Help keep Waffirha accurate — reviewed before publishing' : 'ساعدنا نحافظ على دقة الأسعار — نراجع كل بلاغ قبل النشر';
+      existing.dir = en ? 'ltr' : 'rtl';
       return;
     }
 
