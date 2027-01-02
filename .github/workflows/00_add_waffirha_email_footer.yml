@@ -1,0 +1,82 @@
+name: 00 - Add Waffirha Email to Footer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-footer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add wwaffirha@gmail.com, remove duplicate disclaimer, update year to 2027
+        run: |
+          python3 - << 'PY'
+          import re, sys
+
+          p = 'index.html'
+          with open(p, 'r', encoding='utf-8') as f:
+              src = f.read()
+
+          changed = False
+
+          # 1) Add wwaffirha@gmail.com button inside .wf-social-row
+          old_social = '<a href="https://www.tiktok.com/@waffirha.waffirha" target="_blank" rel="noopener noreferrer" class="wf-social-btn wf-social-tt"><span>تيك توك</span></a></div>'
+          new_social = (
+              '<a href="https://www.tiktok.com/@waffirha.waffirha" target="_blank" rel="noopener noreferrer" class="wf-social-btn wf-social-tt"><span>تيك توك</span></a>'
+              '<a href="mailto:wwaffirha@gmail.com" class="wf-social-btn wf-social-mail" style="flex:1 1 100%;background:#6d28d9;direction:ltr;"><span>✉ wwaffirha@gmail.com</span></a>'
+              '</div>'
+          )
+          if 'mailto:wwaffirha@gmail.com' in src:
+              print('EMAIL_ALREADY_PRESENT')
+          elif old_social in src:
+              src = src.replace(old_social, new_social, 1)
+              changed = True
+              print('EMAIL_ADDED_OK: wwaffirha@gmail.com')
+          else:
+              print('ERROR: social row anchor not found in index.html')
+              sys.exit(1)
+
+          # 2) Update copyright 2026 -> 2027
+          n_2026 = src.count('© 2026')
+          if n_2026 > 0:
+              src = src.replace('© 2026', '© 2027')
+              changed = True
+              print(f'YEAR_UPDATED_OK: replaced {n_2026} occurrences of © 2026 -> © 2027')
+          else:
+              print('YEAR_ALREADY_2027')
+
+          # 3) Hide duplicate wf-v2-disclaimer-box via CSS rule before </style>
+          dup_css = '#wf-v2-disclaimer-box { display: none !important; }'
+          if dup_css in src:
+              print('DUP_DISCLAIMER_ALREADY_HIDDEN')
+          elif '</style>' in src:
+              src = src.replace('</style>', f'  {dup_css}\n</style>', 1)
+              changed = True
+              print('DUP_DISCLAIMER_HIDDEN_OK')
+          else:
+              print('WARN: </style> not found, skipped duplicate disclaimer hide')
+
+          if changed:
+              with open(p, 'w', encoding='utf-8') as f:
+                  f.write(src)
+              print('SAVED:', p, len(src), 'bytes')
+          PY
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet; then
+            echo "NO_CHANGES"
+            exit 0
+          fi
+          git diff --stat
+          git config user.name "waffirha-bot"
+          git config user.email "waffirha-bot@users.noreply.github.com"
+          git add index.html
+          git commit -m "fix(footer): add wwaffirha@gmail.com, hide duplicate disclaimer, update © 2027"
+          git pull --rebase
+          git push
