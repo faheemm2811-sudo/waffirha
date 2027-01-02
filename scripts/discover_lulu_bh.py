@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Balanced daily product & photo discovery from Lulu Hypermarket Bahrain.
 Extracts structured products (JSON-LD / __NEXT_DATA__ / embedded JSON),
@@ -73,7 +74,9 @@ def clean_url(u):
     if isinstance(u, dict):
         u = u.get("url") or u.get("src") or ""
     u = str(u or "").strip()
-    if not u or "placeholder" in u.lower() or "data:image" in u.lower():
+    # wf-bad-img-guard
+    _wf_bad_re = re.compile(r"(?:placeholder|no[-_]?image|default|logo|blank|banner|promo|offer|poster|collage|lifestyle|family[-_]?pack[-_]?banner|loader|spinner|data:image|[-_](?:[2-9]|10)\.(?:jpg|jpeg|png|webp))", re.I)
+    if not u or _wf_bad_re.search(u):
         return None
     if u.startswith("//"):
         u = "https:" + u

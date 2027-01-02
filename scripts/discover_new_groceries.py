@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Daily safe grocery product discovery from Ansar Gallery Bahrain API.
 Adds up to MAX_NEW_PER_RUN unique, priced, photo-backed products to prices.csv
@@ -228,7 +229,10 @@ def main():
             seen_new.add(sig)
 
             if img_map is not None:
-                img_map[pid] = img_url
+                # wf-bad-img-guard
+                _wf_bad_re = re.compile(r"(?:placeholder|no[-_]?image|default|logo|blank|banner|promo|offer|poster|collage|lifestyle|family[-_]?pack[-_]?banner|loader|spinner|data:image|[-_](?:[2-9]|10)\.(?:jpg|jpeg|png|webp))", re.I)
+                if img_url and not _wf_bad_re.search(str(img_url)):
+                    img_map[pid] = img_url
             added.append((pid, name, category, price, img_url))
         time.sleep(0.35)
 
