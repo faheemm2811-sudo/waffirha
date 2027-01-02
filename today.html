@@ -459,7 +459,11 @@
       background: #faf8fd;
       font-size: 12.5px;
     }
-  </style>
+  
+.wf-hist-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:4px;line-height:1.4;}
+.wf-hist-drop{background:#e8f8f0;color:#0b6e4f;border:1px solid #b6e6cf;}
+.wf-hist-check{background:#fff4e5;color:#9a4a00;border:1px solid #ffd59e;}
+</style>
 </head>
 <body>
   <header class="top">
@@ -632,6 +636,8 @@
         fetchJSON("images.json"),
         fetchJSON("raw_offers.json")
       ]);
+                var histData = null;
+                try { histData = await fetchJSON("price_history.json"); } catch (e) {}
       var ver = res[0] || {};
       var csvText = res[1] || "";
       var imgs = res[2] || {};
@@ -722,6 +728,22 @@
                     var avgPrice = stKeys.length > 0 ? sumPrice / stKeys.length : lowPrice;
                     var save = avgPrice > lowPrice ? avgPrice - lowPrice : 0;
                     var pct = avgPrice > 0 && save > 0 ? Math.round((save / avgPrice) * 100) : 0;
+                    var histFlag = '';
+                    try {
+                      var hEntry = histData && histData.items && histData.items[id];
+                      if (hEntry && typeof hEntry === 'object') {
+                        var hDates = Object.keys(hEntry).sort();
+                        if (hDates.length >= 2) {
+                          var hVals = hDates.map(function (d) { return Number(hEntry[d]) || 0; }).filter(function (v) { return v > 0; });
+                          if (hVals.length >= 2) {
+                            var hMin = Math.min.apply(null, hVals);
+                            var hMax = Math.max.apply(null, hVals);
+                            if (hMax > lowPrice * 1.15) histFlag = 'drop';
+                            else if (Math.abs(hMax - hMin) <= 0.05 && stKeys.length >= 4 && lowPrice <= avgPrice * 0.68) histFlag = 'check';
+                          }
+                        }
+                      }
+                    } catch (e) {}
         var img = imgMap[id] ? (typeof imgMap[id] === "string" ? imgMap[id] : (imgMap[id].url || "")) : "";
         var itemDate = (verDates[id] && typeof verDates[id] === "string") ? verDates[id] : updatedDate;
 
@@ -736,6 +758,7 @@
           highPrice: highPrice > lowPrice ? highPrice : 0,
           save: save,
           pct: pct,
+                      histFlag: histFlag,
           storeCount: stKeys.length,
           stores: pMap,
           date: itemDate,
@@ -895,6 +918,7 @@
               (it.highPrice > curPrice ? '<span class="price-high">' + it.highPrice.toFixed(3) + '</span>' : '') +
             '</div>' +
             (it.save > 0 ? '<span class="save-pill">' + (lang === "en" ? "Save " : "توفير ") + it.save.toFixed(3) + curLabel() + '</span>' : '') +
+                      (it.histFlag === 'drop' ? '<div class="wf-hist-badge wf-hist-drop">' + (lang === 'en' ? 'Price drop ✅' : 'نزل سعره ✅') + '</div>' : (it.histFlag === 'check' ? '<div class="wf-hist-badge wf-hist-check">' + (lang === 'en' ? 'Check size ⚠️' : 'تأكد من الحجم ⚠️') + '</div>' : '')) +
             '<div class="date-line">' + esc(it.date) + '</div>' +
             ctrlHtml +
           '</article>'
