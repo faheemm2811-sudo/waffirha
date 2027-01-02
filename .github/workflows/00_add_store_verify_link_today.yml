@@ -1,0 +1,103 @@
+name: 00 - Add Store Verify Link & Tighten Pill (today.html)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-verify-link:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Add Verify in store link and compact badge width in today.html
+        run: |
+          python3 - << 'PY'
+          import re
+          from pathlib import Path
+
+          p = Path("today.html")
+          if not p.exists():
+              print("MISSING today.html")
+              raise SystemExit(1)
+
+          orig = p.read_text(encoding="utf-8")
+          txt = orig
+          if "wf-verify-link" in txt:
+              print("ALREADY_PATCHED")
+              raise SystemExit(0)
+
+          steps = []
+
+          # 1. Tighten .wf-hist-badge width + add .wf-verify-link CSS
+          old_css = ".wf-hist-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:4px;line-height:1.4;}"
+          new_css = (
+              ".wf-hist-badge{display:inline-flex;align-items:center;width:fit-content;max-width:100%;"
+              "align-self:flex-start;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;"
+              "margin-top:4px;line-height:1.4;}"
+              "\n.wf-verify-link{display:inline-flex;align-items:center;gap:4px;width:fit-content;"
+              "align-self:flex-start;font-size:11px;font-weight:700;color:#4f46e5;text-decoration:none;"
+              "margin-top:4px;padding:2px 0;}"
+              "\n.wf-verify-link:hover{text-decoration:underline;}"
+          )
+          if old_css in txt:
+              txt = txt.replace(old_css, new_css, 1)
+              steps.append("CSS")
+          elif "</style>" in txt:
+              txt = txt.replace("</style>", "\n" + new_css + "\n</style>", 1)
+              steps.append("CSS_FALLBACK")
+
+          # 2. Add helper wfVerifyUrl right before wfCatalog or inside main script (before renderCards)
+          helper_js = (
+              "function wfVerifyUrl(name, store) {\n"
+              "  var q = encodeURIComponent(String(name || '').trim());\n"
+              "  var s = String(store || '');\n"
+              "  if (s.indexOf('لولو') !== -1 || /lulu/i.test(s)) return 'https://gcc.luluhypermarket.com/en-bh/list/?text=' + q;\n"
+              "  if (s.indexOf('الأسرة') !== -1 || /alosra|al osra/i.test(s)) return 'https://www.alosraonline.com/catalogsearch/result/?q=' + q;\n"
+              "  return 'https://www.google.com/search?q=' + encodeURIComponent(String(name || '') + ' ' + s + ' البحرين');\n"
+              "}\n"
+          )
+          if "function esc(" in txt:
+              txt = txt.replace("function esc(", helper_js + "function esc(", 1)
+              steps.append("HELPER")
+          elif "function storeName(" in txt:
+              txt = txt.replace("function storeName(", helper_js + "function storeName(", 1)
+              steps.append("HELPER")
+
+          # 3. Render link right after the wf-hist-badge line
+          pat_date = re.compile(r"('<div class=\"date-line\">' \+ esc\(it\.date\) \+ '</div>' \+)")
+          link_js = (
+              "'<a class=\"wf-verify-link\" href=\"' + wfVerifyUrl((lang === 'en' ? (it.name_en || it.name_ar) : (it.name_ar || it.name_en)), curStore) + '\" target=\"_blank\" rel=\"noopener noreferrer\">' + "
+              "(lang === 'en' ? 'Check in store ↗' : 'تأكد في المتجر ↗') + '</a>' +\n                      "
+          )
+          txt, n_link = pat_date.subn(lambda m: link_js + m.group(1), txt, count=1)
+          if n_link:
+              steps.append("RENDER_LINK")
+
+          print("STEPS_APPLIED:", steps)
+          if len(steps) != 3:
+              print("INCOMPLETE_PATCH_ABORTING")
+              raise SystemExit(1)
+
+          p.write_text(txt, encoding="utf-8")
+          print(f"SAVED today.html ({len(orig.encode('utf-8'))} -> {len(txt.encode('utf-8'))})")
+          PY
+
+      - name: Show diff and commit if changed
+        run: |
+          if git diff --quiet today.html; then
+            echo "NO_DIFF"
+          else
+            git diff today.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add today.html
+            git commit -m "feat(today): add Check in store verify link and tighten history badge width"
+            git push origin main
+          fi
