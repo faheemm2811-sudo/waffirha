@@ -1,0 +1,79 @@
+name: 00 - Clean Extreme Price Outliers (prices.csv)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean-outliers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Blank obvious single-store outlier cells (<0.48x or >2.15x median)
+        run: |
+          python3 - << 'PY'
+          import csv, statistics
+          from pathlib import Path
+
+          p = Path("prices.csv")
+          with open(p, encoding="utf-8", errors="replace", newline="") as f:
+              rows = list(csv.reader(f))
+
+          header = rows[0]
+          stores = header[4:]
+          cleared = []
+
+          for r in rows[1:]:
+              if len(r) < 5 or not r[0].startswith("p"):
+                  continue
+              vals = []
+              for idx in range(4, len(r)):
+                  try:
+                      v = float(r[idx])
+                      if v > 0:
+                          vals.append((idx, v))
+                  except ValueError:
+                      pass
+              if len(vals) < 4:
+                  continue
+              med = statistics.median([v for _, v in vals])
+              if med <= 0:
+                  continue
+              lo, hi = med * 0.48, med * 2.15
+              for idx, v in vals:
+                  if v < lo or v > hi:
+                      st = stores[idx - 4] if idx - 4 < len(stores) else f"col{idx}"
+                      cleared.append((r[0], r[1][:26], st, v, round(med, 3)))
+                      r[idx] = ""
+
+          print(f"CLEARED_CELLS={len(cleared)}")
+          for pid, ar, st, v, med in cleared[:25]:
+              print(f"  CLR {pid} ({ar}) | {st}: {v:.3f} (median={med:.3f})")
+
+          if cleared:
+              with open(p, "w", encoding="utf-8", newline="") as f:
+                  csv.writer(f).writerows(rows)
+              print("SAVED prices.csv")
+          else:
+              print("NO_OUTLIERS_CLEARED")
+          PY
+
+      - name: Commit prices.csv if changed
+        run: |
+          if git diff --quiet prices.csv; then
+            echo "NO_DIFF"
+          else
+            git diff --stat prices.csv
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add prices.csv
+            git commit -m "fix(prices): blank extreme outlier cells (<0.48x or >2.15x median)"
+            git push origin main
+          fi
