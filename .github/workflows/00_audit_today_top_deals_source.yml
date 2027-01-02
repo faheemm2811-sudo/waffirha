@@ -1,0 +1,79 @@
+name: 00 - Audit Top Deals Source (verified.json + prices.csv)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-top:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect exact source of top 4 screenshot deals + why p1106 survived
+        run: |
+          python3 - << 'PY'
+          import csv, json, statistics
+          from pathlib import Path
+
+          TARGETS = ["أبو شيبة 20", "محسن 20", "ساديا 10", "واجيو", "ستريبلوين"]
+
+          print("=== 1. CHECK prices.csv ===")
+          p_csv = Path("prices.csv")
+          if p_csv.exists():
+              with p_csv.open("r", encoding="utf-8-sig", newline="") as f:
+                  rows = list(csv.reader(f))
+              hdr = rows[0]
+              id_idx = next((i for i, h in enumerate(hdr) if h.strip().lower() in ("id", "pid")), 0)
+              name_idx = next((i for i, h in enumerate(hdr) if h.strip().lower() in ("name_ar", "name", "name_en", "title")), 1)
+              meta = {"id", "pid", "name", "name_ar", "name_en", "title", "category", "cat", "unit", "size", "brand", "barcode", "image", "img", "updated", "date"}
+              st_idxs = [i for i, h in enumerate(hdr) if h.strip().lower() not in meta and h.strip()]
+              for r in rows[1:]:
+                  if len(r) <= max(id_idx, name_idx):
+                      continue
+                  nm = r[name_idx]
+                  pid = r[id_idx].strip()
+                  if pid == "p1106" or any(t in nm for t in TARGETS):
+                      vals = []
+                      for i in st_idxs:
+                          if i < len(r) and r[i].strip():
+                              try:
+                                  v = float(r[i].strip().replace(",", ""))
+                                  if v > 0:
+                                      vals.append((hdr[i].strip(), v))
+                              except ValueError:
+                                  pass
+                      vals.sort(key=lambda x: x[1])
+                      med = statistics.median([v for _, v in vals]) if vals else 0
+                      print(f"CSV {pid} | med={med:.3f} | n={len(vals)} | {nm}")
+                      print("  " + " | ".join(f"{s}={v:.3f}" for s, v in vals))
+
+          print("\n=== 2. CHECK verified.json ===")
+          p_ver = Path("verified.json")
+          if p_ver.exists():
+              data = json.loads(p_ver.read_text(encoding="utf-8-sig"))
+              if isinstance(data, dict):
+                  items = data.get("products") or data.get("items") or data.get("verified") or data
+                  print(f"VERIFIED_TOP_KEYS={list(data.keys())[:10]} ITEMS_TYPE={type(items).__name__}")
+                  if isinstance(items, dict):
+                      for k, v in items.items():
+                          s = json.dumps(v, ensure_ascii=False)
+                          if k == "p1106" or any(t in s for t in TARGETS):
+                              print(f"VER {k}: {s[:450]}")
+                  elif isinstance(items, list):
+                      for it in items:
+                          s = json.dumps(it, ensure_ascii=False)
+                          if "p1106" in s or any(t in s for t in TARGETS):
+                              print(f"VER_LIST: {s[:450]}")
+          else:
+              print("MISSING verified.json")
+
+          print("\n=== 3. CHECK scripts/price_matcher.py FOR SIZE GUARD ===")
+          pm = Path("scripts/price_matcher.py")
+          if pm.exists():
+              txt = pm.read_text(encoding="utf-8", errors="replace")
+              print(f"price_matcher.py len={len(txt)} has_ratio_cap={'0.5' in txt or 'ratio' in txt.lower() or 'median' in txt.lower()}")
+          PY
