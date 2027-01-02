@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "source": "LuLu BH, eXtra BH, Bin Hindi Samsung BH & Sharaf DG BH",
   "stores": {
     "lulu": {
@@ -2213,7 +2213,151 @@
         "updatedAt": "2026-12-28",
         "outOfStock": false
       }
+    },
+    {
+      "id": "sony-srs-xb100",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "SRS-XB100",
+      "titleAr": "سماعة سوني بلوتوث SRS-XB100 (أسود)",
+      "titleEn": "Sony SRS-XB100 Portable Wireless Speaker (Black)",
+      "specs": "Portable · Bluetooth · IP67 · USB-C",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/products/SRS_XB100_Black_front-Large.jpg?v=1694414066",
+      "sonyworld": {
+        "price": 20.0,
+        "url": "https://sonyworld.bh/products/sony-xb100-portable-wireless-speaker",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🔊"
+    },
+    {
+      "id": "sony-wf-c510",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "WF-C510",
+      "titleAr": "سماعات سوني WF-C510 اللاسلكية (أسود)",
+      "titleEn": "Sony WF-C510 Truly Wireless Earbuds (Black)",
+      "specs": "Bluetooth · Compact · Up to 22h · IPX4",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/files/WF-C510_Black_Standard-Large.jpg?v=1727857214",
+      "sonyworld": {
+        "price": 20.0,
+        "url": "https://sonyworld.bh/products/sony-wf-c510-truly-wireless-earbuds",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🎧"
+    },
+    {
+      "id": "sony-wh-ch530",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "WH-CH530",
+      "titleAr": "سماعة رأس سوني WH-CH530 (أسود)",
+      "titleEn": "Sony WH-CH530 Wireless Headphones with Microphone (Black)",
+      "specs": "On-Ear · Bluetooth · Built-in Mic",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/files/WH-CH530_Black_3.jpg?v=1791202021",
+      "sonyworld": {
+        "price": 24.0,
+        "url": "https://sonyworld.bh/products/sony-wh-ch530-wireless-headphones-with-microphone",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🎧"
+    },
+    {
+      "id": "ps5-hd-camera",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "CFI-ZEY1",
+      "titleAr": "كاميرا PlayStation PS5 HD",
+      "titleEn": "Sony PlayStation PS5 HD Camera",
+      "specs": "1080p Dual Lenses · Built-in Stand",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/products/PS5_HDC-001.jpg?v=1675765598",
+      "sonyworld": {
+        "price": 28.5,
+        "url": "https://sonyworld.bh/products/sony-ps5-hd-camera",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🎮"
+    },
+    {
+      "id": "ps5-death-stranding-2",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "PS5-DS2",
+      "titleAr": "لعبة Death Stranding 2: On The Beach (PS5)",
+      "titleEn": "Sony PlayStation Death Stranding 2: On The Beach",
+      "specs": "PS5 Game Disc · Official Release",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/files/DEATH-STRANDING-2-1.jpg?v=1752229037",
+      "sonyworld": {
+        "price": 30.9,
+        "url": "https://sonyworld.bh/products/sony-playstation-death-stranding-2-on-the-beach",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🎮"
+    },
+    {
+      "id": "sony-wf-c710n",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "WF-C710N",
+      "titleAr": "سماعات سوني WF-C710N بإلغاء الضوضاء (أسود)",
+      "titleEn": "Sony WF-C710N Wireless Noise Cancelling Earbuds (Black)",
+      "specs": "ANC · Bluetooth · Ambient Mode",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/files/WF-C710N-1.jpg?v=1748415471",
+      "sonyworld": {
+        "price": 35.0,
+        "url": "https://sonyworld.bh/products/sony-wf-c710n-wireless-noise-cancelling-headphones",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🎧"
+    },
+    {
+      "id": "sony-ht-s100f",
+      "brand": "Sony",
+      "cat": "audio",
+      "model": "HT-S100F",
+      "titleAr": "ساوند بار سوني HT-S100F (2ch · بلوتوث)",
+      "titleEn": "Sony HT-S100F 2ch Soundbar with Bluetooth",
+      "specs": "120W · HDMI ARC · Bass Reflex",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/products/Sony-S100F-10.jpg?v=1668600388",
+      "sonyworld": {
+        "price": 35.0,
+        "url": "https://sonyworld.bh/products/sony-ht-s100f-2ch-single-soundbar-with-bluetooth-r-technology-ht-s100f",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🔊"
+    },
+    {
+      "id": "ps5-dualsense-chroma-pearl",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "CFI-ZCT1-CP",
+      "titleAr": "يد تحكم سوني DualSense (PS5 · Chroma Pearl)",
+      "titleEn": "Sony PS5 DualSense Controller (Chroma Pearl)",
+      "specs": "Haptic Feedback · Adaptive Triggers · USB-C",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/files/DUALSENSE_PEARL_PR_01_RGB.jpg?v=1733809039",
+      "sonyworld": {
+        "price": 38.0,
+        "url": "https://sonyworld.bh/products/sony-playstation-ps5-dualsense-wireless-controller-chroma-pearl",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🎮"
+    },
+    {
+      "id": "ps5-dualsense-chroma-indigo",
+      "brand": "Sony",
+      "cat": "gaming",
+      "model": "CFI-ZCT1-CI",
+      "titleAr": "يد تحكم سوني DualSense (PS5 · Chroma Indigo)",
+      "titleEn": "Sony PS5 DualSense Controller (Chroma Indigo)",
+      "specs": "Haptic Feedback · Adaptive Triggers · USB-C",
+      "img": "https://cdn.shopify.com/s/files/1/0679/1312/2071/files/DUALSENSE_INDIGO_PR_01_RGB.jpg?v=1733809050",
+      "sonyworld": {
+        "price": 38.0,
+        "url": "https://sonyworld.bh/products/sony-playstation-ps5-dualsense-wireless-controller-chroma-indigo",
+        "updatedAt": "2027-01-02"
+      },
+      "fallback": "🎮"
     }
   ],
-  "count": 89
+  "count": 98
 }
