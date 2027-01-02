@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T19:12:28Z",
+  "updatedAt": "2027-01-02T06:18:18Z",
   "engine": "curl_cffi",
   "filters": {
     "minStores": 3,
@@ -598,14 +598,14 @@
     }
   ],
   "liveDiagnostics": {
-    "checked": 33,
-    "refreshed": 18,
+    "checked": 38,
+    "refreshed": 19,
     "stores": {
       "lulu": {
-        "HTTP_200": 13
+        "HTTP_200": 14
       },
       "extra": {
-        "HTTP_200": 13
+        "HTTP_200": 17
       },
       "jarir": {
         "HTTP_200": 5
